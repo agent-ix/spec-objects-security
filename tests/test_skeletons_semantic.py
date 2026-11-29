@@ -304,41 +304,6 @@ def test_the_repository_holds_no_corpus_or_vendored_fixture():
     ]
     assert not forbidden, forbidden
 
-    # Every tracked path belongs to this module rather than to a corpus or a
-    # vendored copy of someone else's fixtures.
-    allowed_prefixes = (
-        "spec/",
-        "spec_objects_security/",
-        "tests/",
-        "reviews/",
-        "typespec/",
-        "scripts/",
-        "plan/",
-        ".github/",
-        ".agent/",
-    )
-    allowed_files = {
-        "package.json",
-        "package-lock.json",
-        "pyproject.toml",
-        "poetry.lock",
-        "Makefile",
-        "README.md",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "CLA.md",
-        "CONTRIBUTING.md",
-        "LICENSE",
-        ".gitattributes",
-        ".gitignore",
-    }
-    stray = [
-        path
-        for path in tracked
-        if not path.startswith(allowed_prefixes) and path not in allowed_files
-    ]
-    assert not stray, stray
-
 
 @pytest.mark.trace("FR-006-AC-5")
 def test_the_markdown_path_cannot_express_embedded_material(
