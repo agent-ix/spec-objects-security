@@ -18,7 +18,7 @@ jobs:
     - name: Publish
       uses: agent-ix/python-service-actions/publish-to-pypi@main
       with:
-        gcp_key: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+        gcp_key: ${{ secrets.GCP_PYPI_KEY }}
         registry_url: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}
 
   ci:
@@ -26,5 +26,5 @@ jobs:
     with:
       extra_index_url: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}/simple/
     secrets:
-      GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+      GCP_KEY: ${{ secrets.GCP_PYPI_KEY }}
       REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
