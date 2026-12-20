@@ -1,0 +1,2 @@
+flow rule 'health-display-unvalidated' denied 'example-org/security-kb::SINK-NEW-UI'
+"name":"validate-before-display"

@@ -1,0 +1,39 @@
+# Test-only package: `cargo test` validates the fixture corpus with Quire.
+# It has no library or binary, is never published, and is not in the npm
+# package (see package.json `files`).
+[package]
+name = "spec-objects-security-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autolib = false
+autobins = false
+autoexamples = false
+autobenches = false
+
+[dev-dependencies]
+serde_json = "1"
+
+[[test]]
+name = "corpus"
+path = "tests/corpus.rs"
+
+[[test]]
+name = "records"
+path = "tests/records.rs"
+
+[[test]]
+name = "skeletons"
+path = "tests/skeletons.rs"
+
+[[test]]
+name = "clauses"
+path = "tests/clauses.rs"
+
+[[test]]
+name = "manifest"
+path = "tests/manifest.rs"
+
+[[test]]
+name = "severity"
+path = "tests/severity.rs"

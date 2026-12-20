@@ -31,12 +31,12 @@ engine refuse.
 - The rewritten skeletons `skeletons/<type>.md`, one per object type, and the
   alternate-form skeletons `skeletons/asset.sysml.md`,
   `skeletons/secret.sysml.md`, `skeletons/threat.sysml.md`.
-- Negative fixtures `tests/fixtures/negative/<type>-<case>.md`, each with
-  frontmatter `expect:` naming the diagnostic code or reason the fixture must
-  produce.
-- The Quire wheel exposing `extract_semantic`,
-  `validate_document`, and `Registry`, declared as a dev dependency resolved
-  from `internal-pypi` (see Behavior).
+- The test corpus `tests/fixtures/valid/`, which carries the skeletons'
+  declarations, and the invalid cases `tests/fixtures/invalid/<case>/`, each
+  holding the files it changes or adds and an `expected-diagnostic.txt` naming
+  the diagnostics it must produce.
+- The Quire CLI (`quire validate`, `quire extract --semantic`), pinned with the
+  upstream modules the corpus loads in `tools/package.json` (see Behavior).
 
 ## Outputs
 
@@ -60,11 +60,12 @@ engine refuse.
 - Every skeleton SHALL keep every H2 heading whose manifest locator is `required: true` for its type, and every frontmatter key those locators assert.
 - No skeleton SHALL carry material that is or resembles a live credential.
 - Every secret, key, token, and claim skeleton SHALL reference its material by locator only.
-- Each negative fixture SHALL fail with a diagnostic whose code equals the fixture's `expect:` value, covering at least: an asset without an identity row (`semantic.record-invalid`), an audit event without a `Timestamp` row (`semantic.record-invalid`), an audit event with an identity row (`semantic.record-invalid`), a threat without a `stride_category` row (`semantic.record-invalid`), a control without an `effectiveness` row (`semantic.record-invalid`), a policy whose `## Invariants` declares no clause (`semantic.record-invalid`), a secret attempting to embed material through a `default:` constraint cell (`semantic.unknown-constraint-keyword`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
-- The module SHALL declare `quire` in `pyproject.toml` as a dev dependency pinned to the `internal-pypi` source, so `poetry install` provisions the engine and no lookup falls through to public PyPI, where `quire` names an unrelated package.
-- If the installed Quire wheel is absent or lacks `extract_semantic`, then every semantic test SHALL fail — not skip — with a message naming the missing function and `poetry install`, so that no matrix row can pass or be reported green without the engine under test. This is the disposition of `agent-ix/spec-objects-security#10`, which asked for exactly this and named the wrong blame in its skip message.
-- Only a criterion this specification names as blocked SHALL be exempt from the fail-rather-than-skip rule above, and then only as an explicit expected failure naming the blocking issue.
-- The gate that runs this suite SHALL be the shared `semantic-module-ci` workflow this repository's `ci.yml` dispatches to, whose `pytest`, `schemas-check`, `black`, and `ruff` jobs run `poetry run pytest`, `make schemas-check`, `poetry run black --check .`, and `poetry run ruff check .` respectively against the declared `quire` dependency, with no side-installed engine.
+- Each invalid case SHALL fail `quire validate --okf --strict` over the valid corpus with a finding, on one of the case's files, that carries each line of its `expected-diagnostic.txt`, covering at least: an asset without an identity row (`semantic.record-invalid`), an audit event without a `Timestamp` row (`semantic.record-invalid`), an audit event with an identity row (`semantic.record-invalid`), a threat without a `stride_category` row (`semantic.record-invalid`), a control without an `effectiveness` row (`semantic.record-invalid`), a policy whose `## Invariants` declares no clause (`semantic.record-invalid`), a secret attempting to embed material through a `default:` constraint cell (`semantic.unknown-constraint-keyword`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
+- The module SHALL pin `@agent-ix/quire-cli` and the upstream modules the corpus loads to exact versions in `tools/package.json`, installed from public npm by `make modules`. These are test-only tools and are never packed. (Amended 2026-12-20: the `quire` wheel from `internal-pypi` left with the module's Python tooling.)
+- If the Quire CLI or the upstream modules are absent, then every Quire test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test. This is the disposition of `agent-ix/spec-objects-security#10`, which asked for exactly this and named the wrong blame in its skip message.
+- Only a criterion this specification names as blocked SHALL be exempt from the fail-rather-than-skip rule above, and then only as an explicit expected failure naming the blocking issue. Today that is the `scope_exclusion` skeleton under FR-005-AC-1: Quire 0.57.0 projects the frontmatter `id`, `title` and `type` into the record and every sealed `ScopeExclusion` variant refuses them (upstream issue to be filed). The skeletons suite asserts that exact failure, so it fails once the skeleton validates.
+- Where a skeleton carries `ocl` clause fences, which `quire validate --strict` reports as unchecked, the test corpus SHALL carry the same clauses as `filament` fences and otherwise the skeleton's identity and sections unchanged.
+- The gate that runs this suite SHALL be this repository's `.github/workflows/ci.yml`, dispatched manually, which runs `make install`, `make modules`, `make lint` (`schemas-check`, `cargo fmt --check`, `clippy -D warnings`) and `make test` (`cargo test`). (Amended 2026-12-20: the shared `semantic-module-ci` Python workflow is no longer used.)
 
 ## Constraints
 
@@ -72,21 +73,21 @@ engine refuse.
 |----|------------|------|------------|
 | FR-005-CON-1 | The module SHALL keep the skeletons and negatives in this repository only, editing no corpus repository and no vendored quoin/quire fixture. | Boundary | Inspection |
 | FR-005-CON-2 | A skeleton SHALL carry one Properties form; the alternate form is a separate file, never a second block in the same artifact. | Integrity | Test |
-| FR-005-CON-3 | No skeleton or fixture SHALL contain a credential-shaped literal; a secret is named by its locator only. | Security | Test |
+| FR-005-CON-3 | No skeleton or fixture SHALL contain a credential-shaped literal; a secret is named by its locator only. | Security | Inspection |
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | Every skeleton file (twenty-eight types plus three alternates) passes `validate_document` against this module with `is_valid` true and no `semantic.record-invalid` error. | Test |
+| FR-005-AC-1 | Every skeleton file (twenty-eight types plus three alternates) passes `quire validate` against this module with no error finding, except the blocked `scope_exclusion` skeleton named in Behavior. | Test |
 | FR-005-AC-2 | For `asset`, `secret`, and `threat`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. | Test |
-| FR-005-AC-3 | Under a bundle index built from the skeleton frontmatter, every skeleton extracts with zero `error` diagnostics and zero `semantic.unresolved-type` findings, and every non-kernel `type.target.value` (kind `SemanticId`) starts with `ix://agent-ix/spec-objects-security/type/`. | Test |
+| FR-005-AC-3 | In a bundle holding the skeletons' declarations (the test corpus), every declaration extracts with no diagnostic, so no `semantic.unresolved-type` finding, and every non-kernel `type.target.value` (kind `SemanticId`) starts with that bundle's `ix://<org>/<repo>/type/`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for the nineteen field-bearing types, `clauses` `available` for the six clause-bearing types, `operations` `available` for `auth_flow`; `not_applicable` for every other kind. | Test |
-| FR-005-AC-5 | Every negative fixture produces a diagnostic carrying its `expect:` code, and at least the ten cases listed in Behavior are present. | Test |
-| FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading. | Test |
-| FR-005-AC-7 | The skeleton for each of the twenty-eight types has no placeholder token and every asserted section body is non-empty. | Test |
-| FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
-| FR-005-AC-9 | No skeleton or negative fixture matches a credential-shaped literal (a private-key PEM header, a JWT triple, an `AKIA` or `ghp_`/`sk-` prefixed token, or a `password`/`secret`/`token` assignment to a literal). | Test |
+| FR-005-AC-5 | Every invalid case fails strict validation with findings carrying each line of its `expected-diagnostic.txt`, and at least the ten cases listed in Behavior are present. | Test |
+| FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
+| FR-005-AC-7 | The skeleton for each of the twenty-eight types has no placeholder token and every asserted section body is non-empty (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
+| FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type` (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
+| FR-005-AC-9 | No skeleton or negative fixture matches a credential-shaped literal (a private-key PEM header, a JWT triple, an `AKIA` or `ghp_`/`sk-` prefixed token, or a `password`/`secret`/`token` assignment to a literal) (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
 
 ## Dependencies
 

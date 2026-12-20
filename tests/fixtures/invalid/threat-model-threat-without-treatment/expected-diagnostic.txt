@@ -1,0 +1,2 @@
+flow rule 'threat-without-treatment' denied 'example-org/security-kb::THREAT-UNASSESSED'
+[threat-without-treatment]

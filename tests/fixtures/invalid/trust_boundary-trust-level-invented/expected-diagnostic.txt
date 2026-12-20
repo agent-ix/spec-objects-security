@@ -1,0 +1,3 @@
+[frontmatter]
+"trusted_by_default" is not one of "untrusted", "semi_trusted" or 2 other candidates (at trust_level)
+semantic.record-invalid

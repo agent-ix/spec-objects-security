@@ -1,0 +1,2 @@
+semantic.record-invalid
+{"required":["decided_by"]} is not allowed for {"decided_by":"A. Person","decision":"undecided"

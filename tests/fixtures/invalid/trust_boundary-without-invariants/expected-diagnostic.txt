@@ -1,0 +1,2 @@
+semantic.record-invalid
+at clauses: "clauses" is a required property

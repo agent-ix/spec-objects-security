@@ -1,0 +1,2 @@
+semantic.record-invalid
+at end_of_support: "soon" does not match

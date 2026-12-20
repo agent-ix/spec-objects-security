@@ -1,8 +1,7 @@
 name: Release npm
 
 # Publish the Filament module to public npm as @agent-ix/<repo> on a vX.Y.Z tag.
-# Parallel to the PyPI publish in ci.yml — same tags drive both channels, both
-# dispatched manually.
+# Dispatched manually.
 #
 # The publish itself lives in nodejs-actions so all module repos share one
 # tokenless OIDC implementation. This file must keep the name release-npm.yml:

@@ -1,0 +1,2 @@
+semantic.record-invalid
+at mappings[0].clause: "a b" does not match

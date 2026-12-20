@@ -1,0 +1,2 @@
+"shield" is not one of "encrypt-in-transit", "encrypt-at-rest" or 5 other candidates (at safeguards.0) [frontmatter]
+semantic.record-invalid

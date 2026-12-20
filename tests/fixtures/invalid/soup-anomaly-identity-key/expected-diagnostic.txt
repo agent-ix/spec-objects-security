@@ -1,0 +1,2 @@
+semantic.record-invalid
+at known_anomalies[0]: Unevaluated properties are not allowed ('identity' was unexpected)

@@ -1,0 +1,2 @@
+semantic.record-invalid
+at rotation_window: "PT5M1H" does not match

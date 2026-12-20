@@ -1,0 +1,3 @@
+required 'vector' (frontmatter_field(vector)) is empty [empty]
+semantic.record-invalid
+at vector: "" is shorter than 1 character

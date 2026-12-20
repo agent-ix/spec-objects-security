@@ -1,0 +1,2 @@
+semantic.record-invalid
+at vex_statements[3].justification: "not_reachable" is not one of

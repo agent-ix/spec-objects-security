@@ -1,0 +1,2 @@
+flow rule 'classified-sink-without-threat' denied 'example-org/security-kb::SINK-DB'
+data_classification: [example-org/security-kb::RC-002]

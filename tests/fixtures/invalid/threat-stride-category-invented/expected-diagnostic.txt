@@ -1,0 +1,2 @@
+semantic.record-invalid
+at stride_category: "assume_ok" is not one of

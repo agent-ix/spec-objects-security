@@ -1,0 +1,2 @@
+flow rule 'health-across-untrusted-boundary' denied 'example-org/security-kb::CONN-PARTNER'
+trust_boundary: [example-org/security-kb::BOUND-UNASSESSED]

@@ -1,0 +1,2 @@
+semantic.record-invalid
+at support_status: "end_of_life" is not one of

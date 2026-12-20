@@ -1,0 +1,3 @@
+has non-unique elements (at regulated_categories) [frontmatter]
+semantic.record-invalid
+at regulatedCategories: ["health","health"] has non-unique elements

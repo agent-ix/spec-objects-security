@@ -1,0 +1,2 @@
+'PA-001' has no 'scopes' edge to any connection/data_sink/part
+[processing-activity-scopes-nothing]

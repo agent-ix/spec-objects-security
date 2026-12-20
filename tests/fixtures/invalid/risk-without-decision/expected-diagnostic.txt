@@ -1,0 +1,2 @@
+required 'decision' (frontmatter_field(decision)) is missing [missing]
+semantic.record-invalid

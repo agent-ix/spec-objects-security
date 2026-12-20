@@ -53,12 +53,14 @@ A profile names sets by key and carries no clause or standard text, so it cannot
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-020-AC-1 | A fixture profile with every required key and one set passes this repository's profile test. | Test |
-| FR-020-AC-2 | A profile missing `name`, `title`, `description` or `clauseSets` fails the profile test, as does one whose `name` differs from its file stem. | Test |
-| FR-020-AC-3 | A profile with an empty `clauseSets`, a key with an empty field, or a repeated key fails the profile test. | Test |
-| FR-020-AC-4 | A profile with an unknown top-level key, or a `context` entry with an empty or non-string value, fails the profile test. | Test |
-| FR-020-AC-5 | A profile carrying `text` or `title` under a `clauseSets` entry fails the profile test. | Test |
+| FR-020-AC-1 | A fixture profile with every required key and one set passes this repository's profile test. | Inspection |
+| FR-020-AC-2 | A profile missing `name`, `title`, `description` or `clauseSets` fails the profile test, as does one whose `name` differs from its file stem. | Inspection |
+| FR-020-AC-3 | A profile with an empty `clauseSets`, a key with an empty field, or a repeated key fails the profile test. | Inspection |
+| FR-020-AC-4 | A profile with an unknown top-level key, or a `context` entry with an empty or non-string value, fails the profile test. | Inspection |
+| FR-020-AC-5 | A profile carrying `text` or `title` under a `clauseSets` entry fails the profile test. | Inspection |
 | FR-020-AC-6 | The module manifest has no `profiles` key and still activates against filament-core. | Test |
+
+Retired as tests (2026-12-20): the "profile test" was a Python function in this repository's pytest suite, removed with the Python tooling, and no Quire command reads a source profile. FR-020-AC-1 to FR-020-AC-5 are verified by inspection of each profile against the Behavior above until the consumer that reads profiles (`agent-ix/quoin` FR-180) refuses a profile that breaks them; this repository adds no profile tooling of its own.
 
 ## Dependencies
 

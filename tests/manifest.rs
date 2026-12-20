@@ -1,0 +1,67 @@
+//! Quire loads the shipped manifest and refuses a copy with an unknown key,
+//! naming it. The module-manifest schema is owned upstream; the gate is the
+//! engine applying it as it loads the module.
+
+mod support;
+
+use std::fs;
+use std::process::Command;
+
+use support::{copy_tree, fixtures, quire, root, scratch};
+
+/// `quire validate` of one corpus document against a copy of this module
+/// whose manifest `edit` rewrites. Returns (success, stdout + stderr).
+fn validate_with_manifest(name: &str, edit: impl Fn(&str) -> String) -> (bool, String) {
+    let dir = scratch(name);
+    let module = dir.join("spec_objects_security");
+    copy_tree(&root().join("spec_objects_security"), &module);
+    let manifest = fs::read_to_string(module.join("manifest.yaml")).expect("manifest");
+    fs::write(module.join("manifest.yaml"), edit(&manifest)).expect("write manifest");
+    let output = Command::new(quire())
+        .arg("validate")
+        .arg("--module")
+        .arg(&module)
+        .arg(fixtures().join("valid/security/spec/control.md"))
+        .output()
+        .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
+    let _ = fs::remove_dir_all(&dir);
+    (
+        output.status.success(),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        ),
+    )
+}
+
+/// Implements: FR-003-AC-7.
+#[test]
+fn the_shipped_manifest_loads() {
+    let (success, text) = validate_with_manifest("manifest-shipped", str::to_string);
+    assert!(success, "{text}");
+}
+
+/// Implements: FR-003-AC-7.
+#[test]
+fn an_unknown_top_level_key_is_refused_by_name() {
+    let (success, text) =
+        validate_with_manifest("manifest-top-level", |m| format!("{m}bogus_key: 1\n"));
+    assert!(!success, "{text}");
+    assert!(text.contains("unknown field `bogus_key`"), "{text}");
+}
+
+/// Implements: FR-003-AC-6.
+#[test]
+fn an_unknown_semantic_key_is_refused_by_name() {
+    let (success, text) = validate_with_manifest("manifest-semantic", |m| {
+        m.replacen(
+            "  legacy_forms: warning\n",
+            "  legacy_forms: warning\n  foo: bar\n",
+            1,
+        )
+    });
+    assert!(!success, "{text}");
+    assert!(text.contains("semantic.unknown-key"), "{text}");
+    assert!(text.contains("unknown key(s) foo"), "{text}");
+}

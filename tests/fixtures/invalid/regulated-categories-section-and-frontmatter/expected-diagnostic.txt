@@ -1,0 +1,3 @@
+warning: [example-org/security-kb]
+semantic.feature-not-extractable
+record key `regulatedCategories` is read from frontmatter, not from a section

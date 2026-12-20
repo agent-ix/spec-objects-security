@@ -1,0 +1,2 @@
+semantic.record-invalid
+at vex_statements[0].assessed_by: "assessed_by" is a required property

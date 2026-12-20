@@ -1,0 +1,2 @@
+required 'reviewed_by' (frontmatter_field(reviewed_by)) is empty [empty]
+at reviewed_by: "" is shorter than 1 character

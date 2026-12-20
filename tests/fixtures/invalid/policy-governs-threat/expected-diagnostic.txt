@@ -1,0 +1,2 @@
+authored edge 'governs' from 'CG-POL-001'
+target type 'threat', object 'threat' does not satisfy the forward target list ["control", "role", "permission", "data_classification"] [disallowed-edge-target]

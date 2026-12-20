@@ -1,30 +1,28 @@
 name: CI
 
+# Manual only. Never on push, pull request, commit, or merge.
+#
+# Checks that the committed schemas match the TypeSpec source, then runs the
+# Rust tests: strict Quire validation of the fixture corpus against the pinned
+# upstream modules. Nothing here publishes.
 on:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: "Publish the package to pypi as well as running checks"
-        type: boolean
-        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  publish-to-pypi:
-    needs: ci
-    if: inputs.publish
+  check:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Publish
-      uses: agent-ix/python-service-actions/publish-to-pypi@main
-      with:
-        gcp_key: ${{ secrets.GCP_PYPI_KEY }}
-        registry_url: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}
-
-  ci:
-    uses: agent-ix/python-service-actions/.github/workflows/semantic-module-ci.yml@main
-    with:
-      extra_index_url: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}/simple/
-    secrets:
-      GCP_KEY: ${{ secrets.GCP_PYPI_KEY }}
-      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: make install
+      - run: make modules
+      - run: make lint
+      - run: make test

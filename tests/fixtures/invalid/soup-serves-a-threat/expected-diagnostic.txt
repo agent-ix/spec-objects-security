@@ -1,0 +1,2 @@
+'SOUP-001' has a 'references' edge to 'THREAT-001' of archetype 'threat', outside the accepted FR/NFR/StR
+[soup-serves-no-requirement]

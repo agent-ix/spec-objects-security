@@ -1,0 +1,2 @@
+semantic.record-invalid
+at effectiveness: "assume_effective" is not one of

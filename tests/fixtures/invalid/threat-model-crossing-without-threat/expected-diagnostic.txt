@@ -1,0 +1,3 @@
+flow rule 'crossing-without-threat' denied 'example-org/security-kb::CONN-UNTHREATENED'
+threat_model: [example-org/security-kb::TM-CROSS]
+[crossing-without-threat]

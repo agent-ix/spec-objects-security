@@ -1,0 +1,2 @@
+semantic.record-invalid
+{"required":["license","license_fact_ref"]} is not allowed for

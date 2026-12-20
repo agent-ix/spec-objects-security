@@ -1,0 +1,2 @@
+semantic.record-invalid
+Unevaluated properties are not allowed ('operations' was unexpected)

@@ -1,0 +1,2 @@
+semantic.record-invalid
+at factor_kind: "something" is not one of

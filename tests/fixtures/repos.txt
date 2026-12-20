@@ -1,0 +1,4 @@
+# One corpus member per line: <org>/<repo>=<subdirectory of the corpus>.
+# Loading the members together lets ix:// links resolve between them.
+example-org/security-kb=security
+example-org/shared-kb=shared

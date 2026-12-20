@@ -1,0 +1,3 @@
+flow rule 'health-in-llm-prompt-or-tool-call' denied 'example-org/security-kb::SINK-NEW-LLM'
+flow rule 'regulated-data-to-uncovered-processor' denied 'example-org/security-kb::SINK-NEW-LLM'
+"name":"pseudonymize"

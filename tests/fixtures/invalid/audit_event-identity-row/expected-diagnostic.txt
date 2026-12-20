@@ -1,0 +1,2 @@
+semantic.record-invalid
+IdentityField.json"} is not allowed for {"identity":true,"name":"event_id"

@@ -51,13 +51,15 @@ reported `unresolved`.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-021-AC-1 | Every shipped profile passes the FR-020 profile test. | Test |
-| FR-021-AC-2 | For every key in every shipped profile, a module in the reference module set declares that key; a profile listing an undeclared key fails the test. | Test |
-| FR-021-AC-3 | For every key in every shipped profile, `quire publish-check --module <declaring module>` exits 0. | Test |
+| FR-021-AC-1 | Every shipped profile passes the FR-020 profile test. | Inspection |
+| FR-021-AC-2 | For every key in every shipped profile, a module in the reference module set declares that key; a profile listing an undeclared key fails the test. | Inspection |
+| FR-021-AC-3 | For every key in every shipped profile, `quire publish-check --module <declaring module>` exits 0. | Inspection |
 | FR-021-AC-4 | Each `context` entry of a shipped profile states a market or product-kind fact implied by the profile name; none states a fact about a particular product (safety class, data processed). | Inspection |
-| FR-021-AC-5 | The set of `name` values in `profiles/` is a subset of the three names in the table; an extra profile fails the test. | Test |
+| FR-021-AC-5 | The set of `name` values in `profiles/` is a subset of the three names in the table; an extra profile fails the test. | Inspection |
 | FR-021-AC-6 | The module's published files contain no name of a licensed pack. | Inspection |
 | FR-021-AC-7 | While a published module in the reference module set declares a clause set for an intended source whose key the matching profile omits, review reports the omission. | Inspection |
+
+Amended 2026-12-20: FR-021-AC-1, AC-2, AC-3 and AC-5 were pytest checks (the FR-020 profile test, a Quoin-built reference module set and `quire publish-check` per declaring module) removed with the Python tooling; they are verified by inspection. `cargo test` still runs `quire publish-check` on this module (FR-017-AC-3).
 
 ## Dependencies
 

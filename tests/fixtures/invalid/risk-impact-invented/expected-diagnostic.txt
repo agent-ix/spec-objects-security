@@ -1,0 +1,2 @@
+semantic.record-invalid
+at impact: "catastrophic" is not one of

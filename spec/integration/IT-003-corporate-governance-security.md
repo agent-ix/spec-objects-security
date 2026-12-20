@@ -30,7 +30,7 @@ governance corpus validates and extracts with released Quire CLI 0.53.1.
 
 - `examples/corporate-governance/`, containing policy, role, control, threat,
   risk, and audit-finding documents with synthetic identifiers and statements.
-- `tests/fixtures/corporate-governance/wrong-target/policy.md`, a negative
+- `tests/fixtures/invalid/policy-governs-threat/security/spec/corporate-governance/policy.md`, a negative
   policy document to substitute for the valid example policy.
 
 ## Test Procedure

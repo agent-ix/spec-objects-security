@@ -1,0 +1,3 @@
+'NFR-001' has no 'mitigates' edge to any threat/risk
+[unjustified-security-nfr]
+of archetype 'hazard', outside the accepted threat/risk

@@ -1,0 +1,3 @@
+flow rule 'health-across-untrusted-boundary' denied 'example-org/security-kb::CONN-HEALTH'
+"name":"encrypt-in-transit"
+[health-across-untrusted-boundary]

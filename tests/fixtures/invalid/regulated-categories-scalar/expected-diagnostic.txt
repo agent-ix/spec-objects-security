@@ -1,0 +1,3 @@
+"health" is not of type "array" (at regulated_categories) [frontmatter]
+semantic.record-invalid
+at regulatedCategories: "health" is not of type "array"

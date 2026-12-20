@@ -45,6 +45,6 @@ organizational units and processes. Adding those meanings or links to this
 module requires a specification change first.
 
 All identifiers and statements in the accompanying acceptance example are
-synthetic. The invalid-target fixture under `tests/fixtures/corporate-governance/`
+synthetic. The invalid case `tests/fixtures/invalid/policy-governs-threat/`
 replaces the example policy when checking that the edge validator rejects a
 policy `governs` link to a threat.
