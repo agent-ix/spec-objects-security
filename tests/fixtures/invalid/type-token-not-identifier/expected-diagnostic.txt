@@ -1,0 +1,1 @@
+semantic.invalid-type-token: type token "Data Restricted"

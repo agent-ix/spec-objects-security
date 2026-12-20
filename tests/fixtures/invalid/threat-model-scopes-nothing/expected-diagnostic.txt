@@ -1,0 +1,1 @@
+'TM-001' has no 'scopes' edge to any document — declared by 'threat-model-scopes-something' [threat-model-scopes-nothing]

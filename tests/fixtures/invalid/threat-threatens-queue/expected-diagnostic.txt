@@ -1,0 +1,2 @@
+authored edge 'threatens' from 'THREAT-002'
+target type 'queue', object 'queue' does not satisfy the forward target list ["asset", "attack_surface", "connection", "data_sink", "trust_boundary"] [disallowed-edge-target]

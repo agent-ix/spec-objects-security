@@ -1,0 +1,2 @@
+semantic.record-invalid
+at mappings[0].set: "a/b/c@1" does not match

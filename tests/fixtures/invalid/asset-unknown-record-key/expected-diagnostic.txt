@@ -1,0 +1,2 @@
+semantic.record-invalid
+('totally_unknown_key' was unexpected)

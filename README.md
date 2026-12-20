@@ -107,22 +107,68 @@ The policy, control, risk, and audit-finding types retain their security meaning
 See [corporate governance authoring](docs/corporate-governance.md) for the
 supported links, reuse limits, and a synthetic example corpus.
 
+## Contract assets
+
+- `typespec/main.tsp` is the only definition of the types: each declaration
+  record, its fields, clauses, operations and typed record keys. It builds on
+  `@agent-ix/semantic-core` and never redeclares its grammar items.
+- `spec_objects_security/schemas/` holds the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
+  them by hand; `make schemas-check` fails when they drift from the source.
+- `spec_objects_security/manifest.yaml` is written by hand: the semantic
+  block, the twenty-eight exported object types, the vulnerability-management
+  plan artifact type, edge types, allowed links, flow rules, required
+  relations and Markdown extraction locators.
+- `spec_objects_security/skeletons/` contains one starter Markdown artifact
+  per exported type, plus a `<type>.sysml.md` alternate Properties form for
+  `asset`, `secret` and `threat`.
+- `spec_objects_security/clauses/` holds the NIST SP 800-53 and OWASP ASVS
+  clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
+  the default source profiles. Both ship in the npm package.
+
 ## Development
 
-This module is a flat-layout Python package (`spec_objects_security`, Python 3.13+) managed with [Poetry](https://python-poetry.org/) and built/published via GitHub Actions to Google Artifact Registry (PyPI-compatible).
+The tooling is the official TypeSpec compiler for the types and Rust for the
+tests. There is no Python.
 
 ```bash
-make install          # install dependencies in the Poetry venv
-make test             # run pytest
-make lint             # ruff + black --check
-make format           # auto-format (ruff --fix + black)
-make build            # build wheel + sdist under dist/
-make local-publish    # publish to the local pypi.ix registry
-make update-lock      # update poetry.lock
-make use-local p=<name> / make use-upstream p=<name>   # swap a dep source
+make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
+make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
+make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make pack           # npm pack --dry-run
 ```
 
-**CI:** GitHub Actions runs on `push`, `pull_request`, and `v*.*.*` tags — it tests, lints, builds with `poetry build`, and on tags publishes via `twine upload -r internal-pypi`. Versioning is dynamic from the Git tag. Required CI config: `GCP_PYPI_KEY` (secret) plus `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI` (variables).
+`cargo test` runs six suites. `corpus` validates the synthetic corpus in
+`tests/fixtures/valid/` (a security repository and a second repository it links
+to, named in `tests/fixtures/repos.txt`) with `quire validate --okf --strict`
+against the pinned ISO, Process, Architecture and Safety modules and expects no
+findings; each case in `invalid/<case>/` replaces or adds a few of those files
+and must raise every diagnostic its `expected-diagnostic.txt` names, so every
+schema refusal, flow rule, required relation and link-target rule has a case.
+`skeletons` validates each shipped skeleton, checks that the corpus holds it
+and that each `<type>.sysml.md` validates in place of its table form.
+`records` checks what `quire extract --semantic` reads from the corpus.
+`clauses` evaluates the clause sets with `quire clauses evaluate` and runs
+`quire publish-check`. `manifest` checks that Quire loads the manifest and
+refuses an unknown key by name. `severity` checks that the advisory
+relation checks are warnings under `--strict` and can be promoted or switched
+off with `--severity`. The Cargo package is test-only: it is never published
+and is not in the npm package.
+
+The corpus carries the skeletons' declarations; where a skeleton holds `ocl`
+clause fences, which strict validation reports as unchecked, its corpus copy
+holds the same clauses as `filament` fences. The `scope_exclusion` skeleton does
+not validate under Quire 0.57.0 (the engine adds `id`, `title` and `type` to the
+record and the sealed schema refuses them), so the skeletons suite records it
+as an expected failure and its invalid cases check only the diagnostics that
+do not depend on it.
+
+To add a rule, add the document to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+dispatched manually.
 
 ## License
 

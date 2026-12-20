@@ -1,0 +1,2 @@
+"unknown" is not one of "health", "personal" or "financial" (at regulated_categories.0) [frontmatter]
+semantic.record-invalid

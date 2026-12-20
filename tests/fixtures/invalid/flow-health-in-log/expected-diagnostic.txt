@@ -1,0 +1,2 @@
+flow rule 'health-in-log' denied 'example-org/security-kb::SINK-NEW-LOG'
+"name":"pseudonymize"

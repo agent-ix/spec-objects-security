@@ -1,0 +1,1 @@
+semantic.unknown-constraint-keyword: constraint "default: vault://atlas/oidc"

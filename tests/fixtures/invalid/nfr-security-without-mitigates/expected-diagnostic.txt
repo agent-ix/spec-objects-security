@@ -1,0 +1,3 @@
+warning: [example-org/security-kb]
+'NFR-001' has no 'mitigates' edge to any threat/risk — declared by 'security-nfr-has-mitigation-target'
+selected because `quality_attribute` is 'security' [unjustified-security-nfr]

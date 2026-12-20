@@ -1,0 +1,3 @@
+flow rule 'personal-across-untrusted-boundary' denied 'example-org/security-kb::CONN-PERSONAL'
+"name":"encrypt-in-transit"
+[personal-across-untrusted-boundary]

@@ -1,0 +1,2 @@
+nothing reaches 'NFR-004' by 'soup_requirement_for' from any FR/NFR
+[nfr-without-soup-requirements]

@@ -1,0 +1,2 @@
+authored edge 'mitigates' from 'CTRL-001'
+target type 'asset', object 'asset' does not satisfy the forward target list ["threat", "risk", "vulnerability", "hazard", "failure_mode"] [disallowed-edge-target]

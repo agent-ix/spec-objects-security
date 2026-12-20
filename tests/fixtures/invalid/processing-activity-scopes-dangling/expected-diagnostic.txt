@@ -1,0 +1,2 @@
+dangling reference 'MISSING-1' (edge 'scopes') has no target in the bundle [dangling-reference]
+[processing-activity-scopes-nothing]

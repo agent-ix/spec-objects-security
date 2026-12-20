@@ -1,0 +1,2 @@
+"anonymize" is not of type "array" (at safeguards) [frontmatter]
+semantic.record-invalid

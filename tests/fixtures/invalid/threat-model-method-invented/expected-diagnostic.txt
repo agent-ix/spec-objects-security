@@ -1,0 +1,2 @@
+semantic.record-invalid
+at method: "guesswork" is not one of "stride_per_element" or "stride_per_interaction"

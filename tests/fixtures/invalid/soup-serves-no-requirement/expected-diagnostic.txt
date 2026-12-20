@@ -1,0 +1,1 @@
+'SOUP-001' has no 'references' edge to any FR/NFR/StR — declared by 'soup-record-serves-requirement' [soup-serves-no-requirement]

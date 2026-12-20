@@ -1,0 +1,3 @@
+"medical" is not one of "health", "personal" or "financial" (at regulated_categories.0) [frontmatter]
+semantic.record-invalid
+at regulatedCategories[0]: "medical"

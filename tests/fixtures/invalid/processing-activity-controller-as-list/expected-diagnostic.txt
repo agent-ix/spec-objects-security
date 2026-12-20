@@ -1,0 +1,2 @@
+is not of type "string" (at controller) [frontmatter]
+semantic.record-invalid

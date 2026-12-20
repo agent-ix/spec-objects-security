@@ -1,0 +1,2 @@
+semantic.record-invalid
+at lifecycle: "forever" is not one of

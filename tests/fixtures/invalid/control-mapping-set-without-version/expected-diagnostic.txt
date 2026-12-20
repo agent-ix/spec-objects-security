@@ -1,0 +1,2 @@
+semantic.record-invalid
+at mappings[0].set: "example.invalid/std@" does not match

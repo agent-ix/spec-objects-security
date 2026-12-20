@@ -1,0 +1,2 @@
+flow rule 'regulated-data-to-uncovered-processor' denied 'example-org/security-kb::SINK-PATH'
+data_classification: [example-org/security-kb::RC-PERSONAL]

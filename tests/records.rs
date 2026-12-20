@@ -1,0 +1,335 @@
+//! What Quire extracts from the valid corpus: each typed record holds exactly
+//! the keys its document authors, in the authored order, and nothing derived.
+
+mod support;
+
+use std::fs;
+
+use serde_json::{Value, json};
+use support::{copy_tree, extract_semantic, fixtures, scratch};
+
+const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
+
+/// The skeleton copies in the corpus, by object type.
+const SKELETON_TYPES: [&str; 27] = [
+    "anomaly",
+    "asset",
+    "attack_surface",
+    "audit_event",
+    "audit_finding",
+    "auth_flow",
+    "control",
+    "cors_policy",
+    "csrf_token",
+    "data_classification",
+    "encryption_key",
+    "jwt_claim",
+    "mfa_method",
+    "password_policy",
+    "permission",
+    "policy",
+    "processing_activity",
+    "risk",
+    "role",
+    "scope",
+    "secret",
+    "session_config",
+    "soup_record",
+    "threat",
+    "threat_model",
+    "trust_boundary",
+    "vulnerability",
+];
+const FIELD_BEARING: [&str; 21] = [
+    "anomaly",
+    "asset",
+    "attack_surface",
+    "audit_event",
+    "audit_finding",
+    "control",
+    "csrf_token",
+    "data_classification",
+    "encryption_key",
+    "jwt_claim",
+    "mfa_method",
+    "permission",
+    "risk",
+    "role",
+    "scope",
+    "secret",
+    "soup_record",
+    "threat",
+    "threat_model",
+    "trust_boundary",
+    "vulnerability",
+];
+const CLAUSE_BEARING: [&str; 6] = [
+    "control",
+    "cors_policy",
+    "password_policy",
+    "policy",
+    "session_config",
+    "trust_boundary",
+];
+const OPERATION_BEARING: [&str; 1] = ["auth_flow"];
+const ALTERNATES: [&str; 3] = ["asset", "secret", "threat"];
+
+fn spec(document: &str) -> String {
+    format!("security/spec/{document}")
+}
+
+/// The semantic block of a valid corpus document, with no diagnostic.
+fn semantic(document: &str) -> Value {
+    let semantic = extract_semantic(&fixtures().join("valid"), &spec(document));
+    assert_eq!(semantic["diagnostics"], json!([]), "{document}: {semantic}");
+    semantic
+}
+
+fn record(document: &str) -> Value {
+    semantic(document)["record"].clone()
+}
+
+fn keys(value: &Value) -> Vec<String> {
+    let mut keys: Vec<String> = value
+        .as_object()
+        .map(|object| object.keys().cloned().collect())
+        .unwrap_or_default();
+    keys.sort();
+    keys
+}
+
+fn state(semantic: &Value, kind: &str) -> String {
+    semantic["availability"][kind]["state"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// Implements: FR-005-AC-3, FR-005-AC-4.
+#[test]
+fn each_skeleton_declaration_extracts_clean_with_its_type_availability() {
+    for kind in SKELETON_TYPES {
+        let semantic = semantic(&format!("{kind}.md"));
+        let expect = |bearing: &[&str]| {
+            if bearing.contains(&kind) {
+                "available"
+            } else {
+                "not_applicable"
+            }
+        };
+        assert_eq!(state(&semantic, "fields"), expect(&FIELD_BEARING), "{kind}");
+        assert_eq!(
+            state(&semantic, "clauses"),
+            expect(&CLAUSE_BEARING),
+            "{kind}"
+        );
+        assert_eq!(
+            state(&semantic, "operations"),
+            expect(&OPERATION_BEARING),
+            "{kind}"
+        );
+        for field in semantic["fields"].as_array().into_iter().flatten() {
+            let target = &field["type"]["target"];
+            if target["kind"] == "SemanticId" {
+                let value = target["value"].as_str().expect("target value");
+                assert!(value.starts_with(TYPE_PREFIX), "{kind}: {value}");
+            }
+        }
+    }
+}
+
+/// Implements: FR-005-AC-2.
+#[test]
+fn table_and_sysml_forms_extract_to_identical_fields() {
+    for kind in ALTERNATES {
+        let table = semantic(&format!("{kind}.md"));
+        let corpus = scratch(&format!("records-{kind}"));
+        copy_tree(&fixtures().join("valid"), &corpus);
+        fs::copy(
+            support::root().join(format!("spec_objects_security/skeletons/{kind}.sysml.md")),
+            corpus.join(spec(&format!("{kind}.md"))),
+        )
+        .expect("swap in the sysml skeleton");
+        let fence = extract_semantic(&corpus, &spec(&format!("{kind}.md")));
+        let _ = fs::remove_dir_all(&corpus);
+        assert_eq!(table["fieldsForm"], "table", "{kind}");
+        assert_eq!(fence["fieldsForm"], "fence", "{kind}");
+        assert_eq!(table["fields"], fence["fields"], "{kind}");
+    }
+}
+
+/// Implements: FR-023-AC-1, FR-023-AC-4, FR-023-AC-6, NFR-004-AC-1,
+/// NFR-004-AC-2, NFR-004-AC-3.
+#[test]
+fn regulated_categories_are_read_in_order_and_never_derived() {
+    for (document, expected) in [
+        ("valid-health-personal.md", json!(["health", "personal"])),
+        ("valid-financial-only.md", json!(["financial"])),
+        ("valid-health-without-personal.md", json!(["health"])),
+        ("valid-level-and-health.md", json!(["health"])),
+    ] {
+        let semantic = semantic(&format!("classifications/{document}"));
+        assert_eq!(
+            semantic["record"],
+            json!({ "regulatedCategories": expected }),
+            "{document}"
+        );
+        let fields: Vec<&str> = semantic["fields"]
+            .as_array()
+            .expect("fields")
+            .iter()
+            .filter_map(|field| field["name"].as_str())
+            .collect();
+        assert!(fields.contains(&"level"), "{document}: {fields:?}");
+    }
+    for document in ["absent.md", "absent-health-named-fields.md"] {
+        let record = record(&format!("classifications/{document}"));
+        assert!(record.get("regulatedCategories").is_none(), "{document}");
+        assert!(record.get("level").is_none(), "{document}");
+    }
+}
+
+/// Implements: FR-024-AC-4, FR-024-AC-7.
+#[test]
+fn the_trust_level_is_the_authored_frontmatter_value() {
+    assert_eq!(
+        record("trust_boundary.md"),
+        json!({ "trust_level": "untrusted" })
+    );
+    assert_eq!(
+        record("unassessed/BOUND-UNASSESSED.md"),
+        json!({ "trust_level": "unknown" })
+    );
+}
+
+/// Implements: FR-014-AC-3, FR-016-AC-8, FR-025-AC-9, FR-029-AC-3,
+/// NFR-003-AC-2.
+#[test]
+fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguards() {
+    assert_eq!(
+        record("control.md"),
+        json!({
+            "mappings": [
+                { "set": "example.invalid/std@1", "clause": "EX-1" },
+                { "set": "example.invalid/std@1", "clause": "EX-2" },
+            ],
+            "effectiveness": "not_assessed",
+            "safeguards": ["encrypt-in-transit"],
+        })
+    );
+    assert_eq!(
+        record("controls/CTRL-ANON.md"),
+        json!({
+            "effectiveness": "not_assessed",
+            "option_type": "protective",
+            "safeguards": ["anonymize"],
+        })
+    );
+}
+
+/// Implements: FR-009-AC-5, FR-010-AC-2, FR-010-AC-7, FR-011-AC-2,
+/// FR-011-AC-5, NFR-001-AC-2.
+#[test]
+fn a_soup_record_emits_exactly_the_keys_written() {
+    let full = record("soup/SOUP-010.md");
+    assert_eq!(
+        keys(&full),
+        [
+            "disposition_clause",
+            "end_of_support",
+            "known_anomalies",
+            "name",
+            "purl",
+            "serves",
+            "supplier",
+            "support_status",
+            "version",
+        ]
+    );
+    assert_eq!(full["supplier"], "unknown");
+    assert!(full["known_anomalies"][0].get("origin").is_none());
+    let minimal = record("soup/SOUP-012.md");
+    assert_eq!(keys(&minimal), ["disposition_clause", "purl"]);
+    let skeleton = record("soup_record.md");
+    assert!(skeleton.get("disposition_clause").is_none());
+    assert!(skeleton.get("known_anomalies").is_none());
+}
+
+/// Implements: FR-022-AC-6.
+#[test]
+fn vex_statements_keep_one_advisory_assessed_on_two_dates() {
+    let statements = record("soup/SOUP-013.md")["vex_statements"].clone();
+    let dates: Vec<&str> = statements
+        .as_array()
+        .expect("vex statements")
+        .iter()
+        .filter(|statement| statement["advisory"] == "CVE-2026-12345")
+        .filter_map(|statement| statement["assessed_at"].as_str())
+        .collect();
+    assert_eq!(dates, ["2026-11-24", "2026-11-25"]);
+}
+
+/// Implements: FR-027-AC-6, NFR-005-AC-3, NFR-005-M-2.
+#[test]
+fn risk_and_threat_model_records_keep_only_authored_judgments() {
+    assert_eq!(
+        record("risk.md"),
+        json!({ "likelihood": "possible", "impact": "major", "decision": "undecided" })
+    );
+    assert_eq!(
+        record("risks/RISK-ACCEPTED.md"),
+        json!({
+            "likelihood": "unlikely",
+            "impact": "moderate",
+            "decision": "accepted",
+            "decided_by": "C. Person",
+        })
+    );
+    assert_eq!(
+        record("threat_model.md"),
+        json!({ "method": "stride_per_interaction", "reviewed_by": "A. Person" })
+    );
+}
+
+/// Implements: FR-032-AC-4, FR-032-AC-6.
+#[test]
+fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {
+    assert_eq!(
+        record("threats/VULN-LIFECYCLE.md"),
+        json!({
+            "severity": "low",
+            "status": "remediated",
+            "disposition": "Fixed in the release that rejects expired sessions.",
+            "disposition_by": "E. Person",
+            "discovered_at": "2026-11-24",
+            "disclosed_at": "2028-02-29",
+            "fixed_at": "2028-02-29",
+        })
+    );
+}
+
+/// Implements: FR-028-AC-2, FR-028-AC-8.
+#[test]
+fn omitted_processing_activity_fields_are_absent() {
+    assert_eq!(
+        record("model/PA-002.md"),
+        json!({
+            "role": "processor",
+            "processor": "Example Model Provider; privacy@example.invalid",
+            "controller": ["Example Services Ltd; privacy@example.invalid"],
+            "home_regions": ["US"],
+        })
+    );
+    let controller = record("processing_activity.md");
+    assert_eq!(
+        keys(&controller),
+        [
+            "controller",
+            "data_subject_categories",
+            "home_regions",
+            "purposes",
+            "retention",
+            "role",
+        ]
+    );
+}

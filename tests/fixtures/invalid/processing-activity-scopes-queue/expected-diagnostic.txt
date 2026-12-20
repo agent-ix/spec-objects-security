@@ -1,0 +1,2 @@
+target type 'queue', object 'queue' does not satisfy the forward target list ["connection", "data_sink", "part"] [disallowed-edge-target]
+[target-kind-mismatch]

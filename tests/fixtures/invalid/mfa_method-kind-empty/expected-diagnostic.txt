@@ -1,0 +1,3 @@
+required 'kind' (frontmatter_field(kind)) is empty [empty]
+semantic.record-invalid
+at kind: "" is shorter than 1 character

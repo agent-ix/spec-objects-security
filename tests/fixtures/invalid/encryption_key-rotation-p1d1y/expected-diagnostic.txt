@@ -1,0 +1,2 @@
+semantic.record-invalid
+at rotation: "P1D1Y" does not match

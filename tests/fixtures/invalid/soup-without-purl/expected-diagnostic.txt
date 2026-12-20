@@ -1,0 +1,1 @@
+required 'purl' (frontmatter_field(purl)) is missing [missing]

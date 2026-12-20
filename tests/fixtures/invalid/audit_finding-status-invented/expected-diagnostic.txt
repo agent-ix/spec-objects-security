@@ -1,0 +1,2 @@
+semantic.record-invalid
+at status: "assume_ok" is not one of

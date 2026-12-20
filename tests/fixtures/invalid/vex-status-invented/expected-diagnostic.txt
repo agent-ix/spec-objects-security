@@ -1,0 +1,2 @@
+semantic.record-invalid
+at vex_statements[0].status: "not_exploitable" is not one of

@@ -1,0 +1,2 @@
+"trust_level" is a required property (at <frontmatter>) [frontmatter]
+required 'trust_level' (frontmatter_field(trust_level)) is missing [missing]

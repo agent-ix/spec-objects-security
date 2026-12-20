@@ -1,0 +1,2 @@
+"usa" does not match "^([A-Z]{2}|eu|eea)$" (at home_regions.0) [frontmatter]
+semantic.record-invalid

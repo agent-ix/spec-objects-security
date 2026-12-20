@@ -1,0 +1,2 @@
+nothing reaches 'FR-004' by 'soup_requirement_for' from any FR/NFR
+[fr-without-soup-requirements]

@@ -1,0 +1,2 @@
+semantic.record-invalid
+at level: "top_secret" is not one of

@@ -1,0 +1,4 @@
+dangling reference 'THREAT-404' (edge 'considers') has no target in the bundle [dangling-reference]
+target type 'control', object 'control' does not satisfy the forward target list ["threat"] [disallowed-edge-target]
+target type 'risk', object 'risk' does not satisfy the forward target list ["part", "connection", "data_sink", "trust_boundary"]
+target type 'role', object 'role' does not satisfy the forward target list ["part", "connection", "data_sink", "trust_boundary"]

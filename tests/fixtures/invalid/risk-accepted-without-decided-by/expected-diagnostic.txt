@@ -1,0 +1,2 @@
+semantic.record-invalid
+at decided_by: "decided_by" is a required property

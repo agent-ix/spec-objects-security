@@ -1,0 +1,2 @@
+has non-unique elements (at safeguards) [frontmatter]
+semantic.record-invalid

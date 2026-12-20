@@ -1,0 +1,2 @@
+dangling reference 'ix://example-org/security-kb/THREAT-900' not in the corpus
+[unjustified-security-nfr]

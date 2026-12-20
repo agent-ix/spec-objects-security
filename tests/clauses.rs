@@ -1,0 +1,195 @@
+//! The clause sets the module ships, as `quire clauses evaluate` and
+//! `quire publish-check` read them.
+//!
+//! `quire clauses` loads the closed module set strictly, and the edge
+//! vocabulary this module's object types use comes from other modules, so the
+//! sets are evaluated from a scratch module that holds only the committed set
+//! files. Every other fixture here is synthetic (`example.invalid`).
+
+mod support;
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output};
+
+use serde_json::Value;
+use support::{quire, root, scratch};
+
+const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
+const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
+
+fn clause_dir() -> std::path::PathBuf {
+    root().join("spec_objects_security/clauses")
+}
+
+fn run(args: &[&str]) -> Output {
+    Command::new(quire())
+        .args(args)
+        .output()
+        .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()))
+}
+
+/// A module holding only the shipped clause-set files.
+fn clause_only_module(name: &str) -> std::path::PathBuf {
+    let dir = scratch(name);
+    fs::create_dir_all(dir.join("clauses")).expect("clauses dir");
+    let mut listing = String::new();
+    let mut files: Vec<_> = fs::read_dir(clause_dir())
+        .expect("clauses/")
+        .map(|entry| entry.expect("entry").file_name())
+        .collect();
+    files.sort();
+    for file in files {
+        let file = file.to_string_lossy().into_owned();
+        fs::copy(clause_dir().join(&file), dir.join("clauses").join(&file)).expect("copy set");
+        listing.push_str(&format!("- clauses/{file}\n"));
+    }
+    fs::write(
+        dir.join("manifest.yaml"),
+        format!(
+            "manifest_version: 1.0.0\nname: staged-clause-sets\nversion: 0.0.1\nclause_sets:\n{listing}"
+        ),
+    )
+    .expect("manifest");
+    dir
+}
+
+fn evaluate(module: &Path, set: (&str, &str, &str), context: Option<&str>) -> Value {
+    let module = module.display().to_string();
+    let mut args = vec![
+        "clauses",
+        "evaluate",
+        "--module",
+        &module,
+        "--authority",
+        set.0,
+        "--set",
+        set.1,
+        "--version",
+        set.2,
+        "--json",
+    ];
+    if let Some(context) = context {
+        args.push("--context");
+        args.push(context);
+    }
+    let output = run(&args);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("clause-binding JSON")
+}
+
+fn outcomes(report: &Value) -> BTreeMap<String, String> {
+    report["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| {
+            (
+                clause["clauseId"].as_str().expect("id").to_string(),
+                clause["outcome"].as_str().expect("outcome").to_string(),
+            )
+        })
+        .collect()
+}
+
+fn binding(report: &Value) -> usize {
+    outcomes(report)
+        .values()
+        .filter(|outcome| *outcome == "binding")
+        .count()
+}
+
+/// Implements: FR-017-AC-1, FR-017-AC-7.
+#[test]
+fn a_profile_binds_only_the_nist_baseline_it_needs() {
+    let module = clause_only_module("clauses-nist");
+    let low = evaluate(&module, NIST, Some("baseline=low"));
+    assert_eq!(
+        low["clauseSet"],
+        serde_json::json!({ "authority": "nist", "id": "sp800-53", "version": "5.2.0" })
+    );
+    let counts: Vec<usize> = ["low", "moderate", "high"]
+        .iter()
+        .map(|baseline| {
+            binding(&evaluate(
+                &module,
+                NIST,
+                Some(&format!("baseline={baseline}")),
+            ))
+        })
+        .collect();
+    assert_eq!(counts, [149, 287, 370]);
+    let low = outcomes(&low);
+    let high = outcomes(&evaluate(&module, NIST, Some("baseline=high")));
+    assert_eq!(low["AC-2"], "binding");
+    assert_eq!(low["AC-2(1)"], "not_binding");
+    assert_eq!(high["AC-2(1)"], "binding");
+    assert_eq!(low["PM-1"], "not_binding");
+    assert_eq!(high["PM-1"], "not_binding");
+    let unresolved = outcomes(&evaluate(&module, NIST, None));
+    assert!(unresolved.values().all(|outcome| outcome == "unresolved"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-017-AC-1, FR-017-AC-7.
+#[test]
+fn a_profile_binds_only_the_asvs_level_it_needs() {
+    let module = clause_only_module("clauses-asvs");
+    let counts: Vec<usize> = ["1", "2", "3"]
+        .iter()
+        .map(|level| binding(&evaluate(&module, ASVS, Some(&format!("level={level}")))))
+        .collect();
+    assert_eq!(counts, [70, 253, 345]);
+    let level_one = evaluate(&module, ASVS, Some("level=1"));
+    assert_eq!(level_one["clauses"].as_array().expect("clauses").len(), 345);
+    let unresolved = outcomes(&evaluate(&module, ASVS, None));
+    assert!(unresolved.values().all(|outcome| outcome == "unresolved"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-017-AC-2, FR-017-AC-3, NFR-002-AC-2.
+#[test]
+fn publish_check_accepts_the_module() {
+    let module = root().join("spec_objects_security").display().to_string();
+    let output = run(&["publish-check", "--module", &module]);
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Implements: FR-017-AC-4.
+#[test]
+fn publish_check_refuses_a_licensed_set_without_echoing_its_text() {
+    let module = scratch("clauses-licensed");
+    fs::write(
+        module.join("manifest.yaml"),
+        "name: licensed-mod\nversion: 0.1.0\nclause_sets:\n  - rules.yaml\n",
+    )
+    .expect("manifest");
+    fs::write(
+        module.join("rules.yaml"),
+        "schemaVersion: clause-set-v1\nauthority: example.invalid\nid: rules\n\
+         title: Rules\nversion: '2'\nrights:\n  structure: original\n  text: licensed\n\
+         clauses:\n  - id: C-1\n    force: mandatory\n    text: synthetic sentinel text\n",
+    )
+    .expect("rules");
+    let output = run(&["publish-check", "--module", &module.display().to_string()]);
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    // Exit 2 is the "restricted" verdict; 3 would be a usage or I/O error.
+    assert_eq!(output.status.code(), Some(2), "{text}");
+    assert!(text.contains("example.invalid/rules@2"), "{text}");
+    assert!(!text.contains("sentinel"), "{text}");
+    let _ = fs::remove_dir_all(&module);
+}

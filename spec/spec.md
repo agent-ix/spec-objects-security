@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-objects-security
 org: agent-ix
 component_type: filament-object-module
-implementation_language: markdown
+implementation_language: typespec
 tags:
   - security
   - identity
@@ -65,13 +65,12 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - Holding a copy of the module-manifest schema. The schema is owned by
   `filament-core-data`; this repository commits no copy of it. The manifest is
   checked by the engines that apply it when they read a module (FR-003-AC-7):
-  `quire validate --module` refuses an unknown top-level key but accepts bad
-  `semantic.*`, and `quoin module install` refuses bad `semantic.*` but accepts
-  an unknown top-level key, so together they cover what the schema closes. It is
-  also checked by activation (FR-001-AC-2), which the integration test
-  `test_activation_noop_hash_and_contribution_tables` in
-  `tests/test_activation_core.py` verifies. That test needs a running
-  filament-core and is excluded from the default run (`-m 'not integration'`).
+  `quire validate --module` refuses an unknown top-level key and, since Quire
+  CLI 0.57.0, an unknown `semantic.*` key, each by name, and `quoin module
+  install` refuses bad `semantic.*`. It is also checked by activation
+  (FR-001-AC-2), which [IT-001](./integration/IT-001-manifest-activation-roundtrip.md)
+  demonstrates against a running filament-core. (Amended 2026-12-20: the
+  pytest integration test that ran activation left with the Python tooling.)
 - Extraction of the declared-but-not-yet-extracted keys (`severity`,
   `likelihood`, `impact`, `status`, `level`, `trust_level`,
   `stride_category`, `effectiveness`, `lifecycle`, `material_ref`, and the
@@ -84,7 +83,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
   them without a schema change, and eight of them carry an item rule over
   `fields` that enforces the obligation today.
 - Widening the typed-table constraint reader. `pattern` is in semantic-core's
-  closed `ConstraintKeyword` set but the reader of the pinned wheel rejects it
+  closed `ConstraintKeyword` set but the reader of the pinned Quire CLI rejects it
   (`agent-ix/quire-rs#397`), and a multi-valued `enumValues` is either split
   into bogus keywords or silently truncated to its first member
   (`agent-ix/quire-rs#401`, filed by this ticket). Neither is worked around by
@@ -114,7 +113,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### System Description
 
-The module is consumed as a Filament Module: its manifest is activated against filament-core-service, after which the declared archetypes, object types, grammars, and artifact types become discoverable through the platform's object graph and available to downstream editors and agent CLI generators.
+`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. It ships no runtime code. The module is consumed as a Filament Module: its manifest is activated against filament-core-service, after which the declared archetypes, object types, grammars, and artifact types become discoverable through the platform's object graph and available to downstream editors and agent CLI generators.
 
 ### Intended Users
 
@@ -139,8 +138,10 @@ Integration tests in
 `integration/` verify the activation and Quoin-install boundaries; the third
 external boundary, the Quire engine (loader, extraction, record surface), has
 no IT artifact of its own — the FR-003, FR-005 and FR-006 test harness is this
-module's Quire contract test, and the wheel version is pinned once in FR-005
-Inputs.
+module's Quire contract test, and the Quire CLI version is pinned once in
+`tools/package.json` (FR-005 Inputs).
+
+The tests are Rust (`cargo test`, a test-only package that is never published) and observe the module only through the Quire CLI: strict validation of the corpus in `tests/fixtures/valid/` and of the invalid cases beside it, `quire extract --semantic`, `quire clauses evaluate` and `quire publish-check`. A criterion marked `Test` whose former pytest read the manifest, an emitted schema or a hand-built record directly, rather than an authored document through Quire, is verified by inspection of that file from 2026-12-20, when the Python tooling was removed; the criteria that depended on Quoin or on a running filament-core are demonstrated by IT-001 and IT-002.
 
 ## References
 
