@@ -13,6 +13,7 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+use ix_trace_rs::trace;
 use serde_json::Value;
 use support::{quire, root, scratch};
 
@@ -153,7 +154,7 @@ fn a_profile_binds_only_the_asvs_level_it_needs() {
     let _ = fs::remove_dir_all(&module);
 }
 
-/// Implements: FR-033-AC-2.
+#[trace("FR-033-AC-2")]
 #[test]
 fn every_csf_outcome_binds_without_context() {
     let module = clause_only_module("clauses-csf");
@@ -168,7 +169,7 @@ fn every_csf_outcome_binds_without_context() {
     let _ = fs::remove_dir_all(&module);
 }
 
-/// Implements: FR-033-AC-3.
+#[trace("FR-033-AC-3")]
 #[test]
 fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
     let text = fs::read_to_string(clause_dir().join("nist-csf-2.0.json")).expect("csf set");
@@ -189,9 +190,25 @@ fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
     }
 }
 
-/// Trace: FR-033-AC-5
+/// NIST pads control and enhancement numbers to two digits. The shipped
+/// SP 800-53 set uses unpadded numbers in both positions.
+fn shipped_control_id(published: &str) -> String {
+    let Some((family, number)) = published.split_once('-') else {
+        return published.to_owned();
+    };
+    match number.split_once('(') {
+        Some((control, enhancement)) => format!(
+            "{family}-{}({}",
+            control.trim_start_matches('0'),
+            enhancement.trim_start_matches('0')
+        ),
+        None => format!("{family}-{}", number.trim_start_matches('0')),
+    }
+}
+
+#[trace("FR-033-AC-5")]
 #[test]
-fn csf_crosswalk_resolves_to_shipped_sp800_53_controls() {
+fn csf_crosswalk_equals_the_supported_nist_olir_pairs() {
     let csf: Value = serde_json::from_str(include_str!(
         "../spec_objects_security/clauses/nist-csf-2.0.json"
     ))
@@ -229,32 +246,33 @@ fn csf_crosswalk_resolves_to_shipped_sp800_53_controls() {
         );
         assert!(controls.contains(control), "unknown control {control}");
         assert!(
-            pairs.insert((subcategory, control)),
+            pairs.insert((subcategory, control.to_owned())),
             "duplicate {subcategory} -> {control}"
         );
     }
-    assert_eq!(
-        pairs.len(),
-        736,
-        "NIST OLIR 186 pairs between shipped clauses"
-    );
-    assert_eq!(
-        pairs
-            .iter()
-            .map(|&(subcategory, _)| subcategory)
-            .collect::<BTreeSet<_>>(),
-        subcategories,
-        "mapped CSF subcategories"
-    );
-    let inventory_controls: Vec<_> = pairs
-        .iter()
-        .filter_map(|&(subcategory, control)| (subcategory == "ID.AM-01").then_some(control))
+    let source_pairs = include_str!("data/nist-olir-186-v1.0.0.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            line.split_once('\t')
+                .expect("OLIR source and target columns")
+        });
+    let expected: BTreeSet<_> = source_pairs
+        .map(|(subcategory, control)| (subcategory, shipped_control_id(control)))
+        .filter(|(subcategory, control)| {
+            subcategories.contains(subcategory) && controls.contains(control.as_str())
+        })
         .collect();
-    assert_eq!(inventory_controls, ["CM-8", "PM-5"]);
-    assert!(pairs.contains(&("GV.OC-04", "CP-2(8)")));
+    assert_eq!(expected.len(), 736, "supported pairs from OLIR 186 v1.0.0");
+    let missing: Vec<_> = expected.difference(&pairs).collect();
+    let extra: Vec<_> = pairs.difference(&expected).collect();
+    assert!(
+        missing.is_empty() && extra.is_empty(),
+        "OLIR crosswalk differs: missing {missing:?}, extra {extra:?}"
+    );
 }
 
-/// Implements: FR-017-AC-2, FR-017-AC-3, FR-033-AC-4, NFR-002-AC-2.
+#[trace("FR-017-AC-2", "FR-017-AC-3", "FR-033-AC-4", "NFR-002-AC-2")]
 #[test]
 fn publish_check_accepts_the_module() {
     let module = root().join("spec_objects_security").display().to_string();
