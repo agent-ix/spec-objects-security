@@ -33,14 +33,14 @@ fn clause_set() -> Value {
     .expect("CRA clause set")
 }
 
-fn module_yaml(path: &str) -> Yaml {
+fn module_yaml(path: &str) -> Yaml<'static> {
     let yaml = fs::read_to_string(root().join(MODULE).join(path)).expect("read module YAML");
     let mut docs = Yaml::load_from_str(&yaml).expect("parse module YAML");
     assert_eq!(docs.len(), 1, "{path}");
     docs.remove(0)
 }
 
-fn yaml_key(reference: &Yaml) -> [Option<&str>; 3] {
+fn yaml_key<'a>(reference: &'a Yaml<'_>) -> [Option<&'a str>; 3] {
     [
         reference["authority"].as_str(),
         reference["id"].as_str(),
