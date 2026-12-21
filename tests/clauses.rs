@@ -362,7 +362,18 @@ fn every_attestation_item_binds_without_context() {
         serde_json::json!({ "authority": "cisa", "id": "ssd-attestation", "version": "1.0" })
     );
     let outcomes = outcomes(&report);
-    assert_eq!(outcomes.len(), 12);
+    let expected: std::collections::BTreeSet<_> = [
+        "1a", "1b", "1c", "1d", "1e", "1f", "2", "3", "4", "4a", "4b", "4c",
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(
+        outcomes
+            .keys()
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>(),
+        expected
+    );
     assert!(outcomes.values().all(|outcome| outcome == "binding"));
     let _ = fs::remove_dir_all(&module);
 }
@@ -377,6 +388,11 @@ fn every_attestation_item_carries_its_group_and_no_form_text() {
     assert_eq!(set["rights"]["text"], "original");
     assert_eq!(set["crosswalks"], serde_json::json!([]));
     for clause in set["clauses"].as_array().expect("clauses") {
+        assert!(
+            clause.get("text").is_none(),
+            "{} carries copied form text",
+            clause["id"]
+        );
         let id = clause["id"].as_str().expect("id");
         let group = match id.chars().next().expect("item number") {
             '1' => "environment",
@@ -387,8 +403,8 @@ fn every_attestation_item_carries_its_group_and_no_form_text() {
         assert_eq!(clause["subjects"], serde_json::json!([group]), "{id}");
         let title = clause["title"].as_str().expect("title");
         assert!(
-            title.len() < 125,
-            "{id}: a title is a short label, not the form's text"
+            title.chars().count() <= 60,
+            "{id}: title must be at most 60 characters"
         );
     }
 }

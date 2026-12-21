@@ -134,6 +134,47 @@ fn every_cisa_attestation_item_is_named_once_under_its_set_key() {
     );
 }
 
+#[trace("FR-038-AC-4")]
+#[test]
+fn cisa_profile_requires_producer_provenance_and_completed_form_evidence() {
+    let documents = Yaml::load_from_str(SHIPPED_CISA_PROFILE).expect("CISA profile YAML");
+    let [profile] = documents.as_slice() else {
+        panic!("expected one CISA profile");
+    };
+    let sections = profile["sections"].as_sequence().expect("sections");
+    let provenance = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("provenance"))
+        .expect("provenance section");
+    let provenance_items = provenance["clientProvided"]
+        .as_sequence()
+        .expect("producer-provided provenance evidence");
+    assert!(provenance_items.iter().any(|item| {
+        item["id"].as_str() == Some("component-provenance")
+            && item["description"].as_str().is_some_and(|description| {
+                description.contains("component provenance")
+                    && description.contains("remains a gap")
+            })
+    }));
+    let signature = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("signature"))
+        .expect("signature section");
+    let signed_attestation = signature["clientProvided"]
+        .as_sequence()
+        .expect("completed producer form")
+        .iter()
+        .find(|item| item["id"].as_str() == Some("signed-attestation"))
+        .expect("signed attestation item");
+    let description = signed_attestation["description"]
+        .as_str()
+        .expect("attestation evidence description");
+    assert!(description.contains("either signed by the producer"));
+    assert!(description.contains("producer marking the form's third-party assessment option"));
+    assert!(description.contains("FedRAMP-certified or agency-approved"));
+    assert!(description.contains("The agency decides"));
+}
+
 #[trace("FR-036-AC-5")]
 #[test]
 fn ssdf_release_profile_lists_separate_sbom_and_provenance_evidence() {

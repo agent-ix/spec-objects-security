@@ -48,6 +48,11 @@ sections:
       - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
         ids: ["3"]
     documents: [soup, release-record, approval-trail]
+    clientProvided:
+      - id: component-provenance
+        description: >-
+          Producer-supplied component provenance identifying the software components and their origins; a software
+          bill of materials may support this evidence. Missing component provenance remains a gap.
   - id: vulnerability-checks
     title: Vulnerability checks, before each release and ongoing
     clauses:
@@ -70,5 +75,7 @@ sections:
     clientProvided:
       - id: signed-attestation
         description: >-
-          The attestation form signed by the producer's chief executive or a
-          designee, or a third-party assessment submitted in its place.
+          The completed CISA attestation form, either signed by the producer's chief executive or a designee, or with
+          the producer marking the form's third-party assessment option and attaching an assessment from a
+          FedRAMP-certified or agency-approved third-party assessment organization (3PAO). The agency decides whether
+          it accepts the submission.

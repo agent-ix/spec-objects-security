@@ -36,7 +36,7 @@
     {
       "id": "1a",
       "force": "mandatory",
-      "title": "Development and build environments are separated and protected",
+      "title": "Separated, protected development and build environments",
       "subjects": [
         "environment"
       ],
@@ -50,7 +50,7 @@
     {
       "id": "1b",
       "force": "mandatory",
-      "title": "Trust relationships for access to and within development and build environments are logged, monitored and audited",
+      "title": "Logged and audited environment access trust relationships",
       "subjects": [
         "environment"
       ],
@@ -64,7 +64,7 @@
     {
       "id": "1c",
       "force": "mandatory",
-      "title": "Multi-factor and conditional access are enforced across development and build environments",
+      "title": "Multi-factor and conditional environment access",
       "subjects": [
         "environment"
       ],
@@ -78,7 +78,7 @@
     {
       "id": "1d",
       "force": "mandatory",
-      "title": "Software products that add undue risk to the environments are documented and kept to a minimum",
+      "title": "Risky software documented and minimized in environments",
       "subjects": [
         "environment"
       ],
@@ -92,7 +92,7 @@
     {
       "id": "1e",
       "force": "mandatory",
-      "title": "Sensitive data such as credentials is encrypted where practicable and based on risk",
+      "title": "Sensitive data encrypted where practicable and risk-based",
       "subjects": [
         "environment"
       ],
@@ -106,7 +106,7 @@
     {
       "id": "1f",
       "force": "mandatory",
-      "title": "Operations and alerts are monitored and suspected or confirmed incidents are responded to",
+      "title": "Monitored operations, alerts and incident response",
       "subjects": [
         "environment"
       ],
@@ -120,7 +120,7 @@
     {
       "id": "2",
       "force": "mandatory",
-      "title": "Trusted source code supply chains are maintained for internal code and third-party components",
+      "title": "Trusted internal and third-party source code supply chains",
       "subjects": [
         "supply-chain"
       ],
@@ -134,7 +134,7 @@
     {
       "id": "3",
       "force": "mandatory",
-      "title": "Provenance of internal code and third-party components is maintained",
+      "title": "Internal code and component provenance maintained",
       "subjects": [
         "provenance"
       ],
@@ -148,7 +148,7 @@
     {
       "id": "4",
       "force": "mandatory",
-      "title": "Automated tools or comparable processes check for security vulnerabilities",
+      "title": "Automated or comparable security vulnerability checks",
       "subjects": [
         "vulnerabilities"
       ],
@@ -162,7 +162,7 @@
     {
       "id": "4a",
       "force": "mandatory",
-      "title": "Vulnerability checks run on an ongoing basis and before each release",
+      "title": "Ongoing and pre-release vulnerability checks",
       "subjects": [
         "vulnerabilities"
       ],
@@ -176,7 +176,7 @@
     {
       "id": "4b",
       "force": "mandatory",
-      "title": "A policy or process addresses discovered vulnerabilities before release",
+      "title": "Discovered vulnerabilities addressed before release",
       "subjects": [
         "vulnerabilities"
       ],
@@ -190,7 +190,7 @@
     {
       "id": "4c",
       "force": "mandatory",
-      "title": "A vulnerability disclosure program accepts, reviews and addresses reported vulnerabilities",
+      "title": "Vulnerability disclosure and response program",
       "subjects": [
         "vulnerabilities"
       ],
