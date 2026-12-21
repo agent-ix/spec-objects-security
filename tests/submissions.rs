@@ -25,13 +25,26 @@ const CISA_PROFILE: &str = "submissions/cisa-ssd-attestation-1.0.yaml";
 const CISA_NAME: &str = "cisa-ssd-attestation-1.0";
 const SHIPPED_CISA_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/cisa-ssd-attestation-1.0.yaml");
-const OT_SOURCE_PROFILE: &str = "profiles/nist-sp800-82r3-ot.yaml";
+const OT_SOURCE_PROFILE: &str = "profiles/staged/nist-sp800-82r3-ot.yaml";
 const OT_SUBMISSION_PROFILE: &str = "submissions/nist-sp800-82r3-ot.yaml";
 const OT_NAME: &str = "nist-sp800-82r3-ot";
 const SHIPPED_OT_SOURCE_PROFILE: &str =
-    include_str!("../spec_objects_security/profiles/nist-sp800-82r3-ot.yaml");
+    include_str!("../spec_objects_security/profiles/staged/nist-sp800-82r3-ot.yaml");
 const SHIPPED_OT_SUBMISSION_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-sp800-82r3-ot.yaml");
+
+// Quoin FR-191's registry plus the Quoin FR-249/FR-250 registered generators.
+const REGISTERED_DOSSIER_DOCUMENT_KINDS: [&str; 9] = [
+    "anomalies",
+    "approval-trail",
+    "release-record",
+    "security-controls",
+    "soup",
+    "srs",
+    "threat-model",
+    "verification-report",
+    "vulnerability-management-plan",
+];
 
 fn check_clause_references(
     profile: &str,
@@ -191,6 +204,14 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         panic!("expected one OT source profile");
     };
     assert_eq!(source["name"].as_str(), Some(OT_NAME));
+    assert!(
+        root().join(MODULE).join(OT_SOURCE_PROFILE).is_file()
+            && !root()
+                .join(MODULE)
+                .join("profiles/nist-sp800-82r3-ot.yaml")
+                .exists(),
+        "staged source profiles stay outside Quoin's selectable profiles/<name>.yaml paths"
+    );
     assert!(
         source
             .as_mapping()
@@ -412,16 +433,64 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         }
         let has_software_docs = ["sa", "cm", "si", "sr"].contains(&family);
         let mapping = section.as_mapping().expect("section mapping");
-        assert_eq!(
-            mapping.contains_key(&Yaml::value_from_str("documents")),
-            has_software_docs,
-            "{id}"
-        );
-        assert_eq!(
-            mapping.contains_key(&Yaml::value_from_str("clientProvided")),
-            !has_software_docs,
-            "{id}"
-        );
+        if has_software_docs {
+            let docs = mapping
+                .get(&Yaml::value_from_str("documents"))
+                .and_then(Yaml::as_sequence)
+                .expect("software evidence document kinds");
+            assert!(!docs.is_empty(), "{id} must name document kinds");
+            let kinds: BTreeSet<_> = docs
+                .iter()
+                .map(|kind| kind.as_str().expect("document kind"))
+                .collect();
+            assert!(
+                kinds
+                    .iter()
+                    .all(|kind| REGISTERED_DOSSIER_DOCUMENT_KINDS.contains(kind)),
+                "{id} names an unregistered document kind: {kinds:?}"
+            );
+            let expected_kinds: BTreeSet<_> = match family {
+                "cm" => ["release-record", "security-controls", "soup"]
+                    .into_iter()
+                    .collect(),
+                "sa" => [
+                    "release-record",
+                    "security-controls",
+                    "srs",
+                    "threat-model",
+                    "verification-report",
+                ]
+                .into_iter()
+                .collect(),
+                "si" => [
+                    "anomalies",
+                    "verification-report",
+                    "vulnerability-management-plan",
+                ]
+                .into_iter()
+                .collect(),
+                "sr" => ["approval-trail", "release-record", "soup"]
+                    .into_iter()
+                    .collect(),
+                _ => unreachable!("software evidence family"),
+            };
+            assert_eq!(kinds, expected_kinds, "{id}");
+        } else {
+            let items = mapping
+                .get(&Yaml::value_from_str("clientProvided"))
+                .and_then(Yaml::as_sequence)
+                .expect("client-provided evidence list");
+            assert!(!items.is_empty(), "{id} must list client-provided evidence");
+            assert!(
+                items.iter().all(|item| {
+                    item["id"].as_str().is_some_and(|id| !id.trim().is_empty())
+                        && item["description"]
+                            .as_str()
+                            .is_some_and(|description| !description.trim().is_empty())
+                }),
+                "{id} client-provided items need non-empty ids and descriptions"
+            );
+        }
     }
     assert_eq!(actual, expected);
 }
