@@ -328,10 +328,19 @@ fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
     }
     let mut modules = module_args();
     *modules.last_mut().expect("security root") = staged.display().to_string();
-    for pair in modules.chunks_exact(2) {
+    let mut install_roots: Vec<_> = modules.chunks_exact(2).map(|pair| &pair[1]).collect();
+    // Install the artifact contracts before modules importing them.
+    install_roots.sort_by_key(|path| {
+        match Path::new(path).file_name().and_then(|name| name.to_str()) {
+            Some("spec-artifacts-iso") => 0,
+            Some("spec-artifacts-process") => 1,
+            _ => 2,
+        }
+    });
+    for path in install_roots {
         require_success(
             quoin_command(quoin, work, config)
-                .args(["module", "install", &format!("path:{}", pair[1])])
+                .args(["module", "install", &format!("path:{path}")])
                 .output()
                 .expect("install fixture module"),
             "install isolated module",
