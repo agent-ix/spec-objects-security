@@ -225,14 +225,21 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
                 );
             }
         }
-        if let Some(kinds) = section["documents"].as_sequence() {
+        let mapping = section.as_mapping().expect("section mapping");
+        if let Some(kinds) = mapping
+            .get(&Yaml::value_from_str("documents"))
+            .and_then(Yaml::as_sequence)
+        {
             documents.extend(
                 kinds
                     .iter()
                     .map(|kind| kind.as_str().expect("document kind")),
             );
         }
-        if let Some(client_items) = section["clientProvided"].as_sequence() {
+        if let Some(client_items) = mapping
+            .get(&Yaml::value_from_str("clientProvided"))
+            .and_then(Yaml::as_sequence)
+        {
             items.extend(
                 client_items
                     .iter()
