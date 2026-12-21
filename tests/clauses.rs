@@ -190,6 +190,41 @@ fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
     }
 }
 
+#[trace("FR-035-AC-2")]
+#[test]
+fn every_ssdf_task_binds_without_context() {
+    let module = clause_only_module("clauses-ssdf");
+    let report = evaluate(&module, SSDF, None);
+    assert_eq!(
+        report["clauseSet"],
+        serde_json::json!({ "authority": "nist", "id": "ssdf", "version": "1.1" })
+    );
+    let outcomes = outcomes(&report);
+    assert_eq!(outcomes.len(), 42);
+    assert!(outcomes.values().all(|outcome| outcome == "binding"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+#[trace("FR-035-AC-3")]
+#[test]
+fn every_ssdf_task_carries_its_group_and_no_task_text() {
+    let text = fs::read_to_string(clause_dir().join("nist-ssdf-1.1.json")).expect("ssdf set");
+    let set: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(set["rights"]["text"], "original");
+    let groups = set["classificationDimensions"]["group"]["values"]
+        .as_array()
+        .expect("group values");
+    for clause in set["clauses"].as_array().expect("clauses") {
+        let id = clause["id"].as_str().expect("id");
+        let group = id.split('.').next().expect("group").to_lowercase();
+        assert_eq!(clause["subjects"], serde_json::json!([group]), "{id}");
+        assert!(groups.iter().any(|value| value == &group), "{id}");
+        assert_eq!(clause["force"], "recommended", "{id}");
+        assert!(clause.get("text").is_none(), "{id} carries no task text");
+        assert!(clause["title"].as_str().expect("title").len() <= 60, "{id}");
+    }
+}
+
 /// NIST pads control and enhancement numbers to two digits. The shipped
 /// SP 800-53 set uses unpadded numbers in both positions.
 fn shipped_control_id(published: &str) -> String {

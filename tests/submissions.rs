@@ -18,8 +18,11 @@ const NAME: &str = "nist-csf-2.0";
 const SHIPPED_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-csf-2.0.yaml");
 
-fn check_clause_references(profile: &str, set: &Value) -> Result<(), String> {
-    let expected_key = ["nist", "csf", "2.0"];
+fn check_clause_references(
+    profile: &str,
+    set: &Value,
+    expected_key: [&str; 3],
+) -> Result<(), String> {
     let expected_clauses: BTreeSet<_> = set["clauses"]
         .as_array()
         .expect("declared clauses")
@@ -78,11 +81,29 @@ fn every_section_uses_the_exact_clause_set_key() {
         "../spec_objects_security/clauses/nist-csf-2.0.json"
     ))
     .expect("CSF clause set");
-    assert_eq!(check_clause_references(SHIPPED_PROFILE, &set), Ok(()));
+    assert_eq!(
+        check_clause_references(SHIPPED_PROFILE, &set, ["nist", "csf", "2.0"]),
+        Ok(())
+    );
 
     let changed = SHIPPED_PROFILE.replacen(r#"version: "2.0""#, r#"version: "2.1""#, 1);
-    let error = check_clause_references(&changed, &set).expect_err("unknown version must fail");
+    let error = check_clause_references(&changed, &set, ["nist", "csf", "2.0"])
+        .expect_err("unknown version must fail");
     assert!(error.contains("GV.OC") && error.contains("2.1"), "{error}");
+}
+
+#[trace("FR-036-AC-1", "FR-036-AC-3")]
+#[test]
+fn every_ssdf_clause_is_named_once_under_its_set_key() {
+    let profile = include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
+    let set: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-ssdf-1.1.json"
+    ))
+    .expect("SSDF clause set");
+    assert_eq!(
+        check_clause_references(profile, &set, ["nist", "ssdf", "1.1"]),
+        Ok(())
+    );
 }
 
 fn require_success(output: Output, action: &str) -> Output {

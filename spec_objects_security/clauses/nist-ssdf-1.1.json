@@ -1,0 +1,625 @@
+{
+  "schemaVersion": "clause-set-v1",
+  "authority": "nist",
+  "id": "ssdf",
+  "title": "NIST Secure Software Development Framework 1.1",
+  "version": "1.1",
+  "rights": {
+    "structure": "citation_only",
+    "text": "original",
+    "clearance_ref": null,
+    "licence": "Public domain: a work of the United States Government (17 U.S.C. 105), no copyright in the United States"
+  },
+  "source": {
+    "title": "Secure Software Development Framework (SSDF) Version 1.1, NIST SP 800-218, February 2022",
+    "identifier": "NIST SP 800-218",
+    "officialUrl": "https://doi.org/10.6028/NIST.SP.800-218"
+  },
+  "classificationDimensions": {
+    "group": {
+      "values": [
+        "po",
+        "ps",
+        "pw",
+        "rv"
+      ]
+    }
+  },
+  "outputCatalog": {
+    "practice-implementation": {
+      "kind": "record",
+      "description": "A record of how the task is carried out and the evidence that it is"
+    }
+  },
+  "clauses": [
+    {
+      "id": "PO.1.1",
+      "force": "recommended",
+      "title": "Security requirements for development infrastructure",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.1.2",
+      "force": "recommended",
+      "title": "Security requirements for the software",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.1.3",
+      "force": "recommended",
+      "title": "Security requirements passed to component suppliers",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.2.1",
+      "force": "recommended",
+      "title": "Secure development roles and responsibilities",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.2.2",
+      "force": "recommended",
+      "title": "Role-based secure development training",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.2.3",
+      "force": "recommended",
+      "title": "Management commitment to secure development",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.3.1",
+      "force": "recommended",
+      "title": "Required toolchain specified",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.3.2",
+      "force": "recommended",
+      "title": "Toolchain deployed and maintained securely",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.3.3",
+      "force": "recommended",
+      "title": "Tools produce evidence of secure practices",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.4.1",
+      "force": "recommended",
+      "title": "Criteria for software security checks defined",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.4.2",
+      "force": "recommended",
+      "title": "Information supporting the criteria kept",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.5.1",
+      "force": "recommended",
+      "title": "Development environments separated and protected",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PO.5.2",
+      "force": "recommended",
+      "title": "Development endpoints hardened",
+      "subjects": [
+        "po"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PS.1.1",
+      "force": "recommended",
+      "title": "Code stored under least-privilege access",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PS.2.1",
+      "force": "recommended",
+      "title": "Release integrity information provided",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PS.3.1",
+      "force": "recommended",
+      "title": "Each release archived with its data",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PS.3.2",
+      "force": "recommended",
+      "title": "Provenance of release components recorded",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.1.1",
+      "force": "recommended",
+      "title": "Risk modelling such as threat modelling",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.1.2",
+      "force": "recommended",
+      "title": "Security requirements, risks and design decisions tracked",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.1.3",
+      "force": "recommended",
+      "title": "Standard security features reused",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.2.1",
+      "force": "recommended",
+      "title": "Design reviewed against requirements and risks",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.4.1",
+      "force": "recommended",
+      "title": "Well-secured third-party components acquired",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.4.2",
+      "force": "recommended",
+      "title": "Well-secured in-house components maintained",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.4.4",
+      "force": "recommended",
+      "title": "Third-party components verified over their life",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.5.1",
+      "force": "recommended",
+      "title": "Secure coding practices followed",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.6.1",
+      "force": "recommended",
+      "title": "Build tools with security features used",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.6.2",
+      "force": "recommended",
+      "title": "Secure build tool settings applied",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.7.1",
+      "force": "recommended",
+      "title": "Code review or analysis approach decided",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.7.2",
+      "force": "recommended",
+      "title": "Code reviewed or analysed, issues recorded",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.8.1",
+      "force": "recommended",
+      "title": "Executable testing approach decided",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.8.2",
+      "force": "recommended",
+      "title": "Executable code tested, issues recorded",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.9.1",
+      "force": "recommended",
+      "title": "Secure baseline for security settings defined",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "PW.9.2",
+      "force": "recommended",
+      "title": "Secure defaults implemented and documented",
+      "subjects": [
+        "pw"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.1.1",
+      "force": "recommended",
+      "title": "Vulnerability reports gathered and investigated",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.1.2",
+      "force": "recommended",
+      "title": "Code reviewed for undetected vulnerabilities",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.1.3",
+      "force": "recommended",
+      "title": "Vulnerability disclosure and remediation policy",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.2.1",
+      "force": "recommended",
+      "title": "Vulnerability risk analysed",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.2.2",
+      "force": "recommended",
+      "title": "Vulnerability risk responses carried out",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.3.1",
+      "force": "recommended",
+      "title": "Root cause of each vulnerability found",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.3.2",
+      "force": "recommended",
+      "title": "Root causes analysed for patterns",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.3.3",
+      "force": "recommended",
+      "title": "Similar vulnerabilities sought and fixed",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    },
+    {
+      "id": "RV.3.4",
+      "force": "recommended",
+      "title": "Development process updated against root causes",
+      "subjects": [
+        "rv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "practice-implementation"
+      ]
+    }
+  ],
+  "crosswalks": []
+}
