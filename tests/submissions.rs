@@ -51,7 +51,7 @@ fn check_clause_references(
             .ok_or("section id must be a string")?;
         let Some(clauses) = section
             .as_mapping()
-            .and_then(|mapping| mapping.get(&Yaml::String("clauses".to_owned())))
+            .and_then(|mapping| mapping.get(&Yaml::value_from_str("clauses")))
         else {
             continue;
         };
