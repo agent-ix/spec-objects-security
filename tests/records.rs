@@ -779,6 +779,9 @@ fn a_dpia_preserves_its_authored_assessment_and_links() {
     assert_eq!(
         extracted["record"],
         json!({
+            "id": "DPIA-001",
+            "title": "Example data protection impact assessment",
+            "type": "dpia",
             "relationships": [
                 {"type": "assesses", "target": "ix://example-org/security-kb/PA-001"},
                 {"type": "scopes", "target": "ix://example-org/security-kb/CONN-001"},
@@ -803,15 +806,31 @@ fn a_dpia_rejects_whitespace_only_assessment_sections() {
     assert_ne!(contents, empty, "fixture contains the authored risk");
     fs::write(&path, empty).expect("write empty-risk fixture");
 
-    let outcome = validate(&corpus);
-    let location = path.display().to_string();
+    let mut command = Command::new(quire());
+    command
+        .args(["--diagnostics-format", "json", "extract"])
+        .arg(&path)
+        .arg("--semantic")
+        .args(module_args());
+    for (repo, dir) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", corpus.join(dir).display()));
+    }
+    let output = command.output().expect("extract empty-risk DPIA");
     assert!(
-        outcome
-            .lines
-            .iter()
-            .any(|line| { line.contains(&location) && line.to_lowercase().contains("risks") }),
-        "expected a located risks diagnostic, got:\n{}",
-        outcome.lines.join("\n")
+        !output.status.success(),
+        "whitespace-only risk text unexpectedly extracted: {}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let diagnostic = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        diagnostic.contains("risks"),
+        "expected a risks field diagnostic, got:\n{diagnostic}"
     );
     let _ = fs::remove_dir_all(&corpus);
 }
