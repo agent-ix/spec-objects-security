@@ -328,7 +328,9 @@ fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
     }
     let mut modules = module_args();
     *modules.last_mut().expect("security root") = staged.display().to_string();
-    let mut install_roots: Vec<_> = modules.chunks_exact(2).map(|pair| &pair[1]).collect();
+    let (pairs, remainder) = modules.as_chunks::<2>();
+    assert!(remainder.is_empty(), "module arguments are flag/path pairs");
+    let mut install_roots: Vec<_> = pairs.iter().map(|pair| &pair[1]).collect();
     // Install the artifact contracts before modules importing them.
     install_roots.sort_by_key(|path| {
         match Path::new(path).file_name().and_then(|name| name.to_str()) {
