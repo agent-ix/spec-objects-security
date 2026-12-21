@@ -155,6 +155,7 @@ fn the_npm_archive_contains_the_shipped_profile() {
 fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
     let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
     let work = scratch("csf-registry");
+    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
     let mut modules = module_args();
     let run = |modules: &[String], out: &Path| {
         Command::new(&quoin)

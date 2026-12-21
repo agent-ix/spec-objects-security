@@ -61,9 +61,19 @@ test -s csf.docx
 ```
 
 Generation can exit 1 with an incomplete document. Check the JSON and the
-package table for the specific gap above. The exported bundle should start
-with the CSF package index and retain that applicability and gap.
+package table for the specific gap above.
+
+Open the exported `csf.docx` in a DOCX reader and find the **Sections** table
+in the **NIST Cybersecurity Framework 2.0 evidence** package index at the
+start of the bundle. Find the `ID.IM-testing` row titled **Improvements
+from security tests**. The export passes this check only if that row's
+**Applicability** cell reads `applies` and its **Documents** cell reads
+`DOS-VR incomplete (N gaps)`, with a positive gap count matching the
+generated package index. Record both cell values from the DOCX in the
+acceptance evidence. A missing row, a different applicability value, or a
+missing or changed verification gap fails the export check.
 
 The draft PR recorded generation of the package against the Quoin security
-fixture. The source profile and gap-preserving export checks await the
-compatible Quoin and process module builds.
+fixture. The source profile and gap-preserving export checks await a
+compatible Quoin build of #1315. The process module change in #213 has
+merged.
