@@ -53,3 +53,4 @@ description: "Index of artifacts in this directory."
 * [FR-046: Declare namespaced characteristics on data classifications](./FR-046-field-classification-characteristics.md)
 * [FR-047: State an explicit and evidenced data reclassification](./FR-047-evidenced-reclassification.md)
 * [FR-048: A DPIA records a person's assessment and the processing it covers](./FR-048-dpia-record.md)
+* [FR-049: The module ships NERC CIP software and supply-chain evidence](./FR-049-nerc-cip-software-evidence.md)

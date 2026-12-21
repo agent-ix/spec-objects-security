@@ -1,0 +1,84 @@
+# Citation-only NERC CIP evidence profile for utility software and suppliers.
+schemaVersion: submission-profile-v1
+name: nerc-cip-software-2026
+title: NERC CIP software and supply-chain evidence
+bundleId: NERC-CIP-SW
+description: >-
+  Evidence organization for the software-related requirements of the currently
+  effective NERC CIP standards cited by this profile. Inclusion does not show
+  that a requirement is met. The utility remains responsible for entity,
+  system-impact and applicability decisions.
+sections:
+  - id: configuration
+    title: Configuration changes and baselines
+    clauses:
+      - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
+        ids: [CIP-010-4-R1.1, CIP-010-4-R1.2, CIP-010-4-R1.3, CIP-010-4-R1.6, CIP-010-4-R2.1]
+    documents: [software-description, release-record]
+    clientProvided:
+      - id: controlled-system-scope
+        description: >-
+          The responsible entity supplies applicable BES Cyber System scope,
+          its impact classification, approved configuration and change
+          records, and its chosen evidence for implementation and review.
+  - id: patch-management
+    title: Security patch management
+    clauses:
+      - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
+        ids: [CIP-010-4-R3, CIP-007-6-R2.1, CIP-007-6-R2.2, CIP-007-6-R2.3]
+    documents: [soup, anomalies, release-record]
+    clientProvided:
+      - id: patch-source-and-disposition
+        description: >-
+          The entity supplies monitored sources, patch applicability reviews,
+          installations, mitigations and any planned completion timeframes.
+      - id: signed-release-evidence
+        description: >-
+          The entity supplies its verification of release integrity and
+          authenticity for the applicable asset and release.
+  - id: supply-chain
+    title: CIP-013 supplier security and response
+    clauses:
+      - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
+        ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
+    documents: [release-record, soup, anomalies, vulnerability-management-plan]
+    clientProvided:
+      - id: utility-supply-chain-plan
+        description: >-
+          The utility supplies the procurement risk assessment, its documented
+          supply-chain risk management plan, assigned owners and evidence that
+          it implemented the plan. These CIP duties belong to the utility.
+      - id: sbom-and-vulnerability-findings
+        description: >-
+          Provide the relevant product SBOM, findings, disclosures and
+          resolution evidence supplied to the utility under its CIP-013 plan.
+  - id: supplier-product-input
+    title: Supplier-provided product evidence
+    documents: [release-record, soup, anomalies, vulnerability-management-plan]
+    clientProvided:
+      - id: supplier-product-evidence
+        description: >-
+          The supplier provides software and patch integrity and authenticity
+          records, vulnerability disclosure and coordinated response contacts
+          requested by its utility customer. These are evidence inputs, not
+          supplier CIP duties.
+      - id: supplier-signed-release-evidence
+        description: >-
+          The supplier provides its signed release and software or patch
+          authenticity records requested by the utility customer.
+      - id: supplier-sbom-and-vulnerability-findings
+        description: >-
+          The supplier provides the product SBOM, vulnerability findings and
+          disclosure or resolution evidence requested by the utility customer.
+  - id: incident-reporting
+    title: Cyber security incident reporting and response planning
+    clauses:
+      - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
+        ids: [CIP-008-6-R1, CIP-008-6-R4]
+    documents: [anomalies, release-record]
+    clientProvided:
+      - id: qualifying-incident-decisions-and-notices
+        description: >-
+          The responsible entity supplies the incident determination, required
+          reporting destinations, submitted notices and receipts. Deadline
+          clock behavior is outside this profile and is tracked separately.

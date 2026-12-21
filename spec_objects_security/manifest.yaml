@@ -63,6 +63,7 @@ clause_sets:
 - clauses/eu-cra-2024-2847.json
 - clauses/cisa-ssd-attestation-1.0.json
 - clauses/nis2-2024-2690.json
+- clauses/nerc-cip-software-2026.json
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
 nav:
