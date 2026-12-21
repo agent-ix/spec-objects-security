@@ -27,6 +27,14 @@
         "protective",
         "information"
       ]
+    },
+    "verification_evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
     }
   },
   "description": "Frontmatter keys authored on a control document."

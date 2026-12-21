@@ -660,8 +660,30 @@ fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguard
             "effectiveness": "not_assessed",
             "option_type": "protective",
             "safeguards": ["anonymize"],
+            "verification_evidence_refs": ["ix://example-org/security-kb/evidence/EV-CTRL-ANON"],
         })
     );
+}
+
+/// Implements: FR-039-AC-2, FR-039-AC-4.
+#[test]
+fn verification_evidence_and_retention_are_authored_and_never_derived() {
+    let control = record("controls/CTRL-ANON.md");
+    assert_eq!(
+        control["verification_evidence_refs"],
+        json!(["ix://example-org/security-kb/evidence/EV-CTRL-ANON"])
+    );
+    assert!(
+        record("control.md")
+            .get("verification_evidence_refs")
+            .is_none()
+    );
+
+    assert_eq!(
+        record("audit_event-retention.md")["retention"],
+        "Retain event occurrences for 90 days after collection."
+    );
+    assert!(record("audit_event.md").get("retention").is_none());
 }
 
 /// Implements: FR-009-AC-5, FR-010-AC-2, FR-010-AC-7, FR-011-AC-2,

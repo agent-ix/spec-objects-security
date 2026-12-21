@@ -40,6 +40,14 @@
     "option_type": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ControlOptionType.json"
     },
+    "verification_evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "mitigates": {
       "type": "array",
       "items": {

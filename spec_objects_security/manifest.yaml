@@ -433,6 +433,7 @@ object_types:
           required: false
 - name: audit_event
   roles: [event-like]
+  frontmatter_schema_ref: schemas/AuditEventFrontmatter.json
   allowed_links:
     references: [audit_event]
   data_schema:
@@ -448,6 +449,10 @@ object_types:
           after_heading: Event Schema
           required: true
           language: json
+        retention:
+          from: frontmatter_field
+          path: [retention]
+          required: false
         # FR-005: the typed `## Properties` table the
         # semantic layer reads. Optional, so existing artifacts stay valid.
         properties:
@@ -636,6 +641,10 @@ object_types:
         option_type:
           from: frontmatter_field
           path: [option_type]
+          required: false
+        verification_evidence_refs:
+          from: frontmatter_field
+          path: [verification_evidence_refs]
           required: false
         # FR-005: the typed `## Properties` table the
         # semantic layer reads. Optional, so existing artifacts stay valid.

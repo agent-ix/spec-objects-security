@@ -205,6 +205,14 @@ model ControlFrontmatter {
   @uniqueItems
   safeguards?: Safeguard[];
   option_type?: ControlOptionType;
+  @minItems(1)
+  @uniqueItems
+  verification_evidence_refs?: SemanticId[];
+}
+
+/** Frontmatter retention statement for an audit-event declaration. */
+model AuditEventFrontmatter {
+  retention?: NonBlankText;
 }
 
 /** Frontmatter keys authored on a data-classification document. */
@@ -1148,6 +1156,9 @@ model Control {
   @uniqueItems
   safeguards?: Safeguard[];
   option_type?: ControlOptionType;
+  @minItems(1)
+  @uniqueItems
+  verification_evidence_refs?: SemanticId[];
   mitigates?: SemanticId[];
   mappings?: ControlMapping[];
   ...Record<never>;
@@ -1255,6 +1266,7 @@ model AuditEvent {
 
   clauses?: ClauseRef[];
   source?: SemanticId;
+  retention?: NonBlankText;
   ...Record<never>;
 }
 

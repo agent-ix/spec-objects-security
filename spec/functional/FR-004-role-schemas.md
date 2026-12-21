@@ -42,10 +42,11 @@ rules.
   `Severity`, `Likelihood`, `Impact`, `StrideCategory`, `ControlEffectiveness`,
   `FindingStatus`, `ConfidentialityLevel`, `TrustLevel`, `SecretLifecycle` and
   `MfaFactorKind`; the lifecycle and VEX vocabularies `VulnerabilityStatus`,
-  `VexStatus` and `VexJustification`; and the processing-activity support schemas
-  `ProcessingRole`,
-  `ProcessingActivityFrontmatter`, `NonBlankText` and `RegionCode`; and the
-  DPIA support schemas `DpiaFrontmatter` and `DpiaText`.
+  `VexStatus` and `VexJustification`; the control and audit-event frontmatter
+  schemas `ControlFrontmatter` and `AuditEventFrontmatter`; the processing-
+  activity support schemas `ProcessingRole`, `ProcessingActivityFrontmatter`,
+  `NonBlankText` and `RegionCode`; and the DPIA support schemas `DpiaFrontmatter`
+  and `DpiaText`.
 
 ## Behavior
 
