@@ -398,6 +398,10 @@ model DpiaFrontmatter {
   id: NonBlankText;
   title: NonBlankText;
   type: "dpia";
+  risks: DpiaText;
+  measures: DpiaText;
+  dpo_advice: DpiaText;
+  sign_off: DpiaText;
   relationships?: {
     target: SemanticId;
     type: "assesses" | "scopes";

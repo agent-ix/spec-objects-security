@@ -797,37 +797,44 @@ fn a_dpia_preserves_its_authored_assessment_and_links() {
 /// Implements: FR-048-AC-3.
 #[trace("FR-048-AC-3")]
 #[test]
-fn a_dpia_rejects_whitespace_only_assessment_sections() {
+fn a_dpia_requires_nonblank_authored_assessment_fields() {
     let corpus = scratch("dpia-empty-risks");
     copy_tree(&fixtures().join("valid"), &corpus);
     let path = corpus.join(spec("dpia.md"));
     let contents = fs::read_to_string(&path).expect("read DPIA fixture");
-    let empty = contents.replace("Unauthorized disclosure of support data.", "   ");
-    assert_ne!(contents, empty, "fixture contains the authored risk");
-    fs::write(&path, empty).expect("write empty-risk fixture");
+    for field in ["risks", "measures", "dpo_advice", "sign_off"] {
+        let key_line = contents
+            .lines()
+            .find(|line| line.starts_with(&format!("{field}: ")))
+            .unwrap_or_else(|| panic!("fixture contains authored {field}"));
+        for (case, replacement) in [
+            ("blank", format!("{field}: \"   \"")),
+            ("missing", String::new()),
+        ] {
+            let changed = contents.replacen(key_line, &replacement, 1);
+            assert_ne!(contents, changed, "fixture contains authored {field}");
+            fs::write(&path, &changed).expect("write invalid DPIA fixture");
 
-    let mut command = Command::new(quire());
-    command
-        .args(["--diagnostics-format", "json", "validate", "--strict"])
-        .args(module_args())
-        .arg(&path);
-    let output = command.output().expect("validate empty-risk DPIA");
-    assert!(
-        !output.status.success(),
-        "whitespace-only risk text unexpectedly validated"
-    );
-    let diagnostic = format!(
-        "{}\n{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let location = path.display().to_string();
-    assert!(
-        diagnostic.contains(&location)
-            && diagnostic.contains("semantic.record-invalid")
-            && diagnostic.contains("risks"),
-        "expected a located risks record-invalid diagnostic, got:\n{}",
-        diagnostic
-    );
+            let mut command = Command::new(quire());
+            command
+                .args(["--diagnostics-format", "json", "validate", "--strict"])
+                .args(module_args())
+                .arg(&path);
+            let output = command
+                .output()
+                .unwrap_or_else(|error| panic!("validate {case} DPIA {field}: {error}"));
+            let diagnostic = format!(
+                "{}\n{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert!(
+                !output.status.success()
+                    && diagnostic.contains(&path.display().to_string())
+                    && diagnostic.contains(field),
+                "expected located {case} {field} validation diagnostic, got:\n{diagnostic}"
+            );
+        }
+    }
     let _ = fs::remove_dir_all(&corpus);
 }

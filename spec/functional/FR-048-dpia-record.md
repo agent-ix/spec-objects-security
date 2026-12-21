@@ -23,11 +23,11 @@ assessment.
 
 ## Inputs
 
-- A Markdown object with `type: dpia`.
+- A Markdown object with `type: dpia` and non-empty person-authored `risks`, `measures`, `dpo_advice` and `sign_off` frontmatter fields.
 - A `Dpia` TypeSpec model and generated frontmatter schema.
 - An `assesses` relationship to one or more `processing_activity` objects.
 - A `scopes` relationship to one or more `connection`, `data_sink` or `part` objects.
-- `Risks`, `Measures`, `DPO advice` and `Sign-off` record-key sections, each carrying one non-empty, person-authored inline-code scalar.
+- Required frontmatter fields `risks`, `measures`, `dpo_advice` and `sign_off`, each carrying a non-whitespace person-authored string.
 
 ## Outputs
 
@@ -39,9 +39,9 @@ assessment.
 
 - `assesses` SHALL target `processing_activity`; `scopes` SHALL target `connection`, `data_sink` or `part`.
 - A DPIA SHALL link to at least one processing activity and at least one data-flow element.
-- The `Risks`, `Measures`, `DPO advice` and `Sign-off` sections SHALL each use the module's record-key form: one inline-code scalar with non-whitespace authored text.
+- The `risks`, `measures`, `dpo_advice` and `sign_off` frontmatter fields SHALL each be a non-whitespace authored string. Omitting a field or supplying an empty or whitespace-only value SHALL fail validation with a diagnostic naming that field.
 - The module SHALL preserve the authored text and links. It SHALL NOT infer content, status, identity, adequacy or approval.
-- An empty or absent section or required relation SHALL produce a located completeness finding. An invalid target kind or missing target SHALL fail validation with a located link diagnostic.
+- A missing, empty or whitespace-only required frontmatter field SHALL fail validation with a located diagnostic. A missing required relation SHALL produce a located completeness finding. An invalid target kind or missing target SHALL fail validation with a located link diagnostic.
 - A DPIA skeleton and a valid corpus example SHALL demonstrate the complete record and valid links.
 
 ## Acceptance Criteria
@@ -50,7 +50,7 @@ assessment.
 |----|----------|--------------|
 | FR-048-AC-1 | The module exports `dpia`; its schema and complete skeleton validate. | Test |
 | FR-048-AC-2 | A complete DPIA with `assesses` and `scopes` links validates and extraction preserves the authored links and text. | Test |
-| FR-048-AC-3 | Missing or whitespace-only Risks, Measures, DPO advice or Sign-off content produces a located completeness finding naming the section. | Test |
+| FR-048-AC-3 | Missing, empty or whitespace-only `risks`, `measures`, `dpo_advice` or `sign_off` frontmatter fails validation with a located diagnostic naming the field. | Test |
 | FR-048-AC-4 | Missing processing-activity or data-flow links produces a located completeness finding; wrong-kind and dangling links fail with link diagnostics. | Test |
 | FR-048-AC-5 | Authored text and links remain unchanged; no risk rating, measure adequacy, DPO advice, author, decision or approval is generated. | Test |
 | FR-048-AC-6 | The object is available as authored evidence for a downstream GDPR report profile; this module adds no report-generation or legal-conformance decision. | Inspection |

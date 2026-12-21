@@ -980,20 +980,20 @@ object_types:
         type: *id006
         relationships: *access_relationships
         risks:
-          from: section_body
-          after_heading: Risks
+          from: frontmatter_field
+          path: [risks]
           required: true
         measures:
-          from: section_body
-          after_heading: Measures
+          from: frontmatter_field
+          path: [measures]
           required: true
         dpo_advice:
-          from: section_body
-          after_heading: DPO advice
+          from: frontmatter_field
+          path: [dpo_advice]
           required: true
         sign_off:
-          from: section_body
-          after_heading: Sign-off
+          from: frontmatter_field
+          path: [sign_off]
           required: true
 
 # FR-043: concrete-term lexicon — security / identity / auth objects.

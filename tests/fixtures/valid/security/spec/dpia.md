@@ -7,21 +7,12 @@ relationships:
     type: assesses
   - target: ix://example-org/security-kb/CONN-001
     type: scopes
+risks: "Unauthorized disclosure of support data."
+measures: "Restrict support access and encrypt stored records."
+dpo_advice: "The DPO advised limiting retained support data."
+sign_off: "Approved by A. Person on 2026-12-21."
 ---
 # [DPIA-001] Example data protection impact assessment
 
-## Risks
-
-`Unauthorized disclosure of support data.`
-
-## Measures
-
-`Restrict support access and encrypt stored records.`
-
-## DPO advice
-
-`The DPO advised limiting retained support data.`
-
-## Sign-off
-
-`Approved by A. Person on 2026-12-21.`
+The required assessment statements are authored in frontmatter and remain the
+source of the extracted record. This document carries no generated advice or approval.
