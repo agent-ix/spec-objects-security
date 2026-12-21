@@ -12,10 +12,40 @@
     },
     "resource": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {}
     }
   },
   "required": [
     "verb"
   ],
-  "unevaluatedProperties": {}
+  "unevaluatedProperties": {},
+  "anyOf": [
+    {
+      "required": [
+        "resource"
+      ]
+    },
+    {
+      "required": [
+        "relationships"
+      ],
+      "properties": {
+        "relationships": {
+          "contains": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "acts_on"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

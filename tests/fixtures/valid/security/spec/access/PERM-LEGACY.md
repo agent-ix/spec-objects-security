@@ -1,6 +1,6 @@
 ---
 id: PERM-LEGACY
-title: LegacyPermission
+title: ExportTenantData
 type: permission
 object: permission
 verb: export

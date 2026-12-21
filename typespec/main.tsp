@@ -569,7 +569,7 @@ model Role {
         },
       },
       then: #{
-        required: #["tenant"],
+        required: #["tenant", "verb"],
         not: #{ required: #["resource"] },
         properties: #{
           relationships: #{
@@ -581,7 +581,6 @@ model Role {
           },
         },
       },
-      `else`: #{ required: #["resource"] },
     },
   ]
 )
@@ -592,16 +591,26 @@ model Permission {
 
   clauses?: ClauseRef[];
   resource?: SemanticId;
-  verb: Identifier;
+  verb?: Identifier;
   tenant?: NonBlankText;
   relationships?: unknown[];
   ...Record<never>;
 }
 
+@extension("anyOf", #[
+  #{ required: #["resource"] },
+  #{
+    required: #["relationships"],
+    properties: #{ relationships: #{
+      contains: #{ required: #["type"], properties: #{ `type`: #{ `const`: "acts_on" } } },
+    } },
+  },
+])
 model PermissionFrontmatter {
   verb: Identifier;
   tenant?: NonBlankText;
   resource?: SemanticId;
+  relationships?: unknown[];
   ...Record<unknown>;
 }
 

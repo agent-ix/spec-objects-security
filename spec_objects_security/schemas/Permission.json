@@ -34,8 +34,7 @@
     }
   },
   "required": [
-    "fields",
-    "verb"
+    "fields"
   ],
   "unevaluatedProperties": {
     "not": {}
@@ -75,7 +74,8 @@
       },
       "then": {
         "required": [
-          "tenant"
+          "tenant",
+          "verb"
         ],
         "not": {
           "required": [
@@ -101,11 +101,6 @@
             "maxContains": 1
           }
         }
-      },
-      "else": {
-        "required": [
-          "resource"
-        ]
       }
     }
   ]
