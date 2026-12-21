@@ -4,9 +4,16 @@
 mod support;
 
 use std::fs;
+use std::io::Write as _;
+use std::path::Path;
+use std::process::{Command, Stdio};
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, extract_semantic, fixtures, scratch};
+use support::{
+    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, module_args, quire,
+    scratch, validate,
+};
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
@@ -103,6 +110,214 @@ fn state(semantic: &Value, kind: &str) -> String {
         .as_str()
         .unwrap_or_default()
         .to_string()
+}
+
+#[test]
+#[trace("FR-044-AC-1", "FR-045-AC-1")]
+fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
+    let corpus = fixtures().join("valid");
+    let validation = validate(&corpus);
+    let findings = corpus_findings(&validation.lines, &corpus);
+    assert!(findings.is_empty(), "{}", findings.join("\n"));
+    let asset = extract_document(&corpus, &spec("asset.md"));
+    assert_eq!(asset["semantic"]["diagnostics"], json!([]), "{asset}");
+    assert_eq!(asset["extraction"]["records"][0]["id"], "ASSET-001");
+    assert_eq!(asset["semantic"]["record"]["tenant"], "tenant-cedar");
+    assert!(record("access/ASSET-LEGACY.md").get("tenant").is_none());
+    assert_eq!(
+        record("access/PERM-LEGACY.md")["resource"],
+        "ix://tenant/records"
+    );
+    for (file, verb) in [
+        ("permission.md", "read"),
+        ("access/PERM-CONFIGURE.md", "configure"),
+        ("access/PERM-OPERATE.md", "operate"),
+    ] {
+        let permission = record(file);
+        assert_eq!(permission["verb"], verb);
+        assert_eq!(permission["tenant"], "tenant-cedar");
+        assert_eq!(
+            permission["relationships"],
+            json!([{ "type": "acts_on", "target": "ASSET-001" }])
+        );
+        assert!(permission.get("resource").is_none());
+    }
+    let role = record("role.md");
+    assert_eq!(
+        role["relationships"],
+        json!([{ "type": "grants", "target": "PERM-001" }])
+    );
+}
+
+#[test]
+#[trace("FR-044-AC-2", "FR-045-AC-2")]
+fn scoped_permissions_require_one_tenant_bearing_asset_and_one_resource_form() {
+    let valid = fixtures().join("valid");
+    let permission = spec("permission.md");
+    let original = fs::read_to_string(valid.join(&permission)).expect("read permission fixture");
+    for (name, authored, replacement, diagnostic) in [
+        (
+            "dangling-asset",
+            "target: ASSET-001",
+            "target: ASSET-UNKNOWN",
+            "[dangling-reference]",
+        ),
+        (
+            "wrong-asset-type",
+            "target: ASSET-001",
+            "target: ROLE-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "resource-without-tenant",
+            "target: ASSET-001",
+            "target: ASSET-LEGACY",
+            "[permission-resource-without-tenant]",
+        ),
+        (
+            "permission-without-tenant",
+            "tenant: tenant-cedar\n",
+            "",
+            "semantic.record-invalid",
+        ),
+        (
+            "permission-two-assets",
+            "target: ASSET-001",
+            "target: ASSET-001\n  - type: acts_on\n    target: ASSET-LEGACY",
+            "semantic.record-invalid",
+        ),
+        (
+            "permission-two-forms",
+            "verb: read",
+            "verb: read\nresource: ix://tenant/records",
+            "semantic.record-invalid",
+        ),
+    ] {
+        assert!(
+            original.contains(authored),
+            "{name} fixture must contain {authored}"
+        );
+        let corpus = scratch(name);
+        copy_tree(&valid, &corpus);
+        let changed = corpus.join(&permission);
+        fs::write(&changed, original.replacen(authored, replacement, 1))
+            .expect("replace permission");
+        let outcome = validate(&corpus);
+        fs::remove_dir_all(&corpus).expect("remove fixture corpus");
+        assert!(!outcome.success, "{name}: invalid permission was accepted");
+        let source = changed.display().to_string();
+        assert!(
+            outcome
+                .lines
+                .iter()
+                .any(|line| line.contains(&source) && line.contains(diagnostic)),
+            "{name}: expected {diagnostic}\n{}",
+            outcome.lines.join("\n")
+        );
+    }
+}
+
+fn git(corpus: &Path, args: &[&str], input: &str) -> String {
+    let mut child = Command::new("git")
+        .current_dir(corpus)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start fixture git process");
+    child
+        .stdin
+        .take()
+        .expect("git stdin")
+        .write_all(input.as_bytes())
+        .expect("write fixture git input");
+    let result = child
+        .wait_with_output()
+        .expect("finish fixture git process");
+    assert!(
+        result.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    String::from_utf8(result.stdout)
+        .expect("git output UTF-8")
+        .trim()
+        .to_owned()
+}
+
+#[test]
+#[trace("FR-044-AC-1", "FR-045-AC-3")]
+fn role_permission_and_asset_form_a_resolved_path() {
+    let corpus = scratch("security-access-path");
+    copy_tree(
+        &fixtures().join("valid/security/spec"),
+        &corpus.join("spec"),
+    );
+    git(&corpus, &["init", "-q"], "");
+    git(&corpus, &["add", "spec"], "");
+    let tree = git(&corpus, &["write-tree"], "");
+    let revision = git(
+        &corpus,
+        &["hash-object", "-t", "commit", "-w", "--stdin"],
+        &format!(
+            "tree {tree}\nauthor Fixture <fixture@example.invalid> 0 +0000\ncommitter Fixture <fixture@example.invalid> 0 +0000\n\nSecurity access fixture\n"
+        ),
+    );
+    let mut request = json!({
+        "schema": "quire.path-query/v1",
+        "policy": {"id": "security-access-declarations", "version": "1"},
+        "members": [{"repo": "example-org/security-kb", "revision": revision, "coverage": "complete"}],
+        "scope": "tenant-cedar",
+        "as_of": "2026-12-21T09:00:00Z",
+        "seeds": ["ix://example-org/security-kb/ROLE-001"],
+        "steps": [
+            {"name": "permission", "family": "agent-ix/spec-objects-security:grants_permission", "direction": "forward",
+             "from_types": ["role"], "to_types": ["permission"], "repeat": {"min": 1, "max": 1},
+             "where": [{"on": "target", "field": "verb", "op": "eq", "value": "read"}]},
+            {"name": "resource", "family": "agent-ix/spec-objects-security:acts_on", "direction": "forward",
+             "from_types": ["permission"], "to_types": ["asset"], "repeat": {"min": 1, "max": 1},
+             "where": [{"on": "target", "field": "tenant", "op": "eq", "value": "tenant-cedar"}]}
+        ],
+        "limits": {"max_depth": 2, "max_paths": 10, "max_work": 100}
+    });
+    let query = |request: &Value, endpoint: &str| {
+        let request_file = corpus.join("query.json");
+        fs::write(&request_file, request.to_string()).expect("write path query");
+        let output = Command::new(quire())
+            .args(["relations", "--json", "--strict", "--path-query"])
+            .arg(request_file)
+            .args(module_args())
+            .arg("--repo")
+            .arg(format!("example-org/security-kb={}", corpus.display()))
+            .output()
+            .expect("run Quire path query");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: Value = serde_json::from_slice(&output.stdout).expect("Quire path report JSON");
+        let paths = report["paths"].as_array().expect("witnesses");
+        assert_eq!(paths.len(), 1, "{report}");
+        assert_eq!(
+            paths[0]["hops"][0]["reached"],
+            "ix://example-org/security-kb/PERM-001"
+        );
+        assert_eq!(paths[0]["hops"][1]["reached"], endpoint);
+        assert_eq!(report["gaps"], json!([]), "{report}");
+    };
+    query(&request, "ix://example-org/security-kb/ASSET-001");
+    request["seeds"] = json!(["ix://example-org/security-kb/ASSET-001"]);
+    request["steps"] = json!([
+        {"name": "permission", "family": "agent-ix/spec-objects-security:acts_on", "direction": "reverse",
+         "from_types": ["asset"], "to_types": ["permission"], "repeat": {"min": 1, "max": 1},
+         "where": [{"on": "target", "field": "verb", "op": "eq", "value": "read"}]},
+        {"name": "role", "family": "agent-ix/spec-objects-security:grants_permission", "direction": "reverse",
+         "from_types": ["permission"], "to_types": ["role"], "repeat": {"min": 1, "max": 1}, "where": []}
+    ]);
+    query(&request, "ix://example-org/security-kb/ROLE-001");
+    fs::remove_dir_all(&corpus).expect("remove pinned security corpus");
 }
 
 /// Implements: FR-005-AC-3, FR-005-AC-4.

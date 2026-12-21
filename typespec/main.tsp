@@ -526,7 +526,13 @@ model Asset {
   operations?: OperationDecl[];
   classification?: ConfidentialityLevel;
   owner?: SemanticId;
+  tenant?: NonBlankText;
   ...Record<never>;
+}
+
+model AssetFrontmatter {
+  tenant?: NonBlankText;
+  ...Record<unknown>;
 }
 
 /** A named bundle of grants. `operations` is forbidden by the seal: a role is a grant set, not behaviour. */
@@ -544,14 +550,38 @@ model Role {
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   grants?: SemanticId[];
+  relationships?: unknown[];
   ...Record<never>;
 }
 
-/** One allowed action on one resource. `operations` and `relations` are forbidden by the seal. */
+/** One scoped action on one resource. The typed form points to an asset. */
 @extension(
   "allOf",
   #[
-    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } }
+    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } },
+    #{
+      `if`: #{
+        required: #["relationships"],
+        properties: #{
+          relationships: #{
+            contains: #{ required: #["type"], properties: #{ `type`: #{ `const`: "acts_on" } } },
+          },
+        },
+      },
+      then: #{
+        required: #["tenant", "verb"],
+        not: #{ required: #["resource"] },
+        properties: #{
+          relationships: #{
+            contains: #{
+              required: #["type", "target"],
+              properties: #{ `type`: #{ `const`: "acts_on" }, target: #{ `type`: "string" } },
+            },
+            maxContains: 1,
+          },
+        },
+      },
+    },
   ]
 )
 model Permission {
@@ -562,7 +592,26 @@ model Permission {
   clauses?: ClauseRef[];
   resource?: SemanticId;
   verb?: Identifier;
+  tenant?: NonBlankText;
+  relationships?: unknown[];
   ...Record<never>;
+}
+
+@extension("anyOf", #[
+  #{ required: #["resource"] },
+  #{
+    required: #["relationships"],
+    properties: #{ relationships: #{
+      contains: #{ required: #["type"], properties: #{ `type`: #{ `const`: "acts_on" } } },
+    } },
+  },
+])
+model PermissionFrontmatter {
+  verb: Identifier;
+  tenant?: NonBlankText;
+  resource?: SemanticId;
+  relationships?: unknown[];
+  ...Record<unknown>;
 }
 
 /** A named permission boundary on a grant. `operations` and `relations` are forbidden by the seal. */

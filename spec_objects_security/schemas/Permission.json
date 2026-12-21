@@ -24,6 +24,13 @@
     },
     "verb": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json"
+    },
+    "tenant": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {}
     }
   },
   "required": [
@@ -32,7 +39,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One allowed action on one resource. `operations` and `relations` are forbidden by the seal.",
+  "description": "One scoped action on one resource. The typed form points to an asset.",
   "allOf": [
     {
       "properties": {
@@ -41,6 +48,57 @@
             "not": {
               "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DefaultedField.json"
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "relationships"
+        ],
+        "properties": {
+          "relationships": {
+            "contains": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "acts_on"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "tenant",
+          "verb"
+        ],
+        "not": {
+          "required": [
+            "resource"
+          ]
+        },
+        "properties": {
+          "relationships": {
+            "contains": {
+              "required": [
+                "type",
+                "target"
+              ],
+              "properties": {
+                "type": {
+                  "const": "acts_on"
+                },
+                "target": {
+                  "type": "string"
+                }
+              }
+            },
+            "maxContains": 1
           }
         }
       }

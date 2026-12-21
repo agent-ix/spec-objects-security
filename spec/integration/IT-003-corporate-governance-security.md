@@ -10,21 +10,34 @@ relationships:
 
 ## Objective
 
-Verify that a pinned Security module installs alongside Governance and the
-modules that provide its relation vocabulary, and that a synthetic security
-governance corpus validates and extracts with released Quire CLI 0.53.1.
+Verify that released Quire CLI 0.58.0 loads the pinned Security, Governance
+and vocabulary modules together and validates and extracts a synthetic
+security governance corpus.
+
+## Target Integration
+
+Quire's composed module loader combines the six explicit Git module roots and
+applies their declared relation vocabulary to the same corpus.
 
 ## Preconditions
 
-- A clean test `HOME` and Quoin with GitHub module installation support.
-- Quire CLI 0.53.1 on `PATH`.
-- `SECURITY_REV` is the full Git commit of the Security module under review.
-- Use these provider commits to make the module set reproducible:
-  - Process: `17da2da1772e03c300c7e577f4e96c06a7a7b745`
-  - Architecture: `df01e2430759452fdea23ef95cd7e251976719c3`
-  - ISO: `88b2a8e041db3b889bd6ecf7170d8447a0b83a68`
-  - Safety: `8e9b1f23f809aeef873e3a5574835718e7f7f39d`
-  - Governance: `f9dad0d7580a9232b018d2028b953c8b3d42b411`
+- A scratch directory for the six module roots and a copy of the test corpus.
+- Released Quire CLI 0.58.0 with quire-rs 0.72.0. `make modules` installs this CLI under `tools/node_modules/.bin/`.
+- `SECURITY_REV` is the full Git commit of the Security module under review. Stage these module directories from the named commits.
+
+| Repository | Module directory | Git revision |
+|---|---|---|
+| `agent-ix/spec-artifacts-process` | `spec_artifacts_process` | `17da2da1772e03c300c7e577f4e96c06a7a7b745` |
+| `agent-ix/spec-objects-architecture` | `spec_objects_architecture` | `df01e2430759452fdea23ef95cd7e251976719c3` |
+| `agent-ix/spec-artifacts-iso` | `spec_artifacts_iso` | `88b2a8e041db3b889bd6ecf7170d8447a0b83a68` |
+| `agent-ix/spec-objects-safety` | `spec_objects_safety` | `8e9b1f23f809aeef873e3a5574835718e7f7f39d` |
+| `agent-ix/spec-objects-governance` | `spec_objects_governance` | `f9dad0d7580a9232b018d2028b953c8b3d42b411` |
+| `agent-ix/spec-objects-security` | `spec_objects_security` | `SECURITY_REV` |
+
+Quoin 0.40.1's installer refuses the Security manifest's FR-103 `path_families`
+with `QM026_PACK_LOAD_FAILED`. Quoin installation requires a native engine
+that supports FR-103. The procedure uses exact Git module roots and released
+Quire directly.
 
 ## Inputs
 
@@ -35,26 +48,17 @@ governance corpus validates and extracts with released Quire CLI 0.53.1.
 
 ## Test Procedure
 
-1. Install the pinned modules into the clean `HOME`:
-
-   ```sh
-   quoin module install github:agent-ix/spec-artifacts-process//spec_artifacts_process@17da2da1772e03c300c7e577f4e96c06a7a7b745
-   quoin module install github:agent-ix/spec-objects-architecture//spec_objects_architecture@df01e2430759452fdea23ef95cd7e251976719c3
-   quoin module install github:agent-ix/spec-artifacts-iso//spec_artifacts_iso@88b2a8e041db3b889bd6ecf7170d8447a0b83a68
-   quoin module install github:agent-ix/spec-objects-safety//spec_objects_safety@8e9b1f23f809aeef873e3a5574835718e7f7f39d
-   quoin module install github:agent-ix/spec-objects-governance//spec_objects_governance@f9dad0d7580a9232b018d2028b953c8b3d42b411
-   quoin module install github:agent-ix/spec-objects-security//spec_objects_security@$SECURITY_REV
-   ```
-
-   - IT-003-SC-01: `quoin module list` contains all six modules.
-   - IT-003-SC-02: Quoin accepts the Security manifest without a semantic
-     contract error.
-2. Run `quire validate --okf` on `examples/corporate-governance/`, with the
-   six installed module roots passed through repeatable `--module` options.
+1. Extract each module directory to the scratch directory with `git archive`
+   at its named revision. Use each directory containing `manifest.yaml` as a
+   separate `--module` argument for every Quire command below.
+   - IT-003-SC-01: The arguments name all six staged module roots.
+   - IT-003-SC-02: Quire loads the Security manifest and its FR-103 declarations.
+2. Run `quire validate --okf` on `examples/corporate-governance/` with the
+   six module arguments.
    - IT-003-SC-03: the six synthetic documents validate with no finding for a
      Security-authored link.
-3. Run `quire extract --module <Security module root>` for `policy.md`,
-   `control.md`, `risk.md`, and `audit_finding.md`.
+3. Run `quire extract` with the six module arguments for each of `policy.md`,
+   `control.md`, `risk.md` and `audit_finding.md`.
    - IT-003-SC-04: each extraction contains its authored record and edges:
      policy `governs`, control `implements` and `mitigates`, risk `arises_from`,
      and finding `traces_to` and `references`.
@@ -63,16 +67,15 @@ governance corpus validates and extracts with released Quire CLI 0.53.1.
    roots.
    - IT-003-SC-05: validation reports `disallowed-edge-target` for a policy
      `governs` edge to a `threat` and exits non-zero.
-5. Discard the test `HOME` and corpus copy.
-   - IT-003-SC-06: the user's installed modules and repository are unchanged.
+5. Discard the scratch directory and corpus copy.
+   - IT-003-SC-06: the user's installed modules and source checkouts remain intact.
 
 ## Expected Results
 
-All six modules install from the named Git revisions, the positive corpus
-validates and extracts the documented links, and the negative policy target
-is refused. `quire extract --module` accepts one root; it still emits the
-authored cross-module edges but reports unknown edge or role vocabulary when
-used alone. The combined validation in step 2 is the link-target check.
+Quire loads all six modules from the named Git revisions. The positive
+corpus validates and extracts the documented links. The negative policy
+target is refused. Combined validation in step 2 checks resolved link
+targets.
 
 ## Dependencies
 

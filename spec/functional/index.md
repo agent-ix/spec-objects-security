@@ -46,3 +46,5 @@ description: "Index of artifacts in this directory."
 * [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
 * [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)
 * [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)
+* [FR-044: Identify tenant access resources](./FR-044-identify-tenant-access-resources.md)
+* [FR-045: Declare resource-scoped permissions](./FR-045-declare-resource-scoped-permissions.md)

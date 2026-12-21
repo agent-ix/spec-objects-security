@@ -3,6 +3,7 @@ id: ASSET-001
 title: "TenantDatabase"
 type: asset
 object: asset
+tenant: tenant-cedar
 ---
 <!-- asset authoring skeleton, alternate Properties form. Declares exactly the
      same fields as asset.md, authored as one ```sysml``` fence instead of the

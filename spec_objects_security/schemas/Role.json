@@ -30,6 +30,10 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
       }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {}
     }
   },
   "required": [
