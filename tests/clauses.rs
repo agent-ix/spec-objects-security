@@ -8,7 +8,7 @@
 
 mod support;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -189,7 +189,72 @@ fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
     }
 }
 
-/// Implements: FR-017-AC-2, FR-017-AC-3, NFR-002-AC-2.
+/// Trace: FR-033-AC-5
+#[test]
+fn csf_crosswalk_resolves_to_shipped_sp800_53_controls() {
+    let csf: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-csf-2.0.json"
+    ))
+    .expect("CSF clause set");
+    let sp800_53: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-sp800-53-5.2.0.json"
+    ))
+    .expect("SP 800-53 clause set");
+    let subcategories: BTreeSet<_> = csf["clauses"]
+        .as_array()
+        .expect("CSF subcategories")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("subcategory id"))
+        .collect();
+    let controls: BTreeSet<_> = sp800_53["clauses"]
+        .as_array()
+        .expect("SP 800-53 controls")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("control id"))
+        .collect();
+    let target_set = serde_json::json!({
+        "authority": sp800_53["authority"],
+        "id": sp800_53["id"],
+        "version": sp800_53["version"],
+    });
+    let mut pairs = BTreeSet::new();
+    for entry in csf["crosswalks"].as_array().expect("CSF crosswalk entries") {
+        let subcategory = entry["sourceClause"].as_str().expect("source clause");
+        let target = &entry["target"];
+        let control = target["clause"].as_str().expect("target clause");
+        assert_eq!(target["set"], target_set, "{subcategory} -> {control}");
+        assert_eq!(
+            entry["relation"], "informative",
+            "{subcategory} -> {control}"
+        );
+        assert!(controls.contains(control), "unknown control {control}");
+        assert!(
+            pairs.insert((subcategory, control)),
+            "duplicate {subcategory} -> {control}"
+        );
+    }
+    assert_eq!(
+        pairs.len(),
+        736,
+        "NIST OLIR 186 pairs between shipped clauses"
+    );
+    assert_eq!(
+        pairs
+            .iter()
+            .map(|&(subcategory, _)| subcategory)
+            .collect::<BTreeSet<_>>(),
+        subcategories,
+        "mapped CSF subcategories"
+    );
+    let inventory_controls: Vec<_> = pairs
+        .iter()
+        .filter_map(|&(subcategory, control)| (subcategory == "ID.AM-01").then_some(control))
+        .collect();
+    assert_eq!(inventory_controls, ["CM-8", "PM-5"]);
+    assert!(pairs.contains(&("GV.OC-04", "CP-2(8)")));
+}
+
+/// Implements: FR-017-AC-2, FR-017-AC-3, FR-033-AC-4, NFR-002-AC-2.
 #[test]
 fn publish_check_accepts_the_module() {
     let module = root().join("spec_objects_security").display().to_string();
