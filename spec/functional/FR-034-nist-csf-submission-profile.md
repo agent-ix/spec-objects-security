@@ -36,7 +36,9 @@ incident response and recovery) are items the client supplies.
 | FR-034-AC-1 | Each key parsed from the submission profile is exactly `nist/csf@2.0`. Each clause in the set appears once across the profile's sections. A profile that refers to 2.1 fails the check. | Test |
 | FR-034-AC-2 | Quoin's submission loader accepts the shipped profile and rejects a YAML block list containing an unregistered document kind, identifying the kind in its error. | Test |
 | FR-034-AC-3 | The npm archive contains `package/submissions/nist-csf-2.0.yaml` with the shipped profile contents. | Test |
-| FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to Quoin, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Test |
+| FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to Quoin, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Demonstration |
+
+The [consumer acceptance procedure](../../tests/data/csf-submission-acceptance.md) records the fixture and expected output.
 
 ## Dependencies
 
