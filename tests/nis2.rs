@@ -54,7 +54,7 @@ fn binding_outcomes(report: &Value) -> BTreeMap<String, String> {
         report["clauseSet"],
         serde_json::json!({"authority":KEY[0],"id":KEY[1],"version":KEY[2]})
     );
-    report["clauses"]
+    let outcomes: BTreeMap<_, _> = report["clauses"]
         .as_array()
         .expect("clauses")
         .iter()
@@ -64,7 +64,13 @@ fn binding_outcomes(report: &Value) -> BTreeMap<String, String> {
                 item["outcome"].as_str().expect("outcome").to_owned(),
             )
         })
-        .collect()
+        .collect();
+    assert_eq!(
+        outcomes.len(),
+        clause_set()["clauses"].as_array().unwrap().len(),
+        "each declared clause has exactly one result"
+    );
+    outcomes
 }
 
 fn outcomes(module: &Path, entity_type: &str, sector: &str) -> BTreeMap<String, String> {
@@ -254,25 +260,46 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
 fn quoin_command(quoin: &Path, repo: &Path, config: &Path) -> Command {
     let mut command = Command::new(quoin);
     command.current_dir(repo).arg("--config-root").arg(config);
+    isolate_git(&mut command);
     command
 }
 
+fn isolate_git(command: &mut Command) {
+    command
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_COUNT", "0");
+    for name in [
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CONFIG",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_IMPLICIT_WORK_TREE",
+        "GIT_GRAFT_FILE",
+        "GIT_INDEX_FILE",
+        "GIT_NO_REPLACE_OBJECTS",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_PREFIX",
+        "GIT_INTERNAL_SUPER_PREFIX",
+        "GIT_SHALLOW_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_QUARANTINE_PATH",
+        "GIT_NAMESPACE",
+        "GIT_CONFIG_SYSTEM",
+        "GIT_TEMPLATE_DIR",
+        "GIT_CEILING_DIRECTORIES",
+    ] {
+        command.env_remove(name);
+    }
+}
+
 fn git(repo: &Path, args: &[&str]) {
-    require_success(
-        Command::new("git")
-            .current_dir(repo)
-            .args(args)
-            .env("GIT_CONFIG_NOSYSTEM", "1")
-            .env("GIT_CONFIG_GLOBAL", "/dev/null")
-            .env("GIT_CONFIG_COUNT", "0")
-            .env_remove("GIT_CONFIG_PARAMETERS")
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_WORK_TREE")
-            .env_remove("GIT_INDEX_FILE")
-            .output()
-            .expect("run Git"),
-        "Git fixture setup",
-    );
+    let mut command = Command::new("git");
+    command.current_dir(repo).args(args);
+    isolate_git(&mut command);
+    require_success(command.output().expect("run Git"), "Git fixture setup");
 }
 
 fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
@@ -367,6 +394,24 @@ fn assert_gaps(report: &Value) {
         )),
         "clause coverage failed: {gaps:?}"
     );
+}
+
+fn assert_service_gaps(report: &Value, covered: bool) {
+    let package = report["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|doc| doc["id"] == "DOS-PKG")
+        .unwrap();
+    let gaps = package["gaps"].as_array().unwrap();
+    let has_gap = |id: &str| {
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "client_item_unconfirmed" && gap["subject"] == id)
+    };
+    assert_eq!(has_gap("implementing-technical-measures"), covered);
+    assert_eq!(has_gap("implementing-incident-significance"), covered);
+    assert_eq!(has_gap("cloud-significance"), covered);
+    assert!(!has_gap("dns-significance"));
 }
 
 fn consume(
@@ -487,7 +532,8 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         assert_eq!(binding["2690.Art5"], "not_binding");
         let applicability = work.join("applicability.json");
         fs::write(&applicability, evaluation.stdout).unwrap();
-        consume(&quoin, &repo, &config, &modules, &applicability, None);
+        let generated = consume(&quoin, &repo, &config, &modules, &applicability, None);
+        assert_service_gaps(&generated, sector == "cloud-computing");
         let body = fs::read_to_string(repo.join("dossier/DOS-PKG.md")).unwrap();
         assert_row(
             &body,
@@ -526,7 +572,7 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
                 ],
             );
             let archive = work.join("nis2.docx");
-            consume(
+            let exported = consume(
                 &quoin,
                 &repo,
                 &config,
@@ -534,6 +580,7 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
                 &applicability,
                 Some(&archive),
             );
+            assert_service_gaps(&exported, true);
             let xml = require_success(
                 Command::new("unzip")
                     .args(["-p"])
@@ -544,6 +591,23 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
                 "read exported document",
             );
             let document = String::from_utf8(xml.stdout).unwrap();
+            for (title, applicability) in [
+                (
+                    "Implementing Regulation technical and methodological measures",
+                    "applies",
+                ),
+                ("Cloud service significance", "applies"),
+                ("DNS service significance", "does not apply"),
+            ] {
+                let row = document
+                    .split("</w:tr>")
+                    .find(|cell| cell.contains(title))
+                    .expect("exported section row");
+                assert!(
+                    row.contains(&format!(">{applicability}</w:t>")),
+                    "exported applicability for {title}: {row}"
+                );
+            }
             for expected in [
                 "Implementing Regulation technical and methodological measures",
                 "Cloud service significance",
