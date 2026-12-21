@@ -17,9 +17,16 @@ const PROFILE: &str = "submissions/nist-csf-2.0.yaml";
 const NAME: &str = "nist-csf-2.0";
 const SHIPPED_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-csf-2.0.yaml");
+const SSDF_PROFILE: &str = "submissions/nist-ssdf-1.1.yaml";
+const SSDF_NAME: &str = "nist-ssdf-1.1";
+const SHIPPED_SSDF_PROFILE: &str =
+    include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
 
-fn check_clause_references(profile: &str, set: &Value) -> Result<(), String> {
-    let expected_key = ["nist", "csf", "2.0"];
+fn check_clause_references(
+    profile: &str,
+    set: &Value,
+    expected_key: [&str; 3],
+) -> Result<(), String> {
     let expected_clauses: BTreeSet<_> = set["clauses"]
         .as_array()
         .expect("declared clauses")
@@ -78,11 +85,56 @@ fn every_section_uses_the_exact_clause_set_key() {
         "../spec_objects_security/clauses/nist-csf-2.0.json"
     ))
     .expect("CSF clause set");
-    assert_eq!(check_clause_references(SHIPPED_PROFILE, &set), Ok(()));
+    assert_eq!(
+        check_clause_references(SHIPPED_PROFILE, &set, ["nist", "csf", "2.0"]),
+        Ok(())
+    );
 
     let changed = SHIPPED_PROFILE.replacen(r#"version: "2.0""#, r#"version: "2.1""#, 1);
-    let error = check_clause_references(&changed, &set).expect_err("unknown version must fail");
+    let error = check_clause_references(&changed, &set, ["nist", "csf", "2.0"])
+        .expect_err("unknown version must fail");
     assert!(error.contains("GV.OC") && error.contains("2.1"), "{error}");
+}
+
+#[trace("FR-036-AC-1")]
+#[test]
+fn every_ssdf_clause_is_named_once_under_its_set_key() {
+    let profile = include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
+    let set: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-ssdf-1.1.json"
+    ))
+    .expect("SSDF clause set");
+    assert_eq!(
+        check_clause_references(profile, &set, ["nist", "ssdf", "1.1"]),
+        Ok(())
+    );
+}
+
+#[trace("FR-036-AC-5")]
+#[test]
+fn ssdf_release_profile_lists_separate_sbom_and_provenance_evidence() {
+    let documents = Yaml::load_from_str(SHIPPED_SSDF_PROFILE).expect("SSDF profile YAML");
+    let [profile] = documents.as_slice() else {
+        panic!("expected one SSDF profile");
+    };
+    let sections = profile["sections"].as_sequence().expect("sections");
+    let release = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("PS.2-PS.3"))
+        .expect("release integrity section");
+    let items = release["clientProvided"]
+        .as_sequence()
+        .expect("client-provided release evidence");
+    let ids: BTreeSet<_> = items
+        .iter()
+        .map(|item| item["id"].as_str().expect("evidence id"))
+        .collect();
+    assert_eq!(
+        ids,
+        ["component-provenance", "release-sbom"]
+            .into_iter()
+            .collect()
+    );
 }
 
 fn require_success(output: Output, action: &str) -> Output {
@@ -95,7 +147,78 @@ fn require_success(output: Output, action: &str) -> Output {
     output
 }
 
-#[trace("FR-034-AC-3")]
+fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
+    name: &str,
+    profile_path: &str,
+    shipped_profile: &str,
+    work_name: &str,
+    documents_flow: &str,
+    documents_block: &str,
+) {
+    let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
+    let work = scratch(work_name);
+    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
+    let mut modules = module_args();
+    let run = |modules: &[String], out: &Path| {
+        Command::new(&quoin)
+            .args([
+                "dossier",
+                "generate",
+                "--submission",
+                name,
+                "--version",
+                "1.0",
+                "--json",
+            ])
+            .args(modules)
+            .arg("--scope")
+            .arg(&work)
+            .arg("--out")
+            .arg(out)
+            .output()
+            .expect("run Quoin submission profile consumer")
+    };
+    let accepted = run(&modules, &work.join("accepted"));
+    assert!(
+        matches!(accepted.status.code(), Some(0 | 1)),
+        "{}{}",
+        String::from_utf8_lossy(&accepted.stdout),
+        String::from_utf8_lossy(&accepted.stderr)
+    );
+    assert!(
+        work.join("accepted/DOS-PKG.md").is_file(),
+        "the shipped profile should produce its package index"
+    );
+
+    let changed = work.join("changed");
+    require_success(
+        Command::new("cp")
+            .arg("-R")
+            .arg(root().join(MODULE))
+            .arg(&changed)
+            .output()
+            .expect("copy module"),
+        "copy module for negative case",
+    );
+    let changed_yaml = shipped_profile.replacen(documents_flow, documents_block, 1);
+    assert_ne!(
+        changed_yaml, shipped_profile,
+        "fixture must exercise a block list"
+    );
+    fs::write(changed.join(profile_path), changed_yaml).expect("write mutated submission profile");
+    *modules.last_mut().expect("security module argument") = changed.display().to_string();
+    let rejected = run(&modules, &work.join("rejected"));
+    let error = String::from_utf8_lossy(&rejected.stderr);
+    assert_eq!(rejected.status.code(), Some(2), "{error}");
+    assert!(
+        error.contains("no registered generator") && error.contains("unknown-dossier-kind"),
+        "{error}"
+    );
+    assert!(!work.join("rejected/DOS-PKG.md").exists());
+    fs::remove_dir_all(work).expect("remove profile scratch directory");
+}
+
+#[trace("FR-034-AC-3", "FR-036-AC-3")]
 #[test]
 fn the_npm_archive_contains_the_shipped_profile() {
     let work = scratch("csf-npm");
@@ -137,14 +260,40 @@ fn the_npm_archive_contains_the_shipped_profile() {
     let entry = require_success(
         Command::new("tar")
             .arg("-xOf")
-            .arg(archive)
+            .arg(&archive)
             .arg(format!("package/{PROFILE}"))
             .output()
             .expect("read npm archive"),
         "tar: shipped CSF profile",
     );
     assert_eq!(entry.stdout, SHIPPED_PROFILE.as_bytes());
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(&archive)
+            .arg(format!("package/{SSDF_PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped SSDF profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_SSDF_PROFILE.as_bytes());
     fs::remove_dir_all(work).expect("remove pack scratch directory");
+}
+
+/// Run against Quoin with the security-controls and approval-trail registry entries.
+/// See tests/data/ssdf-submission-acceptance.md.
+#[trace("FR-036-AC-2")]
+#[test]
+#[ignore = "consumer acceptance requires Quoin FR-249 and FR-250; see tests/data/ssdf-submission-acceptance.md"]
+fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds() {
+    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+        SSDF_NAME,
+        SSDF_PROFILE,
+        SHIPPED_SSDF_PROFILE,
+        "ssdf-registry",
+        "documents: [verification-report, trace-matrix]",
+        "documents:\n      - verification-report\n      - trace-matrix\n      - unknown-dossier-kind",
+    );
 }
 
 /// Run against Quoin with the security-controls registry entry.
@@ -153,69 +302,12 @@ fn the_npm_archive_contains_the_shipped_profile() {
 #[test]
 #[ignore = "consumer acceptance requires a Quoin binary with FR-249; set QUOIN"]
 fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
-    let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
-    let work = scratch("csf-registry");
-    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
-    let mut modules = module_args();
-    let run = |modules: &[String], out: &Path| {
-        Command::new(&quoin)
-            .args([
-                "dossier",
-                "generate",
-                "--submission",
-                NAME,
-                "--version",
-                "1.0",
-                "--json",
-            ])
-            .args(modules)
-            .arg("--scope")
-            .arg(&work)
-            .arg("--out")
-            .arg(out)
-            .output()
-            .expect("run Quoin profile consumer")
-    };
-    let accepted = run(&modules, &work.join("accepted"));
-    assert!(
-        matches!(accepted.status.code(), Some(0 | 1)),
-        "{}{}",
-        String::from_utf8_lossy(&accepted.stdout),
-        String::from_utf8_lossy(&accepted.stderr)
-    );
-    assert!(
-        work.join("accepted/DOS-PKG.md").is_file(),
-        "the shipped profile should produce its package index"
-    );
-
-    let changed = work.join("changed");
-    require_success(
-        Command::new("cp")
-            .arg("-R")
-            .arg(root().join(MODULE))
-            .arg(&changed)
-            .output()
-            .expect("copy module"),
-        "copy module for negative case",
-    );
-    let changed_yaml = SHIPPED_PROFILE.replacen(
+    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+        NAME,
+        PROFILE,
+        SHIPPED_PROFILE,
+        "csf-registry",
         "documents: [verification-report]",
         "documents:\n      - verification-report\n      - unknown-dossier-kind",
-        1,
     );
-    assert_ne!(
-        changed_yaml, SHIPPED_PROFILE,
-        "fixture must exercise a block list"
-    );
-    fs::write(changed.join(PROFILE), changed_yaml).expect("write mutated submission profile");
-    *modules.last_mut().expect("security module argument") = changed.display().to_string();
-    let rejected = run(&modules, &work.join("rejected"));
-    let error = String::from_utf8_lossy(&rejected.stderr);
-    assert_eq!(rejected.status.code(), Some(2), "{error}");
-    assert!(
-        error.contains("no registered generator") && error.contains("unknown-dossier-kind"),
-        "{error}"
-    );
-    assert!(!work.join("rejected/DOS-PKG.md").exists());
-    fs::remove_dir_all(work).expect("remove consumer scratch directory");
 }

@@ -39,3 +39,5 @@ description: "Index of artifacts in this directory."
 * [FR-032: Record vulnerability lifecycle and addressable anomalies](./FR-032-vulnerability-lifecycle.md)
 * [FR-033: The module declares the NIST CSF 2.0 Core as a clause set](./FR-033-nist-csf-clause-set.md)
 * [FR-034: The module ships the NIST CSF 2.0 submission profile](./FR-034-nist-csf-submission-profile.md)
+* [FR-035: The module declares the NIST SSDF 1.1 as a clause set](./FR-035-nist-ssdf-clause-set.md)
+* [FR-036: The module ships the NIST SSDF 1.1 submission profile](./FR-036-nist-ssdf-submission-profile.md)

@@ -1,0 +1,175 @@
+# NIST Secure Software Development Framework 1.1 tasks, laid out over the
+# dossier documents Quoin generates.
+#
+# Read by `quoin dossier generate|check|export --submission nist-ssdf-1.1`
+# (quoin FR-244 to FR-246). Clause ids only. Tasks about the organisation
+# rather than the product are items the client supplies. Nothing here says
+# that a task is carried out.
+schemaVersion: submission-profile-v1
+name: nist-ssdf-1.1
+title: NIST Secure Software Development Framework 1.1 evidence
+bundleId: NIST-SSDF
+description: >-
+  The tasks of the NIST Secure Software Development Framework 1.1, grouped
+  so that the tasks a product's records can show sit with the documents
+  Quoin generates, and the tasks about the organisation and its development
+  environment are listed as items the client supplies.
+sections:
+  - id: PO.1-software
+    title: Security requirements for the software
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.1.2]
+    documents: [srs, security-controls]
+  - id: PO.1-other
+    title: Security requirements for development infrastructure and suppliers
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.1.1, PO.1.3]
+    clientProvided:
+      - id: development-and-supplier-requirements
+        description: >-
+          Security requirements for the development infrastructure and
+          processes, and how requirements are passed to suppliers of commercial
+          components.
+  - id: PO.2
+    title: Roles, training and management commitment
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.2.1, PO.2.2, PO.2.3]
+    clientProvided:
+      - id: secure-development-roles-and-training
+        description: >-
+          Secure development roles and responsibilities, role-based training
+          records and management's commitment to secure development.
+  - id: PO.3-evidence
+    title: Evidence the toolchain produces
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.3.3]
+    documents: [verification-report, trace-matrix]
+  - id: PO.3-toolchain
+    title: Toolchain
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.3.1, PO.3.2]
+    clientProvided:
+      - id: toolchain-description
+        description: >-
+          The tools in the development toolchain, how they work together and
+          how they are deployed and maintained securely.
+  - id: PO.4
+    title: Criteria for software security checks
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.4.1, PO.4.2]
+    documents: [verification-report, trace-matrix]
+  - id: PO.5
+    title: Secure development environments
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PO.5.1, PO.5.2]
+    clientProvided:
+      - id: development-environment-security
+        description: >-
+          How development environments are separated and protected, and how
+          developer endpoints are hardened.
+  - id: PS.1
+    title: Protection of code
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PS.1.1]
+    clientProvided:
+      - id: code-access-controls
+        description: >-
+          Access controls on the repositories and other places where code is
+          kept.
+  - id: PS.2-PS.3
+    title: Release integrity, SBOM and component provenance
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PS.2.1, PS.3.1, PS.3.2]
+    documents: [release-record, soup]
+    clientProvided:
+      - id: release-sbom
+        description: >-
+          The software bill of materials for this release, listing each shipped
+          component and its version.
+      - id: component-provenance
+        description: >-
+          Provenance attestations for the release and its shipped components.
+  - id: PW.1-risk
+    title: Threat modelling and tracked design decisions
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.1.1, PW.1.2]
+    documents: [threat-model, srs, architecture, trace-matrix]
+  - id: PW.1-features
+    title: Standard security features
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.1.3]
+    documents: [security-controls, architecture]
+  - id: PW.2
+    title: Design review
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.2.1]
+    documents: [architecture, approval-trail]
+  - id: PW.4-third-party
+    title: Third-party components
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.4.1, PW.4.4]
+    documents: [soup, vulnerability-management-plan]
+  - id: PW.4-in-house
+    title: In-house components
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.4.2]
+    clientProvided:
+      - id: in-house-component-practices
+        description: >-
+          How components developed in house for reuse are kept well secured.
+  - id: PW.5-PW.6
+    title: Secure coding and build settings
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.5.1, PW.6.1, PW.6.2]
+    clientProvided:
+      - id: coding-and-build-standards
+        description: >-
+          The secure coding practices followed and the security settings of the
+          compilers, interpreters and build tools.
+  - id: PW.7-PW.8
+    title: Code review, analysis and testing
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.7.1, PW.7.2, PW.8.1, PW.8.2]
+    documents: [verification-report, anomalies]
+  - id: PW.9
+    title: Secure default settings
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [PW.9.1, PW.9.2]
+    clientProvided:
+      - id: secure-default-configuration
+        description: >-
+          The secure baseline for security-relevant settings and the
+          administrator documentation for each default.
+  - id: RV.1-RV.2
+    title: Finding, assessing and fixing vulnerabilities
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [RV.1.1, RV.1.2, RV.1.3, RV.2.1, RV.2.2]
+    documents: [vulnerability-management-plan, anomalies, verification-report]
+  - id: RV.3
+    title: Root cause analysis
+    clauses:
+      - set: {authority: nist, id: ssdf, version: "1.1"}
+        ids: [RV.3.1, RV.3.2, RV.3.3, RV.3.4]
+    clientProvided:
+      - id: root-cause-analyses
+        description: >-
+          Root cause analyses of vulnerabilities, the patterns found over time
+          and the process changes made because of them.
