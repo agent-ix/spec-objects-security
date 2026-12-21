@@ -45,3 +45,4 @@ description: "Index of artifacts in this directory."
 * [FR-038: The module ships the CISA secure software development attestation submission profile](./FR-038-cisa-attestation-submission-profile.md)
 * [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
 * [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)
+* [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)
