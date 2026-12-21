@@ -163,6 +163,11 @@ pub fn scratch(name: &str) -> PathBuf {
 
 /// The typed record Quire extracts from one corpus document, as JSON.
 pub fn extract_semantic(corpus: &Path, document: &str) -> serde_json::Value {
+    extract_document(corpus, document)["semantic"].take()
+}
+
+/// The complete Quire extraction report for one corpus document, as JSON.
+pub fn extract_document(corpus: &Path, document: &str) -> serde_json::Value {
     let mut command = Command::new(quire());
     command
         .args(["--diagnostics-format", "json", "extract"])
@@ -180,7 +185,5 @@ pub fn extract_semantic(corpus: &Path, document: &str) -> serde_json::Value {
         "quire extract {document} failed:\n{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let parsed: serde_json::Value =
-        serde_json::from_slice(&output.stdout).expect("quire extract prints JSON");
-    parsed["semantic"].clone()
+    serde_json::from_slice(&output.stdout).expect("quire extract prints JSON")
 }

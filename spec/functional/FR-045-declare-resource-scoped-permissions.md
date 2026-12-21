@@ -22,6 +22,12 @@ A `role` MAY enumerate permissions through `grants` relationships.
 
 A role SHALL carry no operations. The module SHALL expose role-to-permission and permission-to-asset path families. Subjects and grant administration are declared in the governance module. Authorization is evaluated by a consumer.
 
+## Path policy scope
+
+Use `security-access-declarations` version `1` for a Security access query when its policy covers every path family exposed by the loaded modules. The policy admits `agent-ix/spec-objects-security:grants_permission` and `agent-ix/spec-objects-security:acts_on` in both directions at declared confidence. It explicitly excludes the listed lineage families.
+
+When the loaded Governance module exposes access families, select Governance's `regulated-assurance` policy version `1` for the same Security steps. It covers the composed Governance, Security and lineage family set. Quire requires the selected policy to provide a disposition for every exposed family.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |

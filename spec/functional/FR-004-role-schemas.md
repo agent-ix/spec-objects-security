@@ -59,8 +59,8 @@ semantic-core release that renders `identity: false` is a breaking change to the
 
 | Object type | Model | Required keys | Optional keys | Item rules |
 |---|---|---|---|---|
-| asset | `Asset` | `fields` | `relations`, `clauses`, `operations`, `classification: ConfidentialityLevel`, `owner: SemanticId` | `fields` has ≥ 1 item and ≥ 1 identity field |
-| role | `Role` | `fields` | `relations`, `clauses`, `grants: SemanticId[]` | `fields` has ≥ 1 item and ≥ 1 identity field; `operations` forbidden — a role is a grant set, not behaviour |
+| asset | `Asset` | `fields` | `relations`, `clauses`, `operations`, `classification: ConfidentialityLevel`, `owner: SemanticId`, `tenant: NonBlankText` from [FR-044](./FR-044-identify-tenant-access-resources.md) | `fields` has ≥ 1 item and ≥ 1 identity field |
+| role | `Role` | `fields` | `relations`, `clauses`, `grants: SemanticId[]`, `relationships` from [FR-045](./FR-045-declare-resource-scoped-permissions.md) | `fields` has ≥ 1 item and ≥ 1 identity field; `operations` forbidden — a role is a grant set, not behaviour |
 | permission | `Permission` | `fields` | `clauses`, `resource: SemanticId`, `verb: Identifier`, `tenant`, `relationships` | `fields` has ≥ 1 item and ≥ 1 identity field; `operations` and `relations` forbidden. [FR-045](./FR-045-declare-resource-scoped-permissions.md) defines the typed resource relationship form. |
 | scope | `Scope` | `fields` | `clauses`, `includes: SemanticId[]` | `fields` has ≥ 1 item and ≥ 1 identity field; `operations` and `relations` forbidden |
 | mfa_method | `MfaMethod` | `fields` | `clauses`, `operations`, `factor_kind: MfaFactorKind`, `kind: string` (`minLength: 1`) | `fields` has ≥ 1 item, ≥ 1 identity field, and 0 defaulted fields |

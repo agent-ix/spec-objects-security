@@ -11,7 +11,8 @@ use std::process::{Command, Stdio};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_semantic, fixtures, module_args, quire, scratch, validate,
+    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, module_args, quire,
+    scratch, validate,
 };
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
@@ -118,8 +119,10 @@ fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
     let validation = validate(&corpus);
     let findings = corpus_findings(&validation.lines, &corpus);
     assert!(findings.is_empty(), "{}", findings.join("\n"));
-    let asset = record("asset.md");
-    assert_eq!(asset["tenant"], "tenant-cedar");
+    let asset = extract_document(&corpus, &spec("asset.md"));
+    assert_eq!(asset["semantic"]["diagnostics"], json!([]), "{asset}");
+    assert_eq!(asset["extraction"]["records"][0]["id"], "ASSET-001");
+    assert_eq!(asset["semantic"]["record"]["tenant"], "tenant-cedar");
     assert!(record("access/ASSET-LEGACY.md").get("tenant").is_none());
     assert_eq!(
         record("access/PERM-LEGACY.md")["resource"],
@@ -244,7 +247,7 @@ fn git(corpus: &Path, args: &[&str], input: &str) -> String {
 }
 
 #[test]
-#[trace("FR-045-AC-3")]
+#[trace("FR-044-AC-1", "FR-045-AC-3")]
 fn role_permission_and_asset_form_a_resolved_path() {
     let corpus = scratch("security-access-path");
     copy_tree(
