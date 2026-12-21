@@ -18,13 +18,15 @@ mod support;
 use std::fs;
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, fixtures, module_args, quire, root, scratch, validate};
 
 /// Skeletons the corpus adapts: `ocl` clause fences, which strict validation
 /// reports as unchecked, become `filament` fences, and `soup_record` and
 /// `threat_model` gain the relations their required-relation checks ask for.
-const ADAPTED: [&str; 8] = [
+const ADAPTED: [&str; 9] = [
     "control",
+    "dpia",
     "cors_policy",
     "password_policy",
     "policy",
@@ -151,6 +153,14 @@ fn every_skeleton_validates_alone_with_no_error() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements: FR-048-AC-1.
+#[trace("FR-048-AC-1")]
+#[test]
+fn the_dpia_skeleton_is_a_complete_valid_object() {
+    let (success, errors) = errors_alone("dpia.md");
+    assert!(success && errors.is_empty(), "{}", errors.join("\n"));
 }
 
 /// Implements: FR-005-AC-1, FR-005-AC-3.

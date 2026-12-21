@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "type": "string",
+      "const": "dpia"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "assesses"
+              },
+              {
+                "type": "string",
+                "const": "scopes"
+              }
+            ]
+          },
+          "cardinality": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "type"
+        ],
+        "unevaluatedProperties": {
+          "not": {}
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Frontmatter identity for a person-authored data protection impact assessment."
+}

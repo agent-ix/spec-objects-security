@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaText.json",
+  "type": "string",
+  "pattern": "\\S",
+  "description": "A non-whitespace authored DPIA section; no assessment is inferred."
+}

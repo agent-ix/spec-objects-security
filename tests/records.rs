@@ -18,7 +18,7 @@ use support::{
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 28] = [
+const SKELETON_TYPES: [&str; 29] = [
     "anomaly",
     "asset",
     "attack_surface",
@@ -30,6 +30,7 @@ const SKELETON_TYPES: [&str; 28] = [
     "cors_policy",
     "csrf_token",
     "data_classification",
+    "dpia",
     "encryption_key",
     "jwt_claim",
     "mfa_method",
@@ -768,4 +769,49 @@ fn omitted_processing_activity_fields_are_absent() {
             "role",
         ]
     );
+}
+
+/// Implements: FR-048-AC-2, FR-048-AC-5.
+#[trace("FR-048-AC-2", "FR-048-AC-5")]
+#[test]
+fn a_dpia_preserves_its_authored_assessment_and_links() {
+    let extracted = semantic("dpia.md");
+    assert_eq!(
+        extracted["record"],
+        json!({
+            "relationships": [
+                {"type": "assesses", "target": "PA-001"},
+                {"type": "scopes", "target": "CONN-001"},
+            ],
+            "risks": "Unauthorized disclosure of support data.",
+            "measures": "Restrict support access and encrypt stored records.",
+            "dpo_advice": "The DPO advised limiting retained support data.",
+            "sign_off": "Approved by A. Person on 2026-12-21.",
+        })
+    );
+}
+
+/// Implements: FR-048-AC-3.
+#[trace("FR-048-AC-3")]
+#[test]
+fn a_dpia_rejects_whitespace_only_assessment_sections() {
+    let corpus = scratch("dpia-empty-risks");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("dpia.md"));
+    let contents = fs::read_to_string(&path).expect("read DPIA fixture");
+    let empty = contents.replace("Unauthorized disclosure of support data.", "   ");
+    assert_ne!(contents, empty, "fixture contains the authored risk");
+    fs::write(&path, empty).expect("write empty-risk fixture");
+
+    let outcome = validate(&corpus);
+    let location = path.display().to_string();
+    assert!(
+        outcome
+            .lines
+            .iter()
+            .any(|line| { line.contains(&location) && line.to_lowercase().contains("risks") }),
+        "expected a located risks diagnostic, got:\n{}",
+        outcome.lines.join("\n")
+    );
+    let _ = fs::remove_dir_all(&corpus);
 }
