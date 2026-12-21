@@ -23,7 +23,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: ["21.2", 21.2.f, "21.4"]
-    documents: [threat-model, security-controls, architecture, verification-report]
+    documents: [threat-model, architecture, verification-report]
     clientProvided:
       - id: risk-assessment-and-treatment
         description: >-
@@ -34,6 +34,11 @@ sections:
           Risk assessment covering threats from cyber, physical and
           environmental causes, with safeguards for systems and the facilities
           and supporting infrastructure on which they rely.
+      - id: security-controls-document
+        description: >-
+          Reviewed Security controls, access and data flows report at
+          dossier/DOS-SEC.md or equivalent document, with control ownership,
+          safeguards, access, audit events and data flows for the systems in scope.
   - id: software-inventory
     title: Software components and vulnerability management
     clauses:
@@ -109,7 +114,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [21.2.g, 21.2.h, 21.2.i, 21.2.j]
-    documents: [threat-model, security-controls]
+    documents: [threat-model]
     clientProvided:
       - id: organisation-wide-security-practices
         description: >-

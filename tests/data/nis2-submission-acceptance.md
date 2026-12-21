@@ -1,7 +1,7 @@
 # NIS2 consumer acceptance
 
 Use a Quoin executable with the FR-244–FR-246 submission profile and
-applicability options, the FR-249 security-controls generator, and support
+applicability options and support
 for the current module's `traceability.path_families` manifest member.
 Use a Quire CLI supporting clause-set-v1, and the process
 artifact module with the submission-package document kind. Install the upstream
@@ -41,10 +41,11 @@ DOCX, verifying its applicability and gap content. An incomplete package
 returns exit 1; the test requires that exit, actual JSON and a valid exported
 archive. It distinguishes this deliberate result from a source or export error.
 
-The threat model and registered security-controls document support the
-general risk and safeguards requirements. The software component and release
+The threat model and client-provided Security controls, access and data
+flows report (normally `dossier/DOS-SEC.md`) support the general risk and
+safeguards requirements. The software component and release
 records support Article 21(2)(e) SBOM, vulnerability and change evidence.
-The client supplies the machine-readable SBOM, finding and change records,
+The client supplies the reviewed controls report, machine-readable SBOM, finding and change records,
 all-hazards assessment, and entity and supplier-programme evidence. The
 package lists those inputs as unconfirmed. The implementing Regulation section and
 cloud-significance section apply to the cloud service case. The DNS section is

@@ -13,8 +13,6 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/quoin/FR-246"
     type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-249"
-    type: "depends_on"
 ---
 # FR-043: NIS2 Article 21 and 23 clause set and report profile
 
@@ -41,7 +39,9 @@ component inventory, vulnerabilities and releases. The reviewed
 security-controls document, machine-readable SBOM, vulnerability findings,
 change records and organisation-wide and supply-chain evidence SHALL have
 explicit gap entries when missing. The profile uses registered dossier
-documents and client-provided evidence for items without a generator.
+documents and client-provided evidence. The client supplies the reviewed
+Security controls, access and data flows report at `dossier/DOS-SEC.md`
+or an equivalent document.
 The Article 21(2)(e) section SHALL name the component inventory, vulnerability
 findings and change records. The Article 21(2) and (3) evidence SHALL include
 all-hazards protection and coordinated critical supply-chain risk assessment.
@@ -61,7 +61,7 @@ scope and reporting decisions.
 
 ## Dependencies
 
-- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), Quoin FR-244–FR-246 and FR-249 (security controls).
+- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), Quoin FR-244–FR-246.
 
 ## Sources
 
