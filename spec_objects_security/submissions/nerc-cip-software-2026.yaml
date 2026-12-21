@@ -25,7 +25,7 @@ sections:
     title: Security patch management
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
-        ids: [CIP-010-4-R2, CIP-007-6-R2.1, CIP-007-6-R2.2, CIP-007-6-R2.3]
+        ids: [CIP-010-4-R3, CIP-007-6-R2.1, CIP-007-6-R2.2, CIP-007-6-R2.3]
     documents: [soup, anomalies, release-record]
     clientProvided:
       - id: patch-source-and-disposition
@@ -40,19 +40,21 @@ sections:
     title: CIP-013 supplier security and response
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
-        ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R1.2.1, CIP-013-2-R1.2.2, CIP-013-2-R1.2.3]
+        ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
     documents: [release-record, soup, anomalies, vulnerability-management-plan]
     clientProvided:
-      - id: organization-wide-supply-chain-program
+      - id: utility-supply-chain-plan
         description: >-
-          The utility supplies its documented procurement and supplier-risk
-          plan, responsible owners, contract controls and evidence of execution.
-      - id: supplier-response-arrangements
+          The utility supplies the procurement risk assessment, its documented
+          supply-chain risk management plan, assigned owners and evidence that
+          it implemented the plan. These CIP duties belong to the utility.
+      - id: supplier-product-evidence
         description: >-
-          The utility and supplier provide their agreed vulnerability
-          disclosure contacts, integrity/authenticity evidence and coordinated
-          incident-response arrangements; the profile does not attest these
-          client-controlled processes.
+          The supplier provides the product evidence requested by the utility's
+          plan: known-vulnerability disclosure, software and patch integrity
+          and authenticity records, and contacts or procedures for coordinated
+          incident response. This supplier evidence does not make the supplier
+          a CIP Responsible Entity.
       - id: sbom-and-vulnerability-findings
         description: >-
           Provide the relevant product SBOM, findings, disclosures and

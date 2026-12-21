@@ -2,9 +2,12 @@ schemaVersion: source-profile-v1
 name: nerc-cip-software-2026
 title: NERC CIP software and supplier requirements
 description: >-
-  Clause applicability for a repository declared by a NERC responsible entity
-  or its software supplier. The entity supplies its applicable-system and
-  impact determinations; the profile does not make compliance decisions.
+  Clause applicability for a repository declared by a NERC Responsible Entity
+  or its supplier. CIP Responsible Entity requirements bind only in the utility
+  context. The supplier context describes evidence a vendor may provide to a
+  utility and does not make the vendor a Responsible Entity. The entity supplies
+  applicable-system and impact determinations; the profile does not make
+  compliance decisions.
 clauseSets:
   - authority: nerc
     id: cip-software

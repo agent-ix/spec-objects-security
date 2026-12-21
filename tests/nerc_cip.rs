@@ -3,6 +3,7 @@ mod support;
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 use ix_trace_rs::trace;
@@ -42,21 +43,40 @@ fn run(command: &mut Command, action: &str) -> std::process::Output {
     output
 }
 
-#[trace("FR-041-AC-2")]
+fn isolated(command: &mut Command, home: &Path) -> &mut Command {
+    fs::create_dir_all(home).expect("create isolated command home");
+    command
+        .env_clear()
+        .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+        .env("HOME", home)
+        .env("TMPDIR", home)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_SYSTEM", "/dev/null")
+}
+
+#[trace("FR-049-AC-2")]
 #[test]
-fn utility_and_supplier_contexts_are_distinct() {
+fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
     let set = clause_set();
     let dimensions = set["classificationDimensions"]
         .as_object()
         .expect("dimensions");
     assert!(dimensions.contains_key("responsible-entity"));
     let clauses = set["clauses"].as_array().expect("clauses");
-    let supplier = clauses
+    let cip013_integrity = clauses
         .iter()
-        .find(|clause| clause["id"] == "CIP-013-2-R1.2.1")
-        .expect("supplier integrity clause");
+        .find(|clause| clause["id"] == "CIP-013-2-R1.2.5")
+        .expect("utility CIP software integrity clause");
     assert!(
-        supplier["subjects"]
+        cip013_integrity["subjects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "utility")
+    );
+    assert!(
+        !cip013_integrity["subjects"]
             .as_array()
             .unwrap()
             .iter()
@@ -82,8 +102,9 @@ fn utility_and_supplier_contexts_are_distinct() {
     );
 }
 
-#[trace("FR-041-AC-3")]
+#[trace("FR-049-AC-3")]
 #[test]
+#[ignore = "requires a source-built Quoin CLI supplied via QUOIN and isolated defaults/modules"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
     let scratch = scratch("nerc-consumer");
     let staged = scratch.join("spec-objects-security");
@@ -99,22 +120,31 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     fs::write(staged.join("manifest.yaml"), updated).expect("register temporary NERC clause set");
 
     let config_root = scratch.join("config");
-    let quoin = std::env::var_os("QUOIN").map_or_else(
-        || root().join("target/quoin-build/debug/quoin"),
-        std::path::PathBuf::from,
-    );
+    let quoin = std::env::var_os("QUOIN")
+        .map(std::path::PathBuf::from)
+        .expect("set QUOIN to the pinned source-built Quoin CLI");
+    let quire = std::env::var_os("QUIRE")
+        .map(std::path::PathBuf::from)
+        .expect("set QUIRE to the matching installed Quire CLI");
+    let command_home = scratch.join("command-home");
     run(
-        Command::new(&quoin)
+        isolated(
+            Command::new(&quoin)
             .args(["module", "ensure-defaults", "--config-root"])
             .arg(&config_root),
+            &command_home,
+        ),
         "install default Quoin modules",
     );
     run(
-        Command::new(&quoin)
+        isolated(
+            Command::new(&quoin)
             .args(["module", "install"])
             .arg(format!("path:{}", staged.display()))
             .args(["--config-root"])
             .arg(&config_root),
+            &command_home,
+        ),
         "install staged NERC module",
     );
 
@@ -128,10 +158,13 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     .expect("declare NERC context");
     let applicability = repository.join("nerc-applicability.json");
     let evaluation = run(
-        Command::new(&quoin)
+        isolated(
+            Command::new(&quoin)
             .args(["profile", "evaluate", "--config-root"])
             .arg(&config_root)
             .current_dir(&repository),
+            &command_home,
+        ),
         "evaluate NERC source profile",
     );
     fs::write(&applicability, &evaluation.stdout).expect("retain source-profile evaluation");
@@ -153,7 +186,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         .collect();
     assert!(binding.contains(&"CIP-010-4-R1.1"));
     assert!(binding.contains(&"CIP-007-6-R2.2"));
-    assert!(binding.contains(&"CIP-013-2-R1.2.1"));
+    assert!(binding.contains(&"CIP-010-4-R3"));
+    assert!(binding.contains(&"CIP-013-2-R1.2.5"));
     assert!(binding.contains(&"CIP-008-6-R4"));
 
     fs::write(
@@ -162,10 +196,13 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     )
     .expect("declare supplier NERC context");
     let supplier_output = run(
-        Command::new(&quoin)
+        isolated(
+            Command::new(&quoin)
             .args(["profile", "evaluate", "--config-root"])
             .arg(&config_root)
             .current_dir(&repository),
+            &command_home,
+        ),
         "evaluate supplier NERC source profile",
     );
     let supplier_report: Value =
@@ -183,7 +220,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     assert!(
         supplier_clauses
             .iter()
-            .any(|item| { item["clauseId"] == "CIP-013-2-R1.2.1" && item["outcome"] == "binding" })
+            .any(|item| { item["clauseId"] == "CIP-013-2-R1.2.5" && item["outcome"] == "not_binding" })
     );
     assert!(
         supplier_clauses.iter().any(|item| {
@@ -198,7 +235,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     .expect("restore utility NERC context");
 
     let generated = repository.join("dossier");
-    let output = Command::new(&quoin)
+    let output = isolated(&mut Command::new(&quoin), &command_home)
         .args([
             "dossier",
             "generate",
@@ -216,6 +253,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         .args(["--out"])
         .arg(&generated)
         .arg("--json")
+        .current_dir(&repository)
         .output()
         .expect("generate NERC dossier package");
     assert!(
@@ -241,6 +279,20 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         gap["gap_kind"] == "client_item_unconfirmed"
             && gap["detail"].as_str().unwrap_or_default().contains("sbom")
     }));
+    for expected in [
+        "controlled-system-scope",
+        "signed-release-evidence",
+        "utility-supply-chain-plan",
+        "supplier-product-evidence",
+    ] {
+        assert!(
+            gaps.iter().any(|gap| {
+                gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["detail"].as_str().unwrap_or_default().contains(expected)
+            }),
+            "expected client evidence gap {expected}: {generation}"
+        );
+    }
     let missing: Vec<_> = gaps
         .iter()
         .map(|finding| finding["gap_kind"].as_str().unwrap_or_default())
@@ -249,20 +301,50 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     for path in ["DOS-PKG.md", "DOS-REL.md"] {
         assert!(generated.join(path).is_file(), "generated {path}");
     }
+    assert_eq!(documents[0]["id"], "DOS-PKG");
+    assert_eq!(documents[0]["status"], "incomplete");
+    let package = fs::read_to_string(generated.join("DOS-PKG.md")).expect("submission package");
+    for section in [
+        "| configuration | Configuration changes and baselines | applies |",
+        "| patch-management | Security patch management | applies |",
+        "| supply-chain | CIP-013 supplier security and response | applies |",
+        "| incident-reporting | Cyber security incident reporting and response planning | applies |",
+    ] {
+        assert!(package.contains(section), "package missing applicability {section}: {package}");
+    }
+    for clause_id in [
+        "CIP-010-4-R3",
+        "CIP-013-2-R1.2.2",
+        "CIP-013-2-R1.2.4",
+        "CIP-013-2-R1.2.5",
+    ] {
+        assert!(package.contains(clause_id), "package missing clause {clause_id}: {package}");
+    }
+    assert!(
+        package.contains("None: every binding clause of the named clause sets is in a section."),
+        "package omits clause coverage result: {package}"
+    );
     run(
-        Command::new("git")
+        isolated(
+            Command::new("git")
             .args(["init", "--quiet"])
             .current_dir(&repository),
+            &command_home,
+        ),
         "initialize temporary dossier repository",
     );
     run(
-        Command::new("git")
+        isolated(
+            Command::new("git")
             .args(["add", "dossier"])
             .current_dir(&repository),
+            &command_home,
+        ),
         "stage generated NERC dossier documents",
     );
     run(
-        Command::new("git")
+        isolated(
+            Command::new("git")
             .args([
                 "-c",
                 "user.name=Test",
@@ -274,10 +356,12 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
                 "NERC dossier fixture",
             ])
             .current_dir(&repository),
+            &command_home,
+        ),
         "commit generated NERC dossier documents",
     );
     let exported = repository.join("nerc-dossier.docx");
-    let export = Command::new(&quoin)
+    let export = isolated(&mut Command::new(&quoin), &command_home)
         .args([
             "dossier",
             "export",
@@ -296,6 +380,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         .arg(&generated)
         .args(["--to", "docx", "--output"])
         .arg(&exported)
+        .args(["--quire"])
+        .arg(&quire)
         .current_dir(&repository)
         .output()
         .expect("export NERC dossier DOCX");
@@ -309,7 +395,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     assert!(signature.starts_with(b"PK"), "DOCX is a ZIP package");
 }
 
-#[trace("FR-041-AC-1")]
+#[trace("FR-049-AC-1")]
 #[test]
 fn nerc_set_cites_active_versions_with_original_summaries() {
     let set = clause_set();
@@ -331,7 +417,10 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
     for required in [
         "CIP-010-4-R1.1",
         "CIP-007-6-R2.2",
-        "CIP-013-2-R1.2.1",
+        "CIP-010-4-R3",
+        "CIP-013-2-R1.2.2",
+        "CIP-013-2-R1.2.4",
+        "CIP-013-2-R1.2.5",
         "CIP-008-6-R4",
     ] {
         assert!(ids.contains(&required), "missing {required}");
@@ -342,7 +431,7 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
     }
 }
 
-#[trace("FR-041-AC-2")]
+#[trace("FR-049-AC-2")]
 #[test]
 fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
     let profile = profile();
