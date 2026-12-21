@@ -9,19 +9,20 @@ package rendering and export in Quoin FR-245 and FR-246.
 With an overlay-aware Quoin build, use a disposable repository selecting
 `nist-sp800-82r3-ot` and separately set the existing `baseline` context to
 `low`, `moderate` and `high`. A named witness records their name, the baseline,
-and the exported package id for each run. Inspect the package applicability
-entries for these concrete Table 22 witnesses:
+and the exported package id for each run. Inspect only the named package
+applicability entries below. This is a witness set, not an exhaustive list;
+other controls and enhancements remain unasserted by this procedure.
 
-| Baseline | Include/select witness | Add/remove witness | Enhancement witness |
-|---|---|---|---|
-| Low | `PE-12` is selected; `PE-17` is absent. | `PE-22` remains absent (it is not added to Low). | `AU-4(1)` is included as an OT-added enhancement. |
-| Moderate | `PE-17` is selected. | `PE-22` is added and `SC-10` is removed. | `AU-4(1)` is included as an OT-added enhancement. |
-| High | `PE-18` is selected. | `PE-22` is added and `SC-10` is removed. | `AU-4(1)` is included as an OT-added enhancement. |
+| Baseline | Expected state for named witnesses in exported applicability |
+|---|---|
+| Low | `PE-12` is present/selected; `PE-17` and `PE-22` are absent/not selected; `AU-4(1)` is present as an OT-added enhancement. |
+| Moderate | `PE-12` and `PE-17` are present/selected; `PE-22` is present as an OT addition; `SC-10` is absent as an OT removal; `AU-4(1)` is present as an OT-added enhancement. |
+| High | `PE-12`, `PE-17` and `PE-18` are present/selected; `PE-22` is present as an OT addition; `SC-10` is absent as an OT removal; `AU-4(1)` is present as an OT-added enhancement. |
 
 For each baseline:
 
-1. Confirm the package identifies each listed control/enhancement and the matching Table 22 action (`Select`, `Add`,
-   `Remove`, or no selection) against SP 800-53B. Confirm unlisted examples are absent from effective applicability.
+1. Confirm the package identifies each named control/enhancement with the expected presence or absence and matching
+   Table 22 action (`Select`, `Add`, or `Remove`) against SP 800-53B. Do not infer expected states for unlisted items.
 2. Generate and export the package using
    `nist-sp800-82r3-ot`. Inspect the package index for the client-provided
    evidence sections and their missing-item gaps.
