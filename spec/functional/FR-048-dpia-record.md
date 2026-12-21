@@ -23,11 +23,11 @@ assessment.
 
 ## Inputs
 
-- A Markdown object with `type: dpia` and `object: dpia`.
+- A Markdown object with `type: dpia`.
 - A `Dpia` TypeSpec model and generated frontmatter schema.
 - An `assesses` relationship to one or more `processing_activity` objects.
 - A `scopes` relationship to one or more `connection`, `data_sink` or `part` objects.
-- Non-empty, person-authored `Risks`, `Measures`, `DPO advice` and `Sign-off` sections.
+- `Risks`, `Measures`, `DPO advice` and `Sign-off` record-key sections, each carrying one non-empty, person-authored inline-code scalar.
 
 ## Outputs
 
@@ -39,7 +39,7 @@ assessment.
 
 - `assesses` SHALL target `processing_activity`; `scopes` SHALL target `connection`, `data_sink` or `part`.
 - A DPIA SHALL link to at least one processing activity and at least one data-flow element.
-- The `Risks`, `Measures`, `DPO advice` and `Sign-off` sections SHALL each contain non-whitespace authored text.
+- The `Risks`, `Measures`, `DPO advice` and `Sign-off` sections SHALL each use the module's record-key form: one inline-code scalar with non-whitespace authored text.
 - The module SHALL preserve the authored text and links. It SHALL NOT infer content, status, identity, adequacy or approval.
 - An empty or absent section or required relation SHALL produce a located completeness finding. An invalid target kind or missing target SHALL fail validation with a located link diagnostic.
 - A DPIA skeleton and a valid corpus example SHALL demonstrate the complete record and valid links.

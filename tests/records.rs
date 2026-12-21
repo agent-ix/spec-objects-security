@@ -780,8 +780,8 @@ fn a_dpia_preserves_its_authored_assessment_and_links() {
         extracted["record"],
         json!({
             "relationships": [
-                {"type": "assesses", "target": "PA-001"},
-                {"type": "scopes", "target": "CONN-001"},
+                {"type": "assesses", "target": "ix://example-org/security-kb/PA-001"},
+                {"type": "scopes", "target": "ix://example-org/security-kb/CONN-001"},
             ],
             "risks": "Unauthorized disclosure of support data.",
             "measures": "Restrict support access and encrypt stored records.",
