@@ -10,7 +10,9 @@ use std::process::{Command, Stdio};
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, extract_semantic, fixtures, module_args, quire, scratch, validate};
+use support::{
+    copy_tree, corpus_findings, extract_semantic, fixtures, module_args, quire, scratch, validate,
+};
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
@@ -114,7 +116,8 @@ fn state(semantic: &Value, kind: &str) -> String {
 fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
     let corpus = fixtures().join("valid");
     let validation = validate(&corpus);
-    assert!(validation.success, "{}", validation.lines.join("\n"));
+    let findings = corpus_findings(&validation.lines, &corpus);
+    assert!(findings.is_empty(), "{}", findings.join("\n"));
     let asset = record("asset.md");
     assert_eq!(asset["tenant"], "tenant-cedar");
     assert!(record("access/ASSET-LEGACY.md").get("tenant").is_none());
