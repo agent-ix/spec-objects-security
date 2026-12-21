@@ -180,7 +180,11 @@ fn asset_inventory_record_is_extracted_when_authored_and_absent_when_omitted() {
         record("asset.md")["inventory_record"],
         "ix://agent-ix/spec-objects-governance/ASSET-INVENTORY-001"
     );
-    assert!(record("access/ASSET-LEGACY.md").get("inventory_record").is_none());
+    assert!(
+        record("access/ASSET-LEGACY.md")
+            .get("inventory_record")
+            .is_none()
+    );
 }
 
 #[test]
