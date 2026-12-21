@@ -28,8 +28,8 @@ root cause analysis) are items the client supplies.
 
 - The profile SHALL name every clause of `nist/ssdf@1.1` in exactly one section, and no clause the set does not declare.
 - Each `documents` entry SHALL name a document kind registered by Quoin.
-- Each section MAY name client-provided evidence items in this module's own words. The release-integrity section
-  SHALL name the release SBOM and component provenance separately so their absence is reported as missing evidence.
+- The release-integrity section SHALL list the release SBOM and component provenance as separate client-provided
+  evidence items so their absence is reported as missing evidence.
 - The profile SHALL NOT state that any task is carried out or that a section is satisfied.
 - The profile names `security-controls` and `approval-trail`, so it needs quoin with FR-249 and FR-250.
 
