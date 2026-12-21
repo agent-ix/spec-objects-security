@@ -1,0 +1,199 @@
+schemaVersion: submission-profile-v1
+name: nis2-2024-2690
+title: NIS2 risk-management and incident-reporting evidence
+bundleId: NIS2
+description: >-
+  Evidence for the declared essential or important entity and its sector or
+  service. The section applicability reflects the selected clause set and
+  context; the entity determines its legal scope and assesses the evidence.
+sections:
+  - id: governance-and-scope
+    title: Entity scope and organisation-wide governance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: ["21.1", 21.2.a]
+    documents: [threat-model]
+    clientProvided:
+      - id: entity-registration-and-governance
+        description: >-
+          Entity designation, competent authority contacts, management approval,
+          risk acceptance, resources and organisation-wide policy.
+      - id: security-controls-document
+        description: >-
+          Reviewed security-controls document, including ownership, design,
+          access and data flows. Supply this document until the registered
+          security-controls dossier generator is available.
+  - id: product-and-system-risk
+    title: Risk assessment, systems and security controls
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.e, 21.2.f, "21.4"]
+    documents: [threat-model, architecture, verification-report]
+    clientProvided:
+      - id: risk-assessment-and-treatment
+        description: >-
+          Risk assessment, treatment decisions, business impact, system
+          classifications, control effectiveness and residual risk acceptance.
+  - id: software-inventory
+    title: Software components and vulnerability management
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.d, "21.3"]
+    documents: [soup, anomalies, release-record, vulnerability-management-plan]
+    clientProvided:
+      - id: machine-readable-sbom
+        description: >-
+          Version-bound machine-readable SBOM and coverage statement for the
+          systems in scope. The component inventory supports this item.
+      - id: vulnerability-findings
+        description: >-
+          Findings from the selected scans or other vulnerability sources,
+          their triage, disposition, disclosure and remediation evidence.
+      - id: supplier-risk-programme
+        description: >-
+          Supplier assessment, contracts, due diligence, monitoring and
+          organisation-wide supply-chain risk decisions.
+  - id: incident-management
+    title: Incident handling and reporting
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.b, "23.1", "23.2", "23.3", 23.4(a), 23.4(b), 23.4(c), 23.4(d), 23.4(e)]
+    documents: [anomalies, release-record]
+    clientProvided:
+      - id: incident-assessment-and-submission
+        description: >-
+          Significance decision and awareness time, affected services,
+          recipient notices, authority or CSIRT receipts, early warning,
+          incident notice, requested updates and final report. Apply the
+          shorter incident notification window for trust services where due.
+          This profile does not calculate reporting clocks.
+      - id: change-records
+        description: >-
+          Approved change requests, implementation, verification and release
+          linkage, including remediation and configuration changes. Supply
+          the underlying change history alongside the release record.
+  - id: continuity-and-recovery
+    title: Continuity, crisis management and recovery
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.c]
+    documents: [release-record]
+    clientProvided:
+      - id: continuity-and-crisis-plan
+        description: >-
+          Business continuity, disaster recovery, backup and restoration
+          tests, crisis communications and recovery exercises.
+  - id: access-and-protection
+    title: Access, cryptography, personnel and asset measures
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.g, 21.2.h, 21.2.i, 21.2.j]
+    documents: [threat-model]
+    clientProvided:
+      - id: organisation-wide-security-practices
+        description: >-
+          Personnel security, awareness, asset and access administration,
+          cryptography policy, authentication and security hygiene.
+  - id: implementing-technical-measures
+    title: Implementing Regulation technical and methodological measures
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Annex.1, 2690.Annex.2, 2690.Annex.3, 2690.Annex.4, 2690.Annex.5, 2690.Annex.6, 2690.Annex.7, 2690.Annex.8, 2690.Annex.9, 2690.Annex.10, 2690.Annex.11, 2690.Annex.12, 2690.Annex.13]
+    documents: [threat-model, soup, anomalies, release-record, verification-report, vulnerability-management-plan]
+    clientProvided:
+      - id: implementing-regulation-assessment
+        description: >-
+          Annex-level assessment of implemented measures and documented
+          reasons where a conditional measure is inappropriate, inapplicable
+          or infeasible, including organisational and physical measures.
+  - id: implementing-incident-significance
+    title: Implementing Regulation common significance criteria
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art3, 2690.Art4]
+    clientProvided:
+      - id: common-significance-assessment
+        description: >-
+          Incident data, loss and affected-person assessment, disruption and
+          integrity evidence, planned maintenance exclusions and recurring
+          incident aggregation against Articles 3 and 4.
+  - id: dns-significance
+    title: DNS service significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art5]
+    clientProvided:
+      - id: dns-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 5.
+  - id: tld-significance
+    title: TLD registry significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art6]
+    clientProvided:
+      - id: tld-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 6.
+  - id: cloud-significance
+    title: Cloud service significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art7]
+    clientProvided:
+      - id: cloud-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 7.
+  - id: data-centre-significance
+    title: Data centre significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art8]
+    clientProvided:
+      - id: data-centre-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 8.
+  - id: content-delivery-significance
+    title: Content delivery network significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art9]
+    clientProvided:
+      - id: content-delivery-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 9.
+  - id: managed-services-significance
+    title: Managed service and managed security service significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art10]
+    clientProvided:
+      - id: managed-services-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 10.
+  - id: marketplace-significance
+    title: Online marketplace significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art11]
+    clientProvided:
+      - id: marketplace-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 11.
+  - id: search-significance
+    title: Online search engine significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art12]
+    clientProvided:
+      - id: search-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 12.
+  - id: social-network-significance
+    title: Social networking platform significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art13]
+    clientProvided:
+      - id: social-network-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 13.
+  - id: trust-service-significance
+    title: Trust service significance
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Art14]
+    clientProvided:
+      - id: trust-service-significance-evidence
+        description: Evidence of the service-specific thresholds in Article 14.
