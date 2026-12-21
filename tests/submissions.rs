@@ -132,19 +132,16 @@ const QUOIN_KINDS: [&str; 19] = [
 #[trace("FR-036-AC-2")]
 #[test]
 fn ssdf_profile_names_only_registered_document_kinds() {
-    let documents = Yaml::load_from_str(include_str!(
-        "../spec_objects_security/submissions/nist-ssdf-1.1.yaml"
-    ))
-    .expect("SSDF profile YAML");
-    let [profile] = documents.as_slice() else {
-        panic!("expected one SSDF profile");
-    };
-    let sections = profile["sections"].as_sequence().expect("sections");
+    let profile = include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
     let mut named = 0;
-    for section in sections {
-        if let Some(kinds) = section["documents"].as_sequence() {
-            for kind in kinds {
-                let kind = kind.as_str().expect("document kind");
+    for line in profile.lines() {
+        if let Some(rest) = line.trim().strip_prefix("documents: [") {
+            for kind in rest
+                .strip_suffix(']')
+                .expect("documents is a one-line list")
+                .split(',')
+            {
+                let kind = kind.trim();
                 assert!(QUOIN_KINDS.contains(&kind), "unregistered kind {kind}");
                 named += 1;
             }
