@@ -9,9 +9,29 @@ before the consumer run.
 
 The module tests exercise the installed Quire engine, all four product
 classes, missing and invalid class context, the submission's exact clause
-references, and the shipped package. The export procedure is pending a
-compatible released Quoin CLI (published Quoin 0.43.0 does not recognize
-`--submission`).
+references, and the shipped package.
+
+## Consumer run evidence
+
+The code lead executed the procedure using Quoin main (0.44.0), the npmjs
+Quire CLI 0.57.0, and the process artifact module from
+`spec-artifacts-process` main.
+
+- The source-profile evaluation selected `eu/cra-2024-2847@2024-11-20`
+  with the class-II route applying and the class-I and critical routes
+  excluded.
+- Generation produced the expected incomplete release record and
+  unconfirmed machine-readable SBOM and signed-declaration items. The
+  declaration remains unsigned.
+- Export wrote a valid DOCX and inspection confirmed the same
+  applicability and gap rows. The command exited 1 because the deliberately
+  omitted evidence left the package incomplete.
+
+Reproducing this export with published modules requires the upstream
+release containing support for the `submission-package` document kind.
+Published `spec-artifacts-process` v0.42.0 rejects that kind.
+Published Quoin 0.43.0 also rejects `--submission`; the demonstrated
+consumer used Quoin main with that interface.
 
 ## Product declares CRA context
 
