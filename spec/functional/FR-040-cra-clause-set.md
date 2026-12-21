@@ -1,0 +1,69 @@
+---
+id: FR-040
+title: "The module declares the EU Cyber Resilience Act clause set"
+type: FR
+relationships:
+  - target: "ix://agent-ix/spec-objects-security/FR-017"
+    type: "extends"
+  - target: "ix://agent-ix/spec-objects-security/FR-020"
+    type: "depends_on"
+  - target: "ix://agent-ix/quire-rs/FR-083"
+    type: "depends_on"
+---
+# FR-040: The module declares the EU Cyber Resilience Act clause set
+
+## Description
+
+The module ships a citation-only clause set for manufacturers of products with digital elements
+under [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng)
+(Cyber Resilience Act, CRA, published 20 November 2024). The set covers Annex I Parts I and II,
+the associated manufacturer risk and vulnerability handling obligations in Article 13, reporting
+in Article 14, technical documentation in Article 31 and Annex VII, conformity assessment routes
+in Article 32 and the declaration under Article 28 and Annex V.
+
+The set is an evidence checklist for the cited edition. A manufacturer determines whether the
+CRA applies, selects the applicable product category (Articles 7–8 and Annexes III–IV), and
+assesses the conditions and exceptions in the Regulation. In particular, the cybersecurity
+risk assessment determines the relevance and implementation of each Annex I Part I(2)
+requirement. A binding clause means it belongs in the manufacturer's assessment. It does not
+establish that the legal obligation is triggered in a particular incident, achieved, or in force
+on a particular date. Article 71 provides the application dates, including the earlier application
+of Article 14. Changes to the legislation, special regimes, event triggers and the reporting
+clock are outside this edition's applicability calculation.
+
+## Behavior
+
+- The manifest `clause_sets` list SHALL name `clauses/eu-cra-2024-2847.json`,
+  keyed `eu/cra-2024-2847@2024-11-20`.
+- The set SHALL use the cited article or annex provision as each clause id, short original
+  titles and no reproduced legislative text. It SHALL include every numbered or lettered
+  requirement of Annex I Parts I and II, Annex V and Annex VII, and the cited manufacturer
+  reporting provisions in Article 14(1)–(4), (6)–(8).
+- The set SHALL declare the `cra-product-class` dimension with values `ordinary`,
+  `important-class-i`, `important-class-ii` and `critical`. These correspond to products
+  outside the Annex III/IV categories, Annex III class I, Annex III class II and Annex IV.
+- Article 32(2), (3) and (4) SHALL bind for their respective classes only.
+  Article 32(1) SHALL bind for all four classes. Article 32(5) SHALL be a permitted route for the two
+  important classes, subject to the manufacturer's assessment of the statutory conditions.
+  Without a valid product class, the class-specific routes remain unresolved.
+- Common requirements SHALL bind across all four classes. The class dimension SHALL NOT
+  suppress the Annex I, Article 14, Annex V or Annex VII assessment obligations. Conditions
+  such as hardware illustrations, risk relevance, requests by authorities and notified
+  body involvement remain questions for the manufacturer to resolve.
+- The source profile `profiles/eu-cra-2024-2847.yaml` SHALL select the exact CRA set key.
+  It SHALL leave the product class unset so a repository's source-profile selection
+  declares the class expressly.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+|----|----------|--------------|
+| FR-040-AC-1 | The manifest and source profile select the exact CRA clause set and the set carries the official source, original titles and citation-only structure. | Test |
+| FR-040-AC-2 | The declared ids cover the Annex I, V and VII provisions and Article 14 manufacturer reporting requirements, and each clause references a declared expected output. | Test |
+| FR-040-AC-3 | Quire evaluates common clauses as binding for all four product classes, evaluates the Article 32 class routes according to their class, and leaves class-specific routes unresolved for missing or invalid class context. | Test |
+| FR-040-AC-4 | Quire publish-check accepts the module. | Test |
+
+## Dependencies
+
+- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), quire-rs FR-083
+- **Downstream**: FR-041

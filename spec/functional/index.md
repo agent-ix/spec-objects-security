@@ -41,3 +41,5 @@ description: "Index of artifacts in this directory."
 * [FR-034: The module ships the NIST CSF 2.0 submission profile](./FR-034-nist-csf-submission-profile.md)
 * [FR-035: The module declares the NIST SSDF 1.1 as a clause set](./FR-035-nist-ssdf-clause-set.md)
 * [FR-036: The module ships the NIST SSDF 1.1 submission profile](./FR-036-nist-ssdf-submission-profile.md)
+* [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
+* [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)

@@ -1,0 +1,8 @@
+schemaVersion: source-profile-v1
+name: eu-cra-2024-2847
+title: EU Cyber Resilience Act
+description: CRA manufacturer requirements for products with digital elements.
+clauseSets:
+  - authority: eu
+    id: cra-2024-2847
+    version: "2024-11-20"
