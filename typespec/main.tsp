@@ -647,12 +647,14 @@ model Asset {
   operations?: OperationDecl[];
   classification?: ConfidentialityLevel;
   owner?: SemanticId;
+  inventory_record?: SemanticId;
   tenant?: NonBlankText;
   ...Record<never>;
 }
 
 model AssetFrontmatter {
   tenant?: NonBlankText;
+  inventory_record?: SemanticId;
   ...Record<unknown>;
 }
 
