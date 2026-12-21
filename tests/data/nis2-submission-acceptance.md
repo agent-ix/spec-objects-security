@@ -88,3 +88,7 @@ all eleven covered services, residual sector cases, missing and invalid
 entity or sector values, and the section-level evidence mapping. The named
 consumer failed at module installation with the same `QM026_PACK_LOAD_FAILED`
 diagnostic. No current-module export was produced.
+
+After selecting the reviewed controls report as a client input, the affected
+section-mapping test passed in request r5896 and strict Clippy passed in
+r5898. Quoin PR #1335 (PLAT-2488) addresses the embedded-engine prerequisite.
