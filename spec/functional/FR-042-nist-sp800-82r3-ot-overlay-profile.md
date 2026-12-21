@@ -54,7 +54,7 @@ export. Consumer applicability and export acceptance remain pending that Quoin c
   family section SHALL list a client-provided evidence item.
 - The profiles SHALL NOT claim that a control or enhancement is implemented or satisfied.
 - Quoin SHALL preserve the selected Table 22 impact-level applicability, including baseline differences and
-  enhancement membership, when generating and exporting the report. This consumer behavior is pending an identified
+  enhancement membership, when generating and exporting the report. This consumer behavior is pending the tracked
   Quoin overlay-evaluation requirement; FR-180 selects profile context, and FR-181 is the current evaluation owner but
   only evaluates ordinary clause-set context, not Table 22 additions, removals or enhancements.
 
@@ -66,13 +66,12 @@ export. Consumer applicability and export acceptance remain pending that Quoin c
 | FR-042-AC-2 | Every Table 22 base control ID appears once in the submission profile, every ID resolves to the existing set, and each section contains only IDs from its declared family. | Test |
 | FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence; all other listed families have client-provided evidence, and neither profile contains copied control text. | Test and inspection |
 | FR-042-AC-4 | The npm archive contains both OT profile files at their source paths with byte-for-byte identical content. | Test |
-| FR-042-AC-5 | For low, moderate and high OT baselines, a named witness inspects the exported package for the baseline-specific Table 22 selected controls, additions, removals and enhancements, plus missing client evidence gaps. | Demonstration (pending Quoin overlay evaluation, FR-245 and FR-246) |
+| FR-042-AC-5 | For low, moderate and high OT baselines, a named witness inspects the exported package for the baseline-specific Table 22 selections, additions, removals and enhancements, plus missing client evidence gaps, as detailed in the acceptance procedure. | Demonstration (pending PLAT-2487 and Quoin FR-245/FR-246) |
 
 ## Dependencies
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md);
   Quoin FR-180, FR-181 and FR-244.
-- **Downstream**: Quoin FR-245 (security-controls), FR-246 (export), FR-249 (trace-matrix generator) and FR-250
-  (approval-trail generator); PLAT-2393. Quoin FR-181 is the current evaluation owner, but its specified inputs and
-  outputs do not cover Table 22 impact-level overlay additions, removals or enhancements. That capability remains
-  pending an explicit extension tracked by the Quoin owner.
+- **Downstream**: Quoin FR-245 (package rendering), FR-246 (export), FR-249 (security-controls) and FR-250
+  (approval-trail); PLAT-2393. PLAT-2487 tracks the required Quoin FR-181 extension for evaluating Table 22
+  impact-level additions, removals and enhancements before package export.

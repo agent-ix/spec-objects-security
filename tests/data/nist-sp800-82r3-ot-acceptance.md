@@ -2,17 +2,26 @@
 
 The module profiles name the existing SP 800-53 Rev. 5 base control IDs from
 Appendix F Table 22. They do not encode control enhancements or Table 22's
-baseline-specific additions and removals. End-to-end acceptance is pending the
-Quoin overlay-aware source-selection and report behavior in FR-180 and
-FR-244–FR-246.
+baseline-specific additions and removals. End-to-end acceptance is pending
+PLAT-2487, which tracks Quoin's FR-181 overlay-evaluation extension, plus
+package rendering and export in Quoin FR-245 and FR-246.
 
 With an overlay-aware Quoin build, use a disposable repository selecting
 `nist-sp800-82r3-ot` and separately set the existing `baseline` context to
-`low`, `moderate` and `high`. For each baseline:
+`low`, `moderate` and `high`. A named witness records their name, the baseline,
+and the exported package id for each run. Inspect the package applicability
+entries for these concrete Table 22 witnesses:
 
-1. Run applicability and compare selected controls and enhancements with the
-   corresponding Appendix F Table 22 column, including its add/remove
-   differences from SP 800-53B.
+| Baseline | Include/select witness | Add/remove witness | Enhancement witness |
+|---|---|---|---|
+| Low | `PE-12` is selected; `PE-17` is absent. | `PE-22` remains absent (it is not added to Low). | `AU-4(1)` is included as an OT-added enhancement. |
+| Moderate | `PE-17` is selected. | `PE-22` is added and `SC-10` is removed. | `AU-4(1)` is included as an OT-added enhancement. |
+| High | `PE-18` is selected. | `PE-22` is added and `SC-10` is removed. | `AU-4(1)` is included as an OT-added enhancement. |
+
+For each baseline:
+
+1. Confirm the package identifies each listed control/enhancement and the matching Table 22 action (`Select`, `Add`,
+   `Remove`, or no selection) against SP 800-53B. Confirm unlisted examples are absent from effective applicability.
 2. Generate and export the package using
    `nist-sp800-82r3-ot`. Inspect the package index for the client-provided
    evidence sections and their missing-item gaps.

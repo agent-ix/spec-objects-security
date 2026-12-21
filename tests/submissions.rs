@@ -46,6 +46,98 @@ const REGISTERED_DOSSIER_DOCUMENT_KINDS: [&str; 9] = [
     "vulnerability-management-plan",
 ];
 
+fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
+    let documents = Yaml::load_from_str(profile).map_err(|error| error.to_string())?;
+    let [profile] = documents.as_slice() else {
+        return Err("expected one OT submission profile".to_owned());
+    };
+    let sections = profile["sections"]
+        .as_sequence()
+        .ok_or("sections must be a list")?;
+    for section in sections {
+        let id = section["id"]
+            .as_str()
+            .ok_or("section id must be a string")?;
+        let family = id.split('-').next().ok_or("section id has no family")?;
+        let software = ["sa", "cm", "si", "sr"].contains(&family);
+        let mapping = section.as_mapping().ok_or("section must be a mapping")?;
+        let has_documents = mapping.contains_key(&Yaml::value_from_str("documents"));
+        let has_client = mapping.contains_key(&Yaml::value_from_str("clientProvided"));
+        if has_documents != software || has_client == software {
+            return Err(format!(
+                "section {id} has evidence fields in the wrong direction"
+            ));
+        }
+        if software {
+            let docs = section["documents"]
+                .as_sequence()
+                .ok_or_else(|| format!("section {id} documents must be a list"))?;
+            if docs.is_empty() {
+                return Err(format!("section {id} has no document kinds"));
+            }
+            let mut kinds = BTreeSet::new();
+            for document in docs {
+                let kind = document
+                    .as_str()
+                    .ok_or_else(|| format!("section {id} has a non-string document kind"))?;
+                if !kinds.insert(kind) {
+                    return Err(format!("section {id} repeats document kind {kind}"));
+                }
+                if !REGISTERED_DOSSIER_DOCUMENT_KINDS.contains(&kind) {
+                    return Err(format!("section {id} names unregistered kind {kind}"));
+                }
+            }
+            let expected: BTreeSet<_> = match family {
+                "cm" => ["release-record", "security-controls", "soup"]
+                    .into_iter()
+                    .collect(),
+                "sa" => [
+                    "release-record",
+                    "security-controls",
+                    "srs",
+                    "threat-model",
+                    "verification-report",
+                ]
+                .into_iter()
+                .collect(),
+                "si" => [
+                    "anomalies",
+                    "verification-report",
+                    "vulnerability-management-plan",
+                ]
+                .into_iter()
+                .collect(),
+                "sr" => ["approval-trail", "release-record", "soup"]
+                    .into_iter()
+                    .collect(),
+                _ => return Err(format!("unknown software evidence family {family}")),
+            };
+            if kinds != expected {
+                return Err(format!(
+                    "section {id} kinds {kinds:?} differ from {expected:?}"
+                ));
+            }
+        } else {
+            let items = section["clientProvided"]
+                .as_sequence()
+                .ok_or_else(|| format!("section {id} clientProvided must be a list"))?;
+            if items.is_empty()
+                || items.iter().any(|item| {
+                    !item["id"]
+                        .as_str()
+                        .is_some_and(|value| !value.trim().is_empty())
+                        || !item["description"]
+                            .as_str()
+                            .is_some_and(|value| !value.trim().is_empty())
+                })
+            {
+                return Err(format!("section {id} has empty clientProvided evidence"));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn check_clause_references(
     profile: &str,
     set: &Value,
@@ -404,6 +496,10 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         panic!("expected one OT submission profile");
     };
     assert_eq!(profile["name"].as_str(), Some(OT_NAME));
+    assert_eq!(
+        check_ot_evidence_routes(SHIPPED_OT_SUBMISSION_PROFILE),
+        Ok(())
+    );
     let sections = profile["sections"].as_sequence().expect("sections");
     let mut actual: std::collections::BTreeMap<&str, BTreeSet<&str>> =
         std::collections::BTreeMap::new();
@@ -433,66 +529,55 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         }
         let has_software_docs = ["sa", "cm", "si", "sr"].contains(&family);
         let mapping = section.as_mapping().expect("section mapping");
-        if has_software_docs {
-            let docs = mapping
-                .get(&Yaml::value_from_str("documents"))
-                .and_then(Yaml::as_sequence)
-                .expect("software evidence document kinds");
-            assert!(!docs.is_empty(), "{id} must name document kinds");
-            let kinds: BTreeSet<_> = docs
-                .iter()
-                .map(|kind| kind.as_str().expect("document kind"))
-                .collect();
-            assert!(
-                kinds
-                    .iter()
-                    .all(|kind| REGISTERED_DOSSIER_DOCUMENT_KINDS.contains(kind)),
-                "{id} names an unregistered document kind: {kinds:?}"
-            );
-            let expected_kinds: BTreeSet<_> = match family {
-                "cm" => ["release-record", "security-controls", "soup"]
-                    .into_iter()
-                    .collect(),
-                "sa" => [
-                    "release-record",
-                    "security-controls",
-                    "srs",
-                    "threat-model",
-                    "verification-report",
-                ]
-                .into_iter()
-                .collect(),
-                "si" => [
-                    "anomalies",
-                    "verification-report",
-                    "vulnerability-management-plan",
-                ]
-                .into_iter()
-                .collect(),
-                "sr" => ["approval-trail", "release-record", "soup"]
-                    .into_iter()
-                    .collect(),
-                _ => unreachable!("software evidence family"),
-            };
-            assert_eq!(kinds, expected_kinds, "{id}");
-        } else {
-            let items = mapping
-                .get(&Yaml::value_from_str("clientProvided"))
-                .and_then(Yaml::as_sequence)
-                .expect("client-provided evidence list");
-            assert!(!items.is_empty(), "{id} must list client-provided evidence");
-            assert!(
-                items.iter().all(|item| {
-                    item["id"].as_str().is_some_and(|id| !id.trim().is_empty())
-                        && item["description"]
-                            .as_str()
-                            .is_some_and(|description| !description.trim().is_empty())
-                }),
-                "{id} client-provided items need non-empty ids and descriptions"
-            );
-        }
+        assert_eq!(
+            mapping.contains_key(&Yaml::value_from_str("documents")),
+            has_software_docs,
+            "{id}"
+        );
+        assert_eq!(
+            mapping.contains_key(&Yaml::value_from_str("clientProvided")),
+            !has_software_docs,
+            "{id}"
+        );
     }
     assert_eq!(actual, expected);
+}
+
+#[trace("FR-042-AC-3")]
+#[test]
+fn ot_evidence_routes_reject_wrong_direction_and_duplicate_document_kinds() {
+    let wrong_direction = SHIPPED_OT_SUBMISSION_PROFILE.replacen(
+        "documents: [security-controls, soup, release-record]",
+        "documents: [security-controls, soup, release-record]\n    clientProvided:\n      - id: wrong-direction\n        description: unexpected client item",
+        1,
+    );
+    assert!(
+        check_ot_evidence_routes(&wrong_direction)
+            .unwrap_err()
+            .contains("wrong direction")
+    );
+
+    let missing_direction = SHIPPED_OT_SUBMISSION_PROFILE.replacen(
+        "    clientProvided:\n      - id: control-implementation",
+        "    documents: [soup]\n    clientProvided:\n      - id: control-implementation",
+        1,
+    );
+    assert!(
+        check_ot_evidence_routes(&missing_direction)
+            .unwrap_err()
+            .contains("wrong direction")
+    );
+
+    let duplicate_kind = SHIPPED_OT_SUBMISSION_PROFILE.replacen(
+        "documents: [security-controls, soup, release-record]",
+        "documents: [security-controls, soup, release-record, soup]",
+        1,
+    );
+    assert!(
+        check_ot_evidence_routes(&duplicate_kind)
+            .unwrap_err()
+            .contains("repeats document kind soup")
+    );
 }
 
 #[trace("FR-036-AC-5")]
