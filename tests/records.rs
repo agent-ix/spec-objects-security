@@ -258,7 +258,7 @@ fn role_permission_and_asset_form_a_resolved_path() {
             "tree {tree}\nauthor Fixture <fixture@example.invalid> 0 +0000\ncommitter Fixture <fixture@example.invalid> 0 +0000\n\nSecurity access fixture\n"
         ),
     );
-    let request = json!({
+    let mut request = json!({
         "schema": "quire.path-query/v1",
         "policy": {"id": "security-access-declarations", "version": "1"},
         "members": [{"repo": "example-org/security-kb", "revision": revision, "coverage": "complete"}],
@@ -275,34 +275,43 @@ fn role_permission_and_asset_form_a_resolved_path() {
         ],
         "limits": {"max_depth": 2, "max_paths": 10, "max_work": 100}
     });
-    let request_file = corpus.join("query.json");
-    fs::write(&request_file, request.to_string()).expect("write path query");
-    let output = Command::new(quire())
-        .args(["relations", "--json", "--strict", "--path-query"])
-        .arg(request_file)
-        .args(module_args())
-        .arg("--repo")
-        .arg(format!("example-org/security-kb={}", corpus.display()))
-        .output()
-        .expect("run Quire path query");
+    let query = |request: &Value, endpoint: &str| {
+        let request_file = corpus.join("query.json");
+        fs::write(&request_file, request.to_string()).expect("write path query");
+        let output = Command::new(quire())
+            .args(["relations", "--json", "--strict", "--path-query"])
+            .arg(request_file)
+            .args(module_args())
+            .arg("--repo")
+            .arg(format!("example-org/security-kb={}", corpus.display()))
+            .output()
+            .expect("run Quire path query");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: Value = serde_json::from_slice(&output.stdout).expect("Quire path report JSON");
+        let paths = report["paths"].as_array().expect("witnesses");
+        assert_eq!(paths.len(), 1, "{report}");
+        assert_eq!(
+            paths[0]["hops"][0]["reached"],
+            "ix://example-org/security-kb/PERM-001"
+        );
+        assert_eq!(paths[0]["hops"][1]["reached"], endpoint);
+        assert_eq!(report["gaps"], json!([]), "{report}");
+    };
+    query(&request, "ix://example-org/security-kb/ASSET-001");
+    request["seeds"] = json!(["ix://example-org/security-kb/ASSET-001"]);
+    request["steps"] = json!([
+        {"name": "permission", "family": "agent-ix/spec-objects-security:acts_on", "direction": "reverse",
+         "from_types": ["asset"], "to_types": ["permission"], "repeat": {"min": 1, "max": 1},
+         "where": [{"on": "target", "field": "verb", "op": "eq", "value": "read"}]},
+        {"name": "role", "family": "agent-ix/spec-objects-security:grants_permission", "direction": "reverse",
+         "from_types": ["permission"], "to_types": ["role"], "repeat": {"min": 1, "max": 1}, "where": []}
+    ]);
+    query(&request, "ix://example-org/security-kb/ROLE-001");
     fs::remove_dir_all(&corpus).expect("remove pinned security corpus");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let report: Value = serde_json::from_slice(&output.stdout).expect("Quire path report JSON");
-    let paths = report["paths"].as_array().expect("witnesses");
-    assert_eq!(paths.len(), 1, "{report}");
-    assert_eq!(
-        paths[0]["hops"][0]["reached"],
-        "ix://example-org/security-kb/PERM-001"
-    );
-    assert_eq!(
-        paths[0]["hops"][1]["reached"],
-        "ix://example-org/security-kb/ASSET-001"
-    );
-    assert_eq!(report["gaps"], json!([]), "{report}");
 }
 
 /// Implements: FR-005-AC-3, FR-005-AC-4.
