@@ -38,7 +38,7 @@ resolving evidence targets or inferring either fact.
   extracted `Control` record SHALL have no such key.
 - The security module SHALL NOT add a default or derive control verification
   references from another field.
-- An `audit_event` document MAY author `retention` as non-empty text describing
+- An `audit_event` document MAY author `retention` as nonblank text describing
   how long or under what condition occurrences of that event are retained.
 - The security module SHALL preserve the authored `retention` text as a policy
   statement for event occurrences.
@@ -57,7 +57,7 @@ resolving evidence targets or inferring either fact.
 |----|----------|--------------|
 | FR-039-AC-1 | `Control.json` and `ControlFrontmatter.json` admit an optional, non-empty, duplicate-free `verification_evidence_refs` array of `SemanticId` values; an absent key and a valid array pass, while an empty array, duplicate entries, or a non-`SemanticId` entry fails. | Test |
 | FR-039-AC-2 | The `control` manifest entry extracts `verification_evidence_refs` verbatim into the `Control` record when authored, and leaves the record key absent when the frontmatter key is absent. | Test |
-| FR-039-AC-3 | `AuditEvent.json` and `AuditEventFrontmatter.json` admit an optional non-empty `retention` string; an absent key and a non-empty string pass, while an empty or whitespace-only string fails. | Test |
+| FR-039-AC-3 | `AuditEvent.json` and `AuditEventFrontmatter.json` admit an optional nonblank `retention` string; an absent key and a string containing a nonwhitespace character pass, while an empty or whitespace-only string fails. | Test |
 | FR-039-AC-4 | The `audit_event` manifest entry extracts `retention` verbatim into the `AuditEvent` record when authored, and leaves the record key absent when the frontmatter key is absent. | Test |
 | FR-039-AC-5 | The module does not resolve or judge evidence targets, infer control verification from another field, or derive retention from event payload fields. | Inspection |
 

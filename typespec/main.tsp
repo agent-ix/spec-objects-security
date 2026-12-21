@@ -212,6 +212,7 @@ model ControlFrontmatter {
 
 /** Frontmatter retention statement for an audit-event declaration. */
 model AuditEventFrontmatter {
+  @pattern("\\S")
   retention?: NonBlankText;
 }
 
@@ -1266,6 +1267,7 @@ model AuditEvent {
 
   clauses?: ClauseRef[];
   source?: SemanticId;
+  @pattern("\\S")
   retention?: NonBlankText;
   ...Record<never>;
 }

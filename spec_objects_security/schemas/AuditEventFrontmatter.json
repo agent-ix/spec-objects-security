@@ -4,6 +4,7 @@
   "type": "object",
   "properties": {
     "retention": {
+      "pattern": "\\S",
       "type": "string",
       "minLength": 1
     }
