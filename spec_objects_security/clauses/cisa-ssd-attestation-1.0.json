@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "clause-set-v1",
+  "authority": "cisa",
+  "id": "ssd-attestation",
+  "title": "CISA Secure Software Development Attestation Form",
+  "version": "1.0",
+  "rights": {
+    "structure": "citation_only",
+    "text": "original",
+    "clearance_ref": null,
+    "licence": "Public domain: a work of the United States Government (17 U.S.C. 105), no copyright in the United States"
+  },
+  "source": {
+    "title": "Secure Software Development Attestation Form, Version 1.0, OMB Control No. 1670-0052, expiring 31 March 2027",
+    "identifier": "OMB 1670-0052",
+    "officialUrl": "https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form"
+  },
+  "classificationDimensions": {
+    "group": {
+      "values": [
+        "environment",
+        "supply-chain",
+        "provenance",
+        "vulnerabilities"
+      ]
+    }
+  },
+  "outputCatalog": {
+    "attestation-evidence": {
+      "kind": "record",
+      "description": "The records that show how the attested practice is carried out"
+    }
+  },
+  "crosswalks": [],
+  "clauses": [
+    {
+      "id": "1a",
+      "force": "mandatory",
+      "title": "Separated, protected development and build environments",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "1b",
+      "force": "mandatory",
+      "title": "Logged and audited environment access trust relationships",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "1c",
+      "force": "mandatory",
+      "title": "Multi-factor and conditional environment access",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "1d",
+      "force": "mandatory",
+      "title": "Risky software documented and minimized in environments",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "1e",
+      "force": "mandatory",
+      "title": "Sensitive data encrypted where practicable and risk-based",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "1f",
+      "force": "mandatory",
+      "title": "Monitored operations, alerts and incident response",
+      "subjects": [
+        "environment"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "2",
+      "force": "mandatory",
+      "title": "Trusted internal and third-party source code supply chains",
+      "subjects": [
+        "supply-chain"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "3",
+      "force": "mandatory",
+      "title": "Internal code and component provenance maintained",
+      "subjects": [
+        "provenance"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "4",
+      "force": "mandatory",
+      "title": "Automated or comparable security vulnerability checks",
+      "subjects": [
+        "vulnerabilities"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "4a",
+      "force": "mandatory",
+      "title": "Ongoing and pre-release vulnerability checks",
+      "subjects": [
+        "vulnerabilities"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "4b",
+      "force": "mandatory",
+      "title": "Discovered vulnerabilities addressed before release",
+      "subjects": [
+        "vulnerabilities"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    },
+    {
+      "id": "4c",
+      "force": "mandatory",
+      "title": "Vulnerability disclosure and response program",
+      "subjects": [
+        "vulnerabilities"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "attestation-evidence"
+      ]
+    }
+  ]
+}

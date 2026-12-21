@@ -21,6 +21,7 @@ const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
 const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");
 const SSDF: (&str, &str, &str) = ("nist", "ssdf", "1.1");
+const SSDA: (&str, &str, &str) = ("cisa", "ssd-attestation", "1.0");
 
 fn clause_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/clauses")
@@ -348,4 +349,62 @@ fn publish_check_refuses_a_licensed_set_without_echoing_its_text() {
     assert!(text.contains("example.invalid/rules@2"), "{text}");
     assert!(!text.contains("sentinel"), "{text}");
     let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-037-AC-1.
+#[trace("FR-037-AC-1")]
+#[test]
+fn every_attestation_item_binds_without_context() {
+    let module = clause_only_module("clauses-ssda");
+    let report = evaluate(&module, SSDA, None);
+    assert_eq!(
+        report["clauseSet"],
+        serde_json::json!({ "authority": "cisa", "id": "ssd-attestation", "version": "1.0" })
+    );
+    let outcomes = outcomes(&report);
+    let expected: std::collections::BTreeSet<_> = [
+        "1a", "1b", "1c", "1d", "1e", "1f", "2", "3", "4", "4a", "4b", "4c",
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(
+        outcomes
+            .keys()
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>(),
+        expected
+    );
+    assert!(outcomes.values().all(|outcome| outcome == "binding"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-037-AC-2.
+#[trace("FR-037-AC-2")]
+#[test]
+fn every_attestation_item_carries_its_group_and_no_form_text() {
+    let text = fs::read_to_string(clause_dir().join("cisa-ssd-attestation-1.0.json"))
+        .expect("attestation set");
+    let set: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(set["rights"]["text"], "original");
+    assert_eq!(set["crosswalks"], serde_json::json!([]));
+    for clause in set["clauses"].as_array().expect("clauses") {
+        assert!(
+            clause.get("text").is_none(),
+            "{} carries copied form text",
+            clause["id"]
+        );
+        let id = clause["id"].as_str().expect("id");
+        let group = match id.chars().next().expect("item number") {
+            '1' => "environment",
+            '2' => "supply-chain",
+            '3' => "provenance",
+            _ => "vulnerabilities",
+        };
+        assert_eq!(clause["subjects"], serde_json::json!([group]), "{id}");
+        let title = clause["title"].as_str().expect("title");
+        assert!(
+            title.chars().count() <= 60,
+            "{id}: title must be at most 60 characters"
+        );
+    }
 }

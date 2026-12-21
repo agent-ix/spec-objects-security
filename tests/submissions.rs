@@ -21,6 +21,10 @@ const SSDF_PROFILE: &str = "submissions/nist-ssdf-1.1.yaml";
 const SSDF_NAME: &str = "nist-ssdf-1.1";
 const SHIPPED_SSDF_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
+const CISA_PROFILE: &str = "submissions/cisa-ssd-attestation-1.0.yaml";
+const CISA_NAME: &str = "cisa-ssd-attestation-1.0";
+const SHIPPED_CISA_PROFILE: &str =
+    include_str!("../spec_objects_security/submissions/cisa-ssd-attestation-1.0.yaml");
 
 fn check_clause_references(
     profile: &str,
@@ -45,10 +49,13 @@ fn check_clause_references(
         let id = section["id"]
             .as_str()
             .ok_or("section id must be a string")?;
-        for reference in section["clauses"]
-            .as_sequence()
-            .ok_or("clauses must be a list")?
-        {
+        let Some(clauses) = section
+            .as_mapping()
+            .and_then(|mapping| mapping.get(&Yaml::value_from_str("clauses")))
+        else {
+            continue;
+        };
+        for reference in clauses.as_sequence().ok_or("clauses must be a list")? {
             let key = &reference["set"];
             let actual = [
                 key["authority"].as_str(),
@@ -108,6 +115,64 @@ fn every_ssdf_clause_is_named_once_under_its_set_key() {
         check_clause_references(profile, &set, ["nist", "ssdf", "1.1"]),
         Ok(())
     );
+}
+
+#[trace("FR-038-AC-1")]
+#[test]
+fn every_cisa_attestation_item_is_named_once_under_its_set_key() {
+    let set: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/cisa-ssd-attestation-1.0.json"
+    ))
+    .expect("CISA attestation clause set");
+    assert_eq!(
+        check_clause_references(
+            SHIPPED_CISA_PROFILE,
+            &set,
+            ["cisa", "ssd-attestation", "1.0"]
+        ),
+        Ok(())
+    );
+}
+
+#[trace("FR-038-AC-4")]
+#[test]
+fn cisa_profile_requires_producer_provenance_and_completed_form_evidence() {
+    let documents = Yaml::load_from_str(SHIPPED_CISA_PROFILE).expect("CISA profile YAML");
+    let [profile] = documents.as_slice() else {
+        panic!("expected one CISA profile");
+    };
+    let sections = profile["sections"].as_sequence().expect("sections");
+    let provenance = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("provenance"))
+        .expect("provenance section");
+    let provenance_items = provenance["clientProvided"]
+        .as_sequence()
+        .expect("producer-provided provenance evidence");
+    assert!(provenance_items.iter().any(|item| {
+        item["id"].as_str() == Some("component-provenance")
+            && item["description"].as_str().is_some_and(|description| {
+                description.contains("component provenance")
+                    && description.contains("remains a gap")
+            })
+    }));
+    let signature = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("signature"))
+        .expect("signature section");
+    let signed_attestation = signature["clientProvided"]
+        .as_sequence()
+        .expect("completed producer form")
+        .iter()
+        .find(|item| item["id"].as_str() == Some("signed-attestation"))
+        .expect("signed attestation item");
+    let description = signed_attestation["description"]
+        .as_str()
+        .expect("attestation evidence description");
+    assert!(description.contains("either signed by the producer"));
+    assert!(description.contains("producer marking the form's third-party assessment option"));
+    assert!(description.contains("FedRAMP-certified or agency-approved"));
+    assert!(description.contains("The agency decides"));
 }
 
 #[trace("FR-036-AC-5")]
@@ -218,7 +283,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     fs::remove_dir_all(work).expect("remove profile scratch directory");
 }
 
-#[trace("FR-034-AC-3", "FR-036-AC-3")]
+#[trace("FR-034-AC-3", "FR-036-AC-3", "FR-038-AC-3")]
 #[test]
 fn the_npm_archive_contains_the_shipped_profile() {
     let work = scratch("csf-npm");
@@ -277,6 +342,16 @@ fn the_npm_archive_contains_the_shipped_profile() {
         "tar: shipped SSDF profile",
     );
     assert_eq!(entry.stdout, SHIPPED_SSDF_PROFILE.as_bytes());
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(&archive)
+            .arg(format!("package/{CISA_PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped CISA profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_CISA_PROFILE.as_bytes());
     fs::remove_dir_all(work).expect("remove pack scratch directory");
 }
 
@@ -293,6 +368,21 @@ fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds(
         "ssdf-registry",
         "documents: [verification-report, trace-matrix]",
         "documents:\n      - verification-report\n      - trace-matrix\n      - unknown-dossier-kind",
+    );
+}
+
+/// Run against Quoin with the security-controls, approval-trail and incidents generators.
+#[trace("FR-038-AC-2")]
+#[test]
+#[ignore = "consumer acceptance requires Quoin FR-249, FR-250 and FR-251"]
+fn quoin_validates_the_actual_cisa_profile_and_rejects_unknown_block_list_kinds() {
+    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+        CISA_NAME,
+        CISA_PROFILE,
+        SHIPPED_CISA_PROFILE,
+        "cisa-registry",
+        "documents: [security-controls, incidents]",
+        "documents:\n      - security-controls\n      - incidents\n      - unknown-dossier-kind",
     );
 }
 

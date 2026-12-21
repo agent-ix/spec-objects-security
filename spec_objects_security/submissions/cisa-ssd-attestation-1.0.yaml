@@ -1,0 +1,81 @@
+# CISA Secure Software Development Attestation Form (Version 1.0) items, laid
+# out over the dossier documents Quoin generates.
+#
+# Read by `quoin dossier generate|check|export --submission
+# cisa-ssd-attestation-1.0` (quoin FR-244 to FR-246). Clause ids only. The
+# attestation is the producer's to sign; this profile lays out the records
+# behind each item and never says that an item is met.
+schemaVersion: submission-profile-v1
+name: cisa-ssd-attestation-1.0
+title: CISA secure software development attestation evidence
+bundleId: CISA-SSDA
+description: >-
+  The items of the CISA Secure Software Development Attestation Form, each
+  with the documents Quoin generates that show the records behind it and
+  the items the producer supplies. The signed attestation itself is the
+  producer's.
+sections:
+  - id: environment-access
+    title: Development environment access, authentication and monitoring
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: [1b, 1c, 1e, 1f]
+    documents: [security-controls, incidents]
+    clientProvided:
+      - id: development-environment-access
+        description: >-
+          How access to the development and build environments is granted,
+          authenticated, logged and reviewed, and how secrets are protected.
+  - id: environment-separation
+    title: Separated environments and the software allowed in them
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: [1a, 1d]
+    clientProvided:
+      - id: development-environment-layout
+        description: >-
+          How the development and build environments are separated and
+          protected, and the software allowed to run in them.
+  - id: supply-chain
+    title: Trusted source code supply chain
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: ["2"]
+    documents: [soup, vulnerability-management-plan]
+  - id: provenance
+    title: Provenance of internal code and third-party components
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: ["3"]
+    documents: [soup, release-record, approval-trail]
+    clientProvided:
+      - id: component-provenance
+        description: >-
+          Producer-supplied component provenance identifying the software components and their origins; a software
+          bill of materials may support this evidence. Missing component provenance remains a gap.
+  - id: vulnerability-checks
+    title: Vulnerability checks, before each release and ongoing
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: ["4", 4a]
+    documents: [verification-report, anomalies, release-record]
+  - id: vulnerability-handling
+    title: Addressing discovered and disclosed vulnerabilities
+    clauses:
+      - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
+        ids: [4b, 4c]
+    documents: [vulnerability-management-plan]
+    clientProvided:
+      - id: vulnerability-disclosure-program
+        description: >-
+          Where outside parties report vulnerabilities and the timelines the
+          producer commits to.
+  - id: signature
+    title: The signed attestation
+    clientProvided:
+      - id: signed-attestation
+        description: >-
+          The completed CISA attestation form, either signed by the producer's chief executive or a designee, or with
+          the producer marking the form's third-party assessment option and attaching an assessment from a
+          FedRAMP-certified or agency-approved third-party assessment organization (3PAO). The agency decides whether
+          it accepts the submission.
