@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationFacts.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationStatus.json"
+    },
+    "owner": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    },
+    "rationale": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationEvidence.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "description": "A person's decision to change one classification on a field mapping."
+}

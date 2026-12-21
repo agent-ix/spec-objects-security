@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationEvidence.json",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    },
+    "revision": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    }
+  },
+  "required": [
+    "reference",
+    "revision"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A versioned reference to the evidence considered by the decision owner."
+}

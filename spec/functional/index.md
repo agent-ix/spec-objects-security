@@ -48,3 +48,5 @@ description: "Index of artifacts in this directory."
 * [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)
 * [FR-044: Identify tenant access resources](./FR-044-identify-tenant-access-resources.md)
 * [FR-045: Declare resource-scoped permissions](./FR-045-declare-resource-scoped-permissions.md)
+* [FR-046: Declare namespaced characteristics on data classifications](./FR-046-field-classification-characteristics.md)
+* [FR-047: State an explicit and evidenced data reclassification](./FR-047-evidenced-reclassification.md)

@@ -177,6 +177,10 @@ enum RegulatedDataCategory {
   financial,
 }
 
+/** An authored data property in a project or industry namespace. */
+@pattern("^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)*:[a-z][a-z0-9_-]*$")
+scalar ClassificationCharacteristic extends string;
+
 /** Safeguards a person may state for a control. */
 enum Safeguard {
   `encrypt-in-transit`,
@@ -209,6 +213,78 @@ model DataClassificationFrontmatter {
   @minItems(1)
   @uniqueItems
   regulated_categories?: RegulatedDataCategory[];
+  @minItems(1)
+  @uniqueItems
+  characteristics?: ClassificationCharacteristic[];
+}
+
+enum ReclassificationStatus {
+  proposed,
+  rejected,
+  approved,
+}
+
+@pattern(".*\\S.*")
+scalar ReclassificationText extends string;
+
+/** A versioned reference to the evidence considered by the decision owner. */
+model ReclassificationEvidence {
+  reference: ReclassificationText;
+  revision: ReclassificationText;
+  ...Record<never>;
+}
+
+/** A person's decision to change one classification on a field mapping. */
+model ReclassificationFacts {
+  status: ReclassificationStatus;
+  owner?: ReclassificationText;
+  rationale?: ReclassificationText;
+  @minItems(1)
+  @uniqueItems
+  evidence?: ReclassificationEvidence[];
+}
+
+@extension(
+  "allOf",
+  #[
+    #{
+      `properties`: #{
+        relationships: #{
+          `type`: "array",
+          allOf: #[
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] },
+              minContains: 0,
+              maxContains: 1,
+            },
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] },
+              minContains: 0,
+              maxContains: 1,
+            },
+          ],
+        },
+      },
+    },
+  ]
+)
+model ClassReclassificationFrontmatter {
+  ...ReclassificationFacts;
+  ...Record<unknown>;
+}
+
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ `properties`: #{ status: #{ `const`: "approved" } }, required: #["status"] },
+      `then`: #{ required: #["owner", "rationale", "evidence"] },
+    },
+  ]
+)
+model ClassReclassification {
+  ...ReclassificationFacts;
+  ...Record<never>;
 }
 
 /** Risk keys authored in frontmatter; other project metadata remains open. */
@@ -829,6 +905,10 @@ model DataClassification {
   @minItems(1)
   @uniqueItems
   regulatedCategories?: RegulatedDataCategory[];
+
+  @minItems(1)
+  @uniqueItems
+  characteristics?: ClassificationCharacteristic[];
 
   values?: EnumValue[];
   ...Record<never>;

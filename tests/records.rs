@@ -5,26 +5,27 @@ mod support;
 
 use std::fs;
 use std::io::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, module_args, quire,
-    scratch, validate,
+    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, members, module_args,
+    quire, scratch, validate,
 };
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 27] = [
+const SKELETON_TYPES: [&str; 28] = [
     "anomaly",
     "asset",
     "attack_surface",
     "audit_event",
     "audit_finding",
     "auth_flow",
+    "class_reclassification",
     "control",
     "cors_policy",
     "csrf_token",
@@ -401,6 +402,226 @@ fn regulated_categories_are_read_in_order_and_never_derived() {
         let record = record(&format!("classifications/{document}"));
         assert!(record.get("regulatedCategories").is_none(), "{document}");
         assert!(record.get("level").is_none(), "{document}");
+    }
+}
+
+#[test]
+#[trace("FR-046-AC-1")]
+fn field_classification_characteristics_are_projected_independently() {
+    assert_eq!(
+        record("classifications/CLASS-DIAGNOSIS.md"),
+        json!({
+            "regulatedCategories": ["health", "personal"],
+            "characteristics": ["clinical.emr:diagnosis", "hospital:reportable"]
+        })
+    );
+    assert_eq!(
+        record("classifications/CLASS-TURBINE-ID.md"),
+        json!({"characteristics": ["industrial:turbine_identifier"]})
+    );
+    assert_eq!(
+        record("classifications/valid-financial-only.md"),
+        json!({"regulatedCategories": ["financial"]})
+    );
+}
+
+fn classification_variant(name: &str, document: &str, from: &str, to: &str) -> PathBuf {
+    let corpus = scratch(name);
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec(document));
+    let contents = fs::read_to_string(&path).expect("read fixture");
+    assert!(contents.contains(from), "{document} lacks {from:?}");
+    fs::write(path, contents.replacen(from, to, 1)).expect("write fixture variant");
+    corpus
+}
+
+fn assert_classification_finding(corpus: &Path, document: &str, expected: &[&str]) {
+    let outcome = validate(corpus);
+    let location = format!("{}:", corpus.join(spec(document)).display());
+    let findings: Vec<_> = outcome
+        .lines
+        .iter()
+        .filter_map(|line| {
+            line.split_once(location.as_str())
+                .map(|(_, message)| message)
+        })
+        .collect();
+    assert!(
+        !outcome.success
+            && expected
+                .iter()
+                .all(|part| findings.iter().any(|line| line.contains(part))),
+        "expected {expected:?} for {document}, got {findings:?}"
+    );
+}
+
+#[test]
+#[trace("FR-046-AC-2")]
+fn field_classification_rejects_invalid_characteristics() {
+    let document = "classifications/CLASS-TURBINE-ID.md";
+    for (case, characteristics) in [
+        ("empty", "[]"),
+        (
+            "duplicate",
+            "[industrial:turbine_identifier, industrial:turbine_identifier]",
+        ),
+        ("unnamespaced", "[turbine_identifier]"),
+    ] {
+        let corpus = classification_variant(
+            case,
+            document,
+            "[industrial:turbine_identifier]",
+            characteristics,
+        );
+        assert_classification_finding(&corpus, document, &["characteristics"]);
+        fs::remove_dir_all(corpus).expect("remove fixture variant");
+    }
+}
+
+fn classification_relations(corpus: &Path) -> Value {
+    let args = module_args();
+    let mut command = Command::new(quire());
+    command.args(["relations", "--json"]).args(&args);
+    let modules = std::env::var_os("MODULES_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| support::root().join("tools/node_modules/@agent-ix"));
+    command.env("IX_FILAMENT_MODULES_PATH", modules);
+    for (repo, dir) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", corpus.join(dir).display()));
+    }
+    let output = command.output().expect("run quire relations");
+    assert!(
+        output.status.success(),
+        "quire relations failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("quire relations prints JSON")
+}
+
+fn decision_row<'a>(report: &'a Value, relation: &str, id: &str) -> &'a Value {
+    report["relations"]
+        .as_array()
+        .expect("relations")
+        .iter()
+        .find(|entry| entry["name"] == relation)
+        .unwrap_or_else(|| panic!("missing relation {relation}"))["rows"]
+        .as_array()
+        .expect("relation rows")
+        .iter()
+        .find(|row| row["document"]["id"] == id)
+        .unwrap_or_else(|| panic!("missing {relation} row for {id}"))
+}
+
+#[test]
+#[trace("FR-047-AC-1")]
+fn field_reclassification_projects_owned_approval_and_exact_classes() {
+    let report = classification_relations(&fixtures().join("valid"));
+    let source = decision_row(&report, "reclassification-source", "RECLASS-APPROVED");
+    let result = decision_row(&report, "reclassification-result", "RECLASS-APPROVED");
+    assert_eq!(
+        source["document"]["record"],
+        json!({
+            "status": "approved",
+            "owner": "Fleet data steward",
+            "rationale": "The fleet rollup releases only the number of turbines.",
+            "evidence": [{"reference": "disclosure-review", "revision": "review-17"}]
+        })
+    );
+    assert_eq!(source["linked"][0]["id"], "CLASS-TURBINE-ID");
+    assert_eq!(
+        source["linked"][0]["record"]["characteristics"],
+        json!(["industrial:turbine_identifier"])
+    );
+    assert_eq!(result["linked"][0]["id"], "CLASS-TURBINE-AGGREGATE");
+    let proposed = decision_row(&report, "reclassification-source", "RECLASS-001");
+    assert_eq!(
+        proposed["document"]["record"],
+        json!({"status": "proposed"})
+    );
+    let rejected = decision_row(&report, "reclassification-source", "RECLASS-REJECTED");
+    assert_eq!(
+        rejected["document"]["record"],
+        json!({
+            "status": "rejected",
+            "owner": "Fleet data steward",
+            "rationale": "Each reported group contains a single turbine.",
+            "evidence": [{"reference": "disclosure-review", "revision": "review-18"}]
+        })
+    );
+}
+
+#[test]
+#[trace("FR-047-AC-2")]
+fn field_reclassification_rejects_incomplete_approval() {
+    let document = "classifications/RECLASS-APPROVED.md";
+    for (case, from, to, property) in [
+        ("owner-missing", "owner: Fleet data steward\n", "", "owner"),
+        (
+            "owner-blank",
+            "owner: Fleet data steward",
+            "owner: '  '",
+            "owner",
+        ),
+        (
+            "rationale-missing",
+            "rationale: The fleet rollup releases only the number of turbines.\n",
+            "",
+            "rationale",
+        ),
+        (
+            "evidence-empty",
+            "evidence:\n  - {reference: disclosure-review, revision: review-17}",
+            "evidence: []",
+            "evidence",
+        ),
+        ("revision-missing", ", revision: review-17", "", "revision"),
+    ] {
+        let corpus = classification_variant(case, document, from, to);
+        assert_classification_finding(&corpus, document, &[property]);
+        fs::remove_dir_all(corpus).expect("remove fixture variant");
+    }
+}
+
+#[test]
+#[trace("FR-047-AC-3")]
+fn field_reclassification_reports_uncovered_or_invalid_endpoints() {
+    let document = "classifications/RECLASS-APPROVED.md";
+    let missing = classification_variant(
+        "missing-reclassification-result",
+        document,
+        "  - {type: reclassifies_to, target: CLASS-TURBINE-AGGREGATE}\n",
+        "",
+    );
+    let report = classification_relations(&missing);
+    let row = decision_row(&report, "reclassification-result", "RECLASS-APPROVED");
+    assert_eq!(row["state"], "uncovered");
+    assert_eq!(row["linked"], json!([]));
+    fs::remove_dir_all(missing).expect("remove fixture variant");
+    for (case, from, to, expected) in [
+        (
+            "dangling-reclassification",
+            "CLASS-TURBINE-AGGREGATE",
+            "CLASS-MISSING",
+            "[dangling-reference]",
+        ),
+        (
+            "wrong-reclassification-kind",
+            "CLASS-TURBINE-AGGREGATE",
+            "RECLASS-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "duplicate-reclassification-result",
+            "  - {type: reclassifies_to, target: CLASS-TURBINE-AGGREGATE}",
+            "  - {type: reclassifies_to, target: CLASS-TURBINE-AGGREGATE}\n  - {type: reclassifies_to, target: CLASS-DIAGNOSIS}",
+            "relationships",
+        ),
+    ] {
+        let corpus = classification_variant(case, document, from, to);
+        assert_classification_finding(&corpus, document, &[expected]);
+        fs::remove_dir_all(corpus).expect("remove fixture variant");
     }
 }
 

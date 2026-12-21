@@ -28,6 +28,7 @@ semantic:
   - encryption_key
   - session_config
   - data_classification
+  - class_reclassification
   - trust_boundary
   - audit_event
   - csrf_token
@@ -70,6 +71,8 @@ nav:
     order: 54
 edge_types:
   acts_on: {description: "A permission identifies the security asset to which its action applies.", category: governance}
+  reclassifies_from: { description: "Reclassification decision names the classification to replace.", category: dataflow }
+  reclassifies_to: { description: "Reclassification decision names the classification that results.", category: dataflow }
   scopes: { description: "A security model or processing activity scopes a target element.", category: governance }
   considers: { description: "Threat model considers the threat at the target.", category: governance }
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
@@ -359,6 +362,39 @@ object_types:
         regulatedCategories:
           from: frontmatter_field
           path: [regulated_categories]
+          required: false
+        characteristics:
+          from: frontmatter_field
+          path: [characteristics]
+          required: false
+- name: class_reclassification
+  frontmatter_schema_ref: schemas/ClassReclassificationFrontmatter.json
+  allowed_links:
+    reclassifies_from: [data_classification]
+    reclassifies_to: [data_classification]
+  data_schema:
+    schema: schemas/ClassReclassification.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        status:
+          from: frontmatter_field
+          path: [status]
+          required: true
+        owner:
+          from: frontmatter_field
+          path: [owner]
+          required: false
+        rationale:
+          from: frontmatter_field
+          path: [rationale]
+          required: false
+        evidence:
+          from: frontmatter_field
+          path: [evidence]
           required: false
 - name: trust_boundary
   allowed_links:
@@ -951,6 +987,10 @@ traceability:
       to_types: [asset]
       declarations: [frontmatter]
       edge_fields: {}
+    "agent-ix/spec-objects-security:reclassifies_from":
+      {verb: reclassifies_from, from_types: [class_reclassification], to_types: [data_classification], declarations: [frontmatter], edge_fields: {}}
+    "agent-ix/spec-objects-security:reclassifies_to":
+      {verb: reclassifies_to, from_types: [class_reclassification], to_types: [data_classification], declarations: [frontmatter], edge_fields: {}}
   path_policies:
     - id: security-access-declarations
       version: "1"
@@ -1403,6 +1443,20 @@ traceability:
     check: dossier-part-delivery-facts
     rationale: The records-of-processing dossier follows authored part delivery edges through the flow report.
   required_relations:
+  - name: reclassification-source
+    from: class_reclassification
+    edges: [reclassifies_from]
+    to: [data_classification]
+    direction: outgoing
+    check: reclassification-without-source
+    record_keys: [status, owner, rationale, evidence, characteristics, regulatedCategories]
+  - name: reclassification-result
+    from: class_reclassification
+    edges: [reclassifies_to]
+    to: [data_classification]
+    direction: outgoing
+    check: reclassification-without-result
+    record_keys: [status, owner, rationale, evidence, characteristics, regulatedCategories]
   # The same statement about the scored artefact rather than the mechanism: a
   # risk with no treatment was assessed and then dropped.
   - name: risk-has-treatment

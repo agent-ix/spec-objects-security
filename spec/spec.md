@@ -25,7 +25,8 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 ### In Scope
 
 - The Module manifest this package publishes and its activation against filament-core.
-- The 28 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization (identity folded in per ADR; revisit if identity grows past ~12 types).
+- The 29 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
+- Namespaced data classification characteristics and explicit reclassification decisions. Reclassification includes typed links to the source and result classes, endpoint coverage checks, and path families for those links ([FR-046](./functional/FR-046-field-classification-characteristics.md) and [FR-047](./functional/FR-047-evidenced-reclassification.md)).
 - A typed `vulnerability_management_plan` artifact type for recording a product's person-authored vulnerability intake, coordination, corrective-action, and communication process ([US-002](./usecase/US-002-vulnerability-management-plan.md), [FR-031](./functional/FR-031-vulnerability-management-plan-archetype.md)).
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - The templates, schemas, and grammars the module ships for those object types.
@@ -48,10 +49,11 @@ This document specifies the requirements for `spec-objects-security`, a Filament
   published only behind the promotion gate (`agent-ix/quoin#290`); the
   semantic-core language packages are `agent-ix/filament-core-data#11`. None is
   produced or faked here.
-- Changing this module's `traceability` block, or any `allowed_links` verb or
-  target list other than `control.allowed_links.mitigates`, which gains `hazard`
-  and `failure_mode` ([FR-007](./functional/FR-007-control-mitigates-safety-objects.md)).
-  `agent-ix/spec-objects-safety` reads no field of this manifest; its
+- Changes to `traceability` and `allowed_links` outside the declarations
+  specified by the module's functional requirements.
+  [FR-007](./functional/FR-007-control-mitigates-safety-objects.md) adds `hazard`
+  and `failure_mode` to `control.allowed_links.mitigates`.
+  In `agent-ix/spec-objects-safety`, the
   `hazard-has-mitigation` and `failure-mode-has-mitigation` relations are
   declared in its own manifest, and the shared element is the verb `mitigates`,
   owned by `spec-artifacts-iso` FR-004.
@@ -134,6 +136,10 @@ each type's role-distinct schema; FR-005 makes the skeletons executable
 fixtures; FR-006 encodes the module's security rules into those schemas.
 FR-031 defines the vulnerability-management plan artifact type; FR-032 defines
 person-authored vulnerability lifecycle facts and graph links.
+[FR-046](./functional/FR-046-field-classification-characteristics.md) defines
+namespaced classification characteristics.
+[FR-047](./functional/FR-047-evidenced-reclassification.md) defines explicit
+classification changes and their supporting evidence.
 Integration tests in
 `integration/` verify the activation and Quoin-install boundaries; the third
 external boundary, the Quire engine (loader, extraction, record surface), has

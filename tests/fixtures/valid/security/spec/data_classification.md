@@ -6,6 +6,7 @@ object: data_classification
 # Optional. A person states every category that applies (health, personal,
 # financial); it is never derived from field names or from `level`.
 regulated_categories: [health, personal]
+# Optional project or industry characteristics, for example [clinical:diagnosis].
 ---
 <!-- data_classification authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClassReclassification.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationStatus.json"
+    },
+    "owner": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    },
+    "rationale": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationText.json"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReclassificationEvidence.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "owner",
+          "rationale",
+          "evidence"
+        ]
+      }
+    }
+  ]
+}
