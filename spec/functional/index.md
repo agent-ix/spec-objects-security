@@ -43,6 +43,7 @@ description: "Index of artifacts in this directory."
 * [FR-036: The module ships the NIST SSDF 1.1 submission profile](./FR-036-nist-ssdf-submission-profile.md)
 * [FR-037: The module ships the CISA secure software development attestation clause set](./FR-037-cisa-attestation-clause-set.md)
 * [FR-038: The module ships the CISA secure software development attestation submission profile](./FR-038-cisa-attestation-submission-profile.md)
+* [FR-039: Record control verification references and audit-event retention](./FR-039-control-verification-and-audit-retention.md)
 * [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
 * [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)
 * [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)

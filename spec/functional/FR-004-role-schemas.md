@@ -42,10 +42,11 @@ rules.
   `Severity`, `Likelihood`, `Impact`, `StrideCategory`, `ControlEffectiveness`,
   `FindingStatus`, `ConfidentialityLevel`, `TrustLevel`, `SecretLifecycle` and
   `MfaFactorKind`; the lifecycle and VEX vocabularies `VulnerabilityStatus`,
-  `VexStatus` and `VexJustification`; and the processing-activity support schemas
-  `ProcessingRole`,
-  `ProcessingActivityFrontmatter`, `NonBlankText` and `RegionCode`; and the
-  DPIA support schemas `DpiaFrontmatter` and `DpiaText`.
+  `VexStatus` and `VexJustification`; the control and audit-event frontmatter
+  schemas `ControlFrontmatter` and `AuditEventFrontmatter`; the processing-
+  activity support schemas `ProcessingRole`, `ProcessingActivityFrontmatter`,
+  `NonBlankText` and `RegionCode`; and the DPIA support schemas `DpiaFrontmatter`
+  and `DpiaText`.
 
 ## Behavior
 
@@ -103,6 +104,7 @@ semantic-core release that renders `identity: false` is a breaking change to the
 - Because JSON Schema admits one `contains` per array, the TypeSpec source SHALL carry every predicate beyond the first on that array as an `@extension("allOf", …)` clause referencing the marker file (`DefaultedField.json`, `OccurrenceField.json`, `IdentityField.json`, `SeverityField.json`, and the rest); the generator normalizes those relative `$ref`s per FR-002.
 - Every cross-reference a declaration makes (`type.target`, `RelationDecl.target`, `owner`, `responsible`, `resource`, `grants`, `includes`, `exploits`, `affects`, `references`, `arises_from`, `traces_to`, `exposes`, `material_ref`, `custodian`, `issuer`, `binds`, `binds_flow`, `governs`, `mitigates`, `source`, `source_ref`) SHALL be a `SemanticId` or `KernelScalar` per semantic-core, so a bare token is rejected by the schema; resolution against the bundle, and the placeholder `ix://<org>/<repo>/unresolved/<Token>` with its `semantic.unresolved-type` finding, exist today for `type.target` only (quire-rs FR-070). No published mapping covers the other keys: `agent-ix/quoin#335` is the ticket that would own one, and its body scopes itself to the ten `spec-objects-business` keys and names none of these, so this module records the gap rather than assuming that ticket will close it.
 - The `MfaMethod`, `Threat`, `EncryptionKey` and `CsrfToken` schemas SHALL each declare one optional string key for what its skeleton authors in frontmatter, because the engine projects every authored frontmatter key into the record that the closed schema validates: `kind` (the MFA method label, for example `totp`), `vector` (the attack-vector text), `rotation` and `rotation_window`. No other model gains a key from this rule.
+- For the declaration-specific behavior of control verification evidence references and audit-event retention, see [FR-039](./FR-039-control-verification-and-audit-retention.md).
 - The `MfaMethod` and `Threat` schemas SHALL require `kind` and `vector` to be non-empty strings when present.
 - Lifecycle fields, validation rules, and `VulnerabilityStatus` are defined authoritatively by [FR-032](./FR-032-vulnerability-lifecycle.md); the `Vulnerability` row above lists their schema projection.
 - The `EncryptionKey` and `CsrfToken` schemas SHALL require `rotation` and `rotation_window` to be ISO 8601 durations (for example `P90D`, `PT30M`) when present, refusing any other text.

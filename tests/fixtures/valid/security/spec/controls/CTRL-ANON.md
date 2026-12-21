@@ -5,6 +5,8 @@ type: control
 object: control
 safeguards: [anonymize]
 option_type: protective
+verification_evidence_refs:
+  - ix://example-org/security-kb/evidence/EV-CTRL-ANON
 relationships:
   - target: SINK-TOOL-ANON
     type: protects

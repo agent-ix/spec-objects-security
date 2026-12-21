@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "retention": {
+      "pattern": "\\S",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "description": "Frontmatter retention statement for an audit-event declaration."
+}
