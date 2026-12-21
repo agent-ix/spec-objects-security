@@ -463,12 +463,24 @@ fn assert_gaps(report: &Value) {
         .expect("security-controls report");
     assert_eq!(controls["kind"], "security-controls");
     assert_eq!(controls["status"], "incomplete");
+    let control_gaps = controls["gaps"].as_array().expect("controls gaps");
     assert!(
-        controls["gaps"]
-            .as_array()
-            .unwrap()
+        control_gaps
             .iter()
             .any(|gap| gap["gap_kind"] == "no_security_control")
+    );
+    let unmapped: BTreeSet<&str> = control_gaps
+        .iter()
+        .filter(|gap| gap["gap_kind"] == "clause_without_control")
+        .map(|gap| gap["subject"].as_str().expect("clause gap subject"))
+        .collect();
+    assert_eq!(
+        unmapped,
+        BTreeSet::from([
+            "eu/nis2-2024-2690@2024-10-17 21.2",
+            "eu/nis2-2024-2690@2024-10-17 21.2.f",
+            "eu/nis2-2024-2690@2024-10-17 21.4",
+        ])
     );
     let package = report["documents"]
         .as_array()
