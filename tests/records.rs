@@ -838,3 +838,82 @@ fn a_dpia_requires_nonblank_authored_assessment_fields() {
     }
     let _ = fs::remove_dir_all(&corpus);
 }
+
+/// Implements: FR-048-AC-4.
+#[trace("FR-048-AC-4")]
+#[test]
+fn a_dpia_requires_processing_and_data_flow_links() {
+    let document = "dpia.md";
+    let source = fixtures().join("valid").join(spec(document));
+    let original = fs::read_to_string(source).expect("read DPIA fixture");
+    for (case, relation, relation_name) in [
+        (
+            "dpia-missing-processing-link",
+            "  - target: ix://example-org/security-kb/PA-001\n    type: assesses\n",
+            "dpia-assesses-no-processing",
+        ),
+        (
+            "dpia-missing-data-flow-link",
+            "  - target: ix://example-org/security-kb/CONN-001\n    type: scopes\n",
+            "dpia-scopes-no-data-flow",
+        ),
+    ] {
+        let corpus = scratch(case);
+        copy_tree(&fixtures().join("valid"), &corpus);
+        let path = corpus.join(spec(document));
+        let changed = original.replacen(relation, "", 1);
+        assert_ne!(original, changed, "{case} input relation is present");
+        fs::write(&path, changed).expect("write missing-link DPIA fixture");
+
+        let report = classification_relations(&corpus);
+        let row = decision_row(&report, relation_name, "DPIA-001");
+        assert_eq!(row["state"], "uncovered", "{case}: {row}");
+        assert_eq!(row["linked"], json!([]), "{case}: {row}");
+        fs::remove_dir_all(corpus).expect("remove missing-link corpus");
+    }
+}
+
+/// Implements: FR-048-AC-4.
+#[trace("FR-048-AC-4")]
+#[test]
+fn a_dpia_rejects_wrong_and_dangling_link_targets() {
+    let document = "dpia.md";
+    let source = fixtures().join("valid").join(spec(document));
+    let original = fs::read_to_string(source).expect("read DPIA fixture");
+    for (case, from, to, diagnostic) in [
+        (
+            "dpia-assesses-wrong-kind",
+            "ix://example-org/security-kb/PA-001",
+            "ix://example-org/security-kb/DPIA-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "dpia-assesses-dangling",
+            "ix://example-org/security-kb/PA-001",
+            "ix://example-org/security-kb/MISSING-PA",
+            "[dangling-reference]",
+        ),
+        (
+            "dpia-scopes-wrong-kind",
+            "ix://example-org/security-kb/CONN-001",
+            "ix://example-org/security-kb/DPIA-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "dpia-scopes-dangling",
+            "ix://example-org/security-kb/CONN-001",
+            "ix://example-org/security-kb/MISSING-FLOW",
+            "[dangling-reference]",
+        ),
+    ] {
+        let corpus = scratch(case);
+        copy_tree(&fixtures().join("valid"), &corpus);
+        let path = corpus.join(spec(document));
+        let changed = original.replacen(from, to, 1);
+        assert_ne!(original, changed, "{case} input target is present");
+        fs::write(&path, changed).expect("write invalid-link DPIA fixture");
+
+        assert_classification_finding(&corpus, document, &[diagnostic]);
+        fs::remove_dir_all(corpus).expect("remove invalid-link corpus");
+    }
+}
