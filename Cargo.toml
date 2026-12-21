@@ -37,3 +37,7 @@ path = "tests/manifest.rs"
 [[test]]
 name = "severity"
 path = "tests/severity.rs"
+
+[[test]]
+name = "submissions"
+path = "tests/submissions.rs"

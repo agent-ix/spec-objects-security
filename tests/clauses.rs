@@ -18,6 +18,7 @@ use support::{quire, root, scratch};
 
 const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
+const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");
 
 fn clause_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/clauses")
@@ -150,6 +151,42 @@ fn a_profile_binds_only_the_asvs_level_it_needs() {
     let unresolved = outcomes(&evaluate(&module, ASVS, None));
     assert!(unresolved.values().all(|outcome| outcome == "unresolved"));
     let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-033-AC-2.
+#[test]
+fn every_csf_outcome_binds_without_context() {
+    let module = clause_only_module("clauses-csf");
+    let report = evaluate(&module, CSF, None);
+    assert_eq!(
+        report["clauseSet"],
+        serde_json::json!({ "authority": "nist", "id": "csf", "version": "2.0" })
+    );
+    let outcomes = outcomes(&report);
+    assert_eq!(outcomes.len(), 106);
+    assert!(outcomes.values().all(|outcome| outcome == "binding"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+/// Implements: FR-033-AC-3.
+#[test]
+fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
+    let text = fs::read_to_string(clause_dir().join("nist-csf-2.0.json")).expect("csf set");
+    let set: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(set["rights"]["text"], "original");
+    let functions = set["classificationDimensions"]["function"]["values"]
+        .as_array()
+        .expect("function values");
+    for clause in set["clauses"].as_array().expect("clauses") {
+        let id = clause["id"].as_str().expect("id");
+        let function = id.split('.').next().expect("function").to_lowercase();
+        assert_eq!(clause["subjects"], serde_json::json!([function]), "{id}");
+        assert!(functions.iter().any(|value| value == &function), "{id}");
+        assert_eq!(clause["force"], "recommended", "{id}");
+        assert!(clause.get("text").is_none(), "{id} carries no outcome text");
+        let title = clause["title"].as_str().expect("title");
+        assert!(title.len() <= 60, "{id} title stays a short label");
+    }
 }
 
 /// Implements: FR-017-AC-2, FR-017-AC-3, NFR-002-AC-2.
