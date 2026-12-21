@@ -389,6 +389,7 @@ model ProcessingActivity {
 }
 
 /** A non-whitespace authored DPIA section; no assessment is inferred. */
+@minLength(1)
 @pattern("\\S")
 scalar DpiaText extends string;
 

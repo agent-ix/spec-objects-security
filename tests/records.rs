@@ -828,9 +828,10 @@ fn a_dpia_rejects_whitespace_only_assessment_sections() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+    let location = path.display().to_string();
     assert!(
-        diagnostic.contains("risks"),
-        "expected a risks field diagnostic, got:\n{diagnostic}"
+        diagnostic.contains(&location) && diagnostic.contains("risks"),
+        "expected a located risks field diagnostic, got:\n{diagnostic}"
     );
     let _ = fs::remove_dir_all(&corpus);
 }
