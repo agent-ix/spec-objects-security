@@ -806,20 +806,28 @@ fn a_dpia_rejects_whitespace_only_assessment_sections() {
     assert_ne!(contents, empty, "fixture contains the authored risk");
     fs::write(&path, empty).expect("write empty-risk fixture");
 
-    let outcome = validate(&corpus);
+    let mut command = Command::new(quire());
+    command
+        .args(["--diagnostics-format", "json", "validate", "--strict"])
+        .args(module_args())
+        .arg(&path);
+    let output = command.output().expect("validate empty-risk DPIA");
     assert!(
-        !outcome.success,
+        !output.status.success(),
         "whitespace-only risk text unexpectedly validated"
+    );
+    let diagnostic = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
     );
     let location = path.display().to_string();
     assert!(
-        outcome.lines.iter().any(|line| {
-            line.contains(&location)
-                && line.contains("semantic.record-invalid")
-                && line.contains("risks")
-        }),
+        diagnostic.contains(&location)
+            && diagnostic.contains("semantic.record-invalid")
+            && diagnostic.contains("risks"),
         "expected a located risks record-invalid diagnostic, got:\n{}",
-        outcome.lines.join("\n")
+        diagnostic
     );
     let _ = fs::remove_dir_all(&corpus);
 }
