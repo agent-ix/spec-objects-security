@@ -134,9 +134,9 @@ each type's role-distinct schema; FR-005 makes the skeletons executable
 fixtures; FR-006 encodes the module's security rules into those schemas.
 FR-031 defines the vulnerability-management plan artifact type; FR-032 defines
 person-authored vulnerability lifecycle facts and graph links.
-[FR-042](./functional/FR-042-field-classification-characteristics.md) defines
+[FR-046](./functional/FR-046-field-classification-characteristics.md) defines
 namespaced classification characteristics.
-[FR-043](./functional/FR-043-evidenced-reclassification.md) defines explicit
+[FR-047](./functional/FR-047-evidenced-reclassification.md) defines explicit
 classification changes and their supporting evidence.
 Integration tests in
 `integration/` verify the activation and Quoin-install boundaries; the third

@@ -406,7 +406,7 @@ fn regulated_categories_are_read_in_order_and_never_derived() {
 }
 
 #[test]
-#[trace("FR-042-AC-1")]
+#[trace("FR-046-AC-1")]
 fn field_classification_characteristics_are_projected_independently() {
     assert_eq!(
         record("classifications/CLASS-DIAGNOSIS.md"),
@@ -454,7 +454,7 @@ fn assert_classification_finding(corpus: &Path, document: &str, expected: &[&str
 }
 
 #[test]
-#[trace("FR-042-AC-2")]
+#[trace("FR-046-AC-2")]
 fn field_classification_rejects_invalid_characteristics() {
     let document = "classifications/CLASS-TURBINE-ID.md";
     for (case, characteristics) in [
@@ -513,7 +513,7 @@ fn decision_row<'a>(report: &'a Value, relation: &str, id: &str) -> &'a Value {
 }
 
 #[test]
-#[trace("FR-043-AC-1")]
+#[trace("FR-047-AC-1")]
 fn field_reclassification_projects_owned_approval_and_exact_classes() {
     let report = classification_relations(&fixtures().join("valid"));
     let source = decision_row(&report, "reclassification-source", "RECLASS-APPROVED");
@@ -541,7 +541,7 @@ fn field_reclassification_projects_owned_approval_and_exact_classes() {
 }
 
 #[test]
-#[trace("FR-043-AC-2")]
+#[trace("FR-047-AC-2")]
 fn field_reclassification_rejects_incomplete_approval() {
     let document = "classifications/RECLASS-APPROVED.md";
     for (case, from, to, property) in [
@@ -573,7 +573,7 @@ fn field_reclassification_rejects_incomplete_approval() {
 }
 
 #[test]
-#[trace("FR-043-AC-3")]
+#[trace("FR-047-AC-3")]
 fn field_reclassification_reports_uncovered_or_invalid_endpoints() {
     let document = "classifications/RECLASS-APPROVED.md";
     let missing = classification_variant(

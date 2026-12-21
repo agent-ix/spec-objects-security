@@ -1,14 +1,14 @@
 ---
-id: FR-043
+id: FR-047
 title: "State an explicit and evidenced data reclassification"
 type: FR
 relationships:
-  - target: "ix://agent-ix/spec-objects-security/FR-042"
+  - target: "ix://agent-ix/spec-objects-security/FR-046"
     type: depends_on
   - target: "ix://agent-ix/quire-rs/spec/functional/FR-103"
     type: depends_on
 ---
-# FR-043: State an explicit and evidenced data reclassification
+# FR-047: State an explicit and evidenced data reclassification
 
 ## Description
 
@@ -41,11 +41,11 @@ context for its use.
 
 | ID | Criteria | Verification |
 |---|---|---|
-| FR-043-AC-1 | An approved turbine aggregation decision reports its owner, rationale and versioned evidence and identifies the source and resulting classes through typed relations. An unapproved decision is projected with its authored status and no approval data. | Test |
-| FR-043-AC-2 | An approved decision with a missing or blank owner, missing rationale, empty evidence or missing evidence revision fails validation. | Test |
-| FR-043-AC-3 | A missing decision endpoint is uncovered, a dangling endpoint remains unresolved and duplicate or incorrectly typed endpoints are rejected. | Test |
+| FR-047-AC-1 | An approved turbine aggregation decision reports its owner, rationale and versioned evidence and identifies the source and resulting classes through typed relations. An unapproved decision is projected with its authored status and no approval data. | Test |
+| FR-047-AC-2 | An approved decision with a missing or blank owner, missing rationale, empty evidence or missing evidence revision fails validation. | Test |
+| FR-047-AC-3 | A missing decision endpoint is uncovered, a dangling endpoint remains unresolved and duplicate or incorrectly typed endpoints are rejected. | Test |
 
 ## Dependencies
 
-- [FR-042](./FR-042-field-classification-characteristics.md) defines characteristics of the linked classifications.
+- [FR-046](./FR-046-field-classification-characteristics.md) defines characteristics of the linked classifications.
 - Quire [FR-084](ix://agent-ix/quire-rs/spec/functional/FR-084) and [FR-103](ix://agent-ix/quire-rs/spec/functional/FR-103) supply relation coverage and traversal.

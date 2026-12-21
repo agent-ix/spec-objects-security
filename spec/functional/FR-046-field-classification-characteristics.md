@@ -1,12 +1,12 @@
 ---
-id: FR-042
+id: FR-046
 title: "Declare namespaced characteristics on data classifications"
 type: FR
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-023"
     type: depends_on
 ---
-# FR-042: Declare namespaced characteristics on data classifications
+# FR-046: Declare namespaced characteristics on data classifications
 
 ## Description
 
@@ -31,8 +31,8 @@ classification identity rather than maintaining their own classification vocabul
 
 | ID | Criteria | Verification |
 |---|---|---|
-| FR-042-AC-1 | A diagnosis classification retains its authored regulated categories alongside its clinical characteristic. A turbine classification states its industrial characteristic without acquiring a regulated category. A preexisting classification with no characteristics still validates and extracts without a characteristic list. | Test |
-| FR-042-AC-2 | An empty list, duplicate token or token without a namespace is rejected. | Test |
+| FR-046-AC-1 | A diagnosis classification retains its authored regulated categories alongside its clinical characteristic. A turbine classification states its industrial characteristic without acquiring a regulated category. A preexisting classification with no characteristics still validates and extracts without a characteristic list. | Test |
+| FR-046-AC-2 | An empty list, duplicate token or token without a namespace is rejected. | Test |
 
 ## Dependencies
 
