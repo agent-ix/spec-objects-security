@@ -39,9 +39,9 @@ component inventory, vulnerabilities and releases. The reviewed
 security-controls document, machine-readable SBOM, vulnerability findings,
 change records and organisation-wide and supply-chain evidence SHALL have
 explicit gap entries when missing. The profile uses registered dossier
-documents and client-provided evidence. The client supplies the reviewed
-Security controls, access and data flows report at `dossier/DOS-SEC.md`
-or an equivalent document.
+documents and client-provided evidence. The product and system risk section
+selects the registered Security controls, access and data flows report
+(`security-controls`, `dossier/DOS-SEC.md`).
 The Article 21(2)(e) section SHALL name the component inventory, vulnerability
 findings and change records. The Article 21(2) and (3) evidence SHALL include
 all-hazards protection and coordinated critical supply-chain risk assessment.
@@ -62,6 +62,7 @@ scope and reporting decisions.
 ## Dependencies
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), Quoin FR-244–FR-246.
+- **Document generator**: [Quoin Security controls, access and data flows](https://github.com/agent-ix/quoin/blob/c403977303ab05acf75799846fbd01d89fce6d86/spec/functional/FR-249-dossier-security-controls.md).
 
 ## Sources
 
