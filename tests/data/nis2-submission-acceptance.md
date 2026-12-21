@@ -120,3 +120,20 @@ which the test opened and inspected successfully.
 The separately queued optional strict Clippy request r5909 was cancelled
 before admission (exit 130, `not-started/cargo`). The earlier strict Clippy
 run r5898 passed.
+
+## Shipped-module integration result
+
+After PR #92 merged, the NIS2 set was registered in the actual module
+manifest and FR-043 linked in the functional index. The isolated consumer
+now copies the complete shipped module without changing its manifest.
+On Security base `58543b158df108f57561c1a498a749c3669a8628` and tested
+source head `c9209052c8010b0bfea6e17cad067796b7c7777e`, request r5914
+passed both affected tests (2 passed, 0 failed, 2 filtered out, 71.48 s,
+exit 0). The manifest/profile assertion and all real consumer assertions
+passed against the final module, including DOS-SEC and DOCX export.
+
+Quire publish-check accepted the complete shipped module and FR-043 strict
+grammar validation passed. A local npm archive contained the manifest,
+clause set, source profile and submission profile, all byte-identical to
+the source module; the manifest contained the NIS2 entry. Archive SHA-256
+`f700a0793b95aa7abf8c08491dd15263fc245c31ac8f107a21d4be7376b0cee0`.
