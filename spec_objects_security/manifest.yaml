@@ -752,6 +752,10 @@ object_types:
         title: *id005
         type: *id006
         tenant: *access_tenant
+        inventory_record:
+          from: frontmatter_field
+          path: [inventory_record]
+          required: false
         description_body:
           from: section_body
           after_heading: Description

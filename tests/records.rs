@@ -12,7 +12,7 @@ use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
     copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, members, module_args,
-    quire, scratch, validate,
+    quire, root, scratch, validate,
 };
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
@@ -148,6 +148,47 @@ fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
     assert_eq!(
         role["relationships"],
         json!([{ "type": "grants", "target": "PERM-001" }])
+    );
+}
+
+#[test]
+#[trace("FR-050-AC-1")]
+fn asset_inventory_record_is_an_optional_semantic_id() {
+    for path in ["Asset.json", "AssetFrontmatter.json"] {
+        let schema_path = root().join("spec_objects_security/schemas").join(path);
+        let schema: Value =
+            serde_json::from_slice(&fs::read(schema_path).expect("read Asset schema"))
+                .expect("parse Asset schema");
+        assert_eq!(
+            schema["properties"]["inventory_record"]["$ref"],
+            "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json",
+            "{path}"
+        );
+        assert!(
+            !schema["required"]
+                .as_array()
+                .is_some_and(|required| required.iter().any(|field| field == "inventory_record")),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-050-AC-3")]
+fn asset_inventory_record_is_extracted_unchanged_when_authored() {
+    assert_eq!(
+        record("asset.md")["inventory_record"],
+        "ix://customer/app/spec/assets/GOV-1"
+    );
+}
+
+#[test]
+#[trace("FR-050-AC-4")]
+fn omitted_asset_inventory_record_stays_absent_after_extraction() {
+    assert!(
+        record("access/ASSET-LEGACY.md")
+            .get("inventory_record")
+            .is_none()
     );
 }
 

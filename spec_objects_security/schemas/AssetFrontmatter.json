@@ -6,6 +6,9 @@
     "tenant": {
       "type": "string",
       "minLength": 1
+    },
+    "inventory_record": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
     }
   },
   "unevaluatedProperties": {}
