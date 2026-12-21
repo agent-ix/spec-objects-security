@@ -39,8 +39,10 @@ root cause analysis) are items the client supplies.
 |----|----------|--------------|
 | FR-036-AC-1 | Every clause id of `nist/ssdf@1.1` is named by exactly one section, and every named id is declared by the set. | Test |
 | FR-036-AC-2 | Quoin accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test (pending Quoin FR-249 and FR-250) |
-| FR-036-AC-3 | The npm archive contains `submissions/nist-ssdf-1.1.yaml` at that path with content equal to the source profile; `package.json` `files` and the staging payload include `submissions`. | Test |
-| FR-036-AC-4 | With a declared source profile that adds `nist/ssdf@1.1`, applicability reports all 42 SSDF clauses as `binding`. Generation and DOCX export identify a deliberately missing verification report for `PW.7-PW.8` as an evidence gap; the DOCX package index shows that section as applicable with an incomplete `DOS-VR` document. | Consumer test and DOCX inspection (pending Quoin FR-245, FR-246, FR-249 and FR-250) |
+| FR-036-AC-3 | The npm archive contains `submissions/nist-ssdf-1.1.yaml` at that path with content equal to the source profile. | Test |
+| FR-036-AC-4 | With a declared source profile that adds `nist/ssdf@1.1`, applicability reports all 42 SSDF clauses as `binding`. When a test criterion in `PW.7-PW.8` has no binder or run evidence, generated `DOS-PKG` records a gap for missing verification evidence. The DOCX package index shows that section as applicable; its Documents cell includes `DOS-ANOM` and a `DOS-VR incomplete (N gaps)` entry whose positive gap count matches the generated package index. | Consumer test and DOCX inspection (pending Quoin FR-245, FR-246, FR-249 and FR-250) |
+| FR-036-AC-5 | The release section names separate client-provided `release-sbom` and `component-provenance` items. | Test |
+| FR-036-AC-6 | When neither release evidence item is supplied, generated `DOS-PKG` contains a separate missing-evidence gap naming each item. | Consumer acceptance pending Quoin FR-245, FR-246, FR-249 and FR-250 |
 
 ## Dependencies
 

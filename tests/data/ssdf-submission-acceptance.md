@@ -23,8 +23,9 @@ unregistered kind.
 
 Use a disposable Git fixture repository with a configured author. Include an
 FR with a test criterion and omit its test binder and run evidence, leaving the
-verification-report generator without evidence for that criterion. Declare the
-base profile and SSDF clause set in .ix/source-profile.yaml:
+verification-report generator without evidence for that criterion. Supply no
+client evidence for either the release SBOM or component provenance. Declare
+the base profile and SSDF clause set in .ix/source-profile.yaml:
 
     profile: web-app-baseline
     add:
@@ -46,6 +47,10 @@ known DOS-VR gap:
     jq -e '.documents[] | select(.id == "DOS-PKG") | any(.gaps[];
       .gap_kind == "section_document_incomplete" and .subject == "PW.7-PW.8"
       and (.detail | contains("DOS-VR")))' ssdf-generate.json
+    jq -e '.documents[] | select(.id == "DOS-PKG") |
+      ([.gaps[] | tostring | select(contains("release-sbom"))] | length) == 1' ssdf-generate.json
+    jq -e '.documents[] | select(.id == "DOS-PKG") |
+      ([.gaps[] | tostring | select(contains("component-provenance"))] | length) == 1' ssdf-generate.json
 
     git add dossier
     git commit -m "Record the SSDF acceptance fixture dossier"
@@ -55,16 +60,22 @@ known DOS-VR gap:
       --quire "$QUIRE" --json
     test -s ssdf.docx
 
-Generation can exit 1 when a document is incomplete. Confirm the JSON and
-package index contain the specific gap above.
+Generation can exit 1 when a document is incomplete. Confirm the JSON contains
+the verification-evidence gap and one separate gap for each unsupplied release
+evidence item.
 
 Open ssdf.docx in a DOCX reader. In the NIST Secure Software Development
 Framework 1.1 evidence package index, inspect the Sections table row
 PW.7-PW.8, titled Code review, analysis and testing. Its Applicability cell
-must read applies; its Documents cell must read DOS-VR incomplete (N gaps),
-with a positive gap count matching the generated package index. Record both
-cell values as acceptance evidence. A missing row, different applicability,
-or missing verification-report gap fails FR-036-AC-4.
+must read applies. Its Documents cell includes DOS-ANOM and a DOS-VR incomplete
+(N gaps) entry with a positive gap count matching the generated package index.
+Inspect the DOS-VR entry within the cell; record the cell contents and its gap
+count as acceptance evidence. A missing row, different applicability, or
+missing verification-evidence gap fails FR-036-AC-4.
+
+For FR-036-AC-6, in the same generated JSON verify distinct missing-evidence gaps for
+release-sbom and component-provenance. A combined gap or an absent gap for
+either item fails the criterion.
 
 Execution of source-profile applicability and DOCX export is pending compatible
 Quoin FR-245, FR-246, FR-249 and FR-250 generators. The profile-loading check
