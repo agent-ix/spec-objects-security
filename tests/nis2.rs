@@ -234,6 +234,18 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         .map(|clause| clause["id"].as_str().unwrap())
         .collect();
     let source = Yaml::load_from_str(SOURCE_PROFILE).expect("source profile YAML");
+    let manifest = Yaml::load_from_str(include_str!("../spec_objects_security/manifest.yaml"))
+        .expect("shipped manifest");
+    assert_eq!(
+        manifest[0]["clause_sets"]
+            .as_sequence()
+            .expect("declared clause sets")
+            .iter()
+            .filter(|entry| entry.as_str() == Some(CLAUSE_PATH))
+            .count(),
+        1,
+        "the shipped manifest declares the NIS2 clause set exactly once"
+    );
     assert_eq!(source[0]["name"].as_str(), Some(NAME));
     assert!(
         source[0]
@@ -402,22 +414,9 @@ fn git(repo: &Path, args: &[&str]) {
 }
 
 fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
-    // Stage the exact module assets in the isolated consumer. The manifest line
-    // is staged here while the shared manifest is owned by another lane.
+    // Install the exact shipped module in the isolated consumer.
     let staged = work.join("security-module");
     copy_tree(&root().join(MODULE), &staged);
-    let manifest_path = staged.join("manifest.yaml");
-    let manifest = fs::read_to_string(&manifest_path).expect("module manifest");
-    let declaration = format!("- {CLAUSE_PATH}");
-    if !manifest.lines().any(|line| line == declaration) {
-        let manifest = manifest.replacen(
-            "clause_sets:\n",
-            &format!("clause_sets:\n{declaration}\n"),
-            1,
-        );
-        assert!(manifest.contains(&declaration));
-        fs::write(manifest_path, manifest).expect("stage module manifest");
-    }
     let mut modules = module_args();
     *modules.last_mut().expect("security root") = staged.display().to_string();
     let (pairs, remainder) = modules.as_chunks::<2>();

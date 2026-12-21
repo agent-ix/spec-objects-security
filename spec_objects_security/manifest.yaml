@@ -62,6 +62,7 @@ clause_sets:
 - clauses/nist-ssdf-1.1.json
 - clauses/eu-cra-2024-2847.json
 - clauses/cisa-ssd-attestation-1.0.json
+- clauses/nis2-2024-2690.json
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
 nav:
