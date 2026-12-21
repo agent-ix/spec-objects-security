@@ -3,20 +3,22 @@ id: ROLE-001
 title: "TenantAdministrator"
 type: role
 object: role
+relationships:
+  - type: grants
+    target: PERM-001
 ---
 <!-- role authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: role, object: role.
-     - "## Permissions" (H2, required): the permissions this role grants.
+     - Frontmatter grants relationships identify each permission.
+     - "## Permissions" (H2, required): describe the permissions.
      - "## Properties" (H2): the typed declaration. A role is a grant set,
        so Role.json forbids `operations`. -->
 # [ROLE-001] TenantAdministrator
 
 ## Permissions
 
-- ExportTenantData — export the tenant's records for portability requests.
-- Manage tenant members, their roles and their MFA enrolment.
-- Read the tenant audit trail; the role grants no write on it.
+- Read the tenant database for reconciliation.
 
 ## Properties
 
@@ -24,5 +26,5 @@ object: role
 |---|---|---|---|
 | role_id | UUID | 1..1 | identity |
 | name | String | 1..1 | minLength: 1, maxLength: 64 |
-| granted_permission | ExportTenantData | 0..1 |  |
+| granted_permission | ReadTenantDatabase | 0..1 |  |
 | assignable_by_self_service | Boolean | 1..1 |  |

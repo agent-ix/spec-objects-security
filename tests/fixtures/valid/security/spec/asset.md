@@ -3,10 +3,12 @@ id: ASSET-001
 title: "TenantDatabase"
 type: asset
 object: asset
+tenant: tenant-cedar
 ---
 <!-- asset authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: asset, object: asset.
+     - An asset targeted by a typed permission declares its tenant.
      - "## Description" (H2, required): what the asset is and why it matters.
      - "## Properties" (H2): one typed row per attribute, header exactly
        `Field | Type | Multiplicity | Constraints`. At least one row carries

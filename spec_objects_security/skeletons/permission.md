@@ -1,18 +1,21 @@
 ---
 id: PERM-001
-title: "ExportTenantData"
+title: "ReadTenantDatabase"
 type: permission
 object: permission
-resource: "ix://tenant/records"
-verb: export
+tenant: tenant-cedar
+verb: read
+relationships:
+  - type: acts_on
+    target: ASSET-001
 ---
 <!-- permission authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
-     - Frontmatter MUST carry id, title, type: permission, object: permission,
-       resource (what is acted on) and verb (the action).
+     - Frontmatter carries the action in verb and the resource in acts_on.
+       A typed permission declares its tenant.
      - "## Properties" (H2): the typed declaration. Permission.json forbids
        `operations` and `relations`. -->
-# [PERM-001] ExportTenantData
+# [PERM-001] ReadTenantDatabase
 
 ## Properties
 

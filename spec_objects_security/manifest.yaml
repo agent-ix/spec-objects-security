@@ -15,6 +15,7 @@ grammar_severity:
   trace:crossing-without-threat: error
   trace:classified-sink-without-threat: error
   trace:threat-without-treatment: error
+  trace:permission-resource-without-tenant: error
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-security
@@ -68,6 +69,7 @@ nav:
     icon: ShieldCheck
     order: 54
 edge_types:
+  acts_on: {description: "A permission identifies the security asset to which its action applies.", category: governance}
   scopes: { description: "A security model or processing activity scopes a target element.", category: governance }
   considers: { description: "Threat model considers the threat at the target.", category: governance }
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
@@ -177,7 +179,9 @@ object_types:
           after_heading: Operations
           required: false
 - name: permission
+  frontmatter_schema_ref: schemas/PermissionFrontmatter.json
   allowed_links:
+    acts_on: [asset]
     grants: [scope]
     guards: [externally-exposed]
     references: [role]
@@ -193,7 +197,15 @@ object_types:
           from: frontmatter_field
           path:
           - resource
-          required: true
+          required: false
+        tenant: &access_tenant
+          from: frontmatter_field
+          path: [tenant]
+          required: false
+        relationships: &access_relationships
+          from: frontmatter_field
+          path: [relationships]
+          required: false
         verb:
           from: frontmatter_field
           path:
@@ -238,6 +250,7 @@ object_types:
         id: *id001
         title: *id002
         type: *id003
+        relationships: *access_relationships
         permissions:
           from: section_body
           after_heading: Permissions
@@ -678,6 +691,7 @@ object_types:
           after_heading: Properties
           required: false
 - name: asset
+  frontmatter_schema_ref: schemas/AssetFrontmatter.json
   allowed_links:
     references: [data_classification, trust_boundary]
   data_schema:
@@ -688,6 +702,7 @@ object_types:
         id: *id004
         title: *id005
         type: *id006
+        tenant: *access_tenant
         description_body:
           from: section_body
           after_heading: Description
@@ -923,7 +938,47 @@ object_types:
 # evidence of an unaddressed exposure. Nothing that reads a document on its own
 # can see it; only reading the edge set upward can.
 traceability:
+  path_families:
+    agent-ix/spec-objects-security:grants_permission:
+      verb: grants
+      from_types: [role]
+      to_types: [permission]
+      declarations: [frontmatter]
+      edge_fields: {}
+    agent-ix/spec-objects-security:acts_on:
+      verb: acts_on
+      from_types: [permission]
+      to_types: [asset]
+      declarations: [frontmatter]
+      edge_fields: {}
+  path_policies:
+    - id: security-access-declarations
+      version: "1"
+      families:
+        agent-ix/spec-objects-security:grants_permission: &security_access_direction {directions: [forward, reverse], minimum_confidence: declared}
+        agent-ix/spec-objects-security:acts_on: *security_access_direction
+        agent-ix/spec-objects-security:reclassifies_from: &security_access_excluded {directions: [], minimum_confidence: declared}
+        agent-ix/spec-objects-security:reclassifies_to: *security_access_excluded
+        agent-ix/spec-objects-architecture:maps_from: *security_access_excluded
+        agent-ix/spec-objects-architecture:maps_to: *security_access_excluded
+        agent-ix/spec-objects-architecture:located_in: *security_access_excluded
+        agent-ix/spec-objects-architecture:via_connection: *security_access_excluded
+        agent-ix/spec-objects-architecture:carries: *security_access_excluded
+        agent-ix/spec-objects-architecture:crosses: *security_access_excluded
+        agent-ix/spec-objects-architecture:delivers_to: *security_access_excluded
+        agent-ix/spec-objects-architecture:has_reclassification: *security_access_excluded
   flow_rules:
+  - name: permission-resource-without-tenant
+    subject: [permission]
+    match:
+    - path: [{edge: acts_on, direction: outgoing, to: [asset]}]
+      field: id
+      present: true
+    - path: [{edge: acts_on, direction: outgoing, to: [asset]}]
+      field: tenant
+      absent: true
+    check: permission-resource-without-tenant
+    rationale: A typed permission needs a tenant-bearing resource.
   - name: health-across-untrusted-boundary
     subject: [connection]
     match:
