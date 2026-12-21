@@ -294,15 +294,6 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
             .get(&Yaml::value_from_str("clientProvided"))
             .and_then(Yaml::as_sequence)
         {
-            for item in client_items {
-                if item["id"].as_str() == Some("security-controls-document") {
-                    let description = item["description"]
-                        .as_str()
-                        .expect("controls report description");
-                    assert!(description.contains("Security controls, access and data flows"));
-                    assert!(description.contains("dossier/DOS-SEC.md"));
-                }
-            }
             section_items.extend(
                 client_items
                     .iter()
@@ -334,7 +325,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         }
         if section_clauses.contains("21.2") {
             assert!(section_items.contains("all-hazards-protection"));
-            assert!(section_items.contains("security-controls-document"));
+            assert!(section_documents.contains("security-controls"));
         }
         if section_clauses.contains("21.3") {
             assert!(section_items.contains("supplier-risk-programme"));
@@ -343,11 +334,16 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         items.extend(section_items);
     }
     assert_eq!(cited, clauses);
-    for kind in ["threat-model", "soup", "anomalies", "release-record"] {
+    for kind in [
+        "threat-model",
+        "security-controls",
+        "soup",
+        "anomalies",
+        "release-record",
+    ] {
         assert!(documents.contains(kind), "missing document kind {kind}");
     }
     for id in [
-        "security-controls-document",
         "machine-readable-sbom",
         "vulnerability-findings",
         "change-records",
@@ -459,6 +455,21 @@ fn assert_row(body: &str, id: &str, title: &str, applicability: &str) {
 }
 
 fn assert_gaps(report: &Value) {
+    let controls = report["documents"]
+        .as_array()
+        .expect("document report")
+        .iter()
+        .find(|doc| doc["id"] == "DOS-SEC")
+        .expect("security-controls report");
+    assert_eq!(controls["kind"], "security-controls");
+    assert_eq!(controls["status"], "incomplete");
+    assert!(
+        controls["gaps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|gap| gap["gap_kind"] == "no_security_control")
+    );
     let package = report["documents"]
         .as_array()
         .expect("document report")
@@ -467,6 +478,13 @@ fn assert_gaps(report: &Value) {
         .expect("package report");
     assert_eq!(package["status"], "incomplete");
     let gaps = package["gaps"].as_array().expect("package gaps");
+    assert!(
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
+                && gap["subject"] == "product-and-system-risk"
+                && gap["detail"].as_str().unwrap().contains("DOS-SEC")),
+        "missing security-controls gap: {gaps:?}"
+    );
     assert!(
         gaps.iter()
             .any(|gap| gap["gap_kind"] == "section_document_incomplete"
@@ -486,7 +504,6 @@ fn assert_gaps(report: &Value) {
         "missing release record gap: {gaps:?}"
     );
     for (section, id) in [
-        ("product-and-system-risk", "security-controls-document"),
         ("software-inventory", "machine-readable-sbom"),
         ("software-inventory", "vulnerability-findings"),
         ("software-inventory", "change-records"),
@@ -756,8 +773,7 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
                 "DOS-SOUP",
                 "DOS-REL",
                 "machine-readable-sbom",
-                "security-controls-document",
-                "DOS-SEC.md",
+                "DOS-SEC",
                 "all-hazards-protection",
                 "vulnerability-findings",
                 "change-records",
