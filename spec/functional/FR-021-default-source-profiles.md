@@ -12,7 +12,7 @@ relationships:
 
 ## Description
 
-The module ships up to four default selectable profiles, under these names and no others. Each lists only clause sets whose
+The module ships up to five default selectable profiles, under these names and no others. Each lists only clause sets whose
 sources are free to publish: NIST and OWASP publications and public law.
 
 | Profile `name` | Intended sources |
@@ -20,6 +20,7 @@ sources are free to publish: NIST and OWASP publications and public law.
 | `us-device-cybersecurity-hipaa` | US device cybersecurity statute and FDA guidance, and the HIPAA Security Rule |
 | `eu-device-gdpr-ai-act` | EU device regulation cybersecurity, GDPR, and the AI Act |
 | `eu-cra-2024-2847` | EU Cyber Resilience Act |
+| `nis2-2024-2690` | Directive (EU) 2022/2555 Articles 21 and 23 and Implementing Regulation (EU) 2024/2690 |
 | `web-app-baseline` | NIST and OWASP application security |
 
 The clause sets these profiles draw on are specified and published by other work (PLAT-1593, PLAT-1612, PLAT-1627,
@@ -39,6 +40,9 @@ PLAT-1522 make applicability dimensions, are product facts: the profile binds ne
 in its selection `context` ([quoin FR-180](ix://agent-ix/quoin/FR-180)). Until it does, the clauses that need them are
 reported `unresolved`.
 
+The NIS2 profile leaves the entity type and sector or service unset. The
+repository declares the applicable context for its scope.
+
 ## Behavior
 
 - The direct files in `profiles/` SHALL contain no profile whose `name` is not in the table above. Staged source profiles
@@ -57,7 +61,7 @@ reported `unresolved`.
 | FR-021-AC-2 | For every key in every shipped profile, a module in the reference module set declares that key; a profile listing an undeclared key fails the test. | Inspection |
 | FR-021-AC-3 | For every key in every shipped profile, `quire publish-check --module <declaring module>` exits 0. | Inspection |
 | FR-021-AC-4 | Each `context` entry of a shipped profile states a market or product-kind fact implied by the profile name; none states a fact about a particular product (safety class, data processed). | Inspection |
-| FR-021-AC-5 | The set of `name` values in direct `profiles/*.yaml` files is a subset of the four names in the table; an extra profile fails the test. | Inspection |
+| FR-021-AC-5 | The set of `name` values in direct `profiles/*.yaml` files is a subset of the five names in the table; an extra profile fails the test. | Inspection |
 | FR-021-AC-6 | The module's published files contain no name of a licensed pack. | Inspection |
 | FR-021-AC-7 | While a published module in the reference module set declares a clause set for an intended source whose key the matching profile omits, review reports the omission. | Inspection |
 

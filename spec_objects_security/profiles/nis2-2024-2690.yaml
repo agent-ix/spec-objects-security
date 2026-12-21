@@ -1,0 +1,8 @@
+schemaVersion: source-profile-v1
+name: nis2-2024-2690
+title: NIS2 cybersecurity risk management and incident reporting
+description: Declared essential or important entity with sector or service context.
+clauseSets:
+  - authority: eu
+    id: nis2-2024-2690
+    version: "2024-10-17"
