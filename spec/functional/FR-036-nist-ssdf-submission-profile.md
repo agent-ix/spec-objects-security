@@ -7,6 +7,10 @@ relationships:
     type: "extends"
   - target: "ix://agent-ix/quoin/FR-244"
     type: "references"
+  - target: "ix://agent-ix/quoin/FR-249"
+    type: "depends_on"
+  - target: "ix://agent-ix/quoin/FR-250"
+    type: "depends_on"
 ---
 # FR-036: The module ships the NIST SSDF 1.1 submission profile
 
@@ -23,7 +27,9 @@ root cause analysis) are items the client supplies.
 ## Behavior
 
 - The profile SHALL name every clause of `nist/ssdf@1.1` in exactly one section, and no clause the set does not declare.
-- Each section SHALL name only document kinds quoin registers, or client-provided items in this module's own words.
+- Each `documents` entry SHALL name a document kind registered by Quoin.
+- Each section MAY name client-provided evidence items in this module's own words. The release-integrity section
+  SHALL name the release SBOM and component provenance separately so their absence is reported as missing evidence.
 - The profile SHALL NOT state that any task is carried out or that a section is satisfied.
 - The profile names `security-controls` and `approval-trail`, so it needs quoin with FR-249 and FR-250.
 
@@ -32,8 +38,9 @@ root cause analysis) are items the client supplies.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-036-AC-1 | Every clause id of `nist/ssdf@1.1` is named by exactly one section, and every named id is declared by the set. | Test |
-| FR-036-AC-2 | Every `documents` entry is a document kind quoin registers. | Test |
+| FR-036-AC-2 | Quoin accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test (pending Quoin FR-249 and FR-250) |
 | FR-036-AC-3 | `package.json` `files` and the npm staging payload list `submissions`. | Test |
+| FR-036-AC-4 | With a declared source profile that adds `nist/ssdf@1.1`, applicability reports all 42 SSDF clauses as `binding`. Generation and DOCX export identify a deliberately missing verification report for `PW.7-PW.8` as an evidence gap; the DOCX package index shows that section as applicable with an incomplete `DOS-VR` document. | Consumer test and DOCX inspection (pending Quoin FR-245, FR-246, FR-249 and FR-250) |
 
 ## Dependencies
 

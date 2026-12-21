@@ -85,11 +85,19 @@ sections:
           Access controls on the repositories and other places where code is
           kept.
   - id: PS.2-PS.3
-    title: Release integrity, archive and provenance
+    title: Release integrity, SBOM and component provenance
     clauses:
       - set: {authority: nist, id: ssdf, version: "1.1"}
         ids: [PS.2.1, PS.3.1, PS.3.2]
     documents: [release-record, soup]
+    clientProvided:
+      - id: release-sbom
+        description: >-
+          The software bill of materials for this release, listing each shipped
+          component and its version.
+      - id: component-provenance
+        description: >-
+          Provenance attestations for the release and its shipped components.
   - id: PW.1-risk
     title: Threat modelling and tracked design decisions
     clauses:

@@ -17,6 +17,10 @@ const PROFILE: &str = "submissions/nist-csf-2.0.yaml";
 const NAME: &str = "nist-csf-2.0";
 const SHIPPED_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-csf-2.0.yaml");
+const SSDF_PROFILE: &str = "submissions/nist-ssdf-1.1.yaml";
+const SSDF_NAME: &str = "nist-ssdf-1.1";
+const SHIPPED_SSDF_PROFILE: &str =
+    include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
 
 fn check_clause_references(
     profile: &str,
@@ -92,7 +96,7 @@ fn every_section_uses_the_exact_clause_set_key() {
     assert!(error.contains("GV.OC") && error.contains("2.1"), "{error}");
 }
 
-#[trace("FR-036-AC-1", "FR-036-AC-3")]
+#[trace("FR-036-AC-1")]
 #[test]
 fn every_ssdf_clause_is_named_once_under_its_set_key() {
     let profile = include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
@@ -106,50 +110,6 @@ fn every_ssdf_clause_is_named_once_under_its_set_key() {
     );
 }
 
-/// Dossier document kinds registered by quoin FR-191, FR-249 and FR-250.
-const QUOIN_KINDS: [&str; 19] = [
-    "srs",
-    "architecture",
-    "trace-matrix",
-    "rmm",
-    "verification-report",
-    "soup",
-    "anomalies",
-    "risk-management",
-    "risk-management-plan",
-    "release-record",
-    "threat-model",
-    "software-description",
-    "documentation-level-decision",
-    "software-design-specification",
-    "device-description",
-    "records-of-processing",
-    "vulnerability-management-plan",
-    "security-controls",
-    "approval-trail",
-];
-
-#[trace("FR-036-AC-2")]
-#[test]
-fn ssdf_profile_names_only_registered_document_kinds() {
-    let profile = include_str!("../spec_objects_security/submissions/nist-ssdf-1.1.yaml");
-    let mut named = 0;
-    for line in profile.lines() {
-        if let Some(rest) = line.trim().strip_prefix("documents: [") {
-            for kind in rest
-                .strip_suffix(']')
-                .expect("documents is a one-line list")
-                .split(',')
-            {
-                let kind = kind.trim();
-                assert!(QUOIN_KINDS.contains(&kind), "unregistered kind {kind}");
-                named += 1;
-            }
-        }
-    }
-    assert!(named > 0, "profile names registered document kinds");
-}
-
 fn require_success(output: Output, action: &str) -> Output {
     assert!(
         output.status.success(),
@@ -160,7 +120,7 @@ fn require_success(output: Output, action: &str) -> Output {
     output
 }
 
-#[trace("FR-034-AC-3")]
+#[trace("FR-034-AC-3", "FR-036-AC-3")]
 #[test]
 fn the_npm_archive_contains_the_shipped_profile() {
     let work = scratch("csf-npm");
@@ -209,7 +169,91 @@ fn the_npm_archive_contains_the_shipped_profile() {
         "tar: shipped CSF profile",
     );
     assert_eq!(entry.stdout, SHIPPED_PROFILE.as_bytes());
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(&archive)
+            .arg(format!("package/{SSDF_PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped SSDF profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_SSDF_PROFILE.as_bytes());
     fs::remove_dir_all(work).expect("remove pack scratch directory");
+}
+
+/// Run against Quoin with the security-controls and approval-trail registry entries.
+/// See tests/data/ssdf-submission-acceptance.md.
+#[trace("FR-036-AC-2")]
+#[test]
+#[ignore = "consumer acceptance requires Quoin FR-249 and FR-250; see tests/data/ssdf-submission-acceptance.md"]
+fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds() {
+    let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
+    let work = scratch("ssdf-registry");
+    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
+    let mut modules = module_args();
+    let run = |modules: &[String], out: &Path| {
+        Command::new(&quoin)
+            .args([
+                "dossier",
+                "generate",
+                "--submission",
+                SSDF_NAME,
+                "--version",
+                "1.0",
+                "--json",
+            ])
+            .args(modules)
+            .arg("--scope")
+            .arg(&work)
+            .arg("--out")
+            .arg(out)
+            .output()
+            .expect("run Quoin SSDF profile consumer")
+    };
+    let accepted = run(&modules, &work.join("accepted"));
+    assert!(
+        matches!(accepted.status.code(), Some(0 | 1)),
+        "{}{}",
+        String::from_utf8_lossy(&accepted.stdout),
+        String::from_utf8_lossy(&accepted.stderr)
+    );
+    assert!(
+        work.join("accepted/DOS-PKG.md").is_file(),
+        "the shipped profile should produce its package index"
+    );
+
+    let changed = work.join("changed");
+    require_success(
+        Command::new("cp")
+            .arg("-R")
+            .arg(root().join(MODULE))
+            .arg(&changed)
+            .output()
+            .expect("copy module"),
+        "copy module for negative case",
+    );
+    let changed_yaml = SHIPPED_SSDF_PROFILE.replacen(
+        "documents: [verification-report, trace-matrix]",
+        "documents:\n      - verification-report\n      - trace-matrix\n      - unknown-dossier-kind",
+        1,
+    );
+    assert_ne!(
+        changed_yaml, SHIPPED_SSDF_PROFILE,
+        "fixture must exercise a block list"
+    );
+    fs::write(changed.join(SSDF_PROFILE), changed_yaml)
+        .expect("write mutated SSDF submission profile");
+    *modules.last_mut().expect("security module argument") = changed.display().to_string();
+    let rejected = run(&modules, &work.join("rejected"));
+    let error = String::from_utf8_lossy(&rejected.stderr);
+    assert_eq!(rejected.status.code(), Some(2), "{error}");
+    assert!(
+        error.contains("no registered generator") && error.contains("unknown-dossier-kind"),
+        "{error}"
+    );
+    assert!(!work.join("rejected/DOS-PKG.md").exists());
+    fs::remove_dir_all(work).expect("remove SSDF scratch directory");
 }
 
 /// Run against Quoin with the security-controls registry entry.

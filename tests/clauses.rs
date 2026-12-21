@@ -308,7 +308,7 @@ fn csf_crosswalk_equals_the_supported_nist_olir_pairs() {
     );
 }
 
-#[trace("FR-017-AC-3", "FR-033-AC-4")]
+#[trace("FR-017-AC-3", "FR-033-AC-4", "FR-035-AC-4")]
 #[test]
 fn publish_check_accepts_the_module() {
     let module = root().join("spec_objects_security").display().to_string();
