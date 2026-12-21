@@ -77,8 +77,10 @@ sections:
       - id: component-risk-and-release-review
         description: >-
           Third-party component due diligence, vulnerability findings,
-          exploitability assessments and evidence of the review of known
-          exploitable vulnerabilities before market placement.
+          exploitability assessments and the risk assessment's applicability
+          decision for Annex I Part I(2)(a). Where applicable, provide evidence
+          that the product is free of known exploitable vulnerabilities at
+          market placement.
   - id: vulnerability-handling
     title: Vulnerability processes and coordinated disclosure
     clauses:
@@ -154,8 +156,11 @@ sections:
           Trigger and awareness records for actively exploited vulnerabilities,
           notices and receipts for CSIRT and ENISA through the single platform:
           early warning and notification without undue delay (respectively
-          within 24 and 72 hours of awareness), and final report within
-          14 days after a remedy becomes available, with required content.
+          within 24 and 72 hours of awareness), with the notification required
+          unless the relevant information was already supplied. Unless the
+          relevant information was already supplied, provide the final report
+          within 14 days after a corrective or mitigating measure becomes
+          available, with required content.
           Supply the trigger assessment if no report was due.
   - id: incident-reporting
     title: Severe incident reporting

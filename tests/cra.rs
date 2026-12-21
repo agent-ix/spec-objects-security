@@ -76,6 +76,12 @@ fn cra_manifest_and_source_profile_select_pinned_official_set() {
     );
     assert_eq!(set["rights"]["structure"], "citation_only");
     assert_eq!(set["rights"]["text"], "original");
+    let licence = set["rights"]["licence"].as_str().expect("source licence");
+    assert!(licence.contains("Decision 2011/833/EU"));
+    assert!(
+        licence
+            .contains("https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en")
+    );
     assert_eq!(set["source"]["identifier"], "CELEX:32024R2847");
     assert_eq!(
         set["source"]["officialUrl"],
@@ -124,6 +130,17 @@ fn cra_annexes_and_reporting_provisions_are_covered() {
             "mandatory"
         };
         assert_eq!(clause["force"], force, "{id}");
+        match id {
+            "Annex-I.I.2(a)" => assert_eq!(
+                clause["title"],
+                "Market release free of known exploitable vulnerabilities"
+            ),
+            "Art14(2)(c)" => assert_eq!(
+                clause["title"],
+                "Final report due 14 days from available fix or mitigation"
+            ),
+            _ => {}
+        }
         let outputs = clause["expectedOutputs"].as_array().expect("outputs");
         assert!(!outputs.is_empty(), "{id}");
         for output in outputs {
@@ -272,13 +289,28 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
             document_kinds.insert(document.as_str().expect("document kind"));
         }
         for item in items.into_iter().flatten() {
-            assert!(
-                !item["description"]
-                    .as_str()
-                    .expect("client item description")
-                    .is_empty()
-            );
-            assert!(client_items.insert(item["id"].as_str().expect("client item id")));
+            let id = item["id"].as_str().expect("client item id");
+            let description = item["description"]
+                .as_str()
+                .expect("client item description");
+            assert!(!description.is_empty());
+            match id {
+                "component-risk-and-release-review" => {
+                    assert!(
+                        description.contains("applicability decision for Annex I Part I(2)(a)")
+                    );
+                    assert!(
+                        description.contains(
+                            "free of known exploitable vulnerabilities at market placement"
+                        )
+                    );
+                }
+                "actively-exploited-vulnerability-notices" => {
+                    assert!(description.contains("Unless the relevant information was already supplied, provide the final report within 14 days after a corrective or mitigating measure becomes available"));
+                }
+                _ => {}
+            }
+            assert!(client_items.insert(id));
         }
         for reference in section["clauses"].as_sequence().expect("clause references") {
             assert_eq!(yaml_key(&reference["set"]), KEY.map(Some), "{section_id}");
@@ -318,6 +350,8 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
         "machine-readable-sbom",
         "cybersecurity-risk-assessment",
         "signed-declaration",
+        "component-risk-and-release-review",
+        "actively-exploited-vulnerability-notices",
     ] {
         assert!(client_items.contains(item), "missing client item {item}");
     }
@@ -357,6 +391,22 @@ fn cra_declaration_is_a_blank_template_with_annex_v_fields() {
     ] {
         assert!(template.contains(field), "missing blank field {field}");
     }
+    // Match the entire body of each authorization section. A completed
+    // statement or signature inserted alongside a prompt must also fail.
+    let sections: Vec<_> = template.split("\n## ").skip(1).map(str::trim).collect();
+    assert_eq!(sections.len(), 8, "one section for each Annex V point");
+    assert_eq!(
+        sections[2],
+        "Annex V.3 — Responsibility\n\n[Enter the declaration of sole responsibility.]"
+    );
+    assert_eq!(
+        sections[4],
+        "Annex V.5 — Conformity\n\n[Enter the conformity statement and identify the applicable Union harmonisation\nlegislation, including Regulation (EU) 2024/2847 and any other relevant acts with\ntheir publication references.]"
+    );
+    assert_eq!(
+        sections[7],
+        "Annex V.8 — Additional information and authorization\n\n- Additional information: [enter]\n- Signed on behalf of: [enter]\n- Place: [enter]\n- Date: [enter]\n- Signatory name: [enter]\n- Function: [enter]\n- Signature: [sign here]"
+    );
 }
 
 #[trace("FR-041-AC-3")]
