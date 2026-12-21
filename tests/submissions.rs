@@ -106,6 +106,53 @@ fn every_ssdf_clause_is_named_once_under_its_set_key() {
     );
 }
 
+/// Dossier document kinds registered by quoin FR-191, FR-249 and FR-250.
+const QUOIN_KINDS: [&str; 19] = [
+    "srs",
+    "architecture",
+    "trace-matrix",
+    "rmm",
+    "verification-report",
+    "soup",
+    "anomalies",
+    "risk-management",
+    "risk-management-plan",
+    "release-record",
+    "threat-model",
+    "software-description",
+    "documentation-level-decision",
+    "software-design-specification",
+    "device-description",
+    "records-of-processing",
+    "vulnerability-management-plan",
+    "security-controls",
+    "approval-trail",
+];
+
+#[trace("FR-036-AC-2")]
+#[test]
+fn ssdf_profile_names_only_registered_document_kinds() {
+    let documents = Yaml::load_from_str(include_str!(
+        "../spec_objects_security/submissions/nist-ssdf-1.1.yaml"
+    ))
+    .expect("SSDF profile YAML");
+    let [profile] = documents.as_slice() else {
+        panic!("expected one SSDF profile");
+    };
+    let sections = profile["sections"].as_sequence().expect("sections");
+    let mut named = 0;
+    for section in sections {
+        if let Some(kinds) = section["documents"].as_sequence() {
+            for kind in kinds {
+                let kind = kind.as_str().expect("document kind");
+                assert!(QUOIN_KINDS.contains(&kind), "unregistered kind {kind}");
+                named += 1;
+            }
+        }
+    }
+    assert!(named > 0, "profile names registered document kinds");
+}
+
 fn require_success(output: Output, action: &str) -> Output {
     assert!(
         output.status.success(),
