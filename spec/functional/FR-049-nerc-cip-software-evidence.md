@@ -52,7 +52,8 @@ without making compliance or incident-reporting decisions.
 - Given a repository's source-profile evaluation, Quoin SHALL generate a
   submission package whose section applicability follows the utility context
   and whose dossier report lists missing records and client-provided evidence.
-  Export SHALL preserve the generated document content.
+  The generated package report SHALL carry those applicability and gap results.
+  DOCX export SHALL preserve content for registered supporting dossier kinds.
 - The package SHALL NOT claim that a clause or evidence item is satisfied.
   CIP-010-5 and CIP-008-7.1 remain future-enforcement standards effective
   2028-07-01. Incident deadline-clock behavior and inter-release change-report

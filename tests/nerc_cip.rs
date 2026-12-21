@@ -43,7 +43,7 @@ fn run(command: &mut Command, action: &str) -> std::process::Output {
     output
 }
 
-fn isolated(command: &mut Command, home: &Path) -> &mut Command {
+fn isolated<'a>(command: &'a mut Command, home: &Path) -> &'a mut Command {
     fs::create_dir_all(home).expect("create isolated command home");
     command
         .env_clear()
@@ -62,7 +62,10 @@ fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
     let dimensions = set["classificationDimensions"]
         .as_object()
         .expect("dimensions");
-    assert!(dimensions.contains_key("responsible-entity"));
+    assert_eq!(
+        dimensions["responsible-entity"]["values"],
+        serde_json::json!(["utility", "supplier"])
+    );
     let clauses = set["clauses"].as_array().expect("clauses");
     let cip013_integrity = clauses
         .iter()
@@ -82,6 +85,13 @@ fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
             .iter()
             .any(|v| v == "supplier")
     );
+    assert!(clauses.iter().all(|clause| {
+        !clause["subjects"]
+            .as_array()
+            .expect("clause subjects")
+            .iter()
+            .any(|subject| subject == "supplier")
+    }));
     let utility = clauses
         .iter()
         .find(|clause| clause["id"] == "CIP-007-6-R2.2")
@@ -111,6 +121,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     let source = root().join(MODULE);
     copy_tree(&source, &staged);
     let manifest = fs::read_to_string(staged.join("manifest.yaml")).expect("manifest");
+    assert!(
+        manifest.contains("  path_families:\n"),
+        "staged module includes the current traceability path-family schema"
+    );
     let updated = manifest.replacen(
         "clause_sets:\n",
         "clause_sets:\n- clauses/nerc-cip-software-2026.json\n",
@@ -130,8 +144,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     run(
         isolated(
             Command::new(&quoin)
-            .args(["module", "ensure-defaults", "--config-root"])
-            .arg(&config_root),
+                .args(["module", "ensure-defaults", "--config-root"])
+                .arg(&config_root),
             &command_home,
         ),
         "install default Quoin modules",
@@ -139,10 +153,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     run(
         isolated(
             Command::new(&quoin)
-            .args(["module", "install"])
-            .arg(format!("path:{}", staged.display()))
-            .args(["--config-root"])
-            .arg(&config_root),
+                .args(["module", "install"])
+                .arg(format!("path:{}", staged.display()))
+                .args(["--config-root"])
+                .arg(&config_root),
             &command_home,
         ),
         "install staged NERC module",
@@ -160,9 +174,9 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     let evaluation = run(
         isolated(
             Command::new(&quoin)
-            .args(["profile", "evaluate", "--config-root"])
-            .arg(&config_root)
-            .current_dir(&repository),
+                .args(["profile", "evaluate", "--config-root"])
+                .arg(&config_root)
+                .current_dir(&repository),
             &command_home,
         ),
         "evaluate NERC source profile",
@@ -198,9 +212,9 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     let supplier_output = run(
         isolated(
             Command::new(&quoin)
-            .args(["profile", "evaluate", "--config-root"])
-            .arg(&config_root)
-            .current_dir(&repository),
+                .args(["profile", "evaluate", "--config-root"])
+                .arg(&config_root)
+                .current_dir(&repository),
             &command_home,
         ),
         "evaluate supplier NERC source profile",
@@ -220,8 +234,12 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     assert!(
         supplier_clauses
             .iter()
-            .any(|item| { item["clauseId"] == "CIP-013-2-R1.2.5" && item["outcome"] == "not_binding" })
+            .all(|item| item["outcome"] == "not_binding"),
+        "supplier context receives no utility CIP duties: {supplier_report}"
     );
+    assert!(supplier_clauses.iter().any(|item| {
+        item["clauseId"] == "CIP-013-2-R1.2.5" && item["outcome"] == "not_binding"
+    }));
     assert!(
         supplier_clauses.iter().any(|item| {
             item["clauseId"] == "CIP-007-6-R2.2" && item["outcome"] == "not_binding"
@@ -288,7 +306,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         assert!(
             gaps.iter().any(|gap| {
                 gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["detail"].as_str().unwrap_or_default().contains(expected)
+                    && gap["detail"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .contains(expected)
             }),
             "expected client evidence gap {expected}: {generation}"
         );
@@ -310,7 +331,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         "| supply-chain | CIP-013 supplier security and response | applies |",
         "| incident-reporting | Cyber security incident reporting and response planning | applies |",
     ] {
-        assert!(package.contains(section), "package missing applicability {section}: {package}");
+        assert!(
+            package.contains(section),
+            "package missing applicability {section}: {package}"
+        );
     }
     for clause_id in [
         "CIP-010-4-R3",
@@ -318,7 +342,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         "CIP-013-2-R1.2.4",
         "CIP-013-2-R1.2.5",
     ] {
-        assert!(package.contains(clause_id), "package missing clause {clause_id}: {package}");
+        assert!(
+            package.contains(clause_id),
+            "package missing clause {clause_id}: {package}"
+        );
     }
     assert!(
         package.contains("None: every binding clause of the named clause sets is in a section."),
@@ -327,8 +354,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     run(
         isolated(
             Command::new("git")
-            .args(["init", "--quiet"])
-            .current_dir(&repository),
+                .args(["init", "--quiet"])
+                .current_dir(&repository),
             &command_home,
         ),
         "initialize temporary dossier repository",
@@ -336,8 +363,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     run(
         isolated(
             Command::new("git")
-            .args(["add", "dossier"])
-            .current_dir(&repository),
+                .args(["add", "dossier"])
+                .current_dir(&repository),
             &command_home,
         ),
         "stage generated NERC dossier documents",
@@ -345,17 +372,17 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     run(
         isolated(
             Command::new("git")
-            .args([
-                "-c",
-                "user.name=Test",
-                "-c",
-                "user.email=test@example.invalid",
-                "commit",
-                "--quiet",
-                "-m",
-                "NERC dossier fixture",
-            ])
-            .current_dir(&repository),
+                .args([
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                    "commit",
+                    "--quiet",
+                    "-m",
+                    "NERC dossier fixture",
+                ])
+                .current_dir(&repository),
             &command_home,
         ),
         "commit generated NERC dossier documents",
@@ -392,7 +419,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         String::from_utf8_lossy(&export.stderr)
     );
     let signature = fs::read(&exported).expect("read exported DOCX");
-    assert!(signature.starts_with(b"PK"), "DOCX is a ZIP package");
+    assert!(
+        signature.starts_with(b"PK"),
+        "release-record DOCX is a ZIP"
+    );
 }
 
 #[trace("FR-049-AC-1")]
@@ -416,14 +446,33 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
         .collect();
     for required in [
         "CIP-010-4-R1.1",
-        "CIP-007-6-R2.2",
+        "CIP-010-4-R1.2",
+        "CIP-010-4-R1.3",
         "CIP-010-4-R3",
+        "CIP-007-6-R2.1",
+        "CIP-007-6-R2.2",
+        "CIP-007-6-R2.3",
+        "CIP-013-2-R1.1",
+        "CIP-013-2-R1.2",
         "CIP-013-2-R1.2.2",
         "CIP-013-2-R1.2.4",
         "CIP-013-2-R1.2.5",
+        "CIP-008-6-R1",
         "CIP-008-6-R4",
     ] {
         assert!(ids.contains(&required), "missing {required}");
+    }
+    let requirement = include_str!("../spec/functional/FR-049-nerc-cip-software-evidence.md");
+    for citation in [
+        "https://www.nerc.com/standards/reliability-standards/cip/cip-010-4",
+        "https://prod.nerc.com/standards/reliability-standards/cip/cip-007-6",
+        "https://prod.nerc.com/standards/reliability-standards/cip/cip-013-2",
+        "https://prod.nerc.com/standards/reliability-standards/cip/cip-008-6",
+    ] {
+        assert!(
+            requirement.contains(citation),
+            "missing official citation {citation}"
+        );
     }
     for clause in clauses {
         assert!(clause["text"].is_null(), "quoted standard text");
@@ -453,4 +502,16 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
     }
     assert!(titles.contains_key("supply-chain"));
     assert!(titles.contains_key("incident-reporting"));
+    let supply_chain = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("supply-chain"))
+        .expect("supply-chain section");
+    let supplied: Vec<_> = supply_chain["clientProvided"]
+        .as_sequence()
+        .expect("client-provided supply-chain items")
+        .iter()
+        .map(|item| item["id"].as_str().expect("client item id"))
+        .collect();
+    assert!(supplied.contains(&"utility-supply-chain-plan"));
+    assert!(supplied.contains(&"supplier-product-evidence"));
 }
