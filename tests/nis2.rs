@@ -235,6 +235,14 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         .collect();
     let source = Yaml::load_from_str(SOURCE_PROFILE).expect("source profile YAML");
     assert_eq!(source[0]["name"].as_str(), Some(NAME));
+    assert!(
+        source[0]
+            .as_mapping()
+            .expect("source profile mapping")
+            .get(&Yaml::value_from_str("context"))
+            .is_none(),
+        "the repository declares entity type and sector"
+    );
     let selected = &source[0]["clauseSets"].as_sequence().unwrap()[0];
     assert_eq!(
         [
