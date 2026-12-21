@@ -30,7 +30,8 @@ details, the disclosure program and the signed attestation are items the produce
 - The profile SHALL name every item of `cisa/ssd-attestation@1.0` in exactly one section, and no item the set does not
   declare.
 - Each section SHALL name only document kinds quoin registers, or client-provided items in this module's own words.
-- The profile SHALL NOT state that any item is met, and SHALL list the signed attestation as the producer's.
+- The profile SHALL NOT state that any item is met.
+- The profile SHALL list the signed attestation as the producer's.
 - The profile names `security-controls`, `approval-trail` and `incidents`, so it needs quoin with FR-249 to FR-251.
 
 ## Acceptance Criteria
