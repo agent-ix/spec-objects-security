@@ -437,12 +437,14 @@ fn classification_variant(name: &str, document: &str, from: &str, to: &str) -> P
 
 fn assert_classification_finding(corpus: &Path, document: &str, expected: &[&str]) {
     let outcome = validate(corpus);
-    let path = corpus.join(spec(document));
-    let path = path.to_string_lossy();
+    let location = format!("{}:", corpus.join(spec(document)).display());
     let findings: Vec<_> = outcome
         .lines
         .iter()
-        .filter(|line| line.contains(path.as_ref()))
+        .filter_map(|line| {
+            line.split_once(location.as_str())
+                .map(|(_, message)| message)
+        })
         .collect();
     assert!(
         !outcome.success
@@ -537,6 +539,16 @@ fn field_reclassification_projects_owned_approval_and_exact_classes() {
     assert_eq!(
         proposed["document"]["record"],
         json!({"status": "proposed"})
+    );
+    let rejected = decision_row(&report, "reclassification-source", "RECLASS-REJECTED");
+    assert_eq!(
+        rejected["document"]["record"],
+        json!({
+            "status": "rejected",
+            "owner": "Fleet data steward",
+            "rationale": "Each reported group contains a single turbine.",
+            "evidence": [{"reference": "disclosure-review", "revision": "review-18"}]
+        })
     );
 }
 
