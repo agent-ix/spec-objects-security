@@ -27,18 +27,23 @@ sections:
     title: Risk assessment, systems and security controls
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: [21.2.e, 21.2.f, "21.4"]
+        ids: ["21.2", 21.2.f, "21.4"]
     documents: [threat-model, architecture, verification-report]
     clientProvided:
       - id: risk-assessment-and-treatment
         description: >-
           Risk assessment, treatment decisions, business impact, system
           classifications, control effectiveness and residual risk acceptance.
+      - id: all-hazards-protection
+        description: >-
+          Risk assessment covering threats from cyber, physical and
+          environmental causes, with safeguards for systems and the facilities
+          and supporting infrastructure on which they rely.
   - id: software-inventory
     title: Software components and vulnerability management
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: [21.2.d, "21.3"]
+        ids: [21.2.e]
     documents: [soup, anomalies, release-record, vulnerability-management-plan]
     clientProvided:
       - id: machine-readable-sbom
@@ -49,10 +54,25 @@ sections:
         description: >-
           Findings from the selected scans or other vulnerability sources,
           their triage, disposition, disclosure and remediation evidence.
+      - id: change-records
+        description: >-
+          Approved change requests, implementation, verification and release
+          linkage, including remediation and configuration changes. Supply
+          the underlying change history alongside the release record.
+  - id: supply-chain-security
+    title: Supplier and critical supply-chain assessment
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [21.2.d, "21.3"]
+    documents: [soup]
+    clientProvided:
       - id: supplier-risk-programme
         description: >-
           Supplier assessment, contracts, due diligence, monitoring and
-          organisation-wide supply-chain risk decisions.
+          organisation-wide supply-chain risk decisions. Record supplier
+          vulnerabilities and secure development practices, and demonstrate
+          consideration of relevant coordinated critical supply-chain risk
+          assessments under Article 22(1).
   - id: incident-management
     title: Incident handling and reporting
     clauses:
@@ -62,17 +82,22 @@ sections:
     clientProvided:
       - id: incident-assessment-and-submission
         description: >-
-          Significance decision and awareness time, affected services,
-          recipient notices, authority or CSIRT receipts, early warning,
-          incident notice, requested updates and final report. Apply the
-          24-hour incident notification window where a significant incident
-          affects trust service provision.
+          Significance decision and awareness time, authority or CSIRT
+          receipts, cross-border impact assessment and timely recipient
+          notices for incidents likely to impair service. Record prompt
+          recipient mitigation advice for significant cyber threats and
+          the threat notice where appropriate. Supply the early warning
+          within 24 hours of awareness and incident notification within
+          72 hours of awareness, with prompt submission in each case.
+          Apply the 24-hour notification window for significant incidents
+          affecting trust service provision. Include initial impact,
+          severity and available compromise indicators, interim updates
+          when requested, and a final report within one month of incident
+          notification addressing impact, cause, mitigation and cross-border
+          effects. For an ongoing incident, supply progress at that original
+          final-report due time and a final report within one month after
+          handling the incident.
           This profile does not calculate reporting clocks.
-      - id: change-records
-        description: >-
-          Approved change requests, implementation, verification and release
-          linkage, including remediation and configuration changes. Supply
-          the underlying change history alongside the release record.
   - id: continuity-and-recovery
     title: Continuity, crisis management and recovery
     clauses:

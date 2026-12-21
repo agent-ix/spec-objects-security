@@ -73,32 +73,37 @@ fn binding_outcomes(report: &Value) -> BTreeMap<String, String> {
     outcomes
 }
 
-fn outcomes(module: &Path, entity_type: &str, sector: &str) -> BTreeMap<String, String> {
+fn outcomes(
+    module: &Path,
+    entity_type: Option<&str>,
+    sector: Option<&str>,
+) -> BTreeMap<String, String> {
+    let mut command = Command::new(quire());
+    command
+        .args(["clauses", "evaluate", "--module"])
+        .arg(module)
+        .args([
+            "--authority",
+            KEY[0],
+            "--set",
+            KEY[1],
+            "--version",
+            KEY[2],
+            "--json",
+        ]);
+    for (dimension, value) in [("entity-type", entity_type), ("sector", sector)] {
+        if let Some(value) = value {
+            command.args(["--context", &format!("{dimension}={value}")]);
+        }
+    }
     let output = require_success(
-        Command::new(quire())
-            .args(["clauses", "evaluate", "--module"])
-            .arg(module)
-            .args([
-                "--authority",
-                KEY[0],
-                "--set",
-                KEY[1],
-                "--version",
-                KEY[2],
-                "--json",
-                "--context",
-                &format!("entity-type={entity_type}"),
-                "--context",
-                &format!("sector={sector}"),
-            ])
-            .output()
-            .expect("evaluate NIS2 clauses"),
+        command.output().expect("evaluate NIS2 clauses"),
         "Quire evaluate NIS2",
     );
     binding_outcomes(&serde_json::from_slice(&output.stdout).expect("NIS2 binding report"))
 }
 
-#[trace("FR-040-AC-1")]
+#[trace("FR-043-AC-1")]
 #[test]
 fn nis2_clause_set_has_cited_original_summaries() {
     let set = clause_set();
@@ -107,13 +112,19 @@ fn nis2_clause_set_has_cited_original_summaries() {
     assert_eq!(set["rights"]["text"], "original");
     let clauses = set["clauses"].as_array().expect("clauses");
     for id in [
+        "21.1",
+        "21.2",
         "21.2.d",
         "21.2.e",
         "21.2.f",
+        "21.3",
         "23.1",
         "23.2",
         "23.3",
         "23.4(a)",
+        "23.4(b)",
+        "23.4(c)",
+        "23.4(d)",
         "23.4(e)",
         "2690.Annex.5",
         "2690.Art14",
@@ -133,6 +144,7 @@ fn nis2_clause_set_has_cited_original_summaries() {
     }
 }
 
+#[trace("FR-043-AC-2")]
 #[test]
 fn nis2_binding_distinguishes_all_covered_services_and_other_sectors() {
     let module = module();
@@ -149,39 +161,69 @@ fn nis2_binding_distinguishes_all_covered_services_and_other_sectors() {
         ("social-networking-platform", "2690.Art13"),
         ("trust-service", "2690.Art14"),
     ];
-    for (sector, significant) in cases {
-        for (id, outcome) in outcomes(&module, "essential", sector) {
-            let is_other_service = id.starts_with("2690.Art")
-                && !matches!(id.as_str(), "2690.Art3" | "2690.Art4")
-                && id != significant;
-            assert_eq!(
-                outcome,
-                if is_other_service {
-                    "not_binding"
-                } else {
-                    "binding"
-                },
-                "{sector}: {id}"
-            );
+    for entity in ["essential", "important"] {
+        for (sector, significant) in cases {
+            for (id, outcome) in outcomes(&module, Some(entity), Some(sector)) {
+                let is_other_service = id.starts_with("2690.Art")
+                    && !matches!(id.as_str(), "2690.Art3" | "2690.Art4")
+                    && id != significant;
+                assert_eq!(
+                    outcome,
+                    if is_other_service {
+                        "not_binding"
+                    } else {
+                        "binding"
+                    },
+                    "{entity}/{sector}: {id}"
+                );
+            }
+        }
+        for sector in ["health", "digital-infrastructure-other", "other"] {
+            for (id, outcome) in outcomes(&module, Some(entity), Some(sector)) {
+                assert_eq!(
+                    outcome,
+                    if id.starts_with("2690.") {
+                        "not_binding"
+                    } else {
+                        "binding"
+                    },
+                    "{entity}/{sector}: {id}"
+                );
+            }
         }
     }
-    for sector in ["health", "digital-infrastructure-other", "other"] {
-        for (id, outcome) in outcomes(&module, "important", sector) {
-            assert_eq!(
-                outcome,
-                if id.starts_with("2690.") {
-                    "not_binding"
-                } else {
-                    "binding"
-                },
-                "{sector}: {id}"
+    for entity in [None, Some("unknown")] {
+        for sector in ["cloud-computing", "other"] {
+            let report = outcomes(&module, entity, Some(sector));
+            assert!(
+                report.values().all(|value| value != "binding"),
+                "{entity:?}/{sector}: {report:?}"
             );
+            assert_eq!(report["21.1"], "unresolved");
+            assert_eq!(report["23.4(b)"], "unresolved");
+            let expected = if sector == "cloud-computing" {
+                "unresolved"
+            } else {
+                "not_binding"
+            };
+            assert_eq!(report["2690.Annex.6"], expected);
+            assert_eq!(report["2690.Art7"], expected);
         }
+    }
+    for sector in [None, Some("unknown")] {
+        let report = outcomes(&module, Some("essential"), sector);
+        assert_eq!(report["21.1"], "binding");
+        assert!(
+            report
+                .iter()
+                .filter(|(id, _)| id.starts_with("2690."))
+                .all(|(_, outcome)| outcome == "unresolved")
+        );
     }
     fs::remove_dir_all(module).expect("remove scratch module");
 }
 
-#[trace("FR-040-AC-1", "FR-040-AC-3")]
+#[trace("FR-043-AC-1", "FR-043-AC-3")]
 #[test]
 fn nis2_profile_covers_every_clause_and_names_the_evidence() {
     let set = clause_set();
@@ -208,6 +250,9 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
     let mut documents = BTreeSet::new();
     let mut items = BTreeSet::new();
     for section in profile[0]["sections"].as_sequence().unwrap() {
+        let mut section_clauses = BTreeSet::new();
+        let mut section_documents = BTreeSet::new();
+        let mut section_items = BTreeSet::new();
         for reference in section["clauses"].as_sequence().unwrap() {
             let key = &reference["set"];
             assert_eq!(
@@ -219,6 +264,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
                 KEY.map(Some)
             );
             for id in reference["ids"].as_sequence().unwrap() {
+                section_clauses.insert(id.as_str().expect("clause reference is a string"));
                 assert!(
                     cited.insert(id.as_str().expect("clause reference is a string")),
                     "duplicate reference {id:?}"
@@ -230,7 +276,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
             .get(&Yaml::value_from_str("documents"))
             .and_then(Yaml::as_sequence)
         {
-            documents.extend(
+            section_documents.extend(
                 kinds
                     .iter()
                     .map(|kind| kind.as_str().expect("document kind")),
@@ -240,12 +286,43 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
             .get(&Yaml::value_from_str("clientProvided"))
             .and_then(Yaml::as_sequence)
         {
-            items.extend(
+            section_items.extend(
                 client_items
                     .iter()
                     .map(|item| item["id"].as_str().expect("client evidence id")),
             );
         }
+        if section_clauses.contains("21.2.e") {
+            for kind in [
+                "soup",
+                "anomalies",
+                "release-record",
+                "vulnerability-management-plan",
+            ] {
+                assert!(
+                    section_documents.contains(kind),
+                    "Article 21(2)(e) lacks {kind}"
+                );
+            }
+            for item in [
+                "machine-readable-sbom",
+                "vulnerability-findings",
+                "change-records",
+            ] {
+                assert!(
+                    section_items.contains(item),
+                    "Article 21(2)(e) lacks {item}"
+                );
+            }
+        }
+        if section_clauses.contains("21.2") {
+            assert!(section_items.contains("all-hazards-protection"));
+        }
+        if section_clauses.contains("21.3") {
+            assert!(section_items.contains("supplier-risk-programme"));
+        }
+        documents.extend(section_documents);
+        items.extend(section_items);
     }
     assert_eq!(cited, clauses);
     for kind in ["threat-model", "soup", "anomalies", "release-record"] {
@@ -259,6 +336,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         "supplier-risk-programme",
         "entity-registration-and-governance",
         "organisation-wide-security-practices",
+        "all-hazards-protection",
     ] {
         assert!(items.contains(id), "missing client evidence {id}");
     }
@@ -389,18 +467,24 @@ fn assert_gaps(report: &Value) {
                 && gap["detail"].as_str().unwrap().contains("DOS-REL")),
         "missing release record gap: {gaps:?}"
     );
-    for id in [
-        "security-controls-document",
-        "machine-readable-sbom",
-        "vulnerability-findings",
-        "change-records",
-        "supplier-risk-programme",
-        "entity-registration-and-governance",
-        "organisation-wide-security-practices",
+    for (section, id) in [
+        ("governance-and-scope", "security-controls-document"),
+        ("software-inventory", "machine-readable-sbom"),
+        ("software-inventory", "vulnerability-findings"),
+        ("software-inventory", "change-records"),
+        ("supply-chain-security", "supplier-risk-programme"),
+        ("governance-and-scope", "entity-registration-and-governance"),
+        (
+            "access-and-protection",
+            "organisation-wide-security-practices",
+        ),
+        ("product-and-system-risk", "all-hazards-protection"),
+        ("incident-management", "incident-assessment-and-submission"),
     ] {
         assert!(
             gaps.iter()
                 .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["subject"] == section
                     && gap["detail"].as_str().unwrap().contains(id)),
             "missing client evidence gap {id}: {gaps:?}"
         );
@@ -480,7 +564,7 @@ fn consume(
 
 /// Requires a Quoin executable with FR-244–FR-246 and a process module with
 /// the submission-package document kind. See the consumer acceptance procedure.
-#[trace("FR-040-AC-2", "FR-040-AC-4")]
+#[trace("FR-043-AC-2", "FR-043-AC-4")]
 #[test]
 #[ignore = "requires the submission-capable Quoin and compatible process module"]
 fn declared_nis2_repository_exports_applicability_and_gaps() {
@@ -509,6 +593,25 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         "evaluate undeclared repository",
     );
     assert!(String::from_utf8_lossy(&undeclared.stdout).contains("no source profile is selected"));
+
+    for selection in [
+        format!("profile: {NAME}\ncontext:\n  sector: cloud-computing\n"),
+        format!("profile: {NAME}\ncontext:\n  entity-type: unknown\n  sector: cloud-computing\n"),
+    ] {
+        fs::write(repo.join(".ix/source-profile.yaml"), selection).unwrap();
+        let evaluation = require_success(
+            quoin_command(&quoin, &repo, &config)
+                .args(["profile", "evaluate"])
+                .output()
+                .unwrap(),
+            "evaluate incomplete entity context",
+        );
+        let parsed: Value = serde_json::from_slice(&evaluation.stdout).unwrap();
+        let binding = binding_outcomes(&parsed["sets"][0]["report"]);
+        assert!(binding.values().all(|outcome| outcome != "binding"));
+        assert_eq!(binding["21.1"], "unresolved");
+        assert_eq!(binding["2690.Art7"], "unresolved");
+    }
 
     for (entity, sector, expected) in [
         ("important", "other", "does not apply"),
