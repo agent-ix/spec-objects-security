@@ -25,6 +25,13 @@ const CISA_PROFILE: &str = "submissions/cisa-ssd-attestation-1.0.yaml";
 const CISA_NAME: &str = "cisa-ssd-attestation-1.0";
 const SHIPPED_CISA_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/cisa-ssd-attestation-1.0.yaml");
+const OT_SOURCE_PROFILE: &str = "profiles/nist-sp800-82r3-ot.yaml";
+const OT_SUBMISSION_PROFILE: &str = "submissions/nist-sp800-82r3-ot.yaml";
+const OT_NAME: &str = "nist-sp800-82r3-ot";
+const SHIPPED_OT_SOURCE_PROFILE: &str =
+    include_str!("../spec_objects_security/profiles/nist-sp800-82r3-ot.yaml");
+const SHIPPED_OT_SUBMISSION_PROFILE: &str =
+    include_str!("../spec_objects_security/submissions/nist-sp800-82r3-ot.yaml");
 
 fn check_clause_references(
     profile: &str,
@@ -175,6 +182,250 @@ fn cisa_profile_requires_producer_provenance_and_completed_form_evidence() {
     assert!(description.contains("The agency decides"));
 }
 
+#[trace("FR-042-AC-1", "FR-042-AC-2", "FR-042-AC-3")]
+#[test]
+fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
+    let source_documents =
+        Yaml::load_from_str(SHIPPED_OT_SOURCE_PROFILE).expect("OT source profile YAML");
+    let [source] = source_documents.as_slice() else {
+        panic!("expected one OT source profile");
+    };
+    assert_eq!(source["name"].as_str(), Some(OT_NAME));
+    assert!(
+        source
+            .as_mapping()
+            .is_some_and(|mapping| !mapping.contains_key(&Yaml::value_from_str("context"))),
+        "baseline is caller supplied"
+    );
+    let source_sets = source["clauseSets"].as_sequence().expect("clause sets");
+    assert_eq!(source_sets.len(), 1);
+    assert_eq!(
+        source_sets[0],
+        Yaml::load_from_str("authority: nist\nid: sp800-53\nversion: '5.2.0'\n")
+            .expect("single YAML mapping")
+            .into_iter()
+            .next()
+            .expect("set key")
+    );
+
+    let set: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-sp800-53-5.2.0.json"
+    ))
+    .expect("SP 800-53 set");
+    let declared: std::collections::BTreeMap<_, _> = set["clauses"]
+        .as_array()
+        .expect("set clauses")
+        .iter()
+        .map(|clause| {
+            (
+                clause["id"].as_str().expect("clause id"),
+                clause["subjects"][0].as_str().expect("family subject"),
+            )
+        })
+        .collect();
+
+    let expected: std::collections::BTreeMap<_, BTreeSet<_>> = [
+        (
+            "ac",
+            [
+                "AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7", "AC-8", "AC-10", "AC-11",
+                "AC-12", "AC-14", "AC-17", "AC-18", "AC-19", "AC-20", "AC-21", "AC-22",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        ("at", ["AT-1", "AT-2", "AT-3", "AT-4"].into_iter().collect()),
+        (
+            "au",
+            [
+                "AU-1", "AU-2", "AU-3", "AU-4", "AU-5", "AU-6", "AU-7", "AU-8", "AU-9", "AU-10",
+                "AU-11", "AU-12",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ca",
+            [
+                "CA-1", "CA-2", "CA-3", "CA-5", "CA-6", "CA-7", "CA-8", "CA-9",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "cm",
+            [
+                "CM-1", "CM-2", "CM-3", "CM-4", "CM-5", "CM-6", "CM-7", "CM-8", "CM-9", "CM-10",
+                "CM-11", "CM-12",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "cp",
+            [
+                "CP-1", "CP-2", "CP-3", "CP-4", "CP-6", "CP-7", "CP-8", "CP-9", "CP-10", "CP-12",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ia",
+            [
+                "IA-1", "IA-2", "IA-3", "IA-4", "IA-5", "IA-6", "IA-7", "IA-8", "IA-11", "IA-12",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ir",
+            [
+                "IR-1", "IR-2", "IR-3", "IR-4", "IR-5", "IR-6", "IR-7", "IR-8",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ma",
+            ["MA-1", "MA-2", "MA-3", "MA-4", "MA-5", "MA-6", "MA-7"]
+                .into_iter()
+                .collect(),
+        ),
+        (
+            "mp",
+            ["MP-1", "MP-2", "MP-3", "MP-4", "MP-5", "MP-6", "MP-7"]
+                .into_iter()
+                .collect(),
+        ),
+        (
+            "pe",
+            [
+                "PE-1", "PE-2", "PE-3", "PE-4", "PE-5", "PE-6", "PE-8", "PE-9", "PE-10", "PE-11",
+                "PE-12", "PE-13", "PE-14", "PE-15", "PE-16", "PE-17", "PE-18", "PE-22",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "pl",
+            ["PL-1", "PL-2", "PL-4", "PL-8", "PL-10", "PL-11"]
+                .into_iter()
+                .collect(),
+        ),
+        (
+            "pm",
+            [
+                "PM-1", "PM-2", "PM-3", "PM-4", "PM-5", "PM-6", "PM-7", "PM-8", "PM-9", "PM-10",
+                "PM-11", "PM-12", "PM-13", "PM-14", "PM-15", "PM-16", "PM-17", "PM-18", "PM-19",
+                "PM-20", "PM-21", "PM-22", "PM-23", "PM-24", "PM-25", "PM-26", "PM-27", "PM-28",
+                "PM-29", "PM-30", "PM-31", "PM-32",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ps",
+            [
+                "PS-1", "PS-2", "PS-3", "PS-4", "PS-5", "PS-6", "PS-7", "PS-8", "PS-9",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "ra",
+            ["RA-1", "RA-2", "RA-3", "RA-5", "RA-7", "RA-9"]
+                .into_iter()
+                .collect(),
+        ),
+        (
+            "sa",
+            [
+                "SA-1", "SA-2", "SA-3", "SA-4", "SA-5", "SA-8", "SA-9", "SA-10", "SA-11", "SA-15",
+                "SA-16", "SA-17", "SA-21", "SA-22",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "sc",
+            [
+                "SC-1", "SC-2", "SC-3", "SC-4", "SC-5", "SC-7", "SC-8", "SC-10", "SC-12", "SC-13",
+                "SC-15", "SC-17", "SC-18", "SC-20", "SC-21", "SC-22", "SC-23", "SC-24", "SC-28",
+                "SC-39", "SC-41", "SC-45", "SC-47",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "si",
+            [
+                "SI-1", "SI-2", "SI-3", "SI-4", "SI-5", "SI-6", "SI-7", "SI-8", "SI-10", "SI-11",
+                "SI-12", "SI-13", "SI-16", "SI-17",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+        (
+            "sr",
+            [
+                "SR-1", "SR-2", "SR-3", "SR-5", "SR-6", "SR-8", "SR-9", "SR-10", "SR-11", "SR-12",
+            ]
+            .into_iter()
+            .collect(),
+        ),
+    ]
+    .into_iter()
+    .collect();
+
+    let documents =
+        Yaml::load_from_str(SHIPPED_OT_SUBMISSION_PROFILE).expect("OT submission profile YAML");
+    let [profile] = documents.as_slice() else {
+        panic!("expected one OT submission profile");
+    };
+    assert_eq!(profile["name"].as_str(), Some(OT_NAME));
+    let sections = profile["sections"].as_sequence().expect("sections");
+    let mut actual: std::collections::BTreeMap<&str, BTreeSet<&str>> =
+        std::collections::BTreeMap::new();
+    let mut named = BTreeSet::new();
+    for section in sections {
+        let id = section["id"].as_str().expect("section id");
+        let Some(clauses) = section
+            .as_mapping()
+            .and_then(|mapping| mapping.get(&Yaml::value_from_str("clauses")))
+        else {
+            panic!("section {id} lacks clause references");
+        };
+        let family = id.split('-').next().expect("family section id");
+        let refs = clauses.as_sequence().expect("clause references");
+        assert_eq!(refs.len(), 1, "{id}");
+        let reference = &refs[0];
+        assert_eq!(reference["set"]["authority"].as_str(), Some("nist"), "{id}");
+        assert_eq!(reference["set"]["id"].as_str(), Some("sp800-53"), "{id}");
+        assert_eq!(reference["set"]["version"].as_str(), Some("5.2.0"), "{id}");
+        let ids = reference["ids"].as_sequence().expect("clause ids");
+        let family_ids = actual.entry(family).or_default();
+        for clause in ids {
+            let clause = clause.as_str().expect("clause id");
+            assert!(named.insert(clause), "duplicate overlay id {clause}");
+            assert_eq!(declared.get(clause), Some(&family), "{clause} in {id}");
+            family_ids.insert(clause);
+        }
+        let has_software_docs = ["sa", "cm", "si", "sr"].contains(&family);
+        let mapping = section.as_mapping().expect("section mapping");
+        assert_eq!(
+            mapping.contains_key(&Yaml::value_from_str("documents")),
+            has_software_docs,
+            "{id}"
+        );
+        assert_eq!(
+            mapping.contains_key(&Yaml::value_from_str("clientProvided")),
+            !has_software_docs,
+            "{id}"
+        );
+    }
+    assert_eq!(actual, expected);
+}
+
 #[trace("FR-036-AC-5")]
 #[test]
 fn ssdf_release_profile_lists_separate_sbom_and_provenance_evidence() {
@@ -283,7 +534,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     fs::remove_dir_all(work).expect("remove profile scratch directory");
 }
 
-#[trace("FR-034-AC-3", "FR-036-AC-3", "FR-038-AC-3")]
+#[trace("FR-034-AC-3", "FR-036-AC-3", "FR-038-AC-3", "FR-042-AC-4")]
 #[test]
 fn the_npm_archive_contains_the_shipped_profile() {
     let work = scratch("csf-npm");
@@ -352,6 +603,26 @@ fn the_npm_archive_contains_the_shipped_profile() {
         "tar: shipped CISA profile",
     );
     assert_eq!(entry.stdout, SHIPPED_CISA_PROFILE.as_bytes());
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(&archive)
+            .arg(format!("package/{OT_SOURCE_PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped OT source profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_OT_SOURCE_PROFILE.as_bytes());
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(&archive)
+            .arg(format!("package/{OT_SUBMISSION_PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped OT submission profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_OT_SUBMISSION_PROFILE.as_bytes());
     fs::remove_dir_all(work).expect("remove pack scratch directory");
 }
 
