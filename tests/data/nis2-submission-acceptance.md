@@ -6,8 +6,10 @@ artifact module with the submission-package document kind. Install the upstream
 modules in a disposable configuration root and use the same roots throughout.
 The pinned test tools alone may lack the submission-capable Quoin or process
 schema. Set `QUOIN` to the compatible absolute executable path and `MODULES_DIR`
-to the directory containing the compatible module roots. `QUIRE` defaults to the
-pinned tool installed by `make modules`.
+to the directory containing the complete compatible module roots, including the
+application, business and operational modules. The artifact modules' contracts
+are installed first. `QUIRE` defaults to the pinned tool installed by
+`make modules`.
 
 The source profile is selected from `.ix/source-profile.yaml`, for example:
 
@@ -42,3 +44,23 @@ generator supports it), and entity and supplier-programme evidence. The package
 lists those inputs as unconfirmed. The implementing Regulation section and
 cloud-significance section apply to the cloud service case. The DNS section is
 excluded, as are all regulation-specific sections for the other-sector case.
+
+## Consumer run evidence
+
+On 2026-12-21 the acceptance used Quoin 0.44.0 from source revision
+`f3bca43166484a428408b0e8acf155ecb57dd46c`, Quire 0.57.0 and the process
+module from revision `84b7f30c5c591f69640a83934468800f8b6f0f71`. The
+remaining modules came from the pinned test tools and Quoin's isolated
+default module installation. Published Quoin 0.43.0 lacks the submission
+interface, and the published process schema lacks the submission-package
+document kind.
+
+The clause tests passed for all eleven covered services and the three
+other-sector contexts. The consumer test (ix-build r5794) passed with the
+real toolchain. It observed no set for the undeclared repository, general
+clauses only for the important/other context, and the implementing technical
+and cloud significance sections applying for the essential/cloud context.
+The exported DOCX contained the applicable cloud and technical sections,
+excluded DNS section, missing threat model, component and release documents,
+and the named client evidence gaps. Generation and export both reported
+incomplete evidence, as intended for the fixture.
