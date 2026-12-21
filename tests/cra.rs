@@ -19,7 +19,12 @@ const SUBMISSION: &str = "submissions/eu-cra-2024-2847.yaml";
 const DECLARATION: &str = "submissions/eu-cra-2024-2847-declaration-of-conformity.md";
 const NAME: &str = "eu-cra-2024-2847";
 const KEY: [&str; 3] = ["eu", "cra-2024-2847", "2024-11-20"];
-const CLASSES: [&str; 4] = ["ordinary", "important-class-i", "important-class-ii", "critical"];
+const CLASSES: [&str; 4] = [
+    "ordinary",
+    "important-class-i",
+    "important-class-ii",
+    "critical",
+];
 
 fn clause_set() -> Value {
     serde_json::from_str(include_str!(
@@ -113,12 +118,19 @@ fn cra_annexes_and_reporting_provisions_are_covered() {
     let catalog = set["outputCatalog"].as_object().expect("output catalog");
     for clause in set["clauses"].as_array().expect("clauses") {
         let id = clause["id"].as_str().expect("id");
-        let force = if id == "Art32(5)" { "permitted" } else { "mandatory" };
+        let force = if id == "Art32(5)" {
+            "permitted"
+        } else {
+            "mandatory"
+        };
         assert_eq!(clause["force"], force, "{id}");
         let outputs = clause["expectedOutputs"].as_array().expect("outputs");
         assert!(!outputs.is_empty(), "{id}");
         for output in outputs {
-            assert!(catalog.contains_key(output.as_str().expect("output id")), "{id} {output}");
+            assert!(
+                catalog.contains_key(output.as_str().expect("output id")),
+                "{id} {output}"
+            );
         }
     }
 }
@@ -138,11 +150,22 @@ fn outcomes(module: &Path, class: Option<&str>) -> BTreeMap<String, String> {
     command
         .args(["clauses", "evaluate", "--module"])
         .arg(module)
-        .args(["--authority", KEY[0], "--set", KEY[1], "--version", KEY[2], "--json"]);
+        .args([
+            "--authority",
+            KEY[0],
+            "--set",
+            KEY[1],
+            "--version",
+            KEY[2],
+            "--json",
+        ]);
     if let Some(class) = class {
         command.args(["--context", &format!("cra-product-class={class}")]);
     }
-    let output = require_success(command.output().expect("evaluate CRA clauses"), "Quire evaluate");
+    let output = require_success(
+        command.output().expect("evaluate CRA clauses"),
+        "Quire evaluate",
+    );
     let report: Value = serde_json::from_slice(&output.stdout).expect("binding report");
     assert_eq!(
         report["clauseSet"],
@@ -152,10 +175,12 @@ fn outcomes(module: &Path, class: Option<&str>) -> BTreeMap<String, String> {
         .as_array()
         .expect("reported clauses")
         .iter()
-        .map(|clause| (
-            clause["clauseId"].as_str().expect("id").to_owned(),
-            clause["outcome"].as_str().expect("outcome").to_owned(),
-        ))
+        .map(|clause| {
+            (
+                clause["clauseId"].as_str().expect("id").to_owned(),
+                clause["outcome"].as_str().expect("outcome").to_owned(),
+            )
+        })
         .collect()
 }
 
@@ -218,7 +243,10 @@ fn cra_pack_passes_publish_check() {
 fn cra_submission_covers_every_clause_and_identifies_evidence() {
     let set = clause_set();
     let profile = module_yaml(SUBMISSION);
-    assert_eq!(profile["schemaVersion"].as_str(), Some("submission-profile-v1"));
+    assert_eq!(
+        profile["schemaVersion"].as_str(),
+        Some("submission-profile-v1")
+    );
     assert_eq!(profile["name"].as_str(), Some(NAME));
     assert_eq!(profile["bundleId"].as_str(), Some("EU-CRA"));
 
@@ -240,7 +268,12 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
             document_kinds.insert(document.as_str().expect("document kind"));
         }
         for item in items.into_iter().flatten() {
-            assert!(!item["description"].as_str().expect("client item description").is_empty());
+            assert!(
+                !item["description"]
+                    .as_str()
+                    .expect("client item description")
+                    .is_empty()
+            );
             assert!(client_items.insert(item["id"].as_str().expect("client item id")));
         }
         for reference in section["clauses"].as_sequence().expect("clause references") {
@@ -267,11 +300,21 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
     assert_eq!(
         document_kinds,
         BTreeSet::from([
-            "software-description", "release-record", "threat-model", "anomalies",
-            "architecture", "verification-report", "soup", "vulnerability-management-plan",
+            "software-description",
+            "release-record",
+            "threat-model",
+            "anomalies",
+            "architecture",
+            "verification-report",
+            "soup",
+            "vulnerability-management-plan",
         ])
     );
-    for item in ["machine-readable-sbom", "cybersecurity-risk-assessment", "signed-declaration"] {
+    for item in [
+        "machine-readable-sbom",
+        "cybersecurity-risk-assessment",
+        "signed-declaration",
+    ] {
         assert!(client_items.contains(item), "missing client item {item}");
     }
     for section in ["class-i", "class-ii", "critical", "open-source-route"] {
@@ -285,7 +328,10 @@ fn cra_declaration_is_a_blank_template_with_annex_v_fields() {
     let template = fs::read_to_string(root().join(MODULE).join(DECLARATION)).expect("declaration");
     assert!(template.contains("unsigned template"));
     for number in 1..=8 {
-        assert!(template.contains(&format!("## Annex V.{number} —")), "Annex V.{number}");
+        assert!(
+            template.contains(&format!("## Annex V.{number} —")),
+            "Annex V.{number}"
+        );
     }
     for field in [
         "Unique identifier and applicable version(s): [enter]",
@@ -314,7 +360,15 @@ fn cra_declaration_is_a_blank_template_with_annex_v_fields() {
 fn cra_files_are_shipped_in_the_npm_archive() {
     let work = scratch("cra-npm");
     let checkout = root();
-    let pack_inputs = [MODULE, "scripts", "package.json", "README.md", "LICENSE", ".gitignore", ".npmignore"];
+    let pack_inputs = [
+        MODULE,
+        "scripts",
+        "package.json",
+        "README.md",
+        "LICENSE",
+        ".gitignore",
+        ".npmignore",
+    ];
     let mut copy = Command::new("cp");
     copy.arg("-R");
     for path in pack_inputs {
@@ -323,7 +377,10 @@ fn cra_files_are_shipped_in_the_npm_archive() {
             copy.arg(input);
         }
     }
-    require_success(copy.arg(&work).output().expect("copy package inputs"), "copy package inputs");
+    require_success(
+        copy.arg(&work).output().expect("copy package inputs"),
+        "copy package inputs",
+    );
     let output = require_success(
         Command::new("npm")
             .args(["pack", "--json"])
