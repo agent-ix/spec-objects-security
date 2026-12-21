@@ -11,10 +11,9 @@ relationships:
 ## Description
 
 A Security `asset` may identify the corresponding Governance `governed_asset`
-with one optional top-level `inventory_record` field. The field SHALL be a
-`SemanticId` containing the fully qualified `ix://` identity of that inventory
-record. Security SHALL NOT infer a target from a coincident local or trailing
-identifier.
+with one optional top-level `inventory_record` field. The field contains the
+qualified identity of that inventory record. Security SHALL NOT infer a target
+from a coincident local or trailing identifier.
 
 The field is a link hint for consumers. The Security module validates its
 identity syntax but does not resolve the reference or decide whether the target
@@ -24,8 +23,12 @@ the security controls inventory.
 ## Behavior
 
 - A Security `asset` MAY omit `inventory_record`.
-- When authored, `inventory_record` SHALL be a `SemanticId` and SHALL preserve
-  the exact qualified identity.
+- When authored, Security SHALL validate `inventory_record` against the shared
+  `SemanticId` schema.
+- Quire SHALL extract the authored `inventory_record` value without changing
+  its qualified identity.
+- When omitted, the extracted Security asset record SHALL have no
+  `inventory_record` field.
 - A bare local identifier or another value that is not a `SemanticId` SHALL be
   refused by the Security asset schema.
 - The field SHALL NOT replace `asset_id`, owner, classification, or other
@@ -36,8 +39,9 @@ the security controls inventory.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-050-AC-1 | The generated Security `Asset` schema exposes optional top-level `inventory_record` as `SemanticId`. | Test |
-| FR-050-AC-2 | Quire validates and extracts a fully qualified Governance inventory identity unchanged; an existing asset without `inventory_record` remains valid with the field absent. | Test |
-| FR-050-AC-3 | A bare local inventory identifier is refused with a diagnostic for `inventory_record`. | Test |
+| FR-050-AC-2 | Security accepts a qualified `inventory_record` that conforms to the shared `SemanticId` schema and refuses a bare local identifier with an `inventory_record` diagnostic. | Test |
+| FR-050-AC-3 | Quire extracts the authored qualified identity unchanged. | Test |
+| FR-050-AC-4 | An asset that omits `inventory_record` remains valid, and its extracted record has no `inventory_record` field. | Test |
 
 ## Dependencies
 

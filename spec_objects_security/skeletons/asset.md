@@ -4,7 +4,7 @@ title: "TenantDatabase"
 type: asset
 object: asset
 tenant: tenant-cedar
-inventory_record: ix://agent-ix/spec-objects-governance/ASSET-INVENTORY-001
+inventory_record: ix://customer/app/spec/assets/GOV-1
 ---
 <!-- asset authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):

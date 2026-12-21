@@ -174,12 +174,17 @@ fn asset_inventory_record_is_an_optional_semantic_id() {
 }
 
 #[test]
-#[trace("FR-050-AC-2")]
-fn asset_inventory_record_is_extracted_when_authored_and_absent_when_omitted() {
+#[trace("FR-050-AC-3")]
+fn asset_inventory_record_is_extracted_unchanged_when_authored() {
     assert_eq!(
         record("asset.md")["inventory_record"],
-        "ix://agent-ix/spec-objects-governance/ASSET-INVENTORY-001"
+        "ix://customer/app/spec/assets/GOV-1"
     );
+}
+
+#[test]
+#[trace("FR-050-AC-4")]
+fn omitted_asset_inventory_record_stays_absent_after_extraction() {
     assert!(
         record("access/ASSET-LEGACY.md")
             .get("inventory_record")
