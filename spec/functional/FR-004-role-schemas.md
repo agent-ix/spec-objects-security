@@ -89,7 +89,7 @@ semantic-core release that renders `identity: false` is a breaking change to the
 | auth_flow | `AuthFlow` | `operations` | `fields`, `clauses`, `steps: FlowStep[]` | `operations` has ≥ 1 item — a flow is its exchanges; `fields` has 0 defaulted fields; `relations` forbidden |
 | audit_event | `AuditEvent` | `fields` | `clauses`, `source: SemanticId` | `fields` has ≥ 1 item, 0 identity fields, ≥ 1 occurrence field, and 0 defaulted fields; `operations` and `relations` forbidden |
 | processing_activity | `ProcessingActivity` | `role`, `controller`, `home_regions` | `joint_controllers`, `representative`, `dpo_contact`, `purposes`, `data_subject_categories`, `retention` | `role` is `controller` or `processor`; role-specific constraints are defined by FR-028; `home_regions` has ≥ 1 item |
-| dpia | `Dpia` | `risks`, `measures`, `dpo_advice`, `sign_off` | `relationships` | Each authored string has `minLength: 1` and requires a non-whitespace character; links are constrained by FR-048 |
+| dpia | `Dpia` | `id`, `title`, `type: dpia`, `risks`, `measures`, `dpo_advice`, `sign_off` | `relationships` | Each authored string has `minLength: 1` and requires a non-whitespace character; links are constrained by FR-048 |
 
 - The keys `mappings` and `effectiveness` of `control` are populated by the `record-sections` mapping (`agent-ix/quire-rs` FR-081) from the `## Mappings` and `## Effectiveness` sections, as [FR-014](./FR-014-control-mappings-are-clause-references.md) defines; the extractor still does not populate the other keys listed below.
 - `ControlMapping` SHALL be `{ set: string, clause: string }` as [FR-014](./FR-014-control-mappings-are-clause-references.md) defines it.
