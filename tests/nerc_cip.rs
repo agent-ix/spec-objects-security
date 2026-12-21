@@ -112,7 +112,7 @@ fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
     );
 }
 
-#[trace("FR-049-AC-3")]
+#[trace("FR-049-AC-2", "FR-049-AC-3")]
 #[test]
 #[ignore = "requires a source-built Quoin CLI supplied via QUOIN and isolated defaults/modules"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
@@ -125,13 +125,14 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         manifest.contains("  path_families:\n"),
         "staged module includes the current traceability path-family schema"
     );
-    let updated = manifest.replacen(
-        "clause_sets:\n",
-        "clause_sets:\n- clauses/nerc-cip-software-2026.json\n",
+    assert_eq!(
+        manifest
+            .lines()
+            .filter(|line| line.trim() == "- clauses/nerc-cip-software-2026.json")
+            .count(),
         1,
+        "staged module ships exactly one NERC clause-set declaration"
     );
-    assert_ne!(updated, manifest, "staged manifest has clause-set section");
-    fs::write(staged.join("manifest.yaml"), updated).expect("register temporary NERC clause set");
 
     let config_root = scratch.join("config");
     let quoin = std::env::var_os("QUOIN")
@@ -199,9 +200,12 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         .map(|item| item["clauseId"].as_str().unwrap_or_default())
         .collect();
     assert!(binding.contains(&"CIP-010-4-R1.1"));
+    assert!(binding.contains(&"CIP-010-4-R1.6"));
+    assert!(binding.contains(&"CIP-010-4-R2.1"));
     assert!(binding.contains(&"CIP-007-6-R2.2"));
     assert!(binding.contains(&"CIP-010-4-R3"));
     assert!(binding.contains(&"CIP-013-2-R1.2.5"));
+    assert!(binding.contains(&"CIP-013-2-R2"));
     assert!(binding.contains(&"CIP-008-6-R4"));
 
     fs::write(
@@ -221,6 +225,9 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     );
     let supplier_report: Value =
         serde_json::from_slice(&supplier_output.stdout).expect("supplier evaluation JSON");
+    let supplier_applicability = repository.join("supplier-applicability.json");
+    fs::write(&supplier_applicability, &supplier_output.stdout)
+        .expect("retain supplier source-profile evaluation");
     let supplier_sets = supplier_report["sets"]
         .as_array()
         .expect("supplier clause sets");
@@ -324,6 +331,27 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     }
     assert_eq!(documents[0]["id"], "DOS-PKG");
     assert_eq!(documents[0]["status"], "incomplete");
+    let package_gaps: Vec<_> = documents[0]["gaps"]
+        .as_array()
+        .expect("DOS-PKG gaps")
+        .iter()
+        .collect();
+    for expected in [
+        "controlled-system-scope",
+        "signed-release-evidence",
+        "utility-supply-chain-plan",
+        "supplier-product-evidence",
+        "sbom-and-vulnerability-findings",
+    ] {
+        assert!(
+            package_gaps.iter().any(|gap| {
+                gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["detail"]
+                        == format!("{expected} is provided by the client and is not checked here")
+            }),
+            "DOS-PKG missing client evidence gap {expected}: {generation}"
+        );
+    }
     let package = fs::read_to_string(generated.join("DOS-PKG.md")).expect("submission package");
     for section in [
         "| configuration | Configuration changes and baselines | applies |",
@@ -337,7 +365,10 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         );
     }
     for clause_id in [
+        "CIP-010-4-R1.6",
+        "CIP-010-4-R2.1",
         "CIP-010-4-R3",
+        "CIP-013-2-R2",
         "CIP-013-2-R1.2.2",
         "CIP-013-2-R1.2.4",
         "CIP-013-2-R1.2.5",
@@ -350,6 +381,80 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
     assert!(
         package.contains("None: every binding clause of the named clause sets is in a section."),
         "package omits clause coverage result: {package}"
+    );
+
+    let supplier_generated = repository.join("supplier-dossier");
+    let supplier_generation_output = isolated(&mut Command::new(&quoin), &command_home)
+        .args([
+            "dossier",
+            "generate",
+            "--submission",
+            "nerc-cip-software-2026",
+            "--version",
+            "1.0",
+        ])
+        .args(["--config-root"])
+        .arg(&config_root)
+        .args(["--scope"])
+        .arg(&repository)
+        .args(["--applicability"])
+        .arg(&supplier_applicability)
+        .args(["--out"])
+        .arg(&supplier_generated)
+        .arg("--json")
+        .current_dir(&repository)
+        .output()
+        .expect("generate supplier NERC dossier package");
+    assert!(
+        supplier_generation_output.status.success()
+            || supplier_generation_output.status.code() == Some(1),
+        "generate supplier NERC dossier package: {}{}",
+        String::from_utf8_lossy(&supplier_generation_output.stdout),
+        String::from_utf8_lossy(&supplier_generation_output.stderr)
+    );
+    let supplier_generation: Value = serde_json::from_slice(&supplier_generation_output.stdout)
+        .expect("supplier generation report");
+    let supplier_documents = supplier_generation["documents"]
+        .as_array()
+        .unwrap_or_else(|| panic!("supplier generation report shape: {supplier_generation}"));
+    let supplier_package_gaps = supplier_documents[0]["gaps"]
+        .as_array()
+        .expect("supplier DOS-PKG gaps");
+    for expected in [
+        "supplier-product-evidence",
+        "supplier-signed-release-evidence",
+        "supplier-sbom-and-vulnerability-findings",
+    ] {
+        assert!(
+            supplier_package_gaps.iter().any(|gap| {
+                gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["subject"] == "supplier-product-input"
+                    && gap["detail"]
+                        == format!("{expected} is provided by the client and is not checked here")
+            }),
+            "supplier DOS-PKG includes supplier evidence prompt {expected}: {supplier_generation}"
+        );
+    }
+    for utility_only in ["utility-supply-chain-plan", "signed-release-evidence"] {
+        assert!(
+            supplier_package_gaps.iter().all(|gap| {
+                gap["detail"]
+                    != format!("{utility_only} is provided by the client and is not checked here")
+            }),
+            "supplier DOS-PKG excludes utility-only evidence {utility_only}: {supplier_generation}"
+        );
+    }
+    let supplier_package =
+        fs::read_to_string(supplier_generated.join("DOS-PKG.md")).expect("supplier package");
+    assert!(
+        supplier_package
+            .contains("| supplier-product-input | Supplier-provided product evidence | applies |"),
+        "supplier DOS-PKG exposes the evidence-only section: {supplier_package}"
+    );
+    assert!(
+        !supplier_package
+            .contains("| supply-chain | CIP-013 supplier security and response | applies |"),
+        "supplier DOS-PKG does not mark utility CIP clauses as applicable: {supplier_package}"
     );
     run(
         isolated(
@@ -419,10 +524,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         String::from_utf8_lossy(&export.stderr)
     );
     let signature = fs::read(&exported).expect("read exported DOCX");
-    assert!(
-        signature.starts_with(b"PK"),
-        "release-record DOCX is a ZIP"
-    );
+    assert!(signature.starts_with(b"PK"), "release-record DOCX is a ZIP");
 }
 
 #[trace("FR-049-AC-1")]
@@ -439,7 +541,7 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
         "https://www.nerc.com/standards/reliability-standards/cip"
     );
     let clauses = set["clauses"].as_array().expect("clause array");
-    assert_eq!(clauses.len(), 14);
+    assert_eq!(clauses.len(), 17);
     let ids: Vec<_> = clauses
         .iter()
         .map(|clause| clause["id"].as_str().expect("clause id"))
@@ -448,12 +550,15 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
         "CIP-010-4-R1.1",
         "CIP-010-4-R1.2",
         "CIP-010-4-R1.3",
+        "CIP-010-4-R1.6",
+        "CIP-010-4-R2.1",
         "CIP-010-4-R3",
         "CIP-007-6-R2.1",
         "CIP-007-6-R2.2",
         "CIP-007-6-R2.3",
         "CIP-013-2-R1.1",
         "CIP-013-2-R1.2",
+        "CIP-013-2-R2",
         "CIP-013-2-R1.2.2",
         "CIP-013-2-R1.2.4",
         "CIP-013-2-R1.2.5",
@@ -490,7 +595,7 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
     );
     assert_eq!(profile["name"].as_str(), Some("nerc-cip-software-2026"));
     let sections = profile["sections"].as_sequence().expect("sections");
-    assert_eq!(sections.len(), 4);
+    assert_eq!(sections.len(), 5);
     let mut titles = BTreeMap::new();
     for section in sections {
         titles.insert(
@@ -513,5 +618,25 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
         .map(|item| item["id"].as_str().expect("client item id"))
         .collect();
     assert!(supplied.contains(&"utility-supply-chain-plan"));
-    assert!(supplied.contains(&"supplier-product-evidence"));
+    let supplier_input = sections
+        .iter()
+        .find(|section| section["id"].as_str() == Some("supplier-product-input"))
+        .expect("supplier evidence-only section");
+    assert!(
+        matches!(supplier_input, Yaml::Mapping(mapping) if mapping.keys().all(|key| key.as_str() != Some("clauses"))),
+        "supplier evidence section has no legal clause references"
+    );
+    let supplier_items: Vec<_> = supplier_input["clientProvided"]
+        .as_sequence()
+        .expect("supplier client-provided items")
+        .iter()
+        .map(|item| item["id"].as_str().expect("supplier client item id"))
+        .collect();
+    for expected in [
+        "supplier-product-evidence",
+        "supplier-signed-release-evidence",
+        "supplier-sbom-and-vulnerability-findings",
+    ] {
+        assert!(supplier_items.contains(&expected));
+    }
 }

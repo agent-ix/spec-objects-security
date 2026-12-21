@@ -41,8 +41,10 @@ QUOIN=/absolute/path/to/quoin QUIRE=/absolute/path/to/quire \
 
 The check evaluates actual utility and supplier contexts, verifies that all
 CIP Responsible Entity clauses are not binding for supplier context, then
-generates `DOS-PKG.md` with utility applicability and asserts its four section
-rows, clause coverage, concrete baseline/release and client evidence gaps.
+generates utility and supplier `DOS-PKG.md` packages. Utility export asserts
+its four applicable clause sections and utility verification gaps; supplier
+export asserts product-evidence, SBOM and signed-release prompts without a
+utility-plan or verification gap.
 It also exports the generated release-record document to DOCX. The generated
 `DOS-PKG.md` is a submission package report; `submission-package` is not a
 selectable dossier kind for DOCX export. The check asserts package applicability

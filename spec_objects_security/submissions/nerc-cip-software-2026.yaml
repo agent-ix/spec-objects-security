@@ -13,7 +13,7 @@ sections:
     title: Configuration changes and baselines
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
-        ids: [CIP-010-4-R1.1, CIP-010-4-R1.2, CIP-010-4-R1.3]
+        ids: [CIP-010-4-R1.1, CIP-010-4-R1.2, CIP-010-4-R1.3, CIP-010-4-R1.6, CIP-010-4-R2.1]
     documents: [software-description, release-record]
     clientProvided:
       - id: controlled-system-scope
@@ -34,13 +34,13 @@ sections:
           installations, mitigations and any planned completion timeframes.
       - id: signed-release-evidence
         description: >-
-          Supplier-signed software releases and the entity's verification of
-          integrity and authenticity for the applicable asset and release.
+          The entity supplies its verification of release integrity and
+          authenticity for the applicable asset and release.
   - id: supply-chain
     title: CIP-013 supplier security and response
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-21"}
-        ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
+        ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
     documents: [release-record, soup, anomalies, vulnerability-management-plan]
     clientProvided:
       - id: utility-supply-chain-plan
@@ -48,17 +48,28 @@ sections:
           The utility supplies the procurement risk assessment, its documented
           supply-chain risk management plan, assigned owners and evidence that
           it implemented the plan. These CIP duties belong to the utility.
-      - id: supplier-product-evidence
-        description: >-
-          The supplier provides the product evidence requested by the utility's
-          plan: known-vulnerability disclosure, software and patch integrity
-          and authenticity records, and contacts or procedures for coordinated
-          incident response. This supplier evidence does not make the supplier
-          a CIP Responsible Entity.
       - id: sbom-and-vulnerability-findings
         description: >-
           Provide the relevant product SBOM, findings, disclosures and
           resolution evidence supplied to the utility under its CIP-013 plan.
+  - id: supplier-product-input
+    title: Supplier-provided product evidence
+    documents: [release-record, soup, anomalies, vulnerability-management-plan]
+    clientProvided:
+      - id: supplier-product-evidence
+        description: >-
+          The supplier provides software and patch integrity and authenticity
+          records, vulnerability disclosure and coordinated response contacts
+          requested by its utility customer. These are evidence inputs, not
+          supplier CIP duties.
+      - id: supplier-signed-release-evidence
+        description: >-
+          The supplier provides its signed release and software or patch
+          authenticity records requested by the utility customer.
+      - id: supplier-sbom-and-vulnerability-findings
+        description: >-
+          The supplier provides the product SBOM, vulnerability findings and
+          disclosure or resolution evidence requested by the utility customer.
   - id: incident-reporting
     title: Cyber security incident reporting and response planning
     clauses:

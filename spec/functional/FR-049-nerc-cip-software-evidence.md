@@ -32,23 +32,30 @@ without making compliance or incident-reporting decisions.
 
 ## Behavior
 
-- The clause set SHALL cite CIP-010-4 configuration management R1 and
+- The clause set SHALL cite CIP-010-4 configuration management R1, including
+  source identity and integrity verification in R1.6 when the method is
+  available from the software source, baseline monitoring in R2.1, and
   vulnerability assessments R3, CIP-007-6 security patch management R2,
-  CIP-013-2 supply-chain plan R1.1/R1.2 and R1.2.2/R1.2.4/R1.2.5, and
+  CIP-013-2 supply-chain plan R1.1/R1.2, plan implementation R2, and
+  R1.2.2/R1.2.4/R1.2.5, and
   CIP-008-6 incident planning R1 and reporting R4. It SHALL contain original
   summaries and identifiers only, without copied standard text.
 - The source profile SHALL declare the responsible entity as `utility` or
   `supplier`. CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6 Responsible Entity
-  requirements SHALL bind only for the utility context. Supplier-originated
-  evidence requested by a utility plan SHALL be listed as supplier-provided
-  input, not as a supplier's legal CIP obligation.
+  requirements SHALL bind only for the utility context.
 - The submission profile SHALL group utility configuration baselines and
   changes, patch assessments, utility procurement and supply-chain plan,
   vendor disclosure and integrity/authenticity evidence, coordinated response,
   and incident reporting. It SHALL identify machine-readable SBOM,
   vulnerability findings, baselines, signed releases and client-controlled
   items as evidence gaps where the registered dossier generators cannot
-  produce them.
+  produce them. The submission profile SHALL classify supplier-originated
+  evidence requested by a utility plan as supplier-provided input, not as a
+  supplier's legal CIP obligation. The report SHALL list supplier-originated
+  product evidence, including SBOMs and signed releases, in an evidence-only
+  section without attaching utility CIP legal clauses, so
+  supplier exports retain vendor prompts under the nonbinding supplier context
+  while omitting the utility's procurement-plan prompt.
 - Given a repository's source-profile evaluation, Quoin SHALL generate a
   submission package whose section applicability follows the utility context
   and whose dossier report lists missing records and client-provided evidence.
@@ -63,9 +70,9 @@ without making compliance or incident-reporting decisions.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-049-AC-1 | Current clause identifiers include CIP-010-4 R1 and R3, CIP-007-6 R2, CIP-013-2 R1.1/R1.2/R1.2.2/R1.2.4/R1.2.5 and CIP-008-6 R1/R4, with original titles and official citations only. | Test and inspection |
+| FR-049-AC-1 | Current clause identifiers include CIP-010-4 R1/R1.6/R2.1/R3, CIP-007-6 R2, CIP-013-2 R1.1/R1.2/R2/R1.2.2/R1.2.4/R1.2.5 and CIP-008-6 R1/R4, with original titles and official citations only. | Test and inspection |
 | FR-049-AC-2 | Real clause evaluation binds Responsible Entity clauses for `utility` and leaves them not binding for `supplier`; supplier evidence remains a client input under the utility's CIP-013 plan. | Test |
-| FR-049-AC-3 | Real Quoin package generation carries utility section applicability and contains concrete missing baseline/release, SBOM, vulnerability and client-evidence gaps. | Test and demonstration |
+| FR-049-AC-3 | Real Quoin package generation carries utility section applicability and contains concrete missing baseline/release, SBOM, vulnerability and client-evidence gaps. Supplier package generation retains supplier product-evidence, SBOM and signature prompts while omitting utility verification and supply-chain-plan gaps. | Test and demonstration |
 | FR-049-AC-4 | The profile and export make no compliance claim; future standards and deferred deadline-clock/change-report behavior are identified accurately. | Inspection |
 
 ## Dependencies
