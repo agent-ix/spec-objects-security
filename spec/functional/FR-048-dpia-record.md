@@ -51,7 +51,7 @@ assessment.
 | FR-048-AC-1 | The module exports `dpia`; its schema and complete skeleton validate. | Test |
 | FR-048-AC-2 | A complete DPIA with `assesses` and `scopes` links validates and extraction preserves the authored links and text. | Test |
 | FR-048-AC-3 | Missing, empty or whitespace-only `risks`, `measures`, `dpo_advice` or `sign_off` frontmatter fails validation with a located diagnostic naming the field. | Test |
-| FR-048-AC-4 | Missing processing-activity or data-flow links produces a located completeness finding; wrong-kind and dangling links fail with link diagnostics. | Test |
+| FR-048-AC-4 | Omitting the `assesses` link or all `scopes` links produces a located completeness finding; an `assesses` link to a non-processing-activity, a `scopes` link to a non-data-flow object, and either link to a missing target each fail with a located link diagnostic. | Test |
 | FR-048-AC-5 | Authored text and links remain unchanged; no risk rating, measure adequacy, DPO advice, author, decision or approval is generated. | Test |
 | FR-048-AC-6 | The object is available as authored evidence for a downstream GDPR report profile; this module adds no report-generation or legal-conformance decision. | Inspection |
 
