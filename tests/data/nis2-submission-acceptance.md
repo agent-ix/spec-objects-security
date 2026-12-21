@@ -80,3 +80,10 @@ installation probe exits 1 with `QM026_PACK_LOAD_FAILED` and the diagnostic
 (engine 0.72.0) accepts the schema. Current-module consumer acceptance requires
 a Quoin runtime with the compatible engine. The earlier export used a
 different module schema and does not establish current acceptance.
+
+The current focused test request r5890 ran four tests and exited 101.
+All three ordinary contract tests passed, including both valid entity types,
+all eleven covered services, residual sector cases, missing and invalid
+entity or sector values, and the section-level evidence mapping. The named
+consumer failed at module installation with the same `QM026_PACK_LOAD_FAILED`
+diagnostic. No current-module export was produced.
