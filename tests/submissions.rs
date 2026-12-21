@@ -1,0 +1,221 @@
+//! Contract and package checks for the CSF 2.0 submission profile.
+
+mod support;
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output};
+
+use ix_trace_rs::trace;
+use saphyr::{LoadableYamlNode, Yaml};
+use serde_json::Value;
+use support::{module_args, root, scratch};
+
+const MODULE: &str = "spec_objects_security";
+const PROFILE: &str = "submissions/nist-csf-2.0.yaml";
+const NAME: &str = "nist-csf-2.0";
+const SHIPPED_PROFILE: &str =
+    include_str!("../spec_objects_security/submissions/nist-csf-2.0.yaml");
+
+fn check_clause_references(profile: &str, set: &Value) -> Result<(), String> {
+    let expected_key = ["nist", "csf", "2.0"];
+    let expected_clauses: BTreeSet<_> = set["clauses"]
+        .as_array()
+        .expect("declared clauses")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("declared clause id"))
+        .collect();
+    let documents = Yaml::load_from_str(profile).map_err(|error| error.to_string())?;
+    let [profile] = documents.as_slice() else {
+        return Err("expected one submission profile".to_owned());
+    };
+    let sections = profile["sections"]
+        .as_sequence()
+        .ok_or("sections must be a list")?;
+    let mut named = BTreeSet::new();
+    for section in sections {
+        let id = section["id"]
+            .as_str()
+            .ok_or("section id must be a string")?;
+        for reference in section["clauses"]
+            .as_sequence()
+            .ok_or("clauses must be a list")?
+        {
+            let key = &reference["set"];
+            let actual = [
+                key["authority"].as_str(),
+                key["id"].as_str(),
+                key["version"].as_str(),
+            ];
+            if actual != expected_key.map(Some) {
+                return Err(format!(
+                    "section {id} uses set {actual:?}, expected {expected_key:?}"
+                ));
+            }
+            for clause in reference["ids"].as_sequence().ok_or("ids must be a list")? {
+                let clause = clause.as_str().ok_or("clause id must be a string")?;
+                if !named.insert(clause) {
+                    return Err(format!("clause {clause} appears more than once"));
+                }
+            }
+        }
+    }
+    if named != expected_clauses {
+        return Err(format!(
+            "missing clauses: {:?}; unknown clauses: {:?}",
+            expected_clauses.difference(&named).collect::<Vec<_>>(),
+            named.difference(&expected_clauses).collect::<Vec<_>>()
+        ));
+    }
+    Ok(())
+}
+
+#[trace("FR-034-AC-1")]
+#[test]
+fn every_section_uses_the_exact_clause_set_key() {
+    let set: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-csf-2.0.json"
+    ))
+    .expect("CSF clause set");
+    assert_eq!(check_clause_references(SHIPPED_PROFILE, &set), Ok(()));
+
+    let changed = SHIPPED_PROFILE.replacen(r#"version: "2.0""#, r#"version: "2.1""#, 1);
+    let error = check_clause_references(&changed, &set).expect_err("unknown version must fail");
+    assert!(error.contains("GV.OC") && error.contains("2.1"), "{error}");
+}
+
+fn require_success(output: Output, action: &str) -> Output {
+    assert!(
+        output.status.success(),
+        "{action}: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    output
+}
+
+#[trace("FR-034-AC-3")]
+#[test]
+fn the_npm_archive_contains_the_shipped_profile() {
+    let work = scratch("csf-npm");
+    // npm's pack hooks stage files in the package root. Use an isolated copy
+    // so another test never sees that transient module or a stamped version.
+    let checkout = root();
+    let pack_inputs = [
+        MODULE,
+        "scripts",
+        "package.json",
+        "README.md",
+        "LICENSE",
+        ".gitignore",
+        ".npmignore",
+    ];
+    let mut copy = Command::new("cp");
+    copy.arg("-R");
+    for path in pack_inputs {
+        let input = checkout.join(path);
+        if input.exists() {
+            copy.arg(input);
+        }
+    }
+    require_success(
+        copy.arg(&work).output().expect("copy pack inputs"),
+        "copy pack inputs",
+    );
+    let output = require_success(
+        Command::new("npm")
+            .args(["pack", "--json"])
+            .env_remove("GITHUB_REF_NAME")
+            .current_dir(&work)
+            .output()
+            .expect("run npm pack"),
+        "npm pack",
+    );
+    let manifest: Value = serde_json::from_slice(&output.stdout).expect("npm pack JSON");
+    let archive = work.join(manifest[0]["filename"].as_str().expect("npm archive name"));
+    let entry = require_success(
+        Command::new("tar")
+            .arg("-xOf")
+            .arg(archive)
+            .arg(format!("package/{PROFILE}"))
+            .output()
+            .expect("read npm archive"),
+        "tar: shipped CSF profile",
+    );
+    assert_eq!(entry.stdout, SHIPPED_PROFILE.as_bytes());
+    fs::remove_dir_all(work).expect("remove pack scratch directory");
+}
+
+/// Run against Quoin with the security-controls registry entry.
+/// See tests/data/csf-submission-acceptance.md.
+#[trace("FR-034-AC-2")]
+#[test]
+#[ignore = "consumer acceptance requires a Quoin binary with FR-249; set QUOIN"]
+fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
+    let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
+    let work = scratch("csf-registry");
+    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
+    let mut modules = module_args();
+    let run = |modules: &[String], out: &Path| {
+        Command::new(&quoin)
+            .args([
+                "dossier",
+                "generate",
+                "--submission",
+                NAME,
+                "--version",
+                "1.0",
+                "--json",
+            ])
+            .args(modules)
+            .arg("--scope")
+            .arg(&work)
+            .arg("--out")
+            .arg(out)
+            .output()
+            .expect("run Quoin profile consumer")
+    };
+    let accepted = run(&modules, &work.join("accepted"));
+    assert!(
+        matches!(accepted.status.code(), Some(0 | 1)),
+        "{}{}",
+        String::from_utf8_lossy(&accepted.stdout),
+        String::from_utf8_lossy(&accepted.stderr)
+    );
+    assert!(
+        work.join("accepted/DOS-PKG.md").is_file(),
+        "the shipped profile should produce its package index"
+    );
+
+    let changed = work.join("changed");
+    require_success(
+        Command::new("cp")
+            .arg("-R")
+            .arg(root().join(MODULE))
+            .arg(&changed)
+            .output()
+            .expect("copy module"),
+        "copy module for negative case",
+    );
+    let changed_yaml = SHIPPED_PROFILE.replacen(
+        "documents: [verification-report]",
+        "documents:\n      - verification-report\n      - unknown-dossier-kind",
+        1,
+    );
+    assert_ne!(
+        changed_yaml, SHIPPED_PROFILE,
+        "fixture must exercise a block list"
+    );
+    fs::write(changed.join(PROFILE), changed_yaml).expect("write mutated submission profile");
+    *modules.last_mut().expect("security module argument") = changed.display().to_string();
+    let rejected = run(&modules, &work.join("rejected"));
+    let error = String::from_utf8_lossy(&rejected.stderr);
+    assert_eq!(rejected.status.code(), Some(2), "{error}");
+    assert!(
+        error.contains("no registered generator") && error.contains("unknown-dossier-kind"),
+        "{error}"
+    );
+    assert!(!work.join("rejected/DOS-PKG.md").exists());
+    fs::remove_dir_all(work).expect("remove consumer scratch directory");
+}

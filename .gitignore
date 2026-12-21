@@ -10,6 +10,7 @@ target/
 /skeletons/
 /clauses/
 /profiles/
+/submissions/
 
 # git worktrees created under the repo for branch work
 .worktrees/

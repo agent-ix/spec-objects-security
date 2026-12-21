@@ -16,6 +16,7 @@
     "manifest.yaml",
     "schemas/",
     "clauses/",
+    "submissions/",
     "profiles/",
     "skeletons/",
     "README.md",

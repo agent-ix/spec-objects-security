@@ -8,16 +8,18 @@
 
 mod support;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+use ix_trace_rs::trace;
 use serde_json::Value;
 use support::{quire, root, scratch};
 
 const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
+const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");
 
 fn clause_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/clauses")
@@ -152,7 +154,125 @@ fn a_profile_binds_only_the_asvs_level_it_needs() {
     let _ = fs::remove_dir_all(&module);
 }
 
-/// Implements: FR-017-AC-2, FR-017-AC-3, NFR-002-AC-2.
+#[trace("FR-033-AC-2")]
+#[test]
+fn every_csf_outcome_binds_without_context() {
+    let module = clause_only_module("clauses-csf");
+    let report = evaluate(&module, CSF, None);
+    assert_eq!(
+        report["clauseSet"],
+        serde_json::json!({ "authority": "nist", "id": "csf", "version": "2.0" })
+    );
+    let outcomes = outcomes(&report);
+    assert_eq!(outcomes.len(), 106);
+    assert!(outcomes.values().all(|outcome| outcome == "binding"));
+    let _ = fs::remove_dir_all(&module);
+}
+
+#[trace("FR-033-AC-3")]
+#[test]
+fn every_csf_outcome_carries_its_function_and_no_outcome_text() {
+    let text = fs::read_to_string(clause_dir().join("nist-csf-2.0.json")).expect("csf set");
+    let set: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(set["rights"]["text"], "original");
+    let functions = set["classificationDimensions"]["function"]["values"]
+        .as_array()
+        .expect("function values");
+    for clause in set["clauses"].as_array().expect("clauses") {
+        let id = clause["id"].as_str().expect("id");
+        let function = id.split('.').next().expect("function").to_lowercase();
+        assert_eq!(clause["subjects"], serde_json::json!([function]), "{id}");
+        assert!(functions.iter().any(|value| value == &function), "{id}");
+        assert_eq!(clause["force"], "recommended", "{id}");
+        assert!(clause.get("text").is_none(), "{id} carries no outcome text");
+        let title = clause["title"].as_str().expect("title");
+        assert!(title.len() <= 60, "{id} title stays a short label");
+    }
+}
+
+/// NIST pads control and enhancement numbers to two digits. The shipped
+/// SP 800-53 set uses unpadded numbers in both positions.
+fn shipped_control_id(published: &str) -> String {
+    let Some((family, number)) = published.split_once('-') else {
+        return published.to_owned();
+    };
+    match number.split_once('(') {
+        Some((control, enhancement)) => format!(
+            "{family}-{}({}",
+            control.trim_start_matches('0'),
+            enhancement.trim_start_matches('0')
+        ),
+        None => format!("{family}-{}", number.trim_start_matches('0')),
+    }
+}
+
+#[trace("FR-033-AC-5")]
+#[test]
+fn csf_crosswalk_equals_the_supported_nist_olir_pairs() {
+    let csf: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-csf-2.0.json"
+    ))
+    .expect("CSF clause set");
+    let sp800_53: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nist-sp800-53-5.2.0.json"
+    ))
+    .expect("SP 800-53 clause set");
+    let subcategories: BTreeSet<_> = csf["clauses"]
+        .as_array()
+        .expect("CSF subcategories")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("subcategory id"))
+        .collect();
+    let controls: BTreeSet<_> = sp800_53["clauses"]
+        .as_array()
+        .expect("SP 800-53 controls")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("control id"))
+        .collect();
+    let target_set = serde_json::json!({
+        "authority": sp800_53["authority"],
+        "id": sp800_53["id"],
+        "version": sp800_53["version"],
+    });
+    let mut pairs = BTreeSet::new();
+    for entry in csf["crosswalks"].as_array().expect("CSF crosswalk entries") {
+        let subcategory = entry["sourceClause"].as_str().expect("source clause");
+        let target = &entry["target"];
+        let control = target["clause"].as_str().expect("target clause");
+        assert_eq!(target["set"], target_set, "{subcategory} -> {control}");
+        assert_eq!(
+            entry["relation"], "informative",
+            "{subcategory} -> {control}"
+        );
+        assert!(controls.contains(control), "unknown control {control}");
+        assert!(
+            pairs.insert((subcategory, control.to_owned())),
+            "duplicate {subcategory} -> {control}"
+        );
+    }
+    let source_pairs = include_str!("data/nist-olir-186-v1.0.0.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            line.split_once('\t')
+                .expect("OLIR source and target columns")
+        });
+    let expected: BTreeSet<_> = source_pairs
+        .map(|(subcategory, control)| (subcategory, shipped_control_id(control)))
+        .filter(|(subcategory, control)| {
+            subcategories.contains(subcategory) && controls.contains(control.as_str())
+        })
+        .collect();
+    assert_eq!(expected.len(), 736, "supported pairs from OLIR 186 v1.0.0");
+    let missing: Vec<_> = expected.difference(&pairs).collect();
+    let extra: Vec<_> = pairs.difference(&expected).collect();
+    assert!(
+        missing.is_empty() && extra.is_empty(),
+        "OLIR crosswalk differs: missing {missing:?}, extra {extra:?}"
+    );
+}
+
+#[trace("FR-017-AC-3", "FR-033-AC-4")]
 #[test]
 fn publish_check_accepts_the_module() {
     let module = root().join("spec_objects_security").display().to_string();

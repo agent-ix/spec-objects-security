@@ -1,0 +1,2260 @@
+{
+  "schemaVersion": "clause-set-v1",
+  "authority": "nist",
+  "id": "csf",
+  "title": "NIST Cybersecurity Framework 2.0 Core",
+  "version": "2.0",
+  "rights": {
+    "structure": "citation_only",
+    "text": "original",
+    "clearance_ref": null,
+    "licence": "Public domain: a work of the United States Government (17 U.S.C. 105), no copyright in the United States"
+  },
+  "source": {
+    "title": "The NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29, February 2024",
+    "identifier": "NIST CSWP 29",
+    "officialUrl": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
+  },
+  "classificationDimensions": {
+    "function": {
+      "values": [
+        "gv",
+        "id",
+        "pr",
+        "de",
+        "rs",
+        "rc"
+      ]
+    }
+  },
+  "outputCatalog": {
+    "control-implementation": {
+      "kind": "record",
+      "description": "A record of how the outcome is achieved and the evidence that it is"
+    }
+  },
+  "clauses": [
+    {
+      "id": "GV.OC-01",
+      "force": "recommended",
+      "title": "Mission informs cyber risk management",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OC-02",
+      "force": "recommended",
+      "title": "Stakeholder needs and expectations understood",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OC-03",
+      "force": "recommended",
+      "title": "Legal, regulatory and contractual requirements managed",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OC-04",
+      "force": "recommended",
+      "title": "Critical objectives others depend on understood",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OC-05",
+      "force": "recommended",
+      "title": "Outcomes the organisation depends on understood",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-01",
+      "force": "recommended",
+      "title": "Risk management objectives agreed",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-02",
+      "force": "recommended",
+      "title": "Risk appetite and tolerance stated",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-03",
+      "force": "recommended",
+      "title": "Cyber risk part of enterprise risk management",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-04",
+      "force": "recommended",
+      "title": "Risk response direction set",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-05",
+      "force": "recommended",
+      "title": "Lines of communication for cyber risk",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-06",
+      "force": "recommended",
+      "title": "Standard method for assessing and ranking risk",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RM-07",
+      "force": "recommended",
+      "title": "Positive risks considered",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RR-01",
+      "force": "recommended",
+      "title": "Leadership accountable for cyber risk",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RR-02",
+      "force": "recommended",
+      "title": "Cyber roles and authorities set",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RR-03",
+      "force": "recommended",
+      "title": "Resources match the risk strategy",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.RR-04",
+      "force": "recommended",
+      "title": "Cybersecurity in human resources practices",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.PO-01",
+      "force": "recommended",
+      "title": "Cyber risk policy established",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.PO-02",
+      "force": "recommended",
+      "title": "Cyber risk policy reviewed and enforced",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OV-01",
+      "force": "recommended",
+      "title": "Strategy outcomes reviewed",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OV-02",
+      "force": "recommended",
+      "title": "Strategy coverage reviewed and adjusted",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.OV-03",
+      "force": "recommended",
+      "title": "Risk management performance evaluated",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-01",
+      "force": "recommended",
+      "title": "Supply chain risk programme established",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-02",
+      "force": "recommended",
+      "title": "Supplier and partner security roles set",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-03",
+      "force": "recommended",
+      "title": "Supply chain risk in enterprise risk management",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-04",
+      "force": "recommended",
+      "title": "Suppliers known and ranked by criticality",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-05",
+      "force": "recommended",
+      "title": "Supply chain security requirements in contracts",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-06",
+      "force": "recommended",
+      "title": "Due diligence before supplier relationships",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-07",
+      "force": "recommended",
+      "title": "Supplier risks understood and monitored",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-08",
+      "force": "recommended",
+      "title": "Suppliers in incident planning and response",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-09",
+      "force": "recommended",
+      "title": "Supply chain security practices monitored",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "GV.SC-10",
+      "force": "recommended",
+      "title": "Supplier relationship end provisions",
+      "subjects": [
+        "gv"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-01",
+      "force": "recommended",
+      "title": "Hardware inventory maintained",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-02",
+      "force": "recommended",
+      "title": "Software, service and system inventory maintained",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-03",
+      "force": "recommended",
+      "title": "Network and data flows represented",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-04",
+      "force": "recommended",
+      "title": "Supplier service inventory maintained",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-05",
+      "force": "recommended",
+      "title": "Assets prioritised by classification and criticality",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-07",
+      "force": "recommended",
+      "title": "Data inventory maintained",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.AM-08",
+      "force": "recommended",
+      "title": "Assets managed through their life cycles",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-01",
+      "force": "recommended",
+      "title": "Vulnerabilities identified and recorded",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-02",
+      "force": "recommended",
+      "title": "Threat intelligence received",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-03",
+      "force": "recommended",
+      "title": "Threats identified and recorded",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-04",
+      "force": "recommended",
+      "title": "Impact and likelihood recorded",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-05",
+      "force": "recommended",
+      "title": "Inherent risk understood",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-06",
+      "force": "recommended",
+      "title": "Risk responses chosen and tracked",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-07",
+      "force": "recommended",
+      "title": "Changes and exceptions assessed and tracked",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-08",
+      "force": "recommended",
+      "title": "Vulnerability disclosure handling established",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-09",
+      "force": "recommended",
+      "title": "Hardware and software authenticity and integrity checked",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.RA-10",
+      "force": "recommended",
+      "title": "Critical suppliers assessed before acquisition",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.IM-01",
+      "force": "recommended",
+      "title": "Improvements from evaluations",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.IM-02",
+      "force": "recommended",
+      "title": "Improvements from security tests and exercises",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.IM-03",
+      "force": "recommended",
+      "title": "Improvements from operations",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "ID.IM-04",
+      "force": "recommended",
+      "title": "Incident response and other plans maintained",
+      "subjects": [
+        "id"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-01",
+      "force": "recommended",
+      "title": "Identities and credentials managed",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-02",
+      "force": "recommended",
+      "title": "Identities proofed and bound to credentials",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-03",
+      "force": "recommended",
+      "title": "Users, services and hardware authenticated",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-04",
+      "force": "recommended",
+      "title": "Identity assertions protected and verified",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-05",
+      "force": "recommended",
+      "title": "Access permissions defined, enforced and reviewed",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AA-06",
+      "force": "recommended",
+      "title": "Physical access managed",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AT-01",
+      "force": "recommended",
+      "title": "Personnel trained",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.AT-02",
+      "force": "recommended",
+      "title": "Specialised roles trained",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.DS-01",
+      "force": "recommended",
+      "title": "Data at rest protected",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.DS-02",
+      "force": "recommended",
+      "title": "Data in transit protected",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.DS-10",
+      "force": "recommended",
+      "title": "Data in use protected",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.DS-11",
+      "force": "recommended",
+      "title": "Backups created, protected and tested",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-01",
+      "force": "recommended",
+      "title": "Configuration management applied",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-02",
+      "force": "recommended",
+      "title": "Software maintained, replaced and removed by risk",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-03",
+      "force": "recommended",
+      "title": "Hardware maintained, replaced and removed by risk",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-04",
+      "force": "recommended",
+      "title": "Log records generated for monitoring",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-05",
+      "force": "recommended",
+      "title": "Unauthorised software prevented",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.PS-06",
+      "force": "recommended",
+      "title": "Secure software development practices integrated",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.IR-01",
+      "force": "recommended",
+      "title": "Networks protected from unauthorised access",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.IR-02",
+      "force": "recommended",
+      "title": "Assets protected from environmental threats",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.IR-03",
+      "force": "recommended",
+      "title": "Resilience mechanisms in place",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "PR.IR-04",
+      "force": "recommended",
+      "title": "Capacity for availability maintained",
+      "subjects": [
+        "pr"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.CM-01",
+      "force": "recommended",
+      "title": "Networks monitored",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.CM-02",
+      "force": "recommended",
+      "title": "Physical environment monitored",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.CM-03",
+      "force": "recommended",
+      "title": "Personnel activity and technology use monitored",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.CM-06",
+      "force": "recommended",
+      "title": "External service providers monitored",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.CM-09",
+      "force": "recommended",
+      "title": "Hardware, software and runtime monitored",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-02",
+      "force": "recommended",
+      "title": "Adverse events analysed",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-03",
+      "force": "recommended",
+      "title": "Information correlated across sources",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-04",
+      "force": "recommended",
+      "title": "Impact and scope of events understood",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-06",
+      "force": "recommended",
+      "title": "Event information provided to staff and tools",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-07",
+      "force": "recommended",
+      "title": "Threat intelligence used in analysis",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "DE.AE-08",
+      "force": "recommended",
+      "title": "Incidents declared against criteria",
+      "subjects": [
+        "de"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MA-01",
+      "force": "recommended",
+      "title": "Incident response plan executed",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MA-02",
+      "force": "recommended",
+      "title": "Incident reports triaged",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MA-03",
+      "force": "recommended",
+      "title": "Incidents categorised and prioritised",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MA-04",
+      "force": "recommended",
+      "title": "Incidents escalated as needed",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MA-05",
+      "force": "recommended",
+      "title": "Recovery initiation criteria applied",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.AN-03",
+      "force": "recommended",
+      "title": "Incident root cause established",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.AN-06",
+      "force": "recommended",
+      "title": "Investigation actions recorded with integrity",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.AN-07",
+      "force": "recommended",
+      "title": "Incident data collected with integrity",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.AN-08",
+      "force": "recommended",
+      "title": "Incident magnitude estimated",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.CO-02",
+      "force": "recommended",
+      "title": "Stakeholders notified of incidents",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.CO-03",
+      "force": "recommended",
+      "title": "Incident information shared",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MI-01",
+      "force": "recommended",
+      "title": "Incidents contained",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RS.MI-02",
+      "force": "recommended",
+      "title": "Incidents eradicated",
+      "subjects": [
+        "rs"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-01",
+      "force": "recommended",
+      "title": "Recovery plan executed",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-02",
+      "force": "recommended",
+      "title": "Recovery actions performed",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-03",
+      "force": "recommended",
+      "title": "Backup integrity verified before restoring",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-04",
+      "force": "recommended",
+      "title": "Post-incident operating norms set",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-05",
+      "force": "recommended",
+      "title": "Restored assets verified",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.RP-06",
+      "force": "recommended",
+      "title": "End of recovery declared",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.CO-03",
+      "force": "recommended",
+      "title": "Recovery progress communicated",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    },
+    {
+      "id": "RC.CO-04",
+      "force": "recommended",
+      "title": "Public recovery updates shared",
+      "subjects": [
+        "rc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "control-implementation"
+      ]
+    }
+  ],
+  "crosswalks": [
+    {"sourceClause": "GV.OC-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-8"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2(8)"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30(1)"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.OC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-3"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-24"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.RM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-2"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-19"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-23"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-24"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-29"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-2"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-13"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-19"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-23"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-24"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-29"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-3"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-13"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-7"}, "relation": "informative"},
+    {"sourceClause": "GV.RR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-9"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "GV.PO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-19"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-4"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-6"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.OV-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-10"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-19"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "GV.SC-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-8"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-5"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-20"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-8"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-5"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-4"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-9"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-8"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-7"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-20"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-9"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-12"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-13"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-12"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-9"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-13"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-6"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-22"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-23"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-22"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-12"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-18"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "ID.AM-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-12"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11(2)"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15(7)"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15(8)"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-15"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-12"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-9"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-3"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-4"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-10"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-17"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-10"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-11"}, "relation": "informative"},
+    {"sourceClause": "ID.RA-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-6"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-17(6)"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-3"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PT-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-1"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-31"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-5"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PL-2"}, "relation": "informative"},
+    {"sourceClause": "ID.IM-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-14"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-1"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-4"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-5"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-6"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-7"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-8"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-9"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-10"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-11"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-12"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-7"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-12"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-5"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-7"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-8"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-9"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-10"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-11"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-13"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-1"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-3"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-5"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-6"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-10"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-16"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-17"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-18"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-19"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-24"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IA-13"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-3"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-4"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-5"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-6"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-8"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-18"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-19"}, "relation": "informative"},
+    {"sourceClause": "PR.AA-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-20"}, "relation": "informative"},
+    {"sourceClause": "PR.AT-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-2"}, "relation": "informative"},
+    {"sourceClause": "PR.AT-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-3"}, "relation": "informative"},
+    {"sourceClause": "PR.AT-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AT-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-9"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MP-8"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-12"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-13"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-28"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-32"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-39"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-43"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-16"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-8"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-11"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-12"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-13"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-16"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-40"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-43"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-2"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-9"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-13"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-9"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-11"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-13"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-24"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-32"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-39"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-40"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-43"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-3"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-10"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-10", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-16"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-11", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-6"}, "relation": "informative"},
+    {"sourceClause": "PR.DS-11", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-9"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-1"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-2"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-3"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-4"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-5"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-6"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-7"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-8"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-9"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-10"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-11"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-11"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "MA-3(6)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-10(1)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-2"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-7(9)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-10(3)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-3(1)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-39(1)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-49"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-51"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-2"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-3"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-6"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-7"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-11"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-12"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15(13)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-7(2)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-7(4)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-7(5)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-34"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-3"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-10"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-11"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-15(13)"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-17"}, "relation": "informative"},
+    {"sourceClause": "PR.PS-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-24"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-3"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-4"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-5"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-7"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-9"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-10"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-11"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-12"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-13"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-14"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-15"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-18"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-23"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-8"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-24"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-6"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-24"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-36"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-39"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-13"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-6"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-7"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-8"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-3"}, "relation": "informative"},
+    {"sourceClause": "PR.IR-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-2"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-12"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-3"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-5"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-3"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-6"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PE-20"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-2"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-12"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-13"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-10"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-11"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PS-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-4"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SA-9"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-4"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AC-9"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-12"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-3"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-6"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-10"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CM-11"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-34"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SC-35"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "DE.CM-09", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-7"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-6"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-6"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CA-7"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-5"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-18"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-28"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-30"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-15"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-10"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-16"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-10"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "DE.AE-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-7"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-5"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-5"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-5"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-7"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.MA-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-7"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SI-2(7)"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-7"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "AU-7"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-07", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-3"}, "relation": "informative"},
+    {"sourceClause": "RS.AN-08", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "RA-7"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-7"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-7"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-3"}, "relation": "informative"},
+    {"sourceClause": "RS.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "RS.MI-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RS.MI-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-10"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-01", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-10"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-02", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-4"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-9"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-8"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-9"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "PM-11"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-1"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-05", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-10"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RC.RP-06", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-8"}, "relation": "informative"},
+    {"sourceClause": "RC.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"},
+    {"sourceClause": "RC.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-6"}, "relation": "informative"},
+    {"sourceClause": "RC.CO-03", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "SR-8"}, "relation": "informative"},
+    {"sourceClause": "RC.CO-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "CP-2"}, "relation": "informative"},
+    {"sourceClause": "RC.CO-04", "target": {"set": {"authority": "nist", "id": "sp800-53", "version": "5.2.0"}, "clause": "IR-4"}, "relation": "informative"}
+  ]
+}

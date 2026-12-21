@@ -24,7 +24,7 @@ the rights rule they follow. `agent-ix/quoin` FR-172 states the same decision fr
 
 ## Behavior
 
-- The manifest `clause_sets` list SHALL name two sets, keyed `nist/sp800-53@5.2.0` and `owasp/asvs@5.0.0`.
+- The manifest `clause_sets` list SHALL name two sets, keyed `nist/sp800-53@5.2.0` and `owasp/asvs@5.0.0`. [FR-033](./FR-033-nist-csf-clause-set.md) adds a third, `nist/csf@2.0`.
 - Each set's rights metadata SHALL state the licence of its source.
 - Each set's `rights.text` SHALL be `none`, `original` or `explicitly_cleared`.
 - No set's `rights.text` SHALL be `licensed`.
@@ -41,7 +41,7 @@ the rights rule they follow. `agent-ix/quoin` FR-172 states the same decision fr
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-017-AC-1 | The loaded manifest's `clause_sets` names exactly `nist/sp800-53@5.2.0` and `owasp/asvs@5.0.0`. | Inspection |
+| FR-017-AC-1 | The loaded manifest's `clause_sets` names `nist/sp800-53@5.2.0` and `owasp/asvs@5.0.0` (and `nist/csf@2.0`, per FR-033). | Inspection |
 | FR-017-AC-2 | Each of the two sets declares rights metadata naming its source licence and a `rights.text` of `none`, `original` or `explicitly_cleared`. | Inspection |
 | FR-017-AC-3 | `quire publish-check --module <this module>` exits 0. | Test |
 | FR-017-AC-4 | A fixture manifest declaring a set with `rights.text: licensed` makes `quire publish-check` exit non-zero. | Test |
