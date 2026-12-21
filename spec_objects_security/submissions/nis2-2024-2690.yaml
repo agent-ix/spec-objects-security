@@ -65,7 +65,8 @@ sections:
           Significance decision and awareness time, affected services,
           recipient notices, authority or CSIRT receipts, early warning,
           incident notice, requested updates and final report. Apply the
-          shorter incident notification window for trust services where due.
+          24-hour incident notification window where a significant incident
+          affects trust service provision.
           This profile does not calculate reporting clocks.
       - id: change-records
         description: >-
