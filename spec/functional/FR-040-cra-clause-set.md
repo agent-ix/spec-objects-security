@@ -42,8 +42,8 @@ clock are outside this edition's applicability calculation.
 - The set SHALL declare the `cra-product-class` dimension with values `ordinary`,
   `important-class-i`, `important-class-ii` and `critical`. These correspond to products
   outside the Annex III/IV categories, Annex III class I, Annex III class II and Annex IV.
-- Article 32(2), (3) and (4) SHALL bind for their respective classes only. Article 32(1)
-  SHALL bind for all four classes. Article 32(5) SHALL be a permitted route for the two
+- Article 32(2), (3) and (4) SHALL bind for their respective classes only.
+  Article 32(1) SHALL bind for all four classes. Article 32(5) SHALL be a permitted route for the two
   important classes, subject to the manufacturer's assessment of the statutory conditions.
   Without a valid product class, the class-specific routes remain unresolved.
 - Common requirements SHALL bind across all four classes. The class dimension SHALL NOT

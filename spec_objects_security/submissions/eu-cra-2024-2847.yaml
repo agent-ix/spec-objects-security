@@ -1,0 +1,271 @@
+# Evidence checklist for the CRA manufacturer and technical documentation.
+# A section's applicability does not demonstrate fulfilment of its clauses.
+schemaVersion: submission-profile-v1
+name: eu-cra-2024-2847
+title: EU Cyber Resilience Act technical documentation
+bundleId: EU-CRA
+description: >-
+  Evidence for the cited CRA provisions, organized around the technical file
+  in Annex VII. The manufacturer supplies product classification, assessments,
+  regulatory records and the signed declaration. The class selects the
+  conformity routes to assess; conditions within those routes and other
+  requirements still require the manufacturer's judgment.
+sections:
+  - id: product-description
+    title: Product identity and user information
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-VII.1(a), Annex-VII.1(b), Annex-VII.1(c), Annex-VII.1(d), Art13(18), Art13(19)]
+    documents: [software-description, release-record]
+    clientProvided:
+      - id: product-and-user-material
+        description: >-
+          Product identity and intended use, relevant software versions,
+          hardware illustrations and marking where relevant, Annex II
+          user instructions, contact details, support end date and their
+          availability to users.
+  - id: risk-assessment
+    title: Cybersecurity risk assessment and applicability
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.I.1, Art13(2), Art13(3), Art13(4), Art13(7), Annex-VII.3]
+    documents: [threat-model, anomalies]
+    clientProvided:
+      - id: cybersecurity-risk-assessment
+        description: >-
+          Reviewed lifecycle risk analysis covering intended and foreseeable
+          use, operating conditions, assets and expected use duration; the
+          essential-requirement decisions and their implementation, including
+          a reasoned record of any inapplicable requirement and assessment
+          updates.
+  - id: product-security
+    title: Essential product security requirements
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.I.2(b), Annex-I.I.2(d), Annex-I.I.2(e), Annex-I.I.2(f), Annex-I.I.2(g), Annex-I.I.2(h), Annex-I.I.2(i), Annex-I.I.2(j), Annex-I.I.2(k), Annex-I.I.2(l), Annex-I.I.2(m)]
+    documents: [threat-model, architecture, verification-report]
+    clientProvided:
+      - id: safeguards-and-tests
+        description: >-
+          Safeguards selected by the risk assessment, implementation and
+          test evidence for each applicable Annex I Part I requirement.
+          Record relevant exceptions and user controls, including safe
+          defaults, monitoring choices and erasure or transfer.
+  - id: design
+    title: Design and development records
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-VII.2(a)]
+    documents: [architecture, software-description]
+    clientProvided:
+      - id: design-and-integration-details
+        description: >-
+          Any remaining schematics, design records and component
+          integration descriptions required to understand the product.
+  - id: components
+    title: Component inventory and vulnerability findings
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.I.2(a), Annex-I.II.1, Art13(5), Annex-VII.8]
+    documents: [soup, anomalies, release-record]
+    clientProvided:
+      - id: machine-readable-sbom
+        description: >-
+          Product-version-specific, machine-readable SBOM covering at least
+          top-level dependencies, including evidence of delivery if a
+          market surveillance authority makes a qualifying request.
+      - id: component-risk-and-release-review
+        description: >-
+          Third-party component due diligence, vulnerability findings,
+          exploitability assessments and evidence of the review of known
+          exploitable vulnerabilities before market placement.
+  - id: vulnerability-handling
+    title: Vulnerability processes and coordinated disclosure
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.II.2, Annex-I.II.4, Annex-I.II.5, Annex-I.II.6, Art13(6), Art13(17), Annex-VII.2(b)]
+    documents: [vulnerability-management-plan, soup, anomalies, release-record]
+    clientProvided:
+      - id: vulnerability-handling-records
+        description: >-
+          Executed intake, analysis, remediation and disclosure records,
+          upstream component coordination and shared fixes, evidence of
+          the published vulnerability contact, and the disclosure policy.
+          Include advisories for corrected vulnerabilities, any justified
+          disclosure delay, the machine-readable SBOM and the method of
+          securely distributing updates.
+  - id: security-updates
+    title: Patch availability and delivery
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.I.2(c), Annex-I.II.7, Annex-I.II.8, Art13(9)]
+    documents: [release-record, vulnerability-management-plan, verification-report]
+    clientProvided:
+      - id: update-delivery-and-retention
+        description: >-
+          Secure update distribution and installation design and tests,
+          default and user update choices where applicable, actual patch
+          delivery, accompanying advisories, applicable cost arrangements
+          and evidence that issued updates remain available for the
+          required duration.
+  - id: support-period
+    title: Support duration and vulnerability service
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art13(8), Annex-VII.4]
+    documents: [vulnerability-management-plan, soup]
+    clientProvided:
+      - id: support-period-decision
+        description: >-
+          Manufacturer's support period decision and its rationale based on
+          expected use, components and other relevant factors; evidence of
+          vulnerability handling through that period.
+  - id: production
+    title: Production, monitoring and change records
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art13(14), Annex-VII.2(c)]
+    documents: [release-record, verification-report]
+    clientProvided:
+      - id: production-and-monitoring
+        description: >-
+          Documented production and monitoring processes, validation results
+          and review of changes affecting ongoing conformity.
+  - id: testing
+    title: Product and process security tests
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Annex-I.II.3, Annex-VII.6]
+    documents: [verification-report]
+    clientProvided:
+      - id: security-test-and-review-records
+        description: >-
+          Regular product security tests and reviews, including test evidence
+          for the applicable vulnerability management processes.
+  - id: vulnerability-reporting
+    title: Active exploitation reporting
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art14(1), Art14(2)(a), Art14(2)(b), Art14(2)(c)]
+    documents: [vulnerability-management-plan, anomalies]
+    clientProvided:
+      - id: actively-exploited-vulnerability-notices
+        description: >-
+          Trigger and awareness records for actively exploited vulnerabilities,
+          notices and receipts for CSIRT and ENISA through the single platform:
+          early warning and notification without undue delay (respectively
+          within 24 and 72 hours of awareness), and final report within
+          14 days after a remedy becomes available, with required content.
+          Supply the trigger assessment if no report was due.
+  - id: incident-reporting
+    title: Severe incident reporting
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c)]
+    clientProvided:
+      - id: severe-incident-notices
+        description: >-
+          Severity assessment under Article 14(5), awareness records and
+          notices and receipts for CSIRT and ENISA through the single platform:
+          early warning and notification without undue delay (respectively
+          within 24 and 72 hours of awareness), final report within one month
+          of the incident notification, and required report content.
+          Supply the trigger assessment if no report was due.
+  - id: reporting-coordination
+    title: Reporting coordination and user communications
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art14(6), Art14(7), Art14(8)]
+    clientProvided:
+      - id: reporting-channel-and-user-notices
+        description: >-
+          Selected coordinator endpoint and rationale, requested interim
+          status reports, and evidence of affected-user notices with
+          mitigation information when warranted.
+  - id: technical-file
+    title: Assembly and maintenance of the technical file
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art13(12), Art13(13), Art31(1), Art31(2), Art31(3), Art31(4), Annex-VII.5]
+    documents: [release-record, verification-report]
+    clientProvided:
+      - id: technical-file-management
+        description: >-
+          Full technical file, review and update history, retention and any
+          applicable combined file and language requirements, including
+          the assessment and declaration made before market placement.
+      - id: standards-and-solutions
+        description: >-
+          Applied harmonised standards, common specifications and
+          certification schemes with the parts and versions used, or
+          descriptions of alternative solutions and technical specifications.
+  - id: conformity-assessment
+    title: Conformity assessment and product category decision
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(1)]
+    clientProvided:
+      - id: category-and-assessment
+        description: >-
+          Manufacturer's scope and product class decision under Articles 7–8
+          and Annexes III–IV, selected assessment procedure and results for
+          the product and vulnerability handling processes, taking account
+          of applicable special provisions.
+  - id: class-i
+    title: Important product Class I assessment route
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(2)]
+    clientProvided:
+      - id: class-i-route
+        description: >-
+          Coverage of relevant standards, specifications or eligible
+          certification; assessment under Modules B plus C or H where
+          Article 32(2) requires it, or a documented basis for another
+          applicable route.
+  - id: class-ii
+    title: Important product Class II assessment route
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(3)]
+    clientProvided:
+      - id: class-ii-route
+        description: >-
+          Evidence of Modules B plus C, Module H or available and
+          applicable European cybersecurity certification at the required
+          assurance level, or a documented applicable exception.
+  - id: critical
+    title: Critical product assessment route
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(4)]
+    clientProvided:
+      - id: critical-route
+        description: >-
+          Evidence of certification under Article 8(1) when required,
+          otherwise the applicable Article 32(3) assessment route.
+  - id: open-source-route
+    title: Important free and open-source product route option
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(5)]
+    clientProvided:
+      - id: open-source-route-decision
+        description: >-
+          If relying on Article 32(5), the qualification decision and
+          evidence that the technical documentation was publicly available
+          at market placement; otherwise record that this option is unused.
+  - id: declaration
+    title: EU declaration of conformity
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art13(20), Art28(1), Art28(2), Art28(3), Art28(4), Annex-V.1, Annex-V.2, Annex-V.3, Annex-V.4, Annex-V.5, Annex-V.6, Annex-V.7, Annex-V.8, Annex-VII.7]
+    clientProvided:
+      - id: signed-declaration
+        description: >-
+          Completed and authorized EU declaration following Annex V and the
+          applicable assessment, with signature and required languages and
+          evidence of making it available to users. Use the blank template
+          submissions/eu-cra-2024-2847-declaration-of-conformity.md as a
+          starting point for human completion; the template itself is
+          not a signed declaration.
