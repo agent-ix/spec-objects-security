@@ -18,17 +18,12 @@ sections:
         description: >-
           Entity designation, competent authority contacts, management approval,
           risk acceptance, resources and organisation-wide policy.
-      - id: security-controls-document
-        description: >-
-          Reviewed security-controls document, including ownership, design,
-          access and data flows. Supply this document until the registered
-          security-controls dossier generator is available.
   - id: product-and-system-risk
     title: Risk assessment, systems and security controls
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: ["21.2", 21.2.f, "21.4"]
-    documents: [threat-model, architecture, verification-report]
+    documents: [threat-model, security-controls, architecture, verification-report]
     clientProvided:
       - id: risk-assessment-and-treatment
         description: >-
@@ -114,7 +109,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [21.2.g, 21.2.h, 21.2.i, 21.2.j]
-    documents: [threat-model]
+    documents: [threat-model, security-controls]
     clientProvided:
       - id: organisation-wide-security-practices
         description: >-

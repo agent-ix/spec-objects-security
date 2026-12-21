@@ -13,6 +13,8 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/quoin/FR-246"
     type: "depends_on"
+  - target: "ix://agent-ix/quoin/FR-249"
+    type: "depends_on"
 ---
 # FR-043: NIS2 Article 21 and 23 clause set and report profile
 
@@ -59,7 +61,7 @@ scope and reporting decisions.
 
 ## Dependencies
 
-- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), Quoin FR-244–FR-246.
+- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), Quoin FR-244–FR-246 and FR-249 (security controls).
 
 ## Sources
 

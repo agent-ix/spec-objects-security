@@ -317,6 +317,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         }
         if section_clauses.contains("21.2") {
             assert!(section_items.contains("all-hazards-protection"));
+            assert!(section_documents.contains("security-controls"));
         }
         if section_clauses.contains("21.3") {
             assert!(section_items.contains("supplier-risk-programme"));
@@ -325,11 +326,16 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         items.extend(section_items);
     }
     assert_eq!(cited, clauses);
-    for kind in ["threat-model", "soup", "anomalies", "release-record"] {
+    for kind in [
+        "threat-model",
+        "security-controls",
+        "soup",
+        "anomalies",
+        "release-record",
+    ] {
         assert!(documents.contains(kind), "missing document kind {kind}");
     }
     for id in [
-        "security-controls-document",
         "machine-readable-sbom",
         "vulnerability-findings",
         "change-records",
@@ -458,6 +464,13 @@ fn assert_gaps(report: &Value) {
     assert!(
         gaps.iter()
             .any(|gap| gap["gap_kind"] == "section_document_incomplete"
+                && gap["subject"] == "product-and-system-risk"
+                && gap["detail"].as_str().unwrap().contains("DOS-SEC")),
+        "missing security-controls gap: {gaps:?}"
+    );
+    assert!(
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
                 && gap["detail"].as_str().unwrap().contains("DOS-SOUP")),
         "missing component inventory gap: {gaps:?}"
     );
@@ -468,7 +481,6 @@ fn assert_gaps(report: &Value) {
         "missing release record gap: {gaps:?}"
     );
     for (section, id) in [
-        ("governance-and-scope", "security-controls-document"),
         ("software-inventory", "machine-readable-sbom"),
         ("software-inventory", "vulnerability-findings"),
         ("software-inventory", "change-records"),
@@ -738,7 +750,8 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
                 "DOS-SOUP",
                 "DOS-REL",
                 "machine-readable-sbom",
-                "security-controls-document",
+                "DOS-SEC",
+                "all-hazards-protection",
                 "vulnerability-findings",
                 "change-records",
                 "supplier-risk-programme",
