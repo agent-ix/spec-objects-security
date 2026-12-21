@@ -20,6 +20,7 @@ use support::{quire, root, scratch};
 const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
 const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");
+const SSDF: (&str, &str, &str) = ("nist", "ssdf", "1.1");
 
 fn clause_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/clauses")
