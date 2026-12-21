@@ -20,14 +20,17 @@ const PROFILE: &str = include_str!("../spec_objects_security/submissions/nis2-20
 const SOURCE_PROFILE: &str = include_str!("../spec_objects_security/profiles/nis2-2024-2690.yaml");
 
 fn clause_set() -> Value {
-    serde_json::from_str(include_str!("../spec_objects_security/clauses/nis2-2024-2690.json"))
-        .expect("NIS2 clause set JSON")
+    serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nis2-2024-2690.json"
+    ))
+    .expect("NIS2 clause set JSON")
 }
 
 fn module() -> PathBuf {
     let dir = scratch("nis2-clauses");
     fs::create_dir_all(dir.join("clauses")).expect("clauses directory");
-    fs::copy(root().join(MODULE).join(CLAUSE_PATH), dir.join(CLAUSE_PATH)).expect("copy NIS2 clause set");
+    fs::copy(root().join(MODULE).join(CLAUSE_PATH), dir.join(CLAUSE_PATH))
+        .expect("copy NIS2 clause set");
     fs::write(
         dir.join("manifest.yaml"),
         format!("manifest_version: 1.0.0\nname: nis2-fixture\nversion: 0.0.1\nclause_sets:\n- {CLAUSE_PATH}\n"),
@@ -70,9 +73,17 @@ fn outcomes(module: &Path, entity_type: &str, sector: &str) -> BTreeMap<String, 
             .args(["clauses", "evaluate", "--module"])
             .arg(module)
             .args([
-                "--authority", KEY[0], "--set", KEY[1], "--version", KEY[2], "--json",
-                "--context", &format!("entity-type={entity_type}"),
-                "--context", &format!("sector={sector}"),
+                "--authority",
+                KEY[0],
+                "--set",
+                KEY[1],
+                "--version",
+                KEY[2],
+                "--json",
+                "--context",
+                &format!("entity-type={entity_type}"),
+                "--context",
+                &format!("sector={sector}"),
             ])
             .output()
             .expect("evaluate NIS2 clauses"),
@@ -89,11 +100,29 @@ fn nis2_clause_set_has_cited_original_summaries() {
     assert_eq!(set["rights"]["structure"], "citation_only");
     assert_eq!(set["rights"]["text"], "original");
     let clauses = set["clauses"].as_array().expect("clauses");
-    for id in ["21.2.d", "21.2.e", "21.2.f", "23.1", "23.2", "23.3", "23.4(a)", "23.4(e)", "2690.Annex.5", "2690.Art14"] {
-        assert!(clauses.iter().any(|clause| clause["id"] == id), "missing {id}");
+    for id in [
+        "21.2.d",
+        "21.2.e",
+        "21.2.f",
+        "23.1",
+        "23.2",
+        "23.3",
+        "23.4(a)",
+        "23.4(e)",
+        "2690.Annex.5",
+        "2690.Art14",
+    ] {
+        assert!(
+            clauses.iter().any(|clause| clause["id"] == id),
+            "missing {id}"
+        );
     }
     for clause in clauses {
-        assert!(clause["title"].as_str().is_some_and(|title| !title.is_empty()));
+        assert!(
+            clause["title"]
+                .as_str()
+                .is_some_and(|title| !title.is_empty())
+        );
         assert!(clause.get("text").is_none());
     }
 }
@@ -116,13 +145,31 @@ fn nis2_binding_distinguishes_all_covered_services_and_other_sectors() {
     ];
     for (sector, significant) in cases {
         for (id, outcome) in outcomes(&module, "essential", sector) {
-            let is_other_service = id.starts_with("2690.Art") && !matches!(id.as_str(), "2690.Art3" | "2690.Art4") && id != significant;
-            assert_eq!(outcome, if is_other_service { "not_binding" } else { "binding" }, "{sector}: {id}");
+            let is_other_service = id.starts_with("2690.Art")
+                && !matches!(id.as_str(), "2690.Art3" | "2690.Art4")
+                && id != significant;
+            assert_eq!(
+                outcome,
+                if is_other_service {
+                    "not_binding"
+                } else {
+                    "binding"
+                },
+                "{sector}: {id}"
+            );
         }
     }
     for sector in ["health", "digital-infrastructure-other", "other"] {
         for (id, outcome) in outcomes(&module, "important", sector) {
-            assert_eq!(outcome, if id.starts_with("2690.") { "not_binding" } else { "binding" }, "{sector}: {id}");
+            assert_eq!(
+                outcome,
+                if id.starts_with("2690.") {
+                    "not_binding"
+                } else {
+                    "binding"
+                },
+                "{sector}: {id}"
+            );
         }
     }
     fs::remove_dir_all(module).expect("remove scratch module");
@@ -132,11 +179,23 @@ fn nis2_binding_distinguishes_all_covered_services_and_other_sectors() {
 #[test]
 fn nis2_profile_covers_every_clause_and_names_the_evidence() {
     let set = clause_set();
-    let clauses: BTreeSet<&str> = set["clauses"].as_array().unwrap().iter().map(|clause| clause["id"].as_str().unwrap()).collect();
+    let clauses: BTreeSet<&str> = set["clauses"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|clause| clause["id"].as_str().unwrap())
+        .collect();
     let source = Yaml::load_from_str(SOURCE_PROFILE).expect("source profile YAML");
     assert_eq!(source[0]["name"].as_str(), Some(NAME));
     let selected = &source[0]["clauseSets"].as_sequence().unwrap()[0];
-    assert_eq!([selected["authority"].as_str(), selected["id"].as_str(), selected["version"].as_str()], KEY.map(Some));
+    assert_eq!(
+        [
+            selected["authority"].as_str(),
+            selected["id"].as_str(),
+            selected["version"].as_str()
+        ],
+        KEY.map(Some)
+    );
 
     let profile = Yaml::load_from_str(PROFILE).expect("submission profile YAML");
     let mut cited = BTreeSet::new();
@@ -145,23 +204,49 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
     for section in profile[0]["sections"].as_sequence().unwrap() {
         for reference in section["clauses"].as_sequence().unwrap() {
             let key = &reference["set"];
-            assert_eq!([key["authority"].as_str(), key["id"].as_str(), key["version"].as_str()], KEY.map(Some));
+            assert_eq!(
+                [
+                    key["authority"].as_str(),
+                    key["id"].as_str(),
+                    key["version"].as_str()
+                ],
+                KEY.map(Some)
+            );
             for id in reference["ids"].as_sequence().unwrap() {
-                assert!(cited.insert(id.as_str().expect("clause reference is a string")), "duplicate reference {id:?}");
+                assert!(
+                    cited.insert(id.as_str().expect("clause reference is a string")),
+                    "duplicate reference {id:?}"
+                );
             }
         }
         if let Some(kinds) = section["documents"].as_sequence() {
-            documents.extend(kinds.iter().map(|kind| kind.as_str().expect("document kind")));
+            documents.extend(
+                kinds
+                    .iter()
+                    .map(|kind| kind.as_str().expect("document kind")),
+            );
         }
         if let Some(client_items) = section["clientProvided"].as_sequence() {
-            items.extend(client_items.iter().map(|item| item["id"].as_str().expect("client evidence id")));
+            items.extend(
+                client_items
+                    .iter()
+                    .map(|item| item["id"].as_str().expect("client evidence id")),
+            );
         }
     }
     assert_eq!(cited, clauses);
     for kind in ["threat-model", "soup", "anomalies", "release-record"] {
         assert!(documents.contains(kind), "missing document kind {kind}");
     }
-    for id in ["security-controls-document", "machine-readable-sbom", "vulnerability-findings", "change-records", "supplier-risk-programme", "entity-registration-and-governance", "organisation-wide-security-practices"] {
+    for id in [
+        "security-controls-document",
+        "machine-readable-sbom",
+        "vulnerability-findings",
+        "change-records",
+        "supplier-risk-programme",
+        "entity-registration-and-governance",
+        "organisation-wide-security-practices",
+    ] {
         assert!(items.contains(id), "missing client evidence {id}");
     }
 }
@@ -199,7 +284,11 @@ fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
     let manifest = fs::read_to_string(&manifest_path).expect("module manifest");
     let declaration = format!("- {CLAUSE_PATH}");
     if !manifest.lines().any(|line| line == declaration) {
-        let manifest = manifest.replacen("clause_sets:\n", &format!("clause_sets:\n{declaration}\n"), 1);
+        let manifest = manifest.replacen(
+            "clause_sets:\n",
+            &format!("clause_sets:\n{declaration}\n"),
+            1,
+        );
         assert!(manifest.contains(&declaration));
         fs::write(manifest_path, manifest).expect("stage module manifest");
     }
@@ -209,7 +298,8 @@ fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
         require_success(
             quoin_command(quoin, work, config)
                 .args(["module", "install", &format!("path:{}", pair[1])])
-                .output().expect("install fixture module"),
+                .output()
+                .expect("install fixture module"),
             "install isolated module",
         );
     }
@@ -217,32 +307,109 @@ fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
 }
 
 fn assert_row(body: &str, id: &str, title: &str, applicability: &str) {
-    let row = body.lines().find(|line| line.starts_with(&format!("| {id} |"))).expect("package section row");
-    assert!(row.contains(&format!("| {title} | {applicability} |")), "{row}");
+    let row = body
+        .lines()
+        .find(|line| line.starts_with(&format!("| {id} |")))
+        .expect("package section row");
+    assert!(
+        row.contains(&format!("| {title} | {applicability} |")),
+        "{row}"
+    );
 }
 
 fn assert_gaps(report: &Value) {
-    let package = report["documents"].as_array().expect("document report").iter().find(|doc| doc["id"] == "DOS-PKG").expect("package report");
+    let package = report["documents"]
+        .as_array()
+        .expect("document report")
+        .iter()
+        .find(|doc| doc["id"] == "DOS-PKG")
+        .expect("package report");
     assert_eq!(package["status"], "incomplete");
     let gaps = package["gaps"].as_array().expect("package gaps");
-    assert!(gaps.iter().any(|gap| gap["gap_kind"] == "section_document_incomplete" && gap["detail"].as_str().unwrap().contains("DOS-TM")), "missing threat model gap: {gaps:?}");
-    assert!(gaps.iter().any(|gap| gap["gap_kind"] == "section_document_incomplete" && gap["detail"].as_str().unwrap().contains("DOS-SOUP")), "missing component inventory gap: {gaps:?}");
-    assert!(gaps.iter().any(|gap| gap["gap_kind"] == "section_document_incomplete" && gap["detail"].as_str().unwrap().contains("DOS-REL")), "missing release record gap: {gaps:?}");
-    for id in ["security-controls-document", "machine-readable-sbom", "vulnerability-findings", "change-records", "supplier-risk-programme", "entity-registration-and-governance", "organisation-wide-security-practices"] {
-        assert!(gaps.iter().any(|gap| gap["gap_kind"] == "client_item_unconfirmed" && gap["detail"].as_str().unwrap().contains(id)), "missing client evidence gap {id}: {gaps:?}");
+    assert!(
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
+                && gap["detail"].as_str().unwrap().contains("DOS-TM")),
+        "missing threat model gap: {gaps:?}"
+    );
+    assert!(
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
+                && gap["detail"].as_str().unwrap().contains("DOS-SOUP")),
+        "missing component inventory gap: {gaps:?}"
+    );
+    assert!(
+        gaps.iter()
+            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
+                && gap["detail"].as_str().unwrap().contains("DOS-REL")),
+        "missing release record gap: {gaps:?}"
+    );
+    for id in [
+        "security-controls-document",
+        "machine-readable-sbom",
+        "vulnerability-findings",
+        "change-records",
+        "supplier-risk-programme",
+        "entity-registration-and-governance",
+        "organisation-wide-security-practices",
+    ] {
+        assert!(
+            gaps.iter()
+                .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["detail"].as_str().unwrap().contains(id)),
+            "missing client evidence gap {id}: {gaps:?}"
+        );
     }
-    assert!(!gaps.iter().any(|gap| matches!(gap["gap_kind"].as_str(), Some("clause_not_in_package" | "section_applicability_undecided"))), "clause coverage failed: {gaps:?}");
+    assert!(
+        !gaps.iter().any(|gap| matches!(
+            gap["gap_kind"].as_str(),
+            Some("clause_not_in_package" | "section_applicability_undecided")
+        )),
+        "clause coverage failed: {gaps:?}"
+    );
 }
 
-fn consume(quoin: &Path, repo: &Path, config: &Path, modules: &[String], applicability: &Path, export: Option<&Path>) -> Value {
+fn consume(
+    quoin: &Path,
+    repo: &Path,
+    config: &Path,
+    modules: &[String],
+    applicability: &Path,
+    export: Option<&Path>,
+) -> Value {
     let mut command = quoin_command(quoin, repo, config);
-    command.args(["dossier", if export.is_some() { "export" } else { "generate" }, "--submission", NAME, "--version", "1.0", "--applicability"])
-        .arg(applicability).args(modules).arg("--json");
+    command
+        .args([
+            "dossier",
+            if export.is_some() {
+                "export"
+            } else {
+                "generate"
+            },
+            "--submission",
+            NAME,
+            "--version",
+            "1.0",
+            "--applicability",
+        ])
+        .arg(applicability)
+        .args(modules)
+        .arg("--json");
     if let Some(path) = export {
-        command.args(["--to", "docx", "--output"]).arg(path).arg("--quire").arg(quire());
+        command
+            .args(["--to", "docx", "--output"])
+            .arg(path)
+            .arg("--quire")
+            .arg(quire());
     }
     let output = command.output().expect("consume NIS2 profile");
-    assert_eq!(output.status.code(), Some(1), "expected deliberately incomplete package: {}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "expected deliberately incomplete package: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
     let report = serde_json::from_slice(&output.stdout).expect("dossier report");
     assert_gaps(&report);
     report
@@ -254,7 +421,8 @@ fn consume(quoin: &Path, repo: &Path, config: &Path, modules: &[String], applica
 #[test]
 #[ignore = "requires the submission-capable Quoin and compatible process module"]
 fn declared_nis2_repository_exports_applicability_and_gaps() {
-    let quoin = PathBuf::from(env::var_os("QUOIN").expect("set QUOIN to an absolute executable path"));
+    let quoin =
+        PathBuf::from(env::var_os("QUOIN").expect("set QUOIN to an absolute executable path"));
     let work = scratch("nis2-consumer");
     let repo = work.join("repo");
     let config = work.join("config");
@@ -263,42 +431,134 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
     git(&repo, &["init", "-q"]);
     git(&repo, &["config", "user.name", "NIS2 Fixture"]);
     git(&repo, &["config", "user.email", "nis2@example.invalid"]);
-    fs::write(repo.join("spec/README.md"), "# Fictional NIS2 evidence scope\n").unwrap();
+    fs::write(
+        repo.join("spec/README.md"),
+        "# Fictional NIS2 evidence scope\n",
+    )
+    .unwrap();
     let modules = install_modules(&quoin, &work, &config);
 
-    let undeclared = require_success(quoin_command(&quoin, &repo, &config).args(["profile", "evaluate"]).output().unwrap(), "evaluate undeclared repository");
+    let undeclared = require_success(
+        quoin_command(&quoin, &repo, &config)
+            .args(["profile", "evaluate"])
+            .output()
+            .unwrap(),
+        "evaluate undeclared repository",
+    );
     assert!(String::from_utf8_lossy(&undeclared.stdout).contains("no source profile is selected"));
 
-    for (entity, sector, expected) in [("important", "other", "does not apply"), ("essential", "cloud-computing", "applies")] {
-        fs::write(repo.join(".ix/source-profile.yaml"), format!("profile: {NAME}\ncontext:\n  entity-type: {entity}\n  sector: {sector}\n")).unwrap();
-        let evaluation = require_success(quoin_command(&quoin, &repo, &config).args(["profile", "evaluate"]).output().unwrap(), "evaluate source profile");
-        let parsed: Value = serde_json::from_slice(&evaluation.stdout).expect("source-profile evaluation");
+    for (entity, sector, expected) in [
+        ("important", "other", "does not apply"),
+        ("essential", "cloud-computing", "applies"),
+    ] {
+        fs::write(
+            repo.join(".ix/source-profile.yaml"),
+            format!("profile: {NAME}\ncontext:\n  entity-type: {entity}\n  sector: {sector}\n"),
+        )
+        .unwrap();
+        let evaluation = require_success(
+            quoin_command(&quoin, &repo, &config)
+                .args(["profile", "evaluate"])
+                .output()
+                .unwrap(),
+            "evaluate source profile",
+        );
+        let parsed: Value =
+            serde_json::from_slice(&evaluation.stdout).expect("source-profile evaluation");
         assert_eq!(parsed["schemaVersion"], "source-profile-evaluation-v1");
         assert_eq!(parsed["profile"], NAME);
-        assert_eq!(parsed["context"], serde_json::json!({"entity-type":entity,"sector":sector}));
+        assert_eq!(
+            parsed["context"],
+            serde_json::json!({"entity-type":entity,"sector":sector})
+        );
         let sets = parsed["sets"].as_array().unwrap();
         assert_eq!(sets.len(), 1);
         assert_eq!(sets[0]["status"], "evaluated");
         let binding = binding_outcomes(&sets[0]["report"]);
         assert_eq!(binding["21.2.a"], "binding");
-        assert_eq!(binding["2690.Annex.6"], if sector == "other" { "not_binding" } else { "binding" });
+        assert_eq!(
+            binding["2690.Annex.6"],
+            if sector == "other" {
+                "not_binding"
+            } else {
+                "binding"
+            }
+        );
         assert_eq!(binding["2690.Art5"], "not_binding");
         let applicability = work.join("applicability.json");
         fs::write(&applicability, evaluation.stdout).unwrap();
         consume(&quoin, &repo, &config, &modules, &applicability, None);
         let body = fs::read_to_string(repo.join("dossier/DOS-PKG.md")).unwrap();
-        assert_row(&body, "governance-and-scope", "Entity scope and organisation-wide governance", "applies");
-        assert_row(&body, "implementing-technical-measures", "Implementing Regulation technical and methodological measures", expected);
-        assert_row(&body, "cloud-significance", "Cloud service significance", expected);
-        assert_row(&body, "dns-significance", "DNS service significance", "does not apply");
+        assert_row(
+            &body,
+            "governance-and-scope",
+            "Entity scope and organisation-wide governance",
+            "applies",
+        );
+        assert_row(
+            &body,
+            "implementing-technical-measures",
+            "Implementing Regulation technical and methodological measures",
+            expected,
+        );
+        assert_row(
+            &body,
+            "cloud-significance",
+            "Cloud service significance",
+            expected,
+        );
+        assert_row(
+            &body,
+            "dns-significance",
+            "DNS service significance",
+            "does not apply",
+        );
         if sector == "cloud-computing" {
             git(&repo, &["add", ".ix", "spec", "dossier"]);
-            git(&repo, &["-c", "commit.gpgsign=false", "commit", "-qm", "Record fictional NIS2 dossier"]);
+            git(
+                &repo,
+                &[
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-qm",
+                    "Record fictional NIS2 dossier",
+                ],
+            );
             let archive = work.join("nis2.docx");
-            consume(&quoin, &repo, &config, &modules, &applicability, Some(&archive));
-            let xml = require_success(Command::new("unzip").args(["-p"]).arg(&archive).arg("word/document.xml").output().unwrap(), "read exported document");
+            consume(
+                &quoin,
+                &repo,
+                &config,
+                &modules,
+                &applicability,
+                Some(&archive),
+            );
+            let xml = require_success(
+                Command::new("unzip")
+                    .args(["-p"])
+                    .arg(&archive)
+                    .arg("word/document.xml")
+                    .output()
+                    .unwrap(),
+                "read exported document",
+            );
             let document = String::from_utf8(xml.stdout).unwrap();
-            for expected in ["Implementing Regulation technical and methodological measures", "Cloud service significance", "DNS service significance", "does not apply", "DOS-TM", "DOS-SOUP", "DOS-REL", "machine-readable-sbom", "security-controls-document", "vulnerability-findings", "change-records", "supplier-risk-programme", "entity-registration-and-governance"] {
+            for expected in [
+                "Implementing Regulation technical and methodological measures",
+                "Cloud service significance",
+                "DNS service significance",
+                "does not apply",
+                "DOS-TM",
+                "DOS-SOUP",
+                "DOS-REL",
+                "machine-readable-sbom",
+                "security-controls-document",
+                "vulnerability-findings",
+                "change-records",
+                "supplier-risk-programme",
+                "entity-registration-and-governance",
+            ] {
                 assert!(document.contains(expected), "export lacks {expected}");
             }
         }
