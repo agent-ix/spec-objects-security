@@ -25,15 +25,18 @@ incident response and recovery) are items the client supplies.
 - Each section SHALL name only document kinds quoin registers, or client-provided items in this module's own words.
 - The profile SHALL NOT state that any outcome is achieved or that a section is satisfied.
 - The profile names `security-controls`, so it needs quoin with FR-249.
-- The npm package SHALL include the `submissions/` directory.
+- The npm package SHALL include `submissions/nist-csf-2.0.yaml`.
+- When a repository selects `nist/csf@2.0` through a source profile and uses the resulting applicability report with
+  `nist-csf-2.0`, the exported package SHALL show which sections apply and list gaps in the evidence for those sections.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-034-AC-1 | Every clause id of `nist/csf@2.0` is named by exactly one section, and every named id is declared by the set. | Test |
-| FR-034-AC-2 | Every `documents` entry is a document kind quoin registers. | Test |
-| FR-034-AC-3 | `package.json` `files` and the npm staging payload list `submissions`. | Test |
+| FR-034-AC-1 | Each key parsed from the submission profile is exactly `nist/csf@2.0`. Each clause in the set appears once across the profile's sections. A profile that refers to 2.1 fails the check. | Test |
+| FR-034-AC-2 | Quoin's submission loader accepts the shipped profile and rejects a YAML block list containing an unregistered document kind, identifying the kind in its error. | Test |
+| FR-034-AC-3 | The npm archive contains `package/submissions/nist-csf-2.0.yaml` with the shipped profile contents. | Test |
+| FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to Quoin, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Test |
 
 ## Dependencies
 

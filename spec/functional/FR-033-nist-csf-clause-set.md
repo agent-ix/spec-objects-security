@@ -49,7 +49,7 @@ The source is NIST CSWP 29 (February 2024), a work of the United States Governme
 | FR-033-AC-2 | `quire clauses evaluate` over the set with no context reports 106 clauses, all `binding`, under the key `nist/csf@2.0`. | Test |
 | FR-033-AC-3 | Every clause's `subjects` is its lower-case Function code, declared in `function`; every clause is `recommended`, has no `text`, and a title of at most 60 characters; `rights.text` is `original`. | Test |
 | FR-033-AC-4 | `quire publish-check` over the module still exits 0. | Test |
-| FR-033-AC-5 | The crosswalk records 736 unique informative links from the 106 CSF Subcategories to declared SP 800-53 5.2.0 controls and control enhancements. `ID.AM-01` links to `CM-8` and `PM-5`, and `GV.OC-04` includes `CP-2(8)`. | Test |
+| FR-033-AC-5 | The crosswalk's unique informative pairs equal the identifier pairs from the pinned OLIR 186 v1.0.0 workbook after normalizing target IDs and retaining only endpoints declared in `nist/csf@2.0` and `nist/sp800-53@5.2.0`. The comparison uses an independent identifier fixture extracted from the workbook's Relationships sheet. | Test |
 
 ## Dependencies
 
