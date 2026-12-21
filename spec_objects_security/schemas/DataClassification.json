@@ -30,6 +30,14 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "characteristics": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClassificationCharacteristic.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "values": {
       "type": "array",
       "items": {
