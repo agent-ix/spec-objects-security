@@ -18,7 +18,7 @@ use support::{
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 28] = [
+const SKELETON_TYPES: [&str; 29] = [
     "anomaly",
     "asset",
     "attack_surface",
@@ -30,6 +30,7 @@ const SKELETON_TYPES: [&str; 28] = [
     "cors_policy",
     "csrf_token",
     "data_classification",
+    "dpia",
     "encryption_key",
     "jwt_claim",
     "mfa_method",
@@ -768,4 +769,151 @@ fn omitted_processing_activity_fields_are_absent() {
             "role",
         ]
     );
+}
+
+/// Implements: FR-048-AC-2, FR-048-AC-5.
+#[trace("FR-048-AC-2", "FR-048-AC-5")]
+#[test]
+fn a_dpia_preserves_its_authored_assessment_and_links() {
+    let extracted = semantic("dpia.md");
+    assert_eq!(
+        extracted["record"],
+        json!({
+            "id": "DPIA-001",
+            "title": "Example data protection impact assessment",
+            "type": "dpia",
+            "relationships": [
+                {"type": "assesses", "target": "ix://example-org/security-kb/PA-001"},
+                {"type": "scopes", "target": "ix://example-org/security-kb/CONN-001"},
+            ],
+            "risks": "Unauthorized disclosure of support data.",
+            "measures": "Restrict support access and encrypt stored records.",
+            "dpo_advice": "The DPO advised limiting retained support data.",
+            "sign_off": "Approved by A. Person on 2026-12-21.",
+        })
+    );
+}
+
+/// Implements: FR-048-AC-3.
+#[trace("FR-048-AC-3")]
+#[test]
+fn a_dpia_requires_nonblank_authored_assessment_fields() {
+    let corpus = scratch("dpia-empty-risks");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("dpia.md"));
+    let contents = fs::read_to_string(&path).expect("read DPIA fixture");
+    for field in ["risks", "measures", "dpo_advice", "sign_off"] {
+        let key_line = contents
+            .lines()
+            .find(|line| line.starts_with(&format!("{field}: ")))
+            .unwrap_or_else(|| panic!("fixture contains authored {field}"));
+        for (case, replacement) in [
+            ("blank", format!("{field}: \"   \"")),
+            ("missing", String::new()),
+        ] {
+            let changed = contents.replacen(key_line, &replacement, 1);
+            assert_ne!(contents, changed, "fixture contains authored {field}");
+            fs::write(&path, &changed).expect("write invalid DPIA fixture");
+
+            let mut command = Command::new(quire());
+            command
+                .args(["--diagnostics-format", "json", "validate", "--strict"])
+                .args(module_args())
+                .arg(&path);
+            let output = command
+                .output()
+                .unwrap_or_else(|error| panic!("validate {case} DPIA {field}: {error}"));
+            let diagnostic = format!(
+                "{}\n{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert!(
+                !output.status.success()
+                    && diagnostic.contains(&path.display().to_string())
+                    && diagnostic.contains(field),
+                "expected located {case} {field} validation diagnostic, got:\n{diagnostic}"
+            );
+        }
+    }
+    let _ = fs::remove_dir_all(&corpus);
+}
+
+/// Implements: FR-048-AC-4.
+#[trace("FR-048-AC-4")]
+#[test]
+fn a_dpia_requires_processing_and_data_flow_links() {
+    let document = "dpia.md";
+    let source = fixtures().join("valid").join(spec(document));
+    let original = fs::read_to_string(source).expect("read DPIA fixture");
+    for (case, relation, relation_name) in [
+        (
+            "dpia-missing-processing-link",
+            "  - target: ix://example-org/security-kb/PA-001\n    type: assesses\n",
+            "dpia-assesses-no-processing",
+        ),
+        (
+            "dpia-missing-data-flow-link",
+            "  - target: ix://example-org/security-kb/CONN-001\n    type: scopes\n",
+            "dpia-scopes-no-data-flow",
+        ),
+    ] {
+        let corpus = scratch(case);
+        copy_tree(&fixtures().join("valid"), &corpus);
+        let path = corpus.join(spec(document));
+        let changed = original.replacen(relation, "", 1);
+        assert_ne!(original, changed, "{case} input relation is present");
+        fs::write(&path, changed).expect("write missing-link DPIA fixture");
+
+        let report = classification_relations(&corpus);
+        let row = decision_row(&report, relation_name, "DPIA-001");
+        assert_eq!(row["state"], "uncovered", "{case}: {row}");
+        assert_eq!(row["linked"], json!([]), "{case}: {row}");
+        fs::remove_dir_all(corpus).expect("remove missing-link corpus");
+    }
+}
+
+/// Implements: FR-048-AC-4.
+#[trace("FR-048-AC-4")]
+#[test]
+fn a_dpia_rejects_wrong_and_dangling_link_targets() {
+    let document = "dpia.md";
+    let source = fixtures().join("valid").join(spec(document));
+    let original = fs::read_to_string(source).expect("read DPIA fixture");
+    for (case, from, to, diagnostic) in [
+        (
+            "dpia-assesses-wrong-kind",
+            "ix://example-org/security-kb/PA-001",
+            "ix://example-org/security-kb/DPIA-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "dpia-assesses-dangling",
+            "ix://example-org/security-kb/PA-001",
+            "ix://example-org/security-kb/MISSING-PA",
+            "[dangling-reference]",
+        ),
+        (
+            "dpia-scopes-wrong-kind",
+            "ix://example-org/security-kb/CONN-001",
+            "ix://example-org/security-kb/DPIA-001",
+            "[disallowed-edge-target]",
+        ),
+        (
+            "dpia-scopes-dangling",
+            "ix://example-org/security-kb/CONN-001",
+            "ix://example-org/security-kb/MISSING-FLOW",
+            "[dangling-reference]",
+        ),
+    ] {
+        let corpus = scratch(case);
+        copy_tree(&fixtures().join("valid"), &corpus);
+        let path = corpus.join(spec(document));
+        let changed = original.replacen(from, to, 1);
+        assert_ne!(original, changed, "{case} input target is present");
+        fs::write(&path, changed).expect("write invalid-link DPIA fixture");
+
+        assert_classification_finding(&corpus, document, &[diagnostic]);
+        fs::remove_dir_all(corpus).expect("remove invalid-link corpus");
+    }
 }

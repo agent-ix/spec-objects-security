@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Dpia.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "dpia"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {}
+    },
+    "risks": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaText.json"
+    },
+    "measures": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaText.json"
+    },
+    "dpo_advice": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaText.json"
+    },
+    "sign_off": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/DpiaText.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "risks",
+    "measures",
+    "dpo_advice",
+    "sign_off"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The authored content of a DPIA."
+}

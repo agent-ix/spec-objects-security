@@ -49,6 +49,7 @@ semantic:
   - scope_exclusion
   - threat_model
   - processing_activity
+  - dpia
   imports: {}
   targets: [json-schema, markdown]
   mappings: [typed-table, sysml-fence, ocl-clause, record-sections]
@@ -74,6 +75,7 @@ edge_types:
   reclassifies_from: { description: "Reclassification decision names the classification to replace.", category: dataflow }
   reclassifies_to: { description: "Reclassification decision names the classification that results.", category: dataflow }
   scopes: { description: "A security model or processing activity scopes a target element.", category: governance }
+  assesses: { description: "A person-authored DPIA assesses a processing activity.", category: governance }
   considers: { description: "Threat model considers the threat at the target.", category: governance }
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
 archetypes: []
@@ -963,6 +965,36 @@ object_types:
           from: frontmatter_field
           path: [retention]
           required: false
+- name: dpia
+  frontmatter_schema_ref: schemas/DpiaFrontmatter.json
+  allowed_links:
+    assesses: [processing_activity]
+    scopes: [connection, data_sink, part]
+  data_schema:
+    schema: schemas/Dpia.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        relationships: *access_relationships
+        risks:
+          from: frontmatter_field
+          path: [risks]
+          required: true
+        measures:
+          from: frontmatter_field
+          path: [measures]
+          required: true
+        dpo_advice:
+          from: frontmatter_field
+          path: [dpo_advice]
+          required: true
+        sign_off:
+          from: frontmatter_field
+          path: [sign_off]
+          required: true
 
 # FR-043: concrete-term lexicon — security / identity / auth objects.
 # FR-058 (quire-rs): upward-trace completeness — the second half of
@@ -1472,6 +1504,18 @@ traceability:
     to: [connection, data_sink, part]
     direction: outgoing
     check: processing-activity-scopes-nothing
+  - name: dpia-assesses-no-processing
+    from: dpia
+    edges: [assesses]
+    to: [processing_activity]
+    direction: outgoing
+    check: dpia-assesses-no-processing
+  - name: dpia-scopes-no-data-flow
+    from: dpia
+    edges: [scopes]
+    to: [connection, data_sink, part]
+    direction: outgoing
+    check: dpia-scopes-no-data-flow
   # `direction: incoming` throughout, because the mitigation is authored from
   # the control's or requirement's end — a control says what it mitigates. A
   # threat listing its own controls would duplicate the fact and let the two

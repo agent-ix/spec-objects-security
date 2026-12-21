@@ -7,6 +7,8 @@ mod support;
 use std::fs;
 use std::process::Command;
 
+use ix_trace_rs::trace;
+use saphyr::{LoadableYamlNode, Yaml};
 use support::{copy_tree, fixtures, quire, root, scratch};
 
 /// `quire validate` of one corpus document against a copy of this module
@@ -40,6 +42,56 @@ fn validate_with_manifest(name: &str, edit: impl Fn(&str) -> String) -> (bool, S
 fn the_shipped_manifest_loads() {
     let (success, text) = validate_with_manifest("manifest-shipped", str::to_string);
     assert!(success, "{text}");
+}
+
+/// Implements: FR-003-AC-1.
+#[trace("FR-003-AC-1")]
+#[test]
+fn the_export_list_matches_the_semantic_contract() {
+    let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml"))
+        .expect("read manifest");
+    let documents = Yaml::load_from_str(&manifest).expect("parse manifest");
+    let exports = documents[0]["semantic"]["exports"]
+        .as_vec()
+        .expect("semantic exports")
+        .iter()
+        .map(|name| name.as_str().expect("export name"))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        exports,
+        [
+            "auth_flow",
+            "permission",
+            "scope",
+            "role",
+            "secret",
+            "encryption_key",
+            "session_config",
+            "data_classification",
+            "class_reclassification",
+            "trust_boundary",
+            "audit_event",
+            "csrf_token",
+            "cors_policy",
+            "password_policy",
+            "mfa_method",
+            "jwt_claim",
+            "threat",
+            "control",
+            "risk",
+            "vulnerability",
+            "anomaly",
+            "asset",
+            "attack_surface",
+            "policy",
+            "audit_finding",
+            "soup_record",
+            "scope_exclusion",
+            "threat_model",
+            "processing_activity",
+            "dpia",
+        ]
+    );
 }
 
 /// Implements: FR-003-AC-7.

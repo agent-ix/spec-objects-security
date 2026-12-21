@@ -388,6 +388,42 @@ model ProcessingActivity {
   ...Record<never>;
 }
 
+/** A non-whitespace authored DPIA section; no assessment is inferred. */
+@minLength(1)
+@pattern("\\S")
+scalar DpiaText extends string;
+
+/** Frontmatter identity for a person-authored data protection impact assessment. */
+model DpiaFrontmatter {
+  id: NonBlankText;
+  title: NonBlankText;
+  type: "dpia";
+  risks: DpiaText;
+  measures: DpiaText;
+  dpo_advice: DpiaText;
+  sign_off: DpiaText;
+  relationships?: {
+    target: SemanticId;
+    type: "assesses" | "scopes";
+    cardinality?: string;
+    ...Record<never>;
+  }[];
+  ...Record<never>;
+}
+
+/** The authored content of a DPIA. */
+model Dpia {
+  id: NonBlankText;
+  title: NonBlankText;
+  type: "dpia";
+  relationships?: unknown[];
+  risks: DpiaText;
+  measures: DpiaText;
+  dpo_advice: DpiaText;
+  sign_off: DpiaText;
+  ...Record<never>;
+}
+
 /** Frontmatter contract for the vulnerability-management plan artifact. */
 model VulnerabilityManagementPlanFrontmatter {
   id: NonBlankText;
