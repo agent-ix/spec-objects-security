@@ -93,7 +93,7 @@ fn cra_manifest_and_source_profile_select_pinned_official_set() {
     let references = source["clauseSets"].as_sequence().expect("clauseSets");
     assert_eq!(references.len(), 1);
     assert_eq!(yaml_key(&references[0]), KEY.map(Some));
-    assert!(source["context"]["cra-product-class"].as_str().is_none());
+    assert!(source.as_mapping_get("context").is_none());
 }
 
 #[trace("FR-040-AC-2")]
@@ -257,8 +257,12 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
     for section in profile["sections"].as_sequence().expect("sections") {
         let section_id = section["id"].as_str().expect("section id");
         assert!(sections.insert(section_id), "duplicate {section_id}");
-        let documents = section["documents"].as_sequence();
-        let items = section["clientProvided"].as_sequence();
+        let documents = section
+            .as_mapping_get("documents")
+            .map(|node| node.as_sequence().expect("document list"));
+        let items = section
+            .as_mapping_get("clientProvided")
+            .map(|node| node.as_sequence().expect("client item list"));
         assert!(
             documents.is_some_and(|docs| !docs.is_empty())
                 || items.is_some_and(|items| !items.is_empty()),
@@ -381,22 +385,28 @@ fn cra_files_are_shipped_in_the_npm_archive() {
         copy.arg(&work).output().expect("copy package inputs"),
         "copy package inputs",
     );
-    let output = require_success(
+    require_success(
         Command::new("npm")
-            .args(["pack", "--json"])
+            .arg("pack")
             .env_remove("GITHUB_REF_NAME")
             .current_dir(&work)
             .output()
             .expect("npm pack"),
         "npm pack",
     );
-    let manifest: Value = serde_json::from_slice(&output.stdout).expect("pack JSON");
-    let archive = work.join(manifest[0]["filename"].as_str().expect("archive name"));
+    let archives: Vec<_> = fs::read_dir(&work)
+        .expect("pack directory")
+        .map(|entry| entry.expect("pack entry").path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "tgz"))
+        .collect();
+    let [archive] = archives.as_slice() else {
+        panic!("expected a single package archive, found {archives:?}");
+    };
     for path in [CLAUSES, SOURCE_PROFILE, SUBMISSION, DECLARATION] {
         let entry = require_success(
             Command::new("tar")
                 .arg("-xOf")
-                .arg(&archive)
+                .arg(archive)
                 .arg(format!("package/{path}"))
                 .output()
                 .expect("read npm archive"),
