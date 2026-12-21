@@ -162,7 +162,7 @@ fn the_npm_archive_contains_the_shipped_profile() {
     let entry = require_success(
         Command::new("tar")
             .arg("-xOf")
-            .arg(archive)
+            .arg(&archive)
             .arg(format!("package/{PROFILE}"))
             .output()
             .expect("read npm archive"),
