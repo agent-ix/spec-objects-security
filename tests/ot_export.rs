@@ -235,18 +235,24 @@ fn the_shipped_ot_profile_exports_applicability_and_gaps_for_each_baseline() {
     let dossier = absolute_env("DOSSIER");
     let modules = install_modules(&work);
     let home = work.join("ix-home");
+    let bin = absolute_env("OT_EXPORT_BIN_DIR");
+    let inherited_path = env::var_os("PATH").unwrap_or_default();
+    let export_path =
+        env::join_paths(std::iter::once(bin.clone()).chain(env::split_paths(&inherited_path)))
+            .expect("build export tool search path");
 
     for level in ["low", "moderate", "high"] {
         let repo = work.join(level);
         prepare_package(&dossier, &home, &repo, level, &modules);
         run(
             submission(&dossier, &home, &repo, &modules, "export")
+                .env("PATH", &export_path)
                 .args(["--to", "docx", "--output", "ot.docx", "--quire"])
                 .arg(quire()),
             1,
         );
         let docx = run(
-            Command::new("pandoc").current_dir(&repo).args([
+            Command::new(bin.join("pandoc")).current_dir(&repo).args([
                 "ot.docx",
                 "-t",
                 "plain",

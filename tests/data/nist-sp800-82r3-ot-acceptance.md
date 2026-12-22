@@ -23,8 +23,9 @@ must name the exact change assurance record IDs in `approvalRecords`.
 
 Use a Dossier binary with Table 22 support and Quoin `0.45.1` for local module
 installation. Set `DOSSIER` and `QUOIN` to their absolute executable paths.
-Git needs a configured commit identity for the disposable repository. Put
-Pandoc `3.14` and Engineering Assurance `0.12.1` on `PATH`.
+Git needs a configured commit identity for the disposable repository. Set
+`OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and Engineering
+Assurance `0.12.1`.
 
 Run `make modules` for Quire `0.58.0`. Install the following published modules
 into a separate npm prefix. Set `OT_EXPORT_MODULES_DIR` to that prefix's
