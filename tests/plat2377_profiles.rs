@@ -252,7 +252,8 @@ fn module_args() -> Vec<String> {
     if let Some(roots) = std::env::var_os("DOSSIER_MODULES") {
         // Dossier treats --module as a closed set (FR-191), so this list must
         // include every dependency declared by the security module: process,
-        // architecture, safety and ISO. The security root is added below.
+        // architecture, safety and ISO. Architecture also needs the business
+        // role registry. The security root is added below.
         let mut args = Vec::new();
         for root in std::env::split_paths(&roots) {
             args.push("--module".to_owned());
