@@ -18,8 +18,9 @@ Quire engine and nothing to the module manifest: a profile file is found by its 
 `profiles` key. No user story covers source selection, so this requirement traces to the module's manifest requirement
 and to the Quoin requirement that reads it.
 
-A profile file has `schemaVersion: source-profile-v1`, a `name`, a `title`, a `description`, a `clauseSets` list and
-an optional `context` map. Each `clauseSets` entry is an exact clause-set key: `authority`, `id` and `version`. The
+A profile file has a `schemaVersion`, a `name`, a `title`, a `description`, a `clauseSets` list and an optional
+`context` map. The version identifies the consumer contract. Each `clauseSets` entry is an exact clause-set key:
+`authority`, `id` and `version`. The
 `context` map gives a value for a classification dimension of the listed sets (for example a statement that the
 product is a medical device). It is the base of the effective context Quoin builds, where a repository's own context
 values replace it ([quoin FR-180](ix://agent-ix/quoin/FR-180)); the engine then decides each clause's applicability.
@@ -41,7 +42,8 @@ A profile names sets by key and carries no clause or standard text, so it cannot
 
 ## Behavior
 
-- A profile file SHALL declare `schemaVersion: source-profile-v1`.
+- A profile file SHALL declare `schemaVersion: source-profile-v1` except for the OT profile, whose version is
+  specified in [FR-042](./FR-042-nist-sp800-82r3-ot-overlay-profile.md).
 - A profile file SHALL declare a non-empty `name` equal to its file stem, and a non-empty `title` and `description`.
 - A profile file SHALL list at least one clause-set key, each with a non-empty `authority`, `id` and `version`, and no key twice.
 - The `context` of a profile SHALL map non-empty dimension names to non-empty string values.
