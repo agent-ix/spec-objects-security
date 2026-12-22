@@ -29,6 +29,9 @@
     "records_access": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsAccess.json"
     },
+    "records_sink": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsSink.json"
+    },
     "relationships": {
       "type": "array",
       "items": {}
