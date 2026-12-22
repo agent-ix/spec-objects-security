@@ -10,39 +10,6 @@
     },
     "records_access": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsAccess.json"
-    },
-    "relationships": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "target": {
-            "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
-          },
-          "type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "const": "references"
-              },
-              {
-                "type": "string",
-                "const": "records_access_to"
-              }
-            ]
-          },
-          "cardinality": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "target",
-          "type"
-        ],
-        "unevaluatedProperties": {
-          "not": {}
-        }
-      }
     }
   },
   "description": "Frontmatter keys authored on an audit-event declaration."

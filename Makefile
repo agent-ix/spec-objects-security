@@ -17,6 +17,7 @@ help:
 	@echo "make modules        - install the pinned Quire CLI and upstream modules into tools/"
 	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
+	@echo "make monitor-integration - the FR-055 cases with the fsl named by FSL_BIN"
 	@echo "make format         - cargo fmt"
 	@echo "make ci             - everything CI runs"
 	@echo "make pack           - npm pack --dry-run"
@@ -45,12 +46,12 @@ test:
 .PHONY: monitor-integration
 monitor-integration:
 	@test -n "$(FSL_BIN)" || { echo "FSL_BIN must name the fsl executable" >&2; exit 2; }
-	$(CARGO) test --locked --test access_logging_monitor -j 4 -- --test-threads=4
+	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor -j 4 -- --test-threads=4
 
 .PHONY: lint
 lint: schemas-check
 	$(CARGO) fmt --all --check
-	$(CARGO) clippy --locked --all-targets -- -D warnings
+	$(CARGO) clippy --locked --features monitor-integration --all-targets -- -D warnings
 
 .PHONY: format
 format:

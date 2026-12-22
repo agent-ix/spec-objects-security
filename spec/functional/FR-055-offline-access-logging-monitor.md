@@ -101,7 +101,9 @@ access, at 186 with a close after every 50, at 165 with 100 audited accesses in
 one window, and at 116 with 120 accesses open together. A log of 182
 observations with a close after every 45 audited accesses completed. The command
 option `--limit accounting.work_units=<n>` raises the limit; the request has no
-member for it.
+member for it. The work and the running time grow steeply with the length of
+the log, roughly with its cube, so a long log is split at a window close rather
+than run whole under a raised limit.
 
 ### Example
 

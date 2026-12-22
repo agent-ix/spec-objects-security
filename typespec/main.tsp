@@ -222,12 +222,6 @@ model AuditEventFrontmatter {
   @pattern("\\S")
   retention?: NonBlankText;
   records_access?: AuditEventRecordsAccess;
-  relationships?: {
-    target: SemanticId;
-    type: "references" | "records_access_to";
-    cardinality?: string;
-    ...Record<never>;
-  }[];
 }
 
 /** Frontmatter keys authored on a data-classification document. */
