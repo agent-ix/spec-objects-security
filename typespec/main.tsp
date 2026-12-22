@@ -168,10 +168,11 @@ enum ConfidentialityLevel {
 
 /**
  * The regulated kind of data a classification covers, or `physical_operation`
- * for an asset that is a machine: control of physical equipment, or harm
- * through its operation, is at stake. The set is closed and has no unassessed
- * member: an absent `regulatedCategories` already means no category was stated.
- * `health` does not imply `personal`; each is stated.
+ * for an asset that is physical equipment, or a control system that commands
+ * it: control of the equipment, or harm through its operation, is at stake. The
+ * set is closed and has no unassessed member: an absent `regulatedCategories`
+ * already means no category was stated. `health` does not imply `personal`;
+ * each is stated.
  */
 enum RegulatedDataCategory {
   health,

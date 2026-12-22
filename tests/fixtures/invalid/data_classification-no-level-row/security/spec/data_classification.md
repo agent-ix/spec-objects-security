@@ -3,9 +3,10 @@ id: CLASS-001
 title: "DataRestricted"
 type: data_classification
 object: data_classification
-# Optional. A person states every category that applies (health, personal,
-# financial, or physical_operation for an asset that is a machine); it is
-# never derived from field names or from `level`.
+# Optional. A person states every category that applies: health, personal,
+# financial, or physical_operation for an asset that is physical equipment, or
+# a control system that commands it. It is never derived from field names or
+# from `level`.
 regulated_categories: [health, personal]
 ---
 <!-- data_classification authoring skeleton (spec-objects-security). Fill every section with

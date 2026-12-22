@@ -1,5 +1,5 @@
-//! `physical_operation` classifies a machine (FR-023), and Quoin asks about
-//! the assets of that category.
+//! `physical_operation` classifies physical equipment, or a control system that
+//! commands it (FR-023), and Quoin asks about the assets of that category.
 //!
 //! `tests/fixtures/policy-questions/turbine` is one small repository: a
 //! turbine whose settings only the site operator may change, and a register of
@@ -49,7 +49,7 @@ fn the_vocabulary_has_exactly_the_four_categories_in_order() {
 }
 
 #[test]
-#[trace("FR-023-AC-11", "NFR-004-AC-2")]
+#[trace("FR-023-AC-11")]
 fn a_turbine_is_in_the_category_only_when_its_classification_states_it() {
     let corpus = scratch("turbine-category");
     copy_tree(&turbine(), &corpus);
