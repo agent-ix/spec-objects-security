@@ -646,12 +646,11 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
         .find(|path| path.is_file())
         .expect("Quoin retained the customer artifact");
     let evidence_ref = format!(
-        "evidence://{}",
+        "evidence://customer-artifacts/{}",
         stored_artifact
-            .strip_prefix(repo.join("spec/evidence"))
-            .expect("retained artifact is under the evidence store")
+            .file_stem()
+            .expect("retained artifact filename")
             .to_string_lossy()
-            .replace(std::path::MAIN_SEPARATOR, "/")
     );
 
     let run_dir = repo.join("spec/evidence/runs/SUITE-1");
