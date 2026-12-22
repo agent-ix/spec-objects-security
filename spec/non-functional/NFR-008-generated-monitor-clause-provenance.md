@@ -1,18 +1,18 @@
 ---
 id: NFR-008
-title: "Generated monitor clauses retain their declared rule identity"
+title: "Runtime monitoring has no handwritten duplicate rule"
 type: NFR
 quality_attribute: functional_suitability
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-056"
     type: constrains
 ---
-# NFR-008: Generated monitor clauses retain their declared rule identity
+# NFR-008: Runtime monitoring has no handwritten duplicate rule
 
 ## Statement
 
-Every runtime monitor clause generated from a declared boundary rule SHALL
-retain the source rule's stable name in its generated identity or evidence.
+The runtime monitoring path SHALL NOT maintain a handwritten duplicate of a
+boundary rule declared in the module manifest.
 
 ## Scope
 
@@ -23,16 +23,16 @@ retain the source rule's stable name in its generated identity or evidence.
 
 ## Rationale
 
-Stable rule identity lets a reviewer connect a runtime verdict to the authored
-rule without relying on a parallel handwritten mapping.
+An independent handwritten copy can diverge from the rule that static analysis
+evaluates, so a future runtime path must consume the declared rule.
 
 ## Measurement and Evaluation
 
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
-| Generated monitor clauses retaining their source rule name | 100% | 100% | Inspection |
+| Handwritten runtime copies of the six declared rules | 0 | 0 | Inspection |
 
 ## Verification
 
-Inspect each generated clause and its verdict evidence. The stable rule name
-must match the source declaration exactly.
+Inspect the future runtime monitor package and confirm that it contains no
+handwritten copy of any of the six manifest rules.

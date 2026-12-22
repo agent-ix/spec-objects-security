@@ -12,8 +12,7 @@ relationships:
 ## Statement
 
 The runtime monitoring path SHALL derive each monitor clause from the
-corresponding declared flow rule and SHALL NOT maintain a second handwritten
-copy of that rule for runtime use.
+corresponding declared flow rule.
 
 ## Scope
 
@@ -33,10 +32,10 @@ monitor's predicate aligned with the rule the static model evaluates.
 
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
-| Handwritten runtime copies of the six declared rules | 0 | 0 | Inspection |
+| Emitted monitor clauses derived from their corresponding declared rules | 100% | 100% | Inspection |
 
 ## Verification
 
-Inspect the future runtime monitor package for a second handwritten rule
-definition. Until a lowering exists, verify that no runtime-monitor capability
-is claimed for the current PLAT-1541 analysis path.
+Inspect future lowering output and its source rule. Until a lowering exists,
+verify that no runtime-monitor capability is claimed for the current PLAT-1541
+analysis path.
