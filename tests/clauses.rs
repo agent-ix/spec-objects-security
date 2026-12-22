@@ -463,3 +463,37 @@ fn every_attestation_item_carries_its_group_and_no_form_text() {
         );
     }
 }
+
+#[test]
+fn ssdf_and_cisa_outputs_accept_test_runs_and_customer_evidence() {
+    let expected_producers = ["run", "customer-artifact"];
+    for (file, output_name) in [
+        ("nist-ssdf-1.1.json", "practice-implementation"),
+        ("cisa-ssd-attestation-1.0.json", "attestation-evidence"),
+    ] {
+        let text = fs::read_to_string(clause_dir().join(file)).expect("clause set");
+        let set: Value = serde_json::from_str(&text).expect("json");
+        let output = &set["outputCatalog"][output_name];
+        let producers: Vec<&str> = output["producers"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{file} output {output_name} must declare producers"))
+            .iter()
+            .map(|producer| producer.as_str().expect("producer kind"))
+            .collect();
+        for expected in expected_producers {
+            assert!(
+                producers.contains(&expected),
+                "{file} output {output_name} must accept retained {expected} evidence"
+            );
+        }
+
+        for clause in set["clauses"].as_array().expect("clauses") {
+            let outputs = clause["expectedOutputs"].as_array().expect("expected outputs");
+            assert!(
+                outputs.iter().any(|name| name == output_name),
+                "{} must offer the checked output",
+                clause["id"]
+            );
+        }
+    }
+}
