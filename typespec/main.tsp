@@ -1357,3 +1357,103 @@ model ScopeExclusionTemporaryException extends ScopeExclusion {
   @format("date-time") expires_at: string;
   ...Record<never>;
 }
+
+/**
+ * Conditions that narrow when a source-clause reporting obligation applies.
+ * These are predicates on person-authored incident facts, not applicability
+ * decisions made by this module.
+ */
+enum ReportingConditionV1 {
+  information_not_already_provided,
+  fix_or_mitigation_available,
+  incident_not_ongoing_at_regular_final_due,
+  incident_ongoing_at_regular_final_due,
+  new_or_changed_attribute_determined,
+}
+
+/** One tagged deadline form in the versioned source-pack reporting contract. */
+model ReportingAwareHoursV1 {
+  kind: "aware_hours";
+  @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+model ReportingDeterminationHoursV1 {
+  kind: "determination_hours";
+  @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+model ReportingFixDaysV1 {
+  kind: "fix_days";
+  @minValue(1) days: int32;
+  ...Record<never>;
+}
+
+model ReportingInformationDaysV1 {
+  kind: "information_days";
+  @minValue(1) days: int32;
+  ...Record<never>;
+}
+
+model ReportingTrustAwareHoursV1 {
+  kind: "trust_aware_hours";
+  @minValue(1) ordinaryHours: int32;
+  @minValue(1) trustHours: int32;
+  ...Record<never>;
+}
+
+model ReportingAfterNotificationMonthV1 {
+  kind: "after_notification_month";
+  ...Record<never>;
+}
+
+model ReportingHandledMonthV1 {
+  kind: "handled_month";
+  ...Record<never>;
+}
+
+model ReportingOnRequestV1 {
+  kind: "on_request";
+  ...Record<never>;
+}
+
+model ReportingNoDeadlineV1 {
+  kind: "no_deadline";
+  ...Record<never>;
+}
+
+model ReportingCipAttemptNextDayV1 {
+  kind: "cip_attempt_next_day";
+  ...Record<never>;
+}
+
+union ReportingDeadlineV1 {
+  awareHours: ReportingAwareHoursV1,
+  determinationHours: ReportingDeterminationHoursV1,
+  fixDays: ReportingFixDaysV1,
+  informationDays: ReportingInformationDaysV1,
+  trustAwareHours: ReportingTrustAwareHoursV1,
+  afterNotificationMonth: ReportingAfterNotificationMonthV1,
+  handledMonth: ReportingHandledMonthV1,
+  onRequest: ReportingOnRequestV1,
+  noDeadline: ReportingNoDeadlineV1,
+  cipAttemptNextDay: ReportingCipAttemptNextDayV1,
+}
+
+/**
+ * A source-clause reporting rule. The containing pack supplies its exact
+ * authority/id/version and the containing clause supplies the stable clause
+ * key; this record carries only the regime-specific stage and rule facts.
+ */
+model ReportingObligationV1 {
+  @pattern("\\S") regime: string;
+  @pattern("\\S") stage: string;
+  deadline: ReportingDeadlineV1;
+  @pattern("\\S") recipient: string;
+  @minItems(1) contents: NonBlankText[];
+  @minItems(1) citations?: NonBlankText[];
+  @minItems(1) conditions?: ReportingConditionV1[];
+  @pattern("\\S") note?: string;
+  ...Record<never>;
+}

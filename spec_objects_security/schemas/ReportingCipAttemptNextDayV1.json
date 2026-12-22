@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingCipAttemptNextDayV1.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "cip_attempt_next_day"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  }
+}

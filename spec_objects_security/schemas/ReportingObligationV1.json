@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingObligationV1.json",
+  "type": "object",
+  "properties": {
+    "regime": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "stage": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "deadline": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingDeadlineV1.json"
+    },
+    "recipient": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "contents": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      },
+      "minItems": 1
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      },
+      "minItems": 1
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingConditionV1.json"
+      },
+      "minItems": 1
+    },
+    "note": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "regime",
+    "stage",
+    "deadline",
+    "recipient",
+    "contents"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A source-clause reporting rule. The containing pack supplies its exact\nauthority/id/version and the containing clause supplies the stable clause\nkey; this record carries only the regime-specific stage and rule facts."
+}

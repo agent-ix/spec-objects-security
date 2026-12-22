@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingConditionV1.json",
+  "type": "string",
+  "enum": [
+    "information_not_already_provided",
+    "fix_or_mitigation_available",
+    "incident_not_ongoing_at_regular_final_due",
+    "incident_ongoing_at_regular_final_due",
+    "new_or_changed_attribute_determined"
+  ],
+  "description": "Conditions that narrow when a source-clause reporting obligation applies.\nThese are predicates on person-authored incident facts, not applicability\ndecisions made by this module."
+}

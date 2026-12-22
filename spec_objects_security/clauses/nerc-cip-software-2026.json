@@ -4,6 +4,7 @@
   "id": "cip-software",
   "title": "NERC CIP software and supply-chain requirements",
   "version": "2026-12-21",
+  "reportingObligationSchema": "quoin.reporting-packs/v1",
   "rights": {
     "structure": "citation_only",
     "text": "original",
@@ -43,6 +44,11 @@
     {"id":"CIP-013-2-R1.2.4","force":"mandatory","title":"Receive vendor disclosure of known vulnerabilities","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["supplier-evidence"]},
     {"id":"CIP-013-2-R1.2.5","force":"mandatory","title":"Verify software and patch integrity and authenticity","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["supplier-evidence","release-records"]},
     {"id":"CIP-008-6-R1","force":"mandatory","title":"Define reportable incidents and response processes","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["incident-notices"]},
-    {"id":"CIP-008-6-R4","force":"mandatory","title":"Notify required recipients of reportable incidents","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["incident-notices"]}
+    {"id":"CIP-008-6-R4","force":"mandatory","title":"Notify required recipients of reportable incidents","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["incident-notices"],"reportingObligations":[
+      {"regime":"cip008-reportable","stage":"CIP-008 initial notification","deadline":{"kind":"determination_hours","hours":1},"recipient":"E-ISAC and, for entities under United States jurisdiction, CISA (identified as NCCIC in CIP-008-6)","contents":["Functional impact, to the extent known","Attack vector used, to the extent known","Level of intrusion achieved or attempted, to the extent known"],"citations":["R4 Part 4.1","R4 Part 4.2"]},
+      {"regime":"cip008-attempt","stage":"CIP-008 initial notification","deadline":{"kind":"cip_attempt_next_day"},"recipient":"E-ISAC and, for entities under United States jurisdiction, CISA (identified as NCCIC in CIP-008-6)","contents":["Functional impact, to the extent known","Attack vector used, to the extent known","Level of intrusion achieved or attempted, to the extent known"],"citations":["R4 Part 4.1","R4 Part 4.2"],"note":"The source says by the end of the next calendar day after determination; this pack does not assign a time zone."},
+      {"regime":"cip008-reportable","stage":"CIP-008 update","deadline":{"kind":"information_days","days":7},"recipient":"E-ISAC and, for entities under United States jurisdiction, CISA (identified as NCCIC in CIP-008-6)","contents":["New or changed functional-impact, attack-vector, or intrusion-level information, to the extent known"],"citations":["R4 Part 4.1","R4 Part 4.3"],"conditions":["new_or_changed_attribute_determined"]},
+      {"regime":"cip008-attempt","stage":"CIP-008 update","deadline":{"kind":"information_days","days":7},"recipient":"E-ISAC and, for entities under United States jurisdiction, CISA (identified as NCCIC in CIP-008-6)","contents":["New or changed functional-impact, attack-vector, or intrusion-level information, to the extent known"],"citations":["R4 Part 4.1","R4 Part 4.3"],"conditions":["new_or_changed_attribute_determined"]}
+    ]}
   ]
 }

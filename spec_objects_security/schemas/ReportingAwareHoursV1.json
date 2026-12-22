@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAwareHoursV1.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "aware_hours"
+    },
+    "hours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    }
+  },
+  "required": [
+    "kind",
+    "hours"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One tagged deadline form in the versioned source-pack reporting contract."
+}
