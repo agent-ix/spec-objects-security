@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuthorizationPolicy.json",
+  "type": "object",
+  "properties": {
+    "policy_language": {
+      "type": "string",
+      "const": "cedar"
+    },
+    "policy_file": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RelativePolicySourcePath.json"
+    },
+    "schema_file": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RelativeSchemaSourcePath.json"
+    },
+    "question_trace_bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/QuestionTraceBinding.json"
+      },
+      "minItems": 1
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuthorizationPolicyRelationship.json"
+      }
+    }
+  },
+  "required": [
+    "policy_language",
+    "policy_file",
+    "schema_file"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One referenced Cedar policy, with explicitly authored question trace bindings."
+}

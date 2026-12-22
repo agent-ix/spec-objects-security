@@ -737,6 +737,64 @@ model PermissionFrontmatter {
   ...Record<unknown>;
 }
 
+/** Explicit trace ids for one exact authorization-analysis environment. */
+@extension("oneOf", #[
+  #{
+    required: #["role_id", "asset_id", "verb"],
+    not: #{ anyOf: #[#{ required: #["principal_type"] }, #{ required: #["action"] }, #{ required: #["resource_type"] }] },
+  },
+  #{
+    required: #["principal_type", "action", "resource_type"],
+    not: #{ anyOf: #[#{ required: #["role_id"] }, #{ required: #["asset_id"] }, #{ required: #["verb"] }] },
+  },
+])
+model QuestionTraceBinding {
+  role_id?: NonBlankText;
+  asset_id?: NonBlankText;
+  verb?: NonBlankText;
+  principal_type?: NonBlankText;
+  action?: NonBlankText;
+  resource_type?: NonBlankText;
+  @minItems(1) @uniqueItems trace_ids: NonBlankText[];
+  ...Record<never>;
+}
+
+/** A link from an authorization policy to a governed or referenced object. */
+model AuthorizationPolicyRelationship {
+  type: "governs" | "references";
+  target: SemanticId;
+  ...Record<never>;
+}
+
+/** One referenced Cedar policy, with explicitly authored question trace bindings. */
+model AuthorizationPolicy {
+  policy_language: "cedar";
+  policy_file: RelativePolicySourcePath;
+  schema_file: RelativeSchemaSourcePath;
+  @minItems(1) question_trace_bindings?: QuestionTraceBinding[];
+  relationships?: AuthorizationPolicyRelationship[];
+  ...Record<never>;
+}
+
+model AuthorizationPolicyFrontmatter {
+  id: NonBlankText;
+  title: NonBlankText;
+  type: "authorization_policy";
+  object: "authorization_policy";
+  policy_language: "cedar";
+  policy_file: RelativePolicySourcePath;
+  schema_file: RelativeSchemaSourcePath;
+  @minItems(1) question_trace_bindings?: QuestionTraceBinding[];
+  relationships?: AuthorizationPolicyRelationship[];
+  ...Record<unknown>;
+}
+
+@pattern("^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*\\.cedar$")
+scalar RelativePolicySourcePath extends NonBlankText;
+
+@pattern("^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*\\.cedarschema(?:\\.json)?$")
+scalar RelativeSchemaSourcePath extends NonBlankText;
+
 /** A named permission boundary on a grant. `operations` and `relations` are forbidden by the seal. */
 @extension(
   "allOf",

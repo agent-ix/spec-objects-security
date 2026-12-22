@@ -21,6 +21,7 @@ semantic:
   package: agent-ix/spec-objects-security
   exports:
   - auth_flow
+  - authorization_policy
   - permission
   - scope
   - role
@@ -185,6 +186,58 @@ object_types:
           from: section_body
           after_heading: Operations
           required: false
+- name: authorization_policy
+  frontmatter_schema_ref: schemas/AuthorizationPolicyFrontmatter.json
+  allowed_links:
+    governs: [role, permission, data_classification]
+    references: [authorization_policy, policy]
+  data_schema:
+    schema: schemas/AuthorizationPolicy.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id:
+          from: frontmatter_field
+          path: [id]
+          required: true
+        title:
+          from: frontmatter_field
+          path: [title]
+          required: true
+        type:
+          from: frontmatter_field
+          path: [type]
+          required: true
+        object:
+          from: frontmatter_field
+          path: [object]
+          required: true
+        policy_language:
+          from: frontmatter_field
+          path: [policy_language]
+          required: true
+        policy_file:
+          from: frontmatter_field
+          path: [policy_file]
+          required: true
+        schema_file:
+          from: frontmatter_field
+          path: [schema_file]
+          required: true
+        question_trace_bindings:
+          from: frontmatter_field
+          path: [question_trace_bindings]
+          required: false
+        relationships:
+          from: frontmatter_field
+          path: [relationships]
+          required: false
+        purpose:
+          from: section_body
+          after_heading: Purpose
+          required: true
+          assert:
+            level: 2
 - name: permission
   frontmatter_schema_ref: schemas/PermissionFrontmatter.json
   allowed_links:

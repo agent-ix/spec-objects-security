@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/QuestionTraceBinding.json",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "asset_id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "verb": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "principal_type": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "resource_type": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "trace_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "trace_ids"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Explicit trace ids for one exact authorization-analysis environment.",
+  "oneOf": [
+    {
+      "required": [
+        "role_id",
+        "asset_id",
+        "verb"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "principal_type"
+            ]
+          },
+          {
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "required": [
+              "resource_type"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "principal_type",
+        "action",
+        "resource_type"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "role_id"
+            ]
+          },
+          {
+            "required": [
+              "asset_id"
+            ]
+          },
+          {
+            "required": [
+              "verb"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

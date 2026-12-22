@@ -47,6 +47,15 @@ source.
   with exactly the keys `type` and `target`.
 - Each `relationships[].type` SHALL be `governs` or `references`, and each
   `relationships[].target` SHALL be a semantic identifier.
+- The optional `question_trace_bindings` field SHALL be a non-empty array of
+  closed `QuestionTraceBinding` records. Each record SHALL include a non-empty,
+  unique `trace_ids` array and exactly one complete environment key:
+  `role_id`, `asset_id`, and `verb`; or `principal_type`, `action`, and
+  `resource_type`. A record SHALL NOT mix fields from both key forms or omit a
+  member of its selected key. Key fields and trace ids SHALL be non-blank.
+- The two key forms are mutually exclusive within each binding. Duplicate
+  environment-tuple handling is defined by the producer that consumes these
+  records.
 - `policy_file` SHALL be one non-empty string path ending in `.cedar`.
 - An additional Cedar policy file SHALL be represented by a separate
   `authorization_policy` record; the producer validates one policy file and
@@ -99,6 +108,7 @@ source.
 | FR-054-AC-8 | A standard Quire `{type: references, target: <SemanticId>}` relationship to `authorization_policy` or `policy` is admitted; one to an unrelated target is refused. A relationship record using the semantic-core `RelationDecl` shape `{verb, category, target}` is refused. | Test |
 | FR-054-AC-9 | A valid record with existing referenced policy and schema files plus distinct pasted Cedar source in `## Purpose` extracts only its authored metadata, link records, and two file paths; neither the pasted text nor either referenced file's bytes appear in the extracted record. | Test |
 | FR-054-AC-10 | The module exports `authorization_policy` with `schemas/AuthorizationPolicy.json`, and the loaded module exposes that schema and the validated skeleton. | Test |
+| FR-054-AC-11 | A valid policy declaration may contain either exact key form with non-empty unique trace ids; records with both forms, a partial form, neither form, empty or duplicate trace ids, or blank key values are refused with a diagnostic identifying `question_trace_bindings`. | Test |
 
 ## Dependencies
 
