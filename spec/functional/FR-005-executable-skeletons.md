@@ -35,8 +35,8 @@ engine refuse.
   declarations, and the invalid cases `tests/fixtures/invalid/<case>/`, each
   holding the files it changes or adds and an `expected-diagnostic.txt` naming
   the diagnostics it must produce.
-- The Quire CLI (`quire validate`, `quire extract --semantic`), pinned with the
-  upstream modules the corpus loads in `tools/package.json` (see Behavior).
+- The Quire CLI that the Makefile pins (`quire validate`, `quire extract --semantic`), and the
+  upstream modules the corpus loads, pinned in `tools/package.json` (see Behavior).
 
 ## Outputs
 
@@ -64,7 +64,7 @@ engine refuse.
 - No skeleton SHALL carry material that is or resembles a live credential.
 - Every secret, key, token, and claim skeleton SHALL reference its material by locator only.
 - Each invalid case SHALL fail `quire validate --okf --strict` over the valid corpus with a finding, on one of the case's files, that carries each line of its `expected-diagnostic.txt`, covering at least: an asset without an identity row (`semantic.record-invalid`), an audit event without a `Timestamp` row (`semantic.record-invalid`), an audit event with an identity row (`semantic.record-invalid`), a threat without a `stride_category` row (`semantic.record-invalid`), a control without an `effectiveness` row (`semantic.record-invalid`), a policy whose `## Invariants` declares no clause (`semantic.record-invalid`), a secret attempting to embed material through a `default:` constraint cell (`semantic.unknown-constraint-keyword`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
-- The module SHALL pin `@agent-ix/quire-cli` and the upstream modules the corpus loads to exact versions in `tools/package.json`, installed from public npm by `make modules`. These are test-only tools and are never packed. (Amended 2026-12-20: the `quire` wheel from `internal-pypi` left with the module's Python tooling.)
+- The module SHALL test with the Quire CLI that the Makefile pins, and SHALL pin the upstream modules the corpus loads to exact versions in `tools/package.json`; `make modules` installs both. These are test-only tools and are never packed. The Quire CLI pin is a commit until the next release of this module, and then goes back to the npm version. (Amended 2026-12-20: the `quire` wheel from `internal-pypi` left with the module's Python tooling.)
 - If the Quire CLI or the upstream modules are absent, then every Quire test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test. This is the disposition of `agent-ix/spec-objects-security#10`, which asked for exactly this and named the wrong blame in its skip message.
 - Where a skeleton carries `ocl` clause fences, which `quire validate --strict` reports as unchecked, the test corpus SHALL carry the same clauses as `filament` fences and otherwise the skeleton's identity and sections unchanged.
 - The gate that runs this suite SHALL be this repository's `.github/workflows/ci.yml`, dispatched manually, which runs `make install`, `make modules`, `make lint` (`schemas-check`, `cargo fmt --check`, `clippy -D warnings`) and `make test` (`cargo test`). (Amended 2026-12-20: the shared `semantic-module-ci` Python workflow is no longer used.)

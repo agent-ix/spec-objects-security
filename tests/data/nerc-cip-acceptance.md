@@ -18,7 +18,7 @@ that fallback. Run the repository's `make build-inputs` target with a
 ticket-local `CARGO_TARGET_DIR`, then build the Rust workspace through
 `ix-build run` with `--units 4 --memory 12GB`, Cargo `-j 4`. Set `QUOIN` to that
 built executable and `QUIRE` to a task-local executable of the Quire CLI that
-`tools/package.json` pins.
+the Makefile pins.
 
 Run the regular tests with Cargo through ix-build:
 

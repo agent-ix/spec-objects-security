@@ -41,7 +41,7 @@ pub fn own_name() -> String {
 
 pub fn quire() -> PathBuf {
     env::var_os("QUIRE").map_or_else(
-        || root().join("tools/node_modules/.bin/quire"),
+        || root().join("tools/quire-cli/bin/quire"),
         PathBuf::from,
     )
 }

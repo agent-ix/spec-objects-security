@@ -26,7 +26,7 @@ and the legacy refusal checks. Set `DOSSIER` and `QUOIN` to their absolute execu
 paths. Set `OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and
 Engineering Assurance `0.12.1`.
 
-Run `make modules` for the Quire CLI that `tools/package.json` pins. Install the following published modules
+Run `make modules` for the Quire CLI that the Makefile pins. Install the following published modules
 into a separate npm prefix. Set `OT_EXPORT_MODULES_DIR` to that prefix's
 `node_modules/@agent-ix` directory:
 
