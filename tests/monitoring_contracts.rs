@@ -508,10 +508,13 @@ fn a_line_that_readers_could_read_differently_is_refused() {
         (0, "2026-03-02T", "2100-02-29T"),
         (0, "2026-03-02T", "2026-04-31T"),
         (2, r#""opened":"2026-03-02T"#, r#""opened":"2026-02-30T"#),
+        (0, "T08:01:12.250", "T08:01:60"),
+        (0, "T08:01:12.250", "T23:59:60"),
         (0, r#""sequence":41"#, r#""sequence":41.0"#),
         (0, r#""sequence":41"#, r#""sequence":4.1e1"#),
         (2, r#""events":2"#, r#""events":2.0"#),
         (2, r#""accesses":1"#, r#""accesses":1E0"#),
+        (2, r#""accesses":1"#, r#""accesses":-0"#),
     ] {
         assert!(matches!(read(&edit(line, from, to)), Line::Refused), "{to}");
     }

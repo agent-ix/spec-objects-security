@@ -448,6 +448,33 @@ pub const EXAMPLES: &[Example] = &[
         },
         ..COMPLETE
     },
+    // The time of 42 has the second 60.
+    Example {
+        name: "second-60",
+        stream: stream!("second-60"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            gaps: &[(42, 42)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The last close, 47, has the number of accesses `-0`.
+    Example {
+        name: "count-of-minus-zero",
+        stream: stream!("count-of-minus-zero"),
+        expected: Expected {
+            reasons: &["event_refused"],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
     // The number 41 is written as `41.0`.
     Example {
         name: "sequence-with-fraction",
@@ -714,6 +741,27 @@ pub const EXAMPLES: &[Example] = &[
             reasons: &["rule_violated", "window_mismatch"],
             covered_until: at!("08:05:00"),
             ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "silent-asked",
+        stream: stream!("silent"),
+        asked: Some((at!("08:00:00"), at!("08:10:00"))),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["no_window"],
+            covered_until: at!("08:00:00"),
+            windows: 0,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
         },
         ..COMPLETE
     },

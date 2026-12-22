@@ -46,7 +46,7 @@ impl Time {
         }
     }
 
-    /// Whether the month of a time that the schema accepts has its day.
+    /// Whether a time that the schema accepts has a day of its month and no second 60.
     fn is_real(text: &str) -> bool {
         let field = |from: usize, to: usize| -> u32 { text[from..to].parse().expect("a number") };
         let year = field(0, 4);
@@ -58,7 +58,7 @@ impl Time {
             4 | 6 | 9 | 11 => 30,
             _ => 31,
         };
-        field(8, 10) <= days
+        field(8, 10) <= days && field(17, 19) < 60
     }
 
     const fn instant(&self) -> (i64, u32) {
@@ -185,7 +185,7 @@ fn members(value: &Value) -> usize {
     }
 }
 
-/// No number is written with a fraction or an exponent.
+/// No number is written as `-0` or with a fraction or an exponent.
 fn has_plain_integers(value: &Value) -> bool {
     match value {
         Value::Object(object) => object.values().all(has_plain_integers),
