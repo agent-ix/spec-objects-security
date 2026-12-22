@@ -648,7 +648,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
     let evidence_ref = format!(
         "evidence://{}",
         stored_artifact
-            .strip_prefix(repo.join("spec"))
+            .strip_prefix(repo.join("spec/evidence"))
             .expect("retained artifact is under the evidence store")
             .to_string_lossy()
             .replace(std::path::MAIN_SEPARATOR, "/")
