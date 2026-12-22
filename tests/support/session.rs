@@ -144,8 +144,8 @@ pub enum Line {
 
 impl Line {
     /// Read one line. `accepts` applies the event schema.
-    pub fn read(text: &str, source: &str, accepts: impl Fn(&Value) -> bool) -> Self {
-        serde_json::from_str::<Value>(text)
+    pub fn read(text: &[u8], source: &str, accepts: impl Fn(&Value) -> bool) -> Self {
+        serde_json::from_slice::<Value>(text)
             .ok()
             .filter(|event| {
                 written_members(text) == members(event)
@@ -163,9 +163,9 @@ impl Line {
 
 /// The members of a JSON text: the colons outside its strings. `Value` keeps one
 /// of two members with the same name, so it has fewer when one is repeated.
-fn written_members(text: &str) -> usize {
+fn written_members(text: &[u8]) -> usize {
     let (mut found, mut in_string, mut escaped) = (0, false, false);
-    for byte in text.bytes() {
+    for byte in text {
         match byte {
             _ if escaped => escaped = false,
             b'\\' if in_string => escaped = true,
@@ -192,6 +192,20 @@ fn has_plain_integers(value: &Value) -> bool {
         Value::Array(entries) => entries.iter().all(has_plain_integers),
         Value::Number(number) => number.is_u64(),
         _ => true,
+    }
+}
+
+/// The period that a session is asked to cover.
+#[derive(Clone, Debug)]
+pub struct Asked {
+    start: Time,
+    end: Time,
+}
+
+impl Asked {
+    /// None for an end before the start, which a tool has to refuse.
+    pub fn new(start: Time, end: Time) -> Option<Self> {
+        (start <= end).then_some(Self { start, end })
     }
 }
 
@@ -261,12 +275,12 @@ fn gaps(first: u64, received: &BTreeMap<u64, &Event>) -> Vec<(u64, u64)> {
 /// that FR-061 lets the rule run on, and for no other.
 pub fn session(
     lines: &[Line],
-    asked: Option<(Time, Time)>,
+    asked: Option<Asked>,
     ended: &Time,
     mut verdict: impl FnMut(&[&Event]) -> Verdict,
 ) -> Session {
     let mut reasons = BTreeSet::new();
-    let end = asked.as_ref().map(|(_, end)| end);
+    let end = asked.as_ref().map(|asked| &asked.end);
     let (received, conflicts) = receive(lines, end, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
         .values()
@@ -366,18 +380,19 @@ pub fn session(
         reasons.insert("stream_cut");
     }
 
-    let period = asked.unwrap_or_else(|| {
-        let Some((_, first)) = closes.first() else {
-            return (ended.clone(), ended.clone());
-        };
-        let last = received.last_key_value().map(|(_, event)| &event.time);
-        let end = [Some(&first.opened), previous.map(|close| &close.time), last]
-            .into_iter()
-            .flatten()
-            .max()
-            .expect("the first window opened");
-        (first.opened.clone(), end.clone())
-    });
+    let period = match (asked, closes.first()) {
+        (Some(asked), _) => (asked.start, asked.end),
+        (None, None) => (ended.clone(), ended.clone()),
+        (None, Some((_, first))) => {
+            let last = received.last_key_value().map(|(_, event)| &event.time);
+            let end = [Some(&first.opened), previous.map(|close| &close.time), last]
+                .into_iter()
+                .flatten()
+                .max()
+                .expect("the first window opened");
+            (first.opened.clone(), end.clone())
+        }
+    };
     let mut covered_until = period.0.clone();
     if let (Some((_, first)), Some(last)) = (closes.first(), previous) {
         if first.opened > period.0 || last.time < period.1 {

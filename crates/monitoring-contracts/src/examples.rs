@@ -517,6 +517,81 @@ pub const EXAMPLES: &[Example] = &[
         },
         ..COMPLETE
     },
+    // An empty line follows the last event.
+    Example {
+        name: "empty-line",
+        stream: stream!("empty-line"),
+        expected: Expected {
+            reasons: &["event_refused"],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // No event is received, so nothing is cut off.
+    Example {
+        name: "refused-only-close",
+        stream: stream!("refused-only-close"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["event_refused", "no_window"],
+            period: (at!("09:00:00"), at!("09:00:00")),
+            covered_until: at!("09:00:00"),
+            windows: 0,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The session begins with the event 44, so 43 is no gap.
+    Example {
+        name: "refused-first-close",
+        stream: stream!("refused-first-close"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused"],
+            period: (at!("08:05:00"), at!("08:10:00")),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The refused close 44 is that of a window without events.
+    Example {
+        name: "refused-empty-close",
+        stream: stream!("refused-empty-close"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["event_refused"],
+            period: (at!("08:00:00"), at!("08:05:00")),
+            covered_until: at!("08:05:00"),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
     Example {
         name: "other-source",
         stream: stream!("other-source"),

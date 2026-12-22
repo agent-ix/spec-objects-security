@@ -14,7 +14,7 @@ use jsonschema::Validator;
 use serde_json::{Value, json};
 use support::monitoring::{BASE, EVENT, example, lines, monitoring, read_json, schemas, validator};
 use support::root;
-use support::session::{Event, Kind, Line, Session, Time, Window, session};
+use support::session::{Asked, Event, Kind, Line, Session, Time, Window, session};
 
 const RESULT: &str = "MonitoringSessionResultV1";
 
@@ -323,13 +323,18 @@ fn a_time_sequence_or_source_outside_its_form_is_refused() {
     );
 }
 
+#[track_caller]
+fn asked(start: Time, end: Time) -> Asked {
+    Asked::new(start, end).expect("a period that a tool accepts")
+}
+
 /// A session over one example, with its recorded verdicts. It needs each of them,
 /// in their order, and no other.
 fn replay(events: &Validator, example: &Example) -> Session {
     let name = example.name;
     let asked = example
         .asked
-        .map(|(start, end)| (Time::parse(start), Time::parse(end)));
+        .map(|(start, end)| asked(Time::parse(start), Time::parse(end)));
     let mut recorded = example.verdicts.iter();
     let lines = lines(events, example);
     let found = session(&lines, asked, &Time::parse(ENDED), |window| {
@@ -432,7 +437,7 @@ fn a_window_without_events_can_have_a_violation() {
 /// holds up to the window close 43 and in no window after it.
 fn holds_until_43(lines: &[Line], end: &str) -> Session {
     let time = |of_day: &str| Time::parse(&format!("2026-03-02T{of_day}+01:00"));
-    let asked = Some((time("08:00:00"), time(end)));
+    let asked = Some(asked(time("08:00:00"), time(end)));
     session(lines, asked, &Time::parse(ENDED), |window| {
         let close = window.last().expect("the close").number;
         if close <= 43 {
@@ -485,12 +490,72 @@ fn a_session_ends_at_the_first_window_close_that_reaches_the_period_end() {
 }
 
 #[test]
+#[trace("FR-061-AC-15")]
+fn a_period_that_ends_before_it_starts_is_refused() {
+    let time = |text: &str| Time::parse(&format!("2026-03-02T{text}"));
+    for (start, end) in [
+        ("08:10:00+01:00", "08:05:00+01:00"),
+        ("08:00:00+01:00", "06:59:59.9Z"),
+    ] {
+        let refused = Asked::new(time(start), time(end));
+        assert!(refused.is_none(), "{start} to {end}");
+    }
+    // The text of the end is lower, but not its instant.
+    asked(time("08:00:00+01:00"), time("07:10:00Z"));
+
+    let lines = lines(&validator(EVENT), example("complete"));
+    let instant = time("08:05:00+01:00");
+    let period = asked(instant.clone(), instant.clone());
+    let found = session(&lines, Some(period), &Time::parse(ENDED), |_| {
+        Verdict::Holds
+    });
+    assert_eq!(found.outcome, "pass");
+    assert_eq!(found.run, [43]);
+    assert_eq!(found.period, (instant.clone(), instant.clone()));
+    assert_eq!(found.covered_until, instant);
+}
+
+#[test]
+#[trace("FR-061-AC-16")]
+fn a_line_that_is_not_one_json_object_in_utf_8_is_refused() {
+    let events = validator(EVENT);
+    let complete = example("complete");
+    let read = |text: &[u8]| Line::read(text, complete.source, |event| events.is_valid(event));
+    let texts: Vec<&str> = complete.stream.lines().collect();
+    let [first, second] = [texts[0], texts[1]];
+    let actor = |text: &str| first.replace(r#""text":"u1""#, &format!(r#""text":"{text}""#));
+    for text in [
+        String::new(),
+        " ".into(),
+        first[..first.len() / 2].into(),
+        format!("{first} {second}"),
+        format!("[{first}]"),
+        actor(r"\ud800"),
+        actor(r"\udc00"),
+        actor(r"\ud800\ud800"),
+    ] {
+        assert!(matches!(read(text.as_bytes()), Line::Refused), "{text}");
+    }
+    let pair = actor(r"\ud83d\ude00");
+    assert!(matches!(read(pair.as_bytes()), Line::Event(_)), "{pair}");
+
+    let at = first.find("u1").expect("the actor");
+    let mut bytes = first.as_bytes().to_vec();
+    bytes[at] = 0xff;
+    assert!(matches!(read(&bytes), Line::Refused));
+}
+
+#[test]
 #[trace("FR-061-AC-16")]
 fn a_line_that_readers_could_read_differently_is_refused() {
     let events = validator(EVENT);
     let complete = example("complete");
     let texts: Vec<&str> = complete.stream.lines().collect();
-    let read = |text: &str| Line::read(text, complete.source, |event| events.is_valid(event));
+    let read = |text: &str| {
+        Line::read(text.as_bytes(), complete.source, |event| {
+            events.is_valid(event)
+        })
+    };
     let edit = |line: usize, from: &str, to: &str| {
         assert_eq!(texts[line].matches(from).count(), 1, "{from}");
         let text = texts[line].replace(from, to);
@@ -590,7 +655,7 @@ fn minute(minute: usize) -> Time {
 
 /// The events that the source sends, and the period from its first window to its
 /// last close or event.
-fn send(windows: &[Sent]) -> (Vec<Event>, (Time, Time)) {
+fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
     let mut events: Vec<Event> = Vec::new();
     let mut clock = 0;
     let mut opened = minute(clock);
@@ -617,7 +682,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, (Time, Time)) {
         }
         opened = minute(clock);
     }
-    (events, (minute(0), minute(clock)))
+    (events, asked(minute(0), minute(clock)))
 }
 
 /// A session over the events that are left of those `sent`, with one verdict
@@ -626,7 +691,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, (Time, Time)) {
 fn read(
     sent: &[Event],
     left: &[Event],
-    asked: Option<(Time, Time)>,
+    asked: Option<Asked>,
     verdict: fn(&Event) -> Verdict,
 ) -> Session {
     let lines: Vec<Line> = left.iter().cloned().map(Line::Event).collect();

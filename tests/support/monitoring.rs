@@ -68,6 +68,10 @@ pub fn lines(events: &Validator, example: &Example) -> Vec<Line> {
     example
         .stream
         .lines()
-        .map(|line| Line::read(line, example.source, |event| events.is_valid(event)))
+        .map(|line| {
+            Line::read(line.as_bytes(), example.source, |event| {
+                events.is_valid(event)
+            })
+        })
         .collect()
 }

@@ -19,7 +19,7 @@ use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Verdict, WindowVerdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::monitoring::{EVENT, lines, validator};
-use support::session::{Event, Time, session};
+use support::session::{Asked, Event, Time, session};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
@@ -582,9 +582,9 @@ fn verdict(window: &[&Event]) -> Verdict {
 fn the_recorded_verdicts_are_those_of_the_monitor() {
     let events = validator(EVENT);
     for example in EXAMPLES {
-        let asked = example
-            .asked
-            .map(|(start, end)| (Time::parse(start), Time::parse(end)));
+        let asked = example.asked.map(|(start, end)| {
+            Asked::new(Time::parse(start), Time::parse(end)).expect("a period")
+        });
         let mut found = Vec::new();
         let lines = lines(&events, example);
         session(&lines, asked, &Time::parse(ENDED), |window| {
