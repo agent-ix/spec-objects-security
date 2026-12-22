@@ -1,0 +1,34 @@
+schemaVersion: submission-profile-v1
+name: sox-itgc-audit-period
+title: SOX IT general-control audit-period evidence
+bundleId: SOX-ITGC
+description: >-
+  Reader evidence layout for an IT general-control audit period. A section
+  marked applies means the reader section was requested; it does not decide
+  entity, system, control or period scope or attest to control effectiveness.
+sections:
+  - id: control-population
+    title: Control population and audit period
+    documents: [security-controls]
+    clientProvided:
+      - id: control-period-and-scope
+        description: >-
+          Control period, in-scope systems and control population, including
+          the population source, owners and scope decisions.
+  - id: samples-and-operation
+    title: Samples and operating evidence
+    documents: [security-controls, approval-trail, verification-report]
+    clientProvided:
+      - id: sample-selection-and-evidence
+        description: >-
+          Sample selection, selected instances, evidence reviewed, test
+          procedure, result and reviewer for each sampled control.
+  - id: deficiencies-and-fixes
+    title: Deficiencies and remediation
+    documents: [anomalies, incidents, release-record]
+    clientProvided:
+      - id: deficiency-register-and-remediation
+        description: >-
+          Identified deficiencies, severity and period, compensating controls,
+          remediation owner, target date, evidence of fixes and reviewer
+          confirmation of closure.

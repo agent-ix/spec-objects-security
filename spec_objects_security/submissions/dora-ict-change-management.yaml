@@ -1,0 +1,36 @@
+schemaVersion: submission-profile-v1
+name: dora-ict-change-management
+title: DORA ICT change-management evidence
+bundleId: DORA-ICT
+description: >-
+  Reader evidence layout for ICT changes and their operational context. A
+  section marked applies means the reader section was requested; the profile
+  does not decide financial-entity scope, classify an ICT-related incident
+  or assert regulatory compliance.
+sections:
+  - id: change-governance
+    title: ICT change governance and approvals
+    documents: [security-controls, approval-trail]
+    clientProvided:
+      - id: ict-change-policy-and-period
+        description: >-
+          Approved ICT change policy, in-scope services and systems, audit
+          period, control owners and the complete change population.
+  - id: implementation-and-release
+    title: Change implementation, verification and release
+    documents: [release-record, verification-report, anomalies]
+    clientProvided:
+      - id: change-implementation-records
+        description: >-
+          Change requests, impact analysis, implementation records, test
+          results, deployment approvals, emergency-change rationale and
+          rollback or failed-change outcomes for the selected period.
+  - id: operational-risk-and-follow-up
+    title: Operational risk, incidents and follow-up
+    documents: [threat-model, risk-management, risk-management-plan, incidents]
+    clientProvided:
+      - id: ict-risk-and-resilience-context
+        description: >-
+          Organization-level ICT risk and resilience decisions, service
+          criticality, business continuity and recovery evidence, oversight
+          decisions and follow-up required by the selected reader.
