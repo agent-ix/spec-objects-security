@@ -58,3 +58,5 @@ description: "Index of artifacts in this directory."
 * [FR-051: Source clause packs carry versioned reporting obligations](./FR-051-reporting-obligations-in-source-clause-packs.md)
 * [FR-052: The module ships IT audit and operational-resilience reader profiles](./FR-052-enterprise-reader-submission-profiles.md)
 * [FR-053: A SOUP record preserves component integrity check evidence](./FR-053-soup-integrity-check-history.md)
+* [FR-054: An audit event binds a records access to its actor and item](./FR-054-audit-event-records-access.md)
+* [FR-055: A QSL rule checks access logs as an offline monitor](./FR-055-offline-access-logging-monitor.md)
