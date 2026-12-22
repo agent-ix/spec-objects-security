@@ -60,7 +60,9 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 - The `soup_record` schema SHALL admit `name`, `version` and `supplier` as the SBOM states them.
 - The `soup_record` schema SHALL admit the literal `unknown` as the value of `name`, `version`, `supplier` and `license`.
 - The `soup_record` schema SHALL admit no key beyond those listed in the `soup_record` row of [FR-004](./FR-004-role-schemas.md), including only the optional `integrity_checks` shape defined by [FR-052](./FR-052-soup-integrity-check-history.md).
-- The `soup_record` schema SHALL NOT admit a digest as an identity or as any other key.
+- The `soup_record` schema SHALL NOT admit a top-level digest as identity or
+  standalone record data. The nested expected and observed digest evidence is
+  admitted only inside the `integrity_checks` entries defined by FR-052.
 - Quire SHALL report two `soup_record` documents that carry the same purl, naming both.
 - The module SHALL NOT supply a default for a field an SBOM cannot supply, consistent with [FR-006](./FR-006-security-safe-declarations.md).
 - The `soup_record` schema SHALL admit `license_fact_ref`, a `SemanticId` naming the license or provenance fact of the integrator package (`agent-ix/engineering-assurance` FR-030).

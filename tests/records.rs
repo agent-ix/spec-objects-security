@@ -840,6 +840,28 @@ fn risk_and_threat_model_records_keep_only_authored_judgments() {
 #[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3")]
 #[test]
 fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
+    let check_schema: Value = serde_json::from_slice(
+        &fs::read(root().join("spec_objects_security/schemas/IntegrityCheck.json"))
+            .expect("read IntegrityCheck schema"),
+    )
+    .expect("parse IntegrityCheck schema");
+    let required: Vec<&str> = check_schema["required"]
+        .as_array()
+        .expect("IntegrityCheck required keys")
+        .iter()
+        .map(|key| key.as_str().expect("required key is a string"))
+        .collect();
+    assert_eq!(
+        required,
+        [
+            "change_ref",
+            "method",
+            "source_ref",
+            "expected_digest",
+            "observed_digest",
+            "outcome"
+        ]
+    );
     let soup_record = record("soup/SOUP-013.md");
     let checks = soup_record["integrity_checks"]
         .as_array()
