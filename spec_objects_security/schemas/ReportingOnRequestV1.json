@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingOnRequestV1.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "on_request"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  }
+}
