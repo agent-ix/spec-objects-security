@@ -492,10 +492,16 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             .map(|clause| clause["id"].as_str().expect("clause id"))
             .collect();
         for clause_id in clause_ids {
-            assert!(actual_clause_ids.contains(clause_id), "{file} clause {clause_id} remains present");
+            assert!(
+                actual_clause_ids.contains(clause_id),
+                "{file} clause {clause_id} remains present"
+            );
         }
         for clause in clauses {
-            for output in clause["expectedOutputs"].as_array().expect("expected outputs") {
+            for output in clause["expectedOutputs"]
+                .as_array()
+                .expect("expected outputs")
+            {
                 let output_name = output.as_str().expect("output name");
                 assert!(
                     catalog.contains_key(output_name),
@@ -506,14 +512,77 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
         }
     }
 
-    verify_catalog("nist-ssdf-1.1.json", &[("practice-implementation", &["run", "customer-artifact"])], &["PO.2.2", "PW.8.2"]);
-    verify_catalog("cisa-ssd-attestation-1.0.json", &[("attestation-evidence", &["run", "customer-artifact"])], &["1a", "4c"]);
-    verify_catalog("nist-csf-2.0.json", &[("control-implementation", &["run", "scan", "customer-artifact"])], &["GV.OC-01"]);
-    verify_catalog("nist-sp800-53-5.2.0.json", &[("control-implementation", &["run", "scan", "customer-artifact"])], &["AC-2"]);
-    verify_catalog("eu-cra-2024-2847.json", &[("risk-assessment", &["customer-artifact"]), ("product-security", &["run", "scan", "customer-artifact"]), ("component-inventory", &["run", "scan", "customer-artifact"]), ("vulnerability-handling", &["run", "scan", "customer-artifact"]), ("release-evidence", &["run", "scan", "customer-artifact"]), ("reporting-evidence", &["customer-artifact"]), ("technical-documentation", &["customer-artifact"]), ("conformity-assessment", &["customer-artifact"]), ("signed-declaration", &["customer-artifact"])], &["Art13(3)", "Art14(2)(a)"]);
-    verify_catalog("nis2-2024-2690.json", &[("risk-management-evidence", &["run", "scan", "customer-artifact"]), ("incident-report", &["customer-artifact"])], &["21.2.a", "23.1"]);
-    verify_catalog("nerc-cip-software-2026.json", &[("baseline-records", &["customer-artifact"]), ("release-records", &["run", "scan", "customer-artifact"]), ("patch-records", &["run", "scan", "customer-artifact"]), ("supplier-evidence", &["customer-artifact"]), ("incident-notices", &["customer-artifact"])], &["CIP-013-2-R2"]);
-    verify_catalog("owasp-asvs-5.0.0.json", &[("verification-record", &["run", "scan", "customer-artifact"])], &["V1.1.1"]);
+    verify_catalog(
+        "nist-ssdf-1.1.json",
+        &[("practice-implementation", &["run", "customer-artifact"])],
+        &["PO.2.2", "PW.8.2"],
+    );
+    verify_catalog(
+        "cisa-ssd-attestation-1.0.json",
+        &[("attestation-evidence", &["run", "customer-artifact"])],
+        &["1a", "4c"],
+    );
+    verify_catalog(
+        "nist-csf-2.0.json",
+        &[(
+            "control-implementation",
+            &["run", "scan", "customer-artifact"],
+        )],
+        &["GV.OC-01"],
+    );
+    verify_catalog(
+        "nist-sp800-53-5.2.0.json",
+        &[(
+            "control-implementation",
+            &["run", "scan", "customer-artifact"],
+        )],
+        &["AC-2"],
+    );
+    verify_catalog(
+        "eu-cra-2024-2847.json",
+        &[
+            ("risk-assessment", &["customer-artifact"]),
+            ("product-security", &["run", "scan", "customer-artifact"]),
+            ("component-inventory", &["run", "scan", "customer-artifact"]),
+            (
+                "vulnerability-handling",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("release-evidence", &["run", "scan", "customer-artifact"]),
+            ("reporting-evidence", &["customer-artifact"]),
+            ("technical-documentation", &["customer-artifact"]),
+            ("conformity-assessment", &["customer-artifact"]),
+            ("signed-declaration", &["customer-artifact"]),
+        ],
+        &["Art13(3)", "Art14(2)(a)"],
+    );
+    verify_catalog(
+        "nis2-2024-2690.json",
+        &[
+            (
+                "risk-management-evidence",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("incident-report", &["customer-artifact"]),
+        ],
+        &["21.2.a", "23.1"],
+    );
+    verify_catalog(
+        "nerc-cip-software-2026.json",
+        &[
+            ("baseline-records", &["customer-artifact"]),
+            ("release-records", &["run", "scan", "customer-artifact"]),
+            ("patch-records", &["run", "scan", "customer-artifact"]),
+            ("supplier-evidence", &["customer-artifact"]),
+            ("incident-notices", &["customer-artifact"]),
+        ],
+        &["CIP-013-2-R2"],
+    );
+    verify_catalog(
+        "owasp-asvs-5.0.0.json",
+        &[("verification-record", &["run", "scan", "customer-artifact"])],
+        &["V1.1.1"],
+    );
 }
 
 #[trace("FR-055-AC-2")]
@@ -545,7 +614,11 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
         .env("IX_HOME", &home)
         .output()
         .expect("pinned Quoin 0.46.0 runs");
-    assert!(installed.status.success(), "{}", String::from_utf8_lossy(&installed.stderr));
+    assert!(
+        installed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&installed.stderr)
+    );
 
     let artifact = repo.join("artifact.json");
     fs::write(
@@ -561,18 +634,33 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
         .env("IX_HOME", &home)
         .output()
         .expect("retain fixture");
-    assert!(retained.status.success(), "{}", String::from_utf8_lossy(&retained.stderr));
+    assert!(
+        retained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&retained.stderr)
+    );
 
     let run_dir = repo.join("spec/evidence/runs/SUITE-1");
     fs::create_dir_all(&run_dir).expect("run evidence directory");
     fs::write(run_dir.join("wrong-kind.json"), "{}").expect("wrong-kind record");
     let binding_path = work.join("binding.json");
-    fs::write(&binding_path, serde_json::to_vec(&binding).expect("binding JSON"))
-        .expect("write binding");
+    fs::write(
+        &binding_path,
+        serde_json::to_vec(&binding).expect("binding JSON"),
+    )
+    .expect("write binding");
 
     for (name, reference, expected) in [
-        ("accepted", "evidence://customer-artifacts/cra-report-1.json", "direct"),
-        ("wrong-kind", "evidence://runs/SUITE-1/wrong-kind.json", "open"),
+        (
+            "accepted",
+            "evidence://customer-artifacts/cra-report-1.json",
+            "direct",
+        ),
+        (
+            "wrong-kind",
+            "evidence://runs/SUITE-1/wrong-kind.json",
+            "open",
+        ),
     ] {
         let facts = work.join(format!("{name}-facts.json"));
         fs::write(
@@ -596,9 +684,18 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
             .env("IX_HOME", &home)
             .output()
             .expect("run Quoin discharge");
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
         let result: Value = serde_json::from_slice(&output.stdout).expect("discharge JSON");
-        assert!(result["binding"][expected].as_array().is_some_and(|items| !items.is_empty()), "{name}: {result}");
+        assert!(
+            result["binding"][expected]
+                .as_array()
+                .is_some_and(|items| !items.is_empty()),
+            "{name}: {result}"
+        );
         if name == "wrong-kind" {
             assert!(result.to_string().contains("kind-not-expected"), "{result}");
         }
