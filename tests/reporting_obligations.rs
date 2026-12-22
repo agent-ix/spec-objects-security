@@ -50,9 +50,15 @@ fn all_reporting_sets() -> [Value; 3] {
 #[test]
 fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_key() {
     let mut keys = BTreeSet::new();
+    let mut source_clauses = BTreeSet::new();
     for set in all_reporting_sets() {
         assert_eq!(set["reportingObligationSchema"], "quoin.reporting-packs/v1");
+        for field in ["authority", "id", "version"] {
+            assert!(set[field].as_str().is_some_and(|value| !value.is_empty()));
+        }
         for source_clause in set["clauses"].as_array().expect("clauses") {
+            let clause_id = source_clause["id"].as_str().expect("source clause id");
+            assert!(!clause_id.trim().is_empty());
             for rule in obligations(source_clause) {
                 assert!(
                     rule["regime"]
@@ -69,7 +75,21 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
                         .as_str()
                         .is_some_and(|value| !value.is_empty())
                 );
-                assert!(!rule["contents"].as_array().expect("contents").is_empty());
+                let contents = rule["contents"].as_array().expect("contents");
+                assert!(!contents.is_empty());
+                assert!(
+                    contents
+                        .iter()
+                        .all(|item| item.as_str().is_some_and(|text| !text.trim().is_empty()))
+                );
+                let source_reference = format!(
+                    "{}/{}/{}#{}",
+                    set["authority"].as_str().unwrap(),
+                    set["id"].as_str().unwrap(),
+                    set["version"].as_str().unwrap(),
+                    clause_id
+                );
+                source_clauses.insert(source_reference);
                 assert!(rule["deadline"]["kind"].as_str().is_some());
                 assert!(keys.insert((
                     rule["regime"].as_str().expect("regime").to_owned(),
@@ -79,6 +99,28 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
         }
     }
     assert!(!keys.is_empty());
+    assert_eq!(
+        source_clauses,
+        [
+            "eu/cra-2024-2847/2024-11-20#Art14(2)(a)",
+            "eu/cra-2024-2847/2024-11-20#Art14(2)(b)",
+            "eu/cra-2024-2847/2024-11-20#Art14(2)(c)",
+            "eu/cra-2024-2847/2024-11-20#Art14(4)(a)",
+            "eu/cra-2024-2847/2024-11-20#Art14(4)(b)",
+            "eu/cra-2024-2847/2024-11-20#Art14(4)(c)",
+            "eu/cra-2024-2847/2024-11-20#Art14(6)",
+            "eu/cra-2024-2847/2024-11-20#Art14(8)",
+            "eu/nis2-2024-2690/2024-10-17#23.4(a)",
+            "eu/nis2-2024-2690/2024-10-17#23.4(b)",
+            "eu/nis2-2024-2690/2024-10-17#23.4(c)",
+            "eu/nis2-2024-2690/2024-10-17#23.4(d)",
+            "eu/nis2-2024-2690/2024-10-17#23.4(e)",
+            "nerc/cip-software/2026-12-21#CIP-008-6-R4",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+    );
 }
 
 #[trace("FR-051-AC-2")]
@@ -114,6 +156,27 @@ fn cra_reporting_stages_are_attached_to_their_article_14_clauses() {
         obligations(clause(&set, "Art14(6)")).len(),
         2,
         "the same source clause owns requested updates for both CRA regimes"
+    );
+    for item in obligations(clause(&set, "Art14(6)")) {
+        assert!(
+            item["recipient"]
+                .as_str()
+                .unwrap()
+                .contains("initially received")
+        );
+        assert_eq!(item["deadline"]["kind"], "on_request");
+    }
+    assert!(
+        obligation(clause(&set, "Art14(2)(a)"), exploited, "CRA early warning")["note"]
+            .as_str()
+            .unwrap()
+            .contains("without undue delay")
+    );
+    assert!(
+        obligation(clause(&set, "Art14(4)(b)"), severe, "CRA notification")["note"]
+            .as_str()
+            .unwrap()
+            .contains("without undue delay")
     );
     assert_eq!(
         obligation(clause(&set, "Art14(8)"), severe, "CRA user notice")["deadline"]["kind"],
@@ -156,6 +219,18 @@ fn nis2_final_report_branches_are_mutually_exclusive_at_the_regular_due_time() {
             json!(["incident_ongoing_at_regular_final_due"])
         );
     }
+    let handled = obligation(
+        clause(&set, "23.4(e)"),
+        regime,
+        "NIS2 final report after handling",
+    );
+    assert_eq!(handled["contents"].as_array().unwrap().len(), 4);
+    assert!(
+        obligation(clause(&set, "23.4(b)"), regime, "NIS2 notification")["note"]
+            .as_str()
+            .unwrap()
+            .contains("impacts provision of its trust services")
+    );
 }
 
 #[trace("FR-051-AC-4")]
@@ -199,6 +274,14 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
             json!(["new_or_changed_attribute_determined"])
         );
         assert_eq!(update["citations"], json!(["R4 Part 4.1", "R4 Part 4.3"]));
+        assert_eq!(update["contents"].as_array().unwrap().len(), 3);
+        assert!(update["recipient"].as_str().unwrap().contains("successors"));
+        assert!(
+            update["note"]
+                .as_str()
+                .unwrap()
+                .contains("unless prohibited by law")
+        );
     }
 }
 
@@ -229,8 +312,7 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
     let variants = deadline_schema["anyOf"]
         .as_array()
         .expect("tagged deadline variants");
-    assert_eq!(variants.len(), 10);
-    assert!(obligation_schema["unevaluatedProperties"].is_object());
+    let mut tags = BTreeSet::new();
     for variant in variants {
         let schema_path = variant["$ref"].as_str().expect("deadline schema ref");
         let schema_name = schema_path.rsplit('/').next().expect("schema filename");
@@ -240,10 +322,53 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
         )
         .expect("deadline variant schema parses");
         assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
-        assert_eq!(
-            schema["required"].as_array().unwrap().first(),
-            Some(&json!("kind"))
-        );
-        assert!(schema["properties"]["kind"]["const"].is_string());
+        let tag = schema["properties"]["kind"]["const"]
+            .as_str()
+            .expect("exact deadline tag");
+        assert!(tags.insert(tag.to_owned()), "duplicate tag {tag}");
+        let required: BTreeSet<_> = schema["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|field| field.as_str().unwrap().to_owned())
+            .collect();
+        let parameters: BTreeSet<&str> = match tag {
+            "aware_hours" | "determination_hours" => ["hours"].into_iter().collect(),
+            "fix_days" | "information_days" => ["days"].into_iter().collect(),
+            "trust_aware_hours" => ["ordinaryHours", "trustHours"].into_iter().collect(),
+            "after_notification_month"
+            | "handled_month"
+            | "on_request"
+            | "no_deadline"
+            | "cip_attempt_next_day" => BTreeSet::new(),
+            other => panic!("unsupported deadline tag {other}"),
+        };
+        let expected_required: BTreeSet<_> = std::iter::once("kind".to_owned())
+            .chain(parameters.iter().map(|field| (*field).to_owned()))
+            .collect();
+        assert_eq!(required, expected_required);
+        for parameter in parameters {
+            assert_eq!(schema["properties"][parameter]["type"], "integer");
+            assert_eq!(schema["properties"][parameter]["minimum"], 1);
+        }
     }
+    assert_eq!(
+        tags,
+        [
+            "aware_hours",
+            "determination_hours",
+            "fix_days",
+            "information_days",
+            "trust_aware_hours",
+            "after_notification_month",
+            "handled_month",
+            "on_request",
+            "no_deadline",
+            "cip_attempt_next_day",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+    );
+    assert_eq!(obligation_schema["unevaluatedProperties"]["not"], json!({}));
 }

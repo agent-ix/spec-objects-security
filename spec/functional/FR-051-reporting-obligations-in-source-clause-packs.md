@@ -31,8 +31,11 @@ unchanged.
   SHALL name a nonempty `regime` key, exact nonempty `stage` key, tagged
   `deadline`, nonempty `recipient`, and nonempty `contents` array of original
   summaries. Optional nonempty `conditions`, `citations` and `note` SHALL
-  preserve authored facts without adding reproduced legal text. All listed
-  conditions apply together.
+  preserve authored facts without adding reproduced legal text. Notes SHALL
+  retain legal qualifications such as `without undue delay`, applicable-only
+  contents, recipients that succeed a named organization, and legal exceptions
+  without asking the clock to decide them. All listed conditions apply
+  together.
 - The enclosing clause set's `authority`, `id` and `version`, together with
   the containing clause's `id`, SHALL be the stable source reference. NERC
   records SHALL also name the specific R4 part in `citations`.
@@ -59,6 +62,14 @@ unchanged.
   ordinary due time. When it is ongoing then, Article 23(4)(e) SHALL instead
   yield a progress report at that time and a final report within one month
   after handling.
+- For the NIS2 24-hour trust-provider deadline, the shorter maximum SHALL
+  apply only when the significant incident impacts provision of the provider's
+  trust services. Provider status by itself is not that trigger.
+- The deadline variants SHALL encode outer timing limits. Where the source
+  also requires action without undue delay, the source record's note SHALL
+  retain that promptness qualification so the clock does not treat the outer
+  limit as the full compliance condition. Conditions on individual contents
+  or updates SHALL remain explicit in the source record.
 - For CIP-008-6 R4, the initial report deadlines SHALL use the Incident's
   recorded `Determined at` instant. A reportable incident is due within one
   hour; a qualifying attempt is due by the end of the next calendar day.
@@ -75,12 +86,12 @@ unchanged.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-051-AC-1 | Generated `ReportingObligationV1` and `ReportingDeadlineV1` schemas describe a sealed record with the required fields and exactly the supported tagged deadline variants; each variant declares its tag and positive parameter bounds. | Test and generated-schema inspection |
-| FR-051-AC-2 | CRA records are attached to the exact `eu/cra-2024-2847@2024-11-20` clauses and include Article 14 stages, recipients, contents, timing and conditions from the cited paragraphs. | Test and inspection |
-| FR-051-AC-3 | NIS2 records are attached to `eu/nis2-2024-2690@2024-10-17` clauses `23.4(a)`–`23.4(e)`; the ordinary final report and ongoing progress/after-handling reports are mutually exclusive at the ordinary due time. | Test and inspection |
-| FR-051-AC-4 | CIP-008 records are attached to `nerc/cip-software@2026-12-21` clause `CIP-008-6-R4` and cite Parts 4.1, 4.2 and 4.3 as applicable; reportable and attempt initial deadlines start at `Determined at`, and each new or changed attribute creates its own seven-day update deadline. | Test and inspection |
-| FR-051-AC-5 | Each reporting record has one source-clause identity, nonempty recipients and contents, and no duplicate `(regime, stage)` pair exists in the module's current reporting records. | Test |
-| FR-051-AC-6 | A non-reporting source clause set remains valid without a reporting extension marker, and Quire's existing clause evaluation of the supported packs remains unchanged. | Test |
+| FR-051-AC-1 | Generated `ReportingObligationV1` and `ReportingDeadlineV1` schemas describe a sealed record with required fields and exactly the supported tagged deadline variants; tests assert exact tags, required parameters, sealing and positive parameter bounds. | Test |
+| FR-051-AC-2 | CRA records are attached to the exact `eu/cra-2024-2847@2024-11-20` clauses and preserve Article 14 recipients, prompt timing qualifications, contents, timing and conditions from the cited paragraphs. | Test and inspection |
+| FR-051-AC-3 | NIS2 records are attached to `eu/nis2-2024-2690@2024-10-17` clauses `23.4(a)`–`23.4(e)`; applicable-only early-warning contents, prompt reporting, the trust-service impact trigger, and mutually exclusive ongoing/non-ongoing final-report paths are preserved. | Test and inspection |
+| FR-051-AC-4 | CIP-008 records are attached to `nerc/cip-software@2026-12-21` clause `CIP-008-6-R4`, cite Parts 4.1, 4.2 and 4.3 as applicable, preserve successors and the legal exception, and give initial and per-attribute updates the required Part 4.1 contents. | Test and inspection |
+| FR-051-AC-5 | Each reporting record has one nonempty source-clause identity, nonempty recipients and nonblank contents, and no duplicate `(regime, stage)` pair exists in the module's current reporting records. | Test |
+| FR-051-AC-6 | Quire clause outcomes for the extended CRA, NIS2 and CIP-008 packs match outcomes for markerless copies with the reporting extension removed; a markerless source pack loads and evaluates. | Test |
 
 ## Dependencies
 

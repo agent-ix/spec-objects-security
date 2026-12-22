@@ -17,6 +17,9 @@ use ix_trace_rs::trace;
 use serde_json::Value;
 use support::{quire, root, scratch};
 
+#[path = "reporting_obligations.rs"]
+mod reporting_obligations;
+
 const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
 const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");
@@ -349,6 +352,58 @@ fn publish_check_refuses_a_licensed_set_without_echoing_its_text() {
     assert!(text.contains("example.invalid/rules@2"), "{text}");
     assert!(!text.contains("sentinel"), "{text}");
     let _ = fs::remove_dir_all(&module);
+}
+
+#[trace("FR-051-AC-6")]
+#[test]
+fn reporting_extensions_leave_quire_clause_outcomes_unchanged_and_marker_is_optional() {
+    let full = clause_only_module("reporting-parity-full");
+    let markerless = clause_only_module("reporting-parity-markerless");
+    let directory = markerless.join("clauses");
+    for entry in fs::read_dir(&directory).expect("markerless clause sets") {
+        let path = entry.expect("clause entry").path();
+        let mut set: Value = serde_json::from_slice(&fs::read(&path).expect("read clause set"))
+            .expect("parse clause set");
+        if let Some(object) = set.as_object_mut() {
+            object.remove("reportingObligationSchema");
+        }
+        for clause in set["clauses"].as_array_mut().expect("clause array") {
+            if let Some(object) = clause.as_object_mut() {
+                object.remove("reportingObligations");
+            }
+        }
+        fs::write(
+            &path,
+            serde_json::to_vec_pretty(&set).expect("encode markerless set"),
+        )
+        .expect("write markerless set");
+    }
+
+    for (set, clause_id, expected_outcome) in [
+        (
+            ("eu", "cra-2024-2847", "2024-11-20"),
+            "Art14(2)(a)",
+            "binding",
+        ),
+        (
+            ("eu", "nis2-2024-2690", "2024-10-17"),
+            "23.4(a)",
+            "unresolved",
+        ),
+        (
+            ("nerc", "cip-software", "2026-12-21"),
+            "CIP-008-6-R4",
+            "unresolved",
+        ),
+    ] {
+        let full_result = evaluate(&full, set, None);
+        let markerless_result = evaluate(&markerless, set, None);
+        assert_eq!(outcomes(&full_result), outcomes(&markerless_result));
+        assert_eq!(outcomes(&full_result)[clause_id], expected_outcome);
+    }
+
+    let _ = fs::remove_dir_all(full);
+    let _ = fs::remove_dir_all(markerless);
 }
 
 /// Implements: FR-037-AC-1.

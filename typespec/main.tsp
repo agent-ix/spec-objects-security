@@ -1369,6 +1369,7 @@ enum ReportingConditionV1 {
   incident_not_ongoing_at_regular_final_due,
   incident_ongoing_at_regular_final_due,
   new_or_changed_attribute_determined,
+  incident_impacts_trust_service_provision,
 }
 
 /** One tagged deadline form in the versioned source-pack reporting contract. */
