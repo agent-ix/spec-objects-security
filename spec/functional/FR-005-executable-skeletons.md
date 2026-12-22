@@ -68,6 +68,8 @@ engine refuse.
 - If the Quire CLI or the upstream modules are absent, then every Quire test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test. This is the disposition of `agent-ix/spec-objects-security#10`, which asked for exactly this and named the wrong blame in its skip message.
 - Where a skeleton carries `ocl` clause fences, which `quire validate --strict` reports as unchecked, the test corpus SHALL carry the same clauses as `filament` fences and otherwise the skeleton's identity and sections unchanged.
 - The gate that runs this suite SHALL be this repository's `.github/workflows/ci.yml`, dispatched manually, which runs `make install`, `make modules`, `make lint` (`schemas-check`, `cargo fmt --check`, `clippy -D warnings`) and `make test` (`cargo test`). (Amended 2026-12-20: the shared `semantic-module-ci` Python workflow is no longer used.)
+- When FR-057 is implemented, the `audit_event` skeleton SHALL show the optional `records_access` binding and the related `records_access_to` relation.
+- When FR-055 is implemented, the module package SHALL include the FSL access-monitor rule at `spec_objects_security/monitors/access_logging.fsl`.
 
 ## Constraints
 
@@ -91,6 +93,8 @@ engine refuse.
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type` (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
 | FR-005-AC-9 | No skeleton or negative fixture matches a credential-shaped literal (a private-key PEM header, a JWT triple, an `AKIA` or `ghp_`/`sk-` prefixed token, or a `password`/`secret`/`token` assignment to a literal) (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
 | FR-005-AC-10 | The shipped `authorization_policy` skeleton passes `quire validate` and `quire extract --semantic`; the extracted record contains its authored `policy_language`, `policy_file`, and `schema_file` values and no Cedar source text. | Test |
+| FR-005-AC-11 | The `audit_event` skeleton declares the optional access binding and target relation required by FR-057. | Inspection |
+| FR-005-AC-12 | The module package includes the FSL access-monitor rule required by FR-055 at `spec_objects_security/monitors/access_logging.fsl`. | Inspection |
 
 ## Dependencies
 

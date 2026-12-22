@@ -60,3 +60,5 @@ description: "Index of artifacts in this directory."
 * [FR-052: The module ships IT audit and operational-resilience reader profiles](./FR-052-enterprise-reader-submission-profiles.md)
 * [FR-053: A SOUP record preserves component integrity check evidence](./FR-053-soup-integrity-check-history.md)
 * [FR-054: Declare one referenced Cedar authorization policy and schema](./FR-054-authorization-policy-artifact.md)
+* [FR-055: An FSL rule checks access logs with the offline monitor](./FR-055-offline-access-logging-monitor.md)
+* [FR-057: An audit event binds a records access to its actor and item](./FR-057-audit-event-records-access.md)
