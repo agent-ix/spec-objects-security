@@ -192,7 +192,7 @@ fn monitor(dir: &Path) -> Run {
 }
 
 /// The categories of FR-023, and empty for an item that has none.
-const CLASSIFICATIONS: [&str; 4] = ["", "health", "personal", "financial"];
+const CLASSIFICATIONS: [&str; 5] = ["", "health", "personal", "financial", "physical_operation"];
 
 /// FR-055 reader's check: only observation lines, and the end line last, each
 /// observation with a category of FR-023 or none.

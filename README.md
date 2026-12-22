@@ -194,7 +194,7 @@ make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```
 
-`cargo test` runs six suites. `corpus` validates the synthetic corpus in
+`cargo test` runs these suites. `corpus` validates the synthetic corpus in
 `tests/fixtures/valid/` (a security repository and a second repository it links
 to, named in `tests/fixtures/repos.txt`) with `quire validate --okf --strict`
 against the pinned ISO, Process, Architecture and Safety modules and expects no
@@ -208,7 +208,10 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
 relation checks are warnings under `--strict` and can be promoted or switched
-off with `--severity`. The Cargo package is test-only: it is never published
+off with `--severity`. `policy_questions` checks the `physical_operation`
+category on a turbine. Its ignored test runs the Quoin named by `QUOIN`
+(v0.48.0 or later) and expects a question about that turbine.
+The Cargo package is test-only: it is never published
 and is not in the npm package.
 
 The corpus carries the skeletons' declarations; where a skeleton holds `ocl`

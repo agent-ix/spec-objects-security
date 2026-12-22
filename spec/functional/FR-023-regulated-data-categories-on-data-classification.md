@@ -9,6 +9,10 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/spec-objects-security/FR-006"
     type: "depends_on"
+  - target: "ix://agent-ix/spec-objects-security/FR-043"
+    type: "references"
+  - target: "ix://agent-ix/quoin/FR-275"
+    type: "references"
   - target: "ix://agent-ix/quire-rs/FR-011"
     type: "references"
   - target: "ix://agent-ix/quire-rs/FR-069"
@@ -22,17 +26,40 @@ relationships:
 
 A `data_classification` has a confidentiality `level` but says nothing about which regulated kind of data it describes, so
 nothing can state that a flow carries health data. The module SHALL let a person state, on a `data_classification`, the
-regulated-data categories its data belongs to: `health`, `personal` and `financial`. The categories are a separate axis from
-`level`. Health data may be `confidential` or `restricted`; the module defines no consistency rule between the two. The axis
-extends the existing `data_classification`; no parallel object type is added.
+regulated-data categories its data belongs to: `health`, `personal` and `financial`. A fourth category,
+[`physical_operation`](#physical_operation), classifies an asset that is physical equipment, or a control system that commands
+it, and not data. The categories are a separate axis from `level`. Health data may be `confidential` or `restricted`; the
+module defines no consistency rule between the two. The axis extends the existing `data_classification`; no parallel object
+type is added.
 
-The category names are generic. The categories take their meaning from public law: "personal data" and "data concerning
-health" in GDPR Art 4(1), Art 4(15) and Art 9, and "protected health information" in HIPAA, 45 CFR 160.103. This requirement
-names and quotes no paywalled standard.
+The category names are generic. `personal` and `health` take their meaning from public law: "personal data" and "data
+concerning health" in GDPR Art 4(1), Art 4(15) and Art 9, and "protected health information" in HIPAA, 45 CFR 160.103. This
+requirement itself defines [`physical_operation`](#physical_operation). It names and quotes no paywalled standard.
 
 The `carries` edge that puts a classification on a connection is owned by `agent-ix/spec-objects-architecture` FR-013. The
 trust-boundary crossing edge on a connection is owned by PLAT-1532. Boundary-crossing rules, denials and sinks are
 [out of scope](#out-of-scope).
+
+### `physical_operation`
+
+**Meaning.** This requirement defines the category. What is at stake is control of physical equipment, or harm through its
+physical operation: someone who can command, configure or disable the asset can change what the equipment does in the world,
+or stop it.
+
+**When an author uses it.** For the classification of an asset that is physical equipment, or a control system that commands
+it, such as a turbine and its controller. A computer that only stores or processes data does not get the category. The asset
+links to that classification with `references`. The category does not say that the asset holds regulated data. Data that the
+equipment produces, such as telemetry, does not get the category because of its origin; its author states it only when access
+to that data also gives control of the equipment. An asset that is in the category and also holds personal data states both
+categories.
+
+**Basis.** The basis only names a law that the category relates to: Article 21(1) and (2) of Directive (EU) 2022/2555 (NIS2),
+as this module's clause set `eu/nis2-2024-2690@2024-10-17` ([FR-043](./FR-043-nis2-risk-management-and-reporting.md))
+summarizes them in clauses 21.1 and 21.2: proportionate security measures that reduce service impacts, and an all-hazards
+approach that safeguards systems and their physical environment. The directive does not define or require this category.
+Naming it does not say that it applies to an asset or its operator, and is no legal conclusion.
+
+Status of this basis: not independently verified; authored and reviewed by AI agents.
 
 ## Inputs
 
@@ -41,15 +68,15 @@ trust-boundary crossing edge on a connection is owned by PLAT-1532. Boundary-cro
 
 ## Outputs
 
-- The closed enum `RegulatedDataCategory` with exactly `health`, `personal`, `financial`, emitted as
+- The closed enum `RegulatedDataCategory` with exactly `health`, `personal`, `financial`, `physical_operation`, emitted as
   `spec_objects_security/schemas/RegulatedDataCategory.json`.
 - An optional `regulatedCategories` key on the `DataClassification` record and schema.
 - A `frontmatter_field` locator on the `data_classification` manifest entry.
 
 ## Behavior
 
-- The module SHALL declare `RegulatedDataCategory` as a closed enum whose members are exactly `health`, `personal` and
-  `financial`.
+- The module SHALL declare `RegulatedDataCategory` as a closed enum whose members are exactly `health`, `personal`,
+  `financial` and `physical_operation`, in that order.
 - `RegulatedDataCategory` SHALL have no `unknown` member: a classification that names no category is not regulated-category
   data, and that is stated by leaving the field out. Adding a member is a spec change.
 - `DataClassification` SHALL admit an optional `regulatedCategories`, a `RegulatedDataCategory[]` with at least one item and
@@ -68,6 +95,10 @@ trust-boundary crossing edge on a connection is owned by PLAT-1532. Boundary-cro
   warning, and the record SHALL use only the frontmatter list.
 - `level` SHALL stay as it is, independent of the categories.
 - `health` SHALL NOT imply `personal`; the author states each category.
+- `physical_operation` SHALL reach a record only as an author states it. The module SHALL NOT derive it from an asset's kind,
+  name, clauses or links, nor from a `characteristics` token such as `industrial:turbine_identifier`.
+- No starter flow rule of [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) selects `physical_operation`; those
+  rules are about health and personal data.
 - The schema SHALL carry no `default` for `regulatedCategories`
   ([NFR-004](../non-functional/NFR-004-regulated-categories-and-level-are-never-derived.md)).
 - The `data_classification` skeleton SHALL show `regulated_categories` in its frontmatter and validate with zero errors.
@@ -111,16 +142,18 @@ used. Section forms are handled by the owned-key rule above.
 | FR-023-AC-2 | A classification with `regulated_categories: [medical]` fails `quire validate` with a located message naming `regulated_categories` (or `regulatedCategories`) and the value `medical`. | Test |
 | FR-023-AC-3 | A classification with `regulated_categories: []` fails validation, and one with a duplicated member (`[health, health]`) fails validation. | Test |
 | FR-023-AC-4 | A classification without the field validates, and its record has no `regulatedCategories` key. No default is filled in. | Test |
-| FR-023-AC-5 | `RegulatedDataCategory.json` has exactly the members `health`, `personal`, `financial`, and no `unknown` member. | Test |
+| FR-023-AC-5 | `RegulatedDataCategory.json` has exactly the members `health`, `personal`, `financial`, `physical_operation`, in that order, and no `unknown` member. | Test |
 | FR-023-AC-6 | `[health, personal]` and `[financial]` validate; a classification with `level: restricted` and `regulated_categories: [health]` validates, and one with `regulated_categories: [health]` and no `personal` validates, so neither axis implies the other. | Test |
 | FR-023-AC-7 | The `data_classification` locator for `regulated_categories` has `required: false` and no `multiple: true`. | Inspection |
 | FR-023-AC-8 | The `data_classification` skeleton shows `regulated_categories` and validates with zero errors. | Test |
 | FR-023-AC-9 | A classification with a `## Regulated Categories` section and no frontmatter `regulated_categories` fails `quire validate` with an error diagnostic `semantic.feature-not-extractable`, reason `frontmatter-owned`, and the extracted record has no `regulatedCategories` key. | Test |
 | FR-023-AC-10 | A classification with a `## Regulated Categories` section and frontmatter `regulated_categories: [health]` reports a warning, and the extracted record carries `regulatedCategories: ["health"]` from the frontmatter only. | Test |
+| FR-023-AC-11 | A classification with `regulated_categories: [physical_operation]` validates, and its record carries `regulatedCategories: ["physical_operation"]`. A turbine asset that references it validates. A turbine-named classification that does not state the category has no `regulatedCategories` key. | Test |
+| FR-023-AC-12 | `quoin policy-analysis generate --watch physical_operation` (quoin FR-275), run over an authored policy with a turbine asset of that category and an asset without it, emits a question for each mapped role and verb without a direct grant on the turbine, and none for the other asset. A `--watch` value outside the vocabulary is refused with a message that lists all four members. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-006](./FR-006-security-safe-declarations.md); quire-rs FR-069 with the
-  frontmatter-to-`regulatedCategories` mapping, and FR-081 with `regulatedCategories` frontmatter-owned (quoin FR-123), delivered by the PLAT-1441 engine work
+  frontmatter-to-`regulatedCategories` mapping, and FR-081 with `regulatedCategories` frontmatter-owned (quoin FR-123), delivered by the PLAT-1441 engine work; [FR-043](./FR-043-nis2-risk-management-and-reporting.md), the clause set that the basis of `physical_operation` names
 - **Constrained by**: [NFR-004](../non-functional/NFR-004-regulated-categories-and-level-are-never-derived.md)
 - **Downstream**: `agent-ix/spec-objects-architecture` FR-013 (the `carries` edge); PLAT-1440, PLAT-1441, PLAT-1532 (these tickets block on this spec)

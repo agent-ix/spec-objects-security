@@ -21,8 +21,9 @@ classification identity rather than maintaining their own classification vocabul
   segments. Each segment and the name begin with a letter and then accept
   letters, digits, hyphens and underscores.
 - The module SHALL carry the list into the typed record in authored order.
-  The module SHALL preserve the existing optional regulated categories
-  `health`, `personal` and `financial` and the confidentiality level.
+  The module SHALL preserve the optional regulated categories of
+  [FR-023](./FR-023-regulated-data-categories-on-data-classification.md) and
+  the confidentiality level.
   An omitted characteristic list supplies no characteristic.
 - The module SHALL read classifications and their characteristics as authored.
   A characteristic supplies no implicit regulated category or confidentiality level.

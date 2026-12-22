@@ -1,2 +1,2 @@
-"unknown" is not one of "health", "personal" or "financial" (at regulated_categories.0) [frontmatter]
+"unknown" is not one of "health", "personal" or 2 other candidates (at regulated_categories.0) [frontmatter]
 semantic.record-invalid

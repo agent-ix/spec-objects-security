@@ -83,9 +83,9 @@ A run reports its first violation only.
 - The reader's check SHALL refuse a log that holds any other line, a damaged line
   included, without running the monitor and without removing or changing a line.
 - The reader's check SHALL refuse a log with an observation whose
-  `classification` is neither the empty string nor exactly `health`, `personal`
-  or `financial`, without running the monitor and without removing or changing a
-  line.
+  `classification` is neither the empty string nor exactly `health`,
+  `personal`, `financial` or `physical_operation`, without running the monitor
+  and without removing or changing a line.
 - When [FR-023](./FR-023-regulated-data-categories-on-data-classification.md)
   gains a category, the reader's check SHALL accept it too.
 - The log writer SHALL split a log that is too long for one run at a window

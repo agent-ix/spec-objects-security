@@ -5,7 +5,8 @@
   "enum": [
     "health",
     "personal",
-    "financial"
+    "financial",
+    "physical_operation"
   ],
-  "description": "The regulated kind of data a classification covers. The set is closed and has\nno unassessed member: an absent `regulatedCategories` already means no\ncategory was stated. `health` does not imply `personal`; each is stated."
+  "description": "The regulated kind of data a classification covers, or `physical_operation`\nfor an asset that is physical equipment, or a control system that commands\nit: control of the equipment, or harm through its operation, is at stake. The\nset is closed and has no unassessed member: an absent `regulatedCategories`\nalready means no category was stated. `health` does not imply `personal`;\neach is stated."
 }
