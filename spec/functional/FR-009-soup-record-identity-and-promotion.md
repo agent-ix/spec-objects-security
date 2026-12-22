@@ -59,7 +59,7 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 - The `soup_record` schema SHALL require a `purl` field row in `fields`.
 - The `soup_record` schema SHALL admit `name`, `version` and `supplier` as the SBOM states them.
 - The `soup_record` schema SHALL admit the literal `unknown` as the value of `name`, `version`, `supplier` and `license`.
-- The `soup_record` schema SHALL admit no key beyond those listed in the `soup_record` row of [FR-004](./FR-004-role-schemas.md).
+- The `soup_record` schema SHALL admit no key beyond those listed in the `soup_record` row of [FR-004](./FR-004-role-schemas.md), including only the optional `integrity_checks` shape defined by [FR-052](./FR-052-soup-integrity-check-history.md).
 - The `soup_record` schema SHALL NOT admit a digest as an identity or as any other key.
 - Quire SHALL report two `soup_record` documents that carry the same purl, naming both.
 - The module SHALL NOT supply a default for a field an SBOM cannot supply, consistent with [FR-006](./FR-006-security-safe-declarations.md).
@@ -74,7 +74,7 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
-| FR-009-CON-1 | Record identity is the purl as text; the schema is closed to every other key. | Design | Test |
+| FR-009-CON-1 | Record identity is the purl as text; the schema is closed to every other key except the explicitly defined optional integrity-check history. A check digest is evidence and never identity. | Design | Test |
 | FR-009-CON-2 | The module defines no SBOM reader and no `--discharges` option. | Design | Inspection |
 
 ## Acceptance Criteria
@@ -84,7 +84,7 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 | FR-009-AC-1 | The loaded manifest exports `soup_record` with a `data_schema` that resolves to a shipped schema file, and a `soup_record` skeleton validates with no `semantic.record-invalid` error. | Test |
 | FR-009-AC-2 | A fixture `soup_record` with a purl validates; the same document without its `purl` frontmatter key fails naming `purl`, and a declaration record without a `purl` field row fails its schema. | Test |
 | FR-009-AC-3 | Two fixture `soup_record` documents carrying the same purl yield one duplicate-identity report naming both documents. | Test |
-| FR-009-AC-4 | A fixture that adds a `digest` key to an otherwise valid record fails, and a fixture whose only difference from a valid record is a different digest-free purl validates as a distinct component. | Test |
+| FR-009-AC-4 | A fixture that adds a top-level `digest` key to an otherwise valid record fails, and a fixture whose only difference from a valid record is a different digest-free purl validates as a distinct component; the explicitly defined `integrity_checks` evidence remains permitted. | Test |
 | FR-009-AC-5 | A fixture with `supplier: unknown` validates, a fixture that omits `supplier` validates with no `supplier` key added, and the emitted schema carries no `default` keyword. | Test |
 | FR-009-AC-6 | A fixture carrying both `license` and `license_fact_ref` fails, and a fixture carrying only one of the two validates. | Test |
 | FR-009-AC-7 | A fixture carrying `finding_refs` and `license_fact_ref` ids validates, and a fixture carrying a `finding_text` key fails. | Test |

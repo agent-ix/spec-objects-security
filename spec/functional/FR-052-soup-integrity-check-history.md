@@ -42,7 +42,9 @@ revision by the consuming workflow.
   observed digests are equal, and `mismatched` as consistent exactly when they
   are unequal. JSON Schema alone does not compare these fields.
 - A record SHALL preserve multiple entries as history without implying that a
-  later entry erases an earlier result.
+  later entry erases an earlier result. A reader SHALL refuse the history if
+  any entry's stated outcome contradicts its expected and observed digests;
+  it SHALL NOT select a later consistent entry to hide an earlier contradiction.
 - The schema SHALL encode evidence only. It SHALL declare no signer,
   acceptance, trust, or acceptability field.
 - A person's signature over the exact committed record revision remains a
@@ -54,7 +56,8 @@ revision by the consuming workflow.
 |----|----------|--------------|
 | FR-052-AC-1 | The emitted `SoupRecord` schema admits `integrity_checks` as optional, and each array item requires `change_ref`, `method`, `source_ref`, `expected_digest`, `observed_digest`, and `outcome`. | Test |
 | FR-052-AC-2 | Absent, empty, and multiple-entry histories validate; a valid single entry validates; empty references, malformed digests, an unsupported method, and an unknown outcome fail schema validation. | Test |
-| FR-052-AC-3 | The digest method and outcome are preserved as supplied; the reader rule requires `matched` exactly for digest equality and `mismatched` exactly for inequality; the schema contains no acceptance or trust field. | Test and inspection |
+| FR-052-AC-3 | Module extraction preserves method and outcome as supplied and its schema validates their closed vocabularies and digest shapes. This is evidence validation only; it does not establish digest/outcome consistency. | Test and inspection |
+| FR-052-AC-4 | A consuming reader accepts an empty history and valid singleton/multiple-entry histories, and refuses a history containing any entry whose stated outcome contradicts digest equality, including when a later entry is consistent. | Reader test |
 
 ## Dependencies
 

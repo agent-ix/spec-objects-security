@@ -858,6 +858,46 @@ fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
     assert!(soup_record.get("acceptance").is_none());
 }
 
+/// Implements: FR-052-AC-2.
+#[trace("FR-052-AC-2")]
+#[test]
+fn soup_integrity_check_history_accepts_empty_and_singleton_entries() {
+    let valid = fixtures().join("valid");
+    let path = spec("soup/SOUP-013.md");
+    let original = fs::read_to_string(valid.join(&path)).expect("read SOUP fixture");
+    let history = "integrity_checks:\n  - change_ref: CHG-001\n    method: published_sha256\n    source_ref: https://example.invalid/releases/0.9.1/SHA256SUMS\n    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    observed_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    outcome: matched\n  - change_ref: CHG-002\n    method: published_sha256\n    source_ref: https://example.invalid/releases/0.9.2/SHA256SUMS\n    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    observed_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n    outcome: mismatched";
+    assert!(original.contains(history), "fixture history must be stable");
+    for (name, replacement, expected_count) in [
+        ("empty", "integrity_checks: []", Some(0)),
+        (
+            "singleton",
+            &history[..history.find("\n  - change_ref: CHG-002").unwrap()],
+            Some(1),
+        ),
+        ("absent", "", None),
+    ] {
+        let corpus = scratch(&format!("soup-history-{name}"));
+        copy_tree(&valid, &corpus);
+        let changed = corpus.join(&path);
+        fs::write(&changed, original.replacen(history, replacement, 1))
+            .expect("write history variant");
+        let outcome = validate(&corpus);
+        let findings = corpus_findings(&outcome.lines, &corpus);
+        assert!(findings.is_empty(), "{name}: {}", findings.join("\n"));
+        if let Some(count) = expected_count {
+            let extracted = extract_semantic(&corpus, &path);
+            assert_eq!(
+                extracted["record"]["integrity_checks"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                count
+            );
+        }
+        fs::remove_dir_all(corpus).expect("remove history variant");
+    }
+}
+
 /// Implements: FR-032-AC-4, FR-032-AC-6.
 #[test]
 fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {
