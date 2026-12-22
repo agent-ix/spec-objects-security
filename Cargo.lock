@@ -3,8 +3,18 @@
 version = 4
 
 [[package]]
-name = "agent-ix-monitoring-contracts"
+name = "agent-ix-flow-monitor"
 version = "0.1.0"
+dependencies = [
+ "ix-trace-rs",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "agent-ix-monitoring-contracts"
+version = "0.2.0"
 
 [[package]]
 name = "ahash"
@@ -554,6 +564,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 name = "spec-objects-security-tests"
 version = "0.0.0"
 dependencies = [
+ "agent-ix-flow-monitor",
  "agent-ix-monitoring-contracts",
  "ix-trace-rs",
  "jsonschema",

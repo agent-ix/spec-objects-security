@@ -12,12 +12,12 @@ mod support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Verdict, WindowVerdict};
+use agent_ix_monitoring_contracts::{EXAMPLES, Verdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::fsl::{self, LOG_FILE, Run};
-use support::monitoring::{EVENT, lines, validator};
-use support::session::{Asked, Contract, Event, Time, session};
+use support::monitoring::{EVENT, validator};
+use support::session::{Contract, Event};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
@@ -507,28 +507,10 @@ fn the_shipped_fixture_logs_pass_and_do_not_pass() {
 /// The verdict of the monitor on one window of a stream of FR-061, given as its
 /// events and then its close.
 fn verdict(window: &[&Event]) -> Verdict {
-    let log: Vec<String> = window
-        .iter()
-        .enumerate()
-        .map(|(stamp, event)| {
-            json!({"observation": event.observation, "stamp": stamp.to_string()}).to_string()
-        })
-        .chain([json!({"end": true}).to_string()])
-        .collect();
+    let log = fsl::window_log(window);
     let dir = sandbox(&shipped_rule(), &log);
     let run = read(&dir, &log).expect("the reader's check accepts the window");
-    if is_pass(&log, &run) {
-        return Verdict::Holds;
-    }
-    let clause = run.clause();
-    if clause["category"] == "incomplete" {
-        return Verdict::Undecided;
-    }
-    assert_eq!(clause["category"], "violation", "{log:#?}: {clause}");
-    let position = clause["settlement"]["position"].as_str();
-    Verdict::Violated {
-        event_sequence: position.map(|it| window[it.parse::<usize>().expect("a position")].number),
-    }
+    fsl::verdict(&run, window, is_pass(&log, &run))
 }
 
 #[test]
@@ -536,19 +518,7 @@ fn verdict(window: &[&Event]) -> Verdict {
 fn the_recorded_verdicts_are_those_of_the_monitor() {
     let events = validator(EVENT);
     for example in EXAMPLES {
-        let asked = example.asked.map(|(start, end)| {
-            Asked::new(Time::parse(start), Time::parse(end)).expect("a period")
-        });
-        let mut found = Vec::new();
-        let lines = lines(&events, example, &Contract::Access);
-        session(&lines, asked, &Time::parse(ENDED), |window| {
-            let verdict = verdict(window);
-            found.push(WindowVerdict {
-                window_sequence: window.last().expect("the close").number,
-                verdict,
-            });
-            verdict
-        });
+        let found = fsl::verdicts(&events, example, &Contract::Access, verdict);
         assert_eq!(found, example.verdicts, "{}", example.name);
     }
 }

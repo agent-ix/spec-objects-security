@@ -1,0 +1,697 @@
+//! FR-064: what the generator `agent-ix-flow-monitor` writes and refuses, over the
+//! flow report that the real Quire gives for `tests/fixtures/flow-monitor/`. What
+//! `fsl monitor` makes of the generated rules is in `tests/sink_monitor.rs`.
+
+mod support;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use agent_ix_flow_monitor::{
+    CATEGORIES, ErrorCode, KINDS, REQUEST_FILE, RULE_FILE, check, generate, kinds,
+};
+use ix_trace_rs::trace;
+use serde_json::{Value, json};
+use support::flow::{
+    DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, facts, flow_monitor,
+    generated, report,
+};
+use support::monitoring::{BASE, schemas};
+use support::root;
+
+/// The directories in the repository with a `.fsl` file that has the record of a
+/// sink write.
+fn directories_of_generated_rules() -> BTreeSet<PathBuf> {
+    // What is installed or built, and other worktrees.
+    const FOREIGN: [&str; 4] = [".git", ".worktrees", "node_modules", "target"];
+    let mut found = BTreeSet::new();
+    let mut open = vec![root()];
+    while let Some(directory) = open.pop() {
+        for entry in fs::read_dir(&directory).expect("a directory") {
+            let path = entry.expect("an entry").path();
+            let is_foreign = path
+                .file_name()
+                .is_some_and(|name| FOREIGN.iter().any(|foreign| name == *foreign));
+            if path.is_dir() && !path.is_symlink() && !is_foreign {
+                open.push(path);
+            } else if path.extension().is_some_and(|it| it == "fsl")
+                && fs::read_to_string(&path)
+                    .expect("a rule file")
+                    .contains("SinkObservation")
+            {
+                found.insert(directory.clone());
+            }
+        }
+    }
+    found
+}
+
+#[test]
+#[trace("FR-064-AC-1")]
+fn every_generated_file_in_the_repository_is_what_the_generator_gives_now() {
+    let rules = RULES.map(|rule| flow_monitor("rules").join(rule));
+    assert_eq!(directories_of_generated_rules(), BTreeSet::from(rules));
+    for rule in RULES {
+        let now = generated(report(), rule);
+        if now != committed(rule) {
+            let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+                .join("generated")
+                .join(rule);
+            fs::create_dir_all(&dir).expect("create a directory");
+            fs::write(dir.join(RULE_FILE), now.rule).expect("write the rule");
+            fs::write(dir.join(REQUEST_FILE), now.request).expect("write the request");
+            panic!("{rule} differs from what is in {}", dir.display());
+        }
+    }
+}
+
+/// The report with one declared rule edited as JSON.
+fn with_rule(rule: &str, edit: impl FnOnce(&mut Value)) -> String {
+    edited(|report| edit(rule_of(report, rule)))
+}
+
+fn rule_of<'a>(report: &'a mut Value, rule: &str) -> &'a mut Value {
+    report["rules"]
+        .as_array_mut()
+        .expect("rules")
+        .iter_mut()
+        .find(|it| it["name"] == rule)
+        .expect("the rule")
+}
+
+fn step(edge: &str, direction: &str, to: &str) -> Value {
+    json!({"edge": edge, "direction": direction, "to": [to]})
+}
+
+/// A condition on a field of the sink itself.
+fn own(field: &str, values: &[&str]) -> Value {
+    json!({"path": [], "field": field, "any_of": values})
+}
+
+fn categories(values: &[&str]) -> Value {
+    json!({
+        "any_path": [
+            [
+                step("delivers_to", "incoming", "connection"),
+                step("carries", "outgoing", "data_classification"),
+            ],
+            [step("carries", "outgoing", "data_classification")],
+        ],
+        "field": "regulated_categories",
+        "any_of": values,
+    })
+}
+
+fn safeguards(values: &[&str]) -> Value {
+    json!({
+        "path": [step("protects", "incoming", "control")],
+        "field": "safeguards",
+        "any_of": values,
+    })
+}
+
+/// The report with a rule that has the condition as the second one of `match` or as
+/// the only one of `unless_any`.
+fn with_condition(side: &str, condition: &Value) -> String {
+    with_rule(PROMPT, |rule| {
+        rule["match"] = json!([categories(&["health"])]);
+        rule["unless_any"] = json!([]);
+        rule[side]
+            .as_array_mut()
+            .expect("a list")
+            .push(condition.clone());
+    })
+}
+
+fn place(side: &str) -> &str {
+    match side {
+        "match" => "match[1]",
+        _ => "unless_any[0]",
+    }
+}
+
+/// `text` gives no rule, for this cause, and the message names each of `names`.
+#[track_caller]
+fn assert_refused(report: &str, rule: &str, code: ErrorCode, names: &[&str]) {
+    let error = generate(report, rule).expect_err(&format!("{rule} with {names:?}"));
+    assert_eq!(error.code(), code, "{error}");
+    for name in names {
+        assert!(error.to_string().contains(name), "no {name:?} in {error}");
+    }
+    let compared = check(report, rule, None, None).expect_err("the same refusal");
+    assert_eq!(compared, error);
+}
+
+#[test]
+#[trace("FR-064-AC-3")]
+fn the_mapping_table_decides_where_a_condition_can_stand() {
+    // The condition, then where it can stand: in `match`, in `unless_any`.
+    let table = [
+        (own("kind", &["log"]), true, false),
+        (categories(&["personal"]), true, false),
+        (own("purpose", &["treatment"]), false, true),
+        (
+            own("processor_agreement", &["not_covered", "unknown"]),
+            true,
+            false,
+        ),
+        (own("processor_agreement", &["unknown"]), true, false),
+        (own("processor_agreement", &["covered"]), false, true),
+        (safeguards(&["anonymize"]), false, true),
+    ];
+    for (condition, in_match, in_unless) in table {
+        for (side, allowed) in [("match", in_match), ("unless_any", in_unless)] {
+            let report = with_condition(side, &condition);
+            let field = condition["field"].as_str().expect("a field");
+            if allowed {
+                let rule = generated(&report, PROMPT).rule;
+                let values: Vec<&str> = condition["any_of"]
+                    .as_array()
+                    .expect("values")
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect();
+                let values = values.join(", ");
+                let comment = format!("field {field} any_of [{values}]\n");
+                let held = rule.lines().any(|line| {
+                    line.starts_with(&format!("  // {} ", place(side)))
+                        && format!("{line}\n").ends_with(&comment)
+                });
+                assert!(held, "{side} {field}: {rule}");
+            } else {
+                let names = [place(side), field];
+                assert_refused(&report, PROMPT, ErrorCode::Condition, &names);
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-3")]
+fn a_condition_that_the_table_does_not_list_is_refused_by_name() {
+    let other = |condition: Value, field: &str, value: Value| {
+        let mut condition = condition;
+        condition[field] = value;
+        condition
+    };
+    let without_values = |predicate: &str| {
+        let mut condition = json!({"path": [], "field": "purpose"});
+        condition[predicate] = json!(true);
+        condition
+    };
+    let data = categories(&["health"]);
+    let both = data["any_path"].as_array().expect("two paths").clone();
+    let single =
+        |path: &Value| json!({"path": path, "field": "regulated_categories", "any_of": ["health"]});
+    let listed = safeguards(&["anonymize"]);
+    let step_with = |step: Value| other(listed.clone(), "path", json!([step]));
+    let refused = [
+        without_values("present"),
+        without_values("absent"),
+        json!({"path": [], "field": "purpose"}),
+        own("purpose", &[]),
+        // One data path alone, in both forms, and one path that is there twice.
+        other(data.clone(), "any_path", json!([both[0]])),
+        other(data.clone(), "any_path", json!([both[1]])),
+        other(data.clone(), "any_path", json!([both[1], both[1]])),
+        single(&both[0]),
+        single(&both[1]),
+        // A field that no row has, and a listed field with another path.
+        own("region", &["eu"]),
+        own("safeguards", &["anonymize"]),
+        other(
+            own("purpose", &["treatment"]),
+            "path",
+            json!([step("carries", "outgoing", "data_classification")]),
+        ),
+        other(own("purpose", &["treatment"]), "path", Value::Null),
+        step_with(step("protects", "outgoing", "control")),
+        step_with(step("mitigates", "incoming", "control")),
+        step_with(step("protects", "incoming", "threat")),
+        step_with(json!({
+            "edge": "protects",
+            "direction": "incoming",
+            "to": ["control", "threat"],
+        })),
+    ];
+    for condition in refused {
+        let field = condition["field"].as_str().expect("a field").to_owned();
+        for side in ["match", "unless_any"] {
+            let report = with_condition(side, &condition);
+            let names = [place(side), &field];
+            assert_refused(&report, PROMPT, ErrorCode::Condition, &names);
+        }
+    }
+
+    let paths = json!([both[1], both[0]]);
+    let reversed = with_condition("match", &other(data, "any_path", paths));
+    generated(&reversed, PROMPT);
+}
+
+#[test]
+#[trace("FR-064-AC-3")]
+fn a_rule_has_one_kind_condition_at_most_and_the_sink_as_its_subject() {
+    let two = with_rule(PROMPT, |rule| {
+        rule["match"] = json!([
+            own("kind", &["llm_prompt"]),
+            categories(&["health"]),
+            own("kind", &["tool_call"]),
+        ]);
+    });
+    assert_refused(&two, PROMPT, ErrorCode::Condition, &["match[2]", "kind"]);
+
+    let none = with_rule(PROMPT, |rule| rule["match"] = json!([]));
+    assert_refused(&none, PROMPT, ErrorCode::Condition, &[PROMPT, "match"]);
+
+    for subject in [
+        json!(["connection"]),
+        json!(["data_sink", "connection"]),
+        json!([]),
+    ] {
+        let report = with_rule(PROMPT, |rule| rule["subject"] = subject);
+        assert_refused(&report, PROMPT, ErrorCode::Subject, &["subject", PROMPT]);
+    }
+}
+
+#[test]
+#[trace("FR-056-AC-3", "FR-059-AC-1")]
+fn four_of_the_six_starter_rules_can_be_generated() {
+    for (rule, clause) in [
+        (
+            REGULATED,
+            "RegulatedDataToUncoveredProcessor_kinds_12345678",
+        ),
+        (PROMPT, "HealthInLlmPromptOrToolCall_kinds_56"),
+        (LOG, "HealthInLog_kinds_2"),
+        (DISPLAY, "HealthDisplayUnvalidated_kinds_1"),
+    ] {
+        let files = generated(report(), rule);
+        assert!(files.rule.contains(&format!("\ntemporal {clause} using ")));
+        let request: Value = serde_json::from_str(&files.request).expect("a JSON request");
+        let request = &request["request"];
+        assert_eq!(request["program"]["source"]["identity"], rule);
+        assert_eq!(request["clauses"], json!([{"name": clause}]));
+    }
+    for rule in [
+        "health-across-untrusted-boundary",
+        "personal-across-untrusted-boundary",
+    ] {
+        assert_refused(report(), rule, ErrorCode::Subject, &[rule, "connection"]);
+    }
+}
+
+fn list<'a>(report: &'a mut Value, archetype: &str) -> &'a mut Vec<Value> {
+    report["facts"][archetype].as_array_mut().expect("facts")
+}
+
+/// Sets a field of one document, or takes it away.
+fn field(archetype: &str, id: &str, field: &str, value: Option<&str>) -> String {
+    edited(|report| {
+        let fields = facts(report, archetype, id)["fields"]
+            .as_object_mut()
+            .expect("fields");
+        match value {
+            Some(value) => fields.insert(field.to_owned(), json!(value)),
+            None => fields.remove(field),
+        };
+    })
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_report_that_is_no_flow_report_or_has_not_one_such_rule_is_refused() {
+    let code = ErrorCode::Report;
+    assert_refused("", PROMPT, code, &["quire.flow-report/v1"]);
+    assert_refused("{}", PROMPT, code, &["quire.flow-report/v1", "schema"]);
+    let next = edited(|report| report["schema"] = json!("quire.flow-report/v2"));
+    assert_refused(&next, PROMPT, code, &["quire.flow-report/v2"]);
+    // A member that this reader does not know could change what a rule means.
+    let unknown = with_rule(PROMPT, |rule| rule["all_of"] = json!([]));
+    assert_refused(&unknown, PROMPT, code, &["all_of"]);
+    let predicate = with_rule(PROMPT, |rule| rule["match"][0]["none_of"] = json!(["log"]));
+    assert_refused(&predicate, PROMPT, code, &["none_of"]);
+
+    assert_refused(report(), "no-such-rule", ErrorCode::Rule, &["no-such-rule"]);
+    let twice = edited(|report| {
+        let rule = rule_of(report, PROMPT).clone();
+        report["rules"].as_array_mut().expect("rules").push(rule);
+    });
+    assert_refused(&twice, PROMPT, ErrorCode::Rule, &[PROMPT]);
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_report_with_other_kinds_or_categories_than_a_sink_event_is_refused() {
+    for (archetype, field) in [
+        ("data_sink", "kind"),
+        ("data_classification", "regulated_categories"),
+    ] {
+        let name = format!("{archetype}.{field}");
+        let change = |edit: fn(&mut Vec<Value>)| {
+            edited(|report| {
+                edit(
+                    report["vocabularies"][archetype][field]
+                        .as_array_mut()
+                        .expect("values"),
+                );
+            })
+        };
+        for report in [
+            change(|values| values.swap(0, 1)),
+            change(|values| values.push(json!("another"))),
+            change(|values| {
+                values.pop();
+            }),
+        ] {
+            assert_refused(&report, PROMPT, ErrorCode::Vocabulary, &[&name]);
+        }
+    }
+    for (archetype, field) in [
+        ("data_sink", "kind"),
+        ("data_sink", "processor_agreement"),
+        ("control", "safeguards"),
+    ] {
+        let gone = edited(|report| {
+            let fields = report["vocabularies"][archetype].as_object_mut();
+            fields.expect("fields").remove(field);
+        });
+        let name = format!("{archetype}.{field}");
+        assert_refused(&gone, PROMPT, ErrorCode::Vocabulary, &[&name]);
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn an_id_that_two_sinks_or_two_controls_have_is_refused() {
+    for (archetype, id) in [("data_sink", "SINK-DRAFT"), ("control", "CTRL-ANON")] {
+        for repo in ["example-org/ward", "example-org/clinic"] {
+            let report = edited(|report| {
+                let mut other = facts(report, archetype, id).clone();
+                other["repo"] = json!(repo);
+                list(report, archetype).push(other);
+            });
+            // Also for a rule that reads no agreement and no safeguard.
+            for rule in [PROMPT, PURPOSE] {
+                assert_refused(&report, rule, ErrorCode::RepeatedId, &[archetype, id]);
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_document_without_a_value_that_the_rule_needs_is_refused_by_name() {
+    let refused = [
+        field("data_sink", "SINK-LOCAL", "kind", None),
+        field("data_sink", "SINK-LOCAL", "processor_agreement", None),
+        // Spelled in another way than in the vocabulary.
+        field("data_sink", "SINK-LOCAL", "kind", Some("LLM_PROMPT")),
+        field(
+            "data_sink",
+            "SINK-LOCAL",
+            "processor_agreement",
+            Some("Not_applicable"),
+        ),
+        // The word for no processor.
+        field("data_sink", "SINK-LOCAL", "processor", Some("none")),
+        field("data_sink", "SINK-LOCAL", "processor", Some("None")),
+        field("data_sink", "SINK-LOCAL", "processor", Some("NONE")),
+        // `covered`, by nobody.
+        field(
+            "data_sink",
+            "SINK-LOCAL",
+            "processor_agreement",
+            Some("covered"),
+        ),
+        edited(|report| {
+            facts(report, "data_sink", "SINK-LOCAL")["fields"]["kind"] = json!(["llm_prompt"]);
+        }),
+    ];
+    for report in refused {
+        assert_refused(&report, PROMPT, ErrorCode::Document, &["SINK-LOCAL"]);
+    }
+
+    let unknown = field("control", "CTRL-ANON", "safeguards", Some("Anonymize"));
+    let names = ["CTRL-ANON", "Anonymize"];
+    assert_refused(&unknown, PROMPT, ErrorCode::Document, &names);
+    let gone = edited(|report| list(report, "control").retain(|it| it["id"] != "CTRL-ANON"));
+    let names = ["SINK-STATISTICS", "CTRL-ANON"];
+    assert_refused(&gone, PROMPT, ErrorCode::Document, &names);
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn only_a_rule_about_agreements_needs_the_processors() {
+    let hidden = edited(|report| {
+        let rules = report["rules"].as_array_mut().expect("rules");
+        rules.retain(|rule| rule["name"] != "dossier-data-sink-facts");
+    });
+    let named_none = field("data_sink", "SINK-LOCAL", "processor", Some("none"));
+    let covered = field("data_sink", "SINK-ASSIST", "processor", None);
+    for rule in [PROMPT, REGULATED] {
+        assert_refused(&hidden, rule, ErrorCode::Report, &["processor"]);
+        assert_refused(&named_none, rule, ErrorCode::Document, &["SINK-LOCAL"]);
+        assert_refused(&covered, rule, ErrorCode::Document, &["SINK-ASSIST"]);
+    }
+    for rule in [LOG, DISPLAY, PURPOSE] {
+        for report in [&hidden, &named_none, &covered] {
+            assert_eq!(generated(report, rule), committed(rule), "{rule}");
+        }
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_value_of_a_rule_that_the_report_does_not_know_is_refused() {
+    let conditions = [
+        ("match", own("kind", &["llm_prompt", "LLM_PROMPT"])),
+        ("match", categories(&["Health"])),
+        ("match", own("processor_agreement", &["unknown", "none"])),
+        ("unless_any", safeguards(&["Pseudonymize"])),
+    ];
+    for (side, condition) in conditions {
+        let values = condition["any_of"].as_array().expect("values");
+        let value = values.last().and_then(Value::as_str).expect("a value");
+        let field = condition["field"].as_str().expect("a field");
+        let report = with_condition(side, &condition);
+        let names = [place(side), value, field];
+        assert_refused(&report, PROMPT, ErrorCode::Vocabulary, &names);
+    }
+}
+
+/// The report with another name for the prompt rule.
+fn renamed(name: &str) -> String {
+    with_rule(PROMPT, |rule| rule["name"] = json!(name))
+}
+
+/// The report with another id for a document, also in the edges to it.
+fn with_id(archetype: &str, id: &str, new: &str) -> String {
+    edited(|report| {
+        facts(report, archetype, id)["id"] = json!(new);
+        for sink in list(report, "data_sink") {
+            for edge in sink["edges"].as_array_mut().expect("edges") {
+                if edge["target"]["id"] == id {
+                    edge["target"]["id"] = json!(new);
+                }
+            }
+        }
+    })
+}
+
+/// Each place in a report from which a text goes into a rule file, with `text` in it.
+fn reports_with(text: &str) -> [(&'static str, String); 4] {
+    [
+        ("a sink id", with_id("data_sink", "SINK-DRAFT", text)),
+        ("a control id", with_id("control", "CTRL-ANON", text)),
+        (
+            "a processor",
+            field("data_sink", "SINK-DRAFT", "processor", Some(text)),
+        ),
+        (
+            "a purpose",
+            with_condition("unless_any", &own("purpose", &[text])),
+        ),
+    ]
+}
+
+#[test]
+#[trace("FR-064-AC-6", "FR-064-AC-7")]
+fn a_text_that_could_become_part_of_the_rule_is_refused() {
+    let long = "a".repeat(129);
+    for text in [
+        "",
+        &long,
+        "a\"b",
+        "a\nb",
+        "a\rb",
+        "a\\b",
+        "a b",
+        "a\u{e9}b",
+        "a\u{2028}b",
+        "a\0b",
+        "a]b",
+        "a@b",
+    ] {
+        let shown = format!("{text:?}");
+        for (what, report) in reports_with(text) {
+            let error = generate(&report, PROMPT).expect_err(&format!("{what} {shown}"));
+            assert_eq!(error.code(), ErrorCode::UnsafeText, "{what}: {error}");
+            assert!(error.to_string().contains(&shown), "{what}: {error}");
+        }
+        assert_refused(&renamed(text), text, ErrorCode::UnsafeText, &[&shown]);
+    }
+    let longest = "a".repeat(128);
+    for text in [longest.as_str(), "ix://acme/p", "A.b_C:9-d"] {
+        for (what, report) in reports_with(text) {
+            let rule = generate(&report, PROMPT).unwrap_or_else(|e| panic!("{what}: {e}"));
+            // The rule names no control.
+            let is_held = rule.rule.contains(&format!("\"{text}\""));
+            assert!(is_held || what == "a control id", "{what} {text}");
+        }
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_rule_name_that_cannot_name_a_clause_is_refused() {
+    for name in ["1-rule", "-rule", "_rule", "rule-", "rule/"] {
+        assert_refused(&renamed(name), name, ErrorCode::RuleName, &[name]);
+    }
+    // `_kinds_56` has 9 characters, and a clause name may have 64.
+    let longest = "a".repeat(55);
+    generated(&renamed(&longest), &longest);
+    let longer = "a".repeat(56);
+    let clause = format!("A{}_kinds_56", "a".repeat(55));
+    assert_refused(&renamed(&longer), &longer, ErrorCode::RuleName, &[&clause]);
+}
+
+#[test]
+#[trace("FR-064-AC-8")]
+fn the_order_of_the_facts_does_not_change_a_rule() {
+    let reversed = edited(|report| {
+        for documents in report["facts"].as_object_mut().expect("facts").values_mut() {
+            let documents = documents.as_array_mut().expect("documents");
+            documents.reverse();
+            for document in documents {
+                document["edges"].as_array_mut().expect("edges").reverse();
+            }
+        }
+    });
+    assert_ne!(
+        serde_json::from_str::<Value>(&reversed).expect("a report"),
+        serde_json::from_str::<Value>(report()).expect("a report")
+    );
+    for rule in RULES {
+        let first = generated(report(), rule);
+        assert_eq!(generated(report(), rule), first);
+        assert_eq!(generated(&reversed, rule), first);
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-9")]
+fn a_clause_name_states_the_kinds_of_its_rule() {
+    let clause = |rule: &str| {
+        let request: Value =
+            serde_json::from_str(&generated(report(), rule).request).expect("a JSON request");
+        request["request"]["clauses"][0]["name"]
+            .as_str()
+            .expect("a clause")
+            .to_owned()
+    };
+    assert_eq!(clause(PROMPT), "HealthInLlmPromptOrToolCall_kinds_56");
+    assert_eq!(kinds(&clause(PROMPT)), Some(vec![5, 6]));
+    assert_eq!(kinds(&clause(REGULATED)), Some((1..=8).collect()));
+    assert_eq!(kinds("One_kinds_56_kinds_2"), Some(vec![2]));
+    for name in ["HealthInLlmPromptOrToolCall", "", "Kinds_56"] {
+        assert_eq!(kinds(name), None, "{name}");
+    }
+    for ending in ["", "0", "9", "65", "55", "5_6", "56x"] {
+        assert_eq!(kinds(&format!("Rule_kinds_{ending}")), None, "{ending:?}");
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-11")]
+fn a_comparison_names_each_file_that_differs() {
+    let files = generated(report(), PROMPT);
+    let (rule, request) = (files.rule.as_bytes(), files.request.as_bytes());
+    let compare = |rule, request| check(report(), PROMPT, rule, request).expect("a rule");
+    let nothing: [&str; 0] = [];
+    assert_eq!(compare(Some(rule), Some(request)), nothing);
+
+    let changed = |file: &[u8]| {
+        let mut file = file.to_vec();
+        let last = file.last_mut().expect("a byte");
+        *last ^= 1;
+        file
+    };
+    let (other_rule, other_request) = (changed(rule), changed(request));
+    assert_eq!(compare(Some(&other_rule), Some(request)), [RULE_FILE]);
+    assert_eq!(compare(Some(rule), Some(&other_request)), [REQUEST_FILE]);
+    assert_eq!(compare(None, Some(request)), [RULE_FILE]);
+    assert_eq!(compare(Some(rule), None), [REQUEST_FILE]);
+    assert_eq!(compare(Some(b"\xff"), None), [RULE_FILE, REQUEST_FILE]);
+
+    let withdrawn = field(
+        "data_sink",
+        "SINK-ASSIST",
+        "processor_agreement",
+        Some("not_covered"),
+    );
+    let found = check(&withdrawn, PROMPT, Some(rule), Some(request)).expect("a rule");
+    assert_eq!(found, [RULE_FILE]);
+}
+
+#[test]
+#[trace("FR-063-AC-5")]
+fn the_numbers_of_an_event_follow_the_lists_of_the_model() {
+    let report: Value = serde_json::from_str(report()).expect("a JSON report");
+    let vocabulary = |archetype: &str, field: &str| &report["vocabularies"][archetype][field];
+    assert_eq!(*vocabulary("data_sink", "kind"), json!(KINDS));
+    let of_model = vocabulary("data_classification", "regulated_categories");
+    assert_eq!(*of_model, json!(CATEGORIES));
+
+    let schemas: BTreeMap<String, Value> = schemas();
+    let schema = |name: &str| &schemas[&format!("{BASE}{name}.json")];
+    let values = |schema: &Value| -> Vec<String> {
+        schema["properties"]["integer"]["anyOf"]
+            .as_array()
+            .expect("a closed list")
+            .iter()
+            .filter_map(|value| Some(value["const"].as_str()?.to_owned()))
+            .collect()
+    };
+    let numbers = |range: std::ops::Range<usize>| -> Vec<String> {
+        range.map(|number| number.to_string()).collect()
+    };
+    // 0 is the window close.
+    let of_event = values(schema("SinkObservationKind"));
+    assert_eq!(of_event, numbers(0..KINDS.len() + 1));
+    let of_event = values(schema("SinkObservationCategory"));
+    assert_eq!(of_event, numbers(0..CATEGORIES.len()));
+    assert_eq!(schema("SinkWriteCountsV1")["required"], json!(KINDS));
+
+    // The texts that tell a source and a reader of the rule which number is which.
+    let listed = |names: &[&str], first: usize| -> Vec<String> {
+        (first..)
+            .zip(names)
+            .map(|(number, name)| format!("{number} {name}"))
+            .collect()
+    };
+    let words = |text: &str| -> String {
+        let text = text.replace("//", " ");
+        text.split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    let description = |name: &str| words(schema(name)["description"].as_str().expect("a text"));
+    let rule = words(&committed(PROMPT).rule);
+    for (name, names, first) in [
+        ("SinkObservationKind", &KINDS[..], 1),
+        ("SinkObservationCategory", &CATEGORIES[..], 0),
+    ] {
+        let listed = listed(names, first).join(", ");
+        assert!(description(name).contains(&listed), "{name}: {listed}");
+        assert!(rule.contains(&listed), "{listed}");
+    }
+}

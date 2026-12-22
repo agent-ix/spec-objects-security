@@ -6,7 +6,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use serde_json::Value;
+use agent_ix_monitoring_contracts::{ENDED, Example, Verdict, WindowVerdict};
+use jsonschema::Validator;
+use serde_json::{Value, json};
+
+use super::monitoring::lines;
+use super::session::{Asked, Contract, Event, Time, session};
 
 pub const LOG_FILE: &str = "log.jsonl";
 
@@ -76,4 +81,58 @@ pub fn monitor(dir: &Path, request: &str) -> Run {
         refusals: lines,
         summary,
     }
+}
+
+/// The log of FR-055 for one window of a stream of FR-061, given as its events and
+/// then its close.
+pub fn window_log(window: &[&Event]) -> Vec<String> {
+    window
+        .iter()
+        .enumerate()
+        .map(|(stamp, event)| {
+            json!({"observation": event.observation, "stamp": stamp.to_string()}).to_string()
+        })
+        .chain([json!({"end": true}).to_string()])
+        .collect()
+}
+
+/// The verdict of a `run` over [`window_log`]. `passes` tells whether the run counts
+/// as a pass.
+pub fn verdict(run: &Run, window: &[&Event], passes: bool) -> Verdict {
+    if passes {
+        return Verdict::Holds;
+    }
+    let clause = run.clause();
+    if clause["category"] == "incomplete" {
+        return Verdict::Undecided;
+    }
+    assert_eq!(clause["category"], "violation", "{window:#?}: {clause}");
+    let position = clause["settlement"]["position"].as_str();
+    Verdict::Violated {
+        event_sequence: position.map(|it| window[it.parse::<usize>().expect("a position")].number),
+    }
+}
+
+/// The verdicts that `verdict` gives for the windows of an example that a session
+/// runs. `events` is the validator of the event of `contract`.
+pub fn verdicts(
+    events: &Validator,
+    example: &Example,
+    contract: &Contract,
+    verdict: impl Fn(&[&Event]) -> Verdict,
+) -> Vec<WindowVerdict> {
+    let asked = example
+        .asked
+        .map(|(start, end)| Asked::new(Time::parse(start), Time::parse(end)).expect("a period"));
+    let lines = lines(events, example, contract);
+    let mut found = Vec::new();
+    session(&lines, asked, &Time::parse(ENDED), |window| {
+        let verdict = verdict(window);
+        found.push(WindowVerdict {
+            window_sequence: window.last().expect("the close").number,
+            verdict,
+        });
+        verdict
+    });
+    found
 }

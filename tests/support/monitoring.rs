@@ -1,11 +1,11 @@
-//! The shipped schemas of FR-061, and the lines of the example streams that the
+//! The shipped schemas of FR-061 and FR-063, and the lines of the example streams that the
 //! crate `agent-ix-monitoring-contracts` exports.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agent_ix_monitoring_contracts::{EXAMPLES, Example};
+use agent_ix_monitoring_contracts::{EXAMPLES, Example, SINK_EXAMPLES, SinkExample};
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
 
@@ -76,4 +76,20 @@ pub fn lines(events: &Validator, example: &Example, contract: &Contract) -> Vec<
             })
         })
         .collect()
+}
+
+pub fn sink_example(name: &str) -> &'static SinkExample {
+    SINK_EXAMPLES
+        .iter()
+        .find(|sink| sink.example.name == name)
+        .unwrap_or_else(|| panic!("no example {name}"))
+}
+
+/// The contract of a session for a monitor request over sink events.
+pub fn sink_contract(request: &str) -> Contract {
+    let request: Value = serde_json::from_str(request).expect("a monitor request");
+    let clause = request["request"]["clauses"][0]["name"]
+        .as_str()
+        .expect("a clause name");
+    Contract::of_sink_clause(clause).expect("a clause name with kinds")
 }
