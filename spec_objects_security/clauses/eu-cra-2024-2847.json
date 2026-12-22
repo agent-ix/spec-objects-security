@@ -22,14 +22,14 @@
     }
   },
   "outputCatalog": {
-    "risk-assessment": {"kind": "record", "description": "Manufacturer's cybersecurity risk assessment and reasoned applicability decisions", "producers": ["analysis-report", "scenario", "customer-artifact"]},
+    "risk-assessment": {"kind": "record", "description": "Manufacturer's cybersecurity risk assessment and reasoned applicability decisions", "producers": ["customer-artifact"]},
     "product-security": {"kind": "record", "description": "Product safeguards, design rationale and evidence of their implementation", "producers": ["run", "scan", "customer-artifact"]},
     "component-inventory": {"kind": "record", "description": "Component inventory, machine-readable SBOM and relevant vulnerability records", "producers": ["run", "scan", "customer-artifact"]},
     "vulnerability-handling": {"kind": "record", "description": "Vulnerability management and disclosure process and its execution records", "producers": ["run", "scan", "customer-artifact"]},
     "release-evidence": {"kind": "record", "description": "Product version, security update, build and distribution evidence", "producers": ["run", "scan", "customer-artifact"]},
     "reporting-evidence": {"kind": "record", "description": "Manufacturer's reporting process, trigger decisions, notices and submission receipts when required", "producers": ["customer-artifact"]},
     "technical-documentation": {"kind": "document", "description": "Technical documentation and its supporting manufacturer records", "producers": ["customer-artifact"]},
-    "conformity-assessment": {"kind": "record", "description": "Assessment route decision, results and certification where applicable", "producers": ["analysis-report", "customer-artifact"]},
+    "conformity-assessment": {"kind": "record", "description": "Assessment route decision, results and certification where applicable", "producers": ["customer-artifact"]},
     "signed-declaration": {"kind": "document", "description": "Completed declaration authorized and signed by a person", "producers": ["customer-artifact"]}
   },
   "clauses": [

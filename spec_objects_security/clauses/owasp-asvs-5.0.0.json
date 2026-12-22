@@ -62,7 +62,7 @@
     "verification-record": {
       "kind": "record",
       "description": "A record of how the requirement was verified and the evidence of the result",
-      "producers": ["run", "scan", "customer-artifact", "scenario", "mock-inspection"]
+      "producers": ["run", "scan", "customer-artifact"]
     }
   },
   "clauses": [
