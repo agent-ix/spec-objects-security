@@ -52,11 +52,6 @@ known DOS-VR gap:
     jq -e '.documents[] | select(.id == "DOS-PKG") |
       ([.gaps[] | tostring | select(contains("component-provenance"))] | length) == 1' ssdf-generate.json
 
-The shipped profile lists `CAR-1` as the expected approval-trail scope for
-`PW.2`. This is an expected record id, not an approval assertion; with no
-approval trail supplied, `DOS-APPR` and the package must report that record as
-missing.
-
     git add dossier
     git commit -m "Record the SSDF acceptance fixture dossier"
 
@@ -85,3 +80,9 @@ either item fails the criterion.
 Execution of source-profile applicability and DOCX export is pending compatible
 Quoin FR-245, FR-246, FR-249 and FR-250 generators. The profile-loading check
 also remains pending FR-249 and FR-250.
+
+The shipped profile lists `CAR-1` as the expected approval-trail scope for
+`PW.2`. Treat this as the repository's expected record ID, not an approval
+assertion. Profiles for other repositories should name their own expected
+record IDs. With no approval trail supplied, `DOS-APPR` must report the exact
+record missing and `DOS-PKG` must show the approval document as incomplete.

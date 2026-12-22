@@ -26,5 +26,7 @@ JSON and exported DOCX as acceptance evidence. Do not infer agency acceptance
 or rejection from these records.
 
 The shipped provenance section lists `CAR-1` as expected approval-trail
-scope. This is an expected record id, not an approval assertion; without a
-supplied trail, `DOS-APPR` and the package must report that record as missing.
+scope. Treat this as the repository's expected record ID, not an approval
+assertion. Profiles for other repositories should name their own expected
+record IDs. Without a supplied trail, `DOS-APPR` must report the exact record
+missing and `DOS-PKG` must show the approval document as incomplete.
