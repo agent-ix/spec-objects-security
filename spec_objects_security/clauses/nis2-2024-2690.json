@@ -62,7 +62,7 @@
     "risk-management-evidence": {
       "kind": "record",
       "description": "Evidence supporting cybersecurity risk-management measures and their effectiveness",
-      "producers": ["run", "scan", "customer-artifact", "analysis-report"]
+      "producers": ["run", "scan", "customer-artifact"]
     },
     "incident-report": {
       "kind": "record",

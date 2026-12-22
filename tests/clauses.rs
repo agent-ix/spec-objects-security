@@ -639,6 +639,20 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
         "{}",
         String::from_utf8_lossy(&retained.stderr)
     );
+    let customer_artifacts = repo.join("spec/evidence/customer-artifacts");
+    let stored_artifact = fs::read_dir(&customer_artifacts)
+        .expect("Quoin customer-artifact store")
+        .map(|entry| entry.expect("customer artifact entry").path())
+        .find(|path| path.is_file())
+        .expect("Quoin retained the customer artifact");
+    let evidence_ref = format!(
+        "evidence://{}",
+        stored_artifact
+            .strip_prefix(repo.join("spec"))
+            .expect("retained artifact is under the evidence store")
+            .to_string_lossy()
+            .replace(std::path::MAIN_SEPARATOR, "/")
+    );
 
     let run_dir = repo.join("spec/evidence/runs/SUITE-1");
     fs::create_dir_all(&run_dir).expect("run evidence directory");
@@ -651,11 +665,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
     .expect("write binding");
 
     for (name, reference, expected) in [
-        (
-            "accepted",
-            "evidence://customer-artifacts/cra-report-1.json",
-            "direct",
-        ),
+        ("accepted", evidence_ref.as_str(), "direct"),
         (
             "wrong-kind",
             "evidence://runs/SUITE-1/wrong-kind.json",
