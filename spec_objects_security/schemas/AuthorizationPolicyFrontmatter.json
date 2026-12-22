@@ -33,6 +33,9 @@
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*\\.cedarschema(?:\\.json)?$",
       "minLength": 1
     },
+    "cedar_entities": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/CedarEntityMapping.json"
+    },
     "question_trace_bindings": {
       "type": "array",
       "items": {

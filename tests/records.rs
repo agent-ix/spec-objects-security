@@ -18,7 +18,8 @@ use support::{
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 30] = [
+const SKELETON_TYPES: [&str; 31] = [
+    "authorization_policy",
     "anomaly",
     "asset",
     "attack_surface",
@@ -150,6 +151,59 @@ fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
         role["relationships"],
         json!([{ "type": "grants", "target": "PERM-001" }])
     );
+}
+
+#[test]
+#[trace("FR-054-AC-7", "FR-054-AC-8", "FR-054-AC-11", "FR-054-AC-12")]
+fn authorization_policy_extracts_entity_maps_and_both_binding_forms() {
+    let policy = record("authorization_policy.md");
+    assert_eq!(policy["cedar_entities"]["principal_type"], "Example::User");
+    assert_eq!(
+        policy["cedar_entities"]["roles"]["ROLE-example"],
+        "Example::Role::\"example\""
+    );
+    assert_eq!(
+        policy["cedar_entities"]["resources"]["ASSET-example"],
+        "Example::Document"
+    );
+    assert_eq!(
+        policy["cedar_entities"]["actions"]["read"],
+        "Example::Action::\"read\""
+    );
+    assert_eq!(
+        policy["question_trace_bindings"][0]["role_id"],
+        "ROLE-example"
+    );
+    assert_eq!(
+        policy["question_trace_bindings"][1]["action"],
+        "Example::Action::\"read\""
+    );
+    let legacy = record("authorization_policy-legacy.md");
+    assert!(legacy.get("cedar_entities").is_none());
+    assert!(legacy.get("question_trace_bindings").is_none());
+}
+
+#[test]
+#[trace("FR-054-AC-6", "FR-054-AC-9")]
+fn authorization_policy_extracts_metadata_without_cedar_source_or_file_reads() {
+    let corpus = scratch("authorization-policy-source-extraction");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let policy_path = corpus.join("policies/example.cedar");
+    let schema_path = corpus.join("schemas/example.cedarschema");
+    fs::create_dir_all(policy_path.parent().expect("policy parent")).expect("policy directory");
+    fs::create_dir_all(schema_path.parent().expect("schema parent")).expect("schema directory");
+    fs::write(&policy_path, "permit(principal, action, resource);").expect("policy source");
+    fs::write(&schema_path, "entity User; action read; entity Document;").expect("schema source");
+
+    let semantic = extract_semantic(&corpus, &spec("authorization_policy-body-text.md"));
+    assert_eq!(semantic["diagnostics"], json!([]), "{semantic}");
+    let extracted = semantic["record"].clone();
+    assert_eq!(extracted["policy_file"], "policies/example.cedar");
+    assert_eq!(extracted["schema_file"], "schemas/example.cedarschema");
+    assert!(extracted.get("purpose").is_none());
+    assert!(!extracted.to_string().contains("permit(principal"));
+    assert!(!extracted.to_string().contains("entity User"));
+    fs::remove_dir_all(corpus).expect("remove extraction corpus");
 }
 
 #[test]

@@ -13,6 +13,9 @@
     "schema_file": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RelativeSchemaSourcePath.json"
     },
+    "cedar_entities": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/CedarEntityMapping.json"
+    },
     "question_trace_bindings": {
       "type": "array",
       "items": {

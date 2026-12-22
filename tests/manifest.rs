@@ -9,7 +9,7 @@ use std::process::Command;
 
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
-use serde_json::Value;
+use serde_json::{Value, json};
 use support::{copy_tree, fixtures, quire, root, scratch};
 
 /// `quire validate` of one corpus document against a copy of this module
@@ -62,6 +62,7 @@ fn the_export_list_matches_the_semantic_contract() {
         exports,
         [
             "auth_flow",
+            "authorization_policy",
             "permission",
             "scope",
             "role",
@@ -92,6 +93,76 @@ fn the_export_list_matches_the_semantic_contract() {
             "processing_activity",
             "dpia",
         ]
+    );
+}
+
+#[test]
+#[trace("FR-054-AC-7", "FR-054-AC-8")]
+fn authorization_policy_relationship_targets_are_closed_and_allowlisted() {
+    let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml"))
+        .expect("read manifest");
+    let documents = Yaml::load_from_str(&manifest).expect("parse manifest");
+    let archetype = documents[0]["object_types"]
+        .as_vec()
+        .expect("object types")
+        .iter()
+        .find(|object| object["name"].as_str() == Some("authorization_policy"))
+        .expect("authorization_policy object type");
+    assert_eq!(
+        archetype["allowed_links"]["governs"].as_vec(),
+        Some(&vec![
+            Yaml::value_from_str("role"),
+            Yaml::value_from_str("permission"),
+            Yaml::value_from_str("data_classification")
+        ])
+    );
+    assert_eq!(
+        archetype["allowed_links"]["references"].as_vec(),
+        Some(&vec![
+            Yaml::value_from_str("authorization_policy"),
+            Yaml::value_from_str("policy")
+        ])
+    );
+
+    let schema: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/AuthorizationPolicyRelationship.json"
+    ))
+    .expect("parse relationship schema");
+    assert_eq!(schema["required"], json!(["type", "target"]));
+    assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
+    assert_eq!(
+        schema["properties"]["type"]["anyOf"][0]["const"],
+        "governs"
+    );
+    assert_eq!(
+        schema["properties"]["type"]["anyOf"][1]["const"],
+        "references"
+    );
+}
+
+#[test]
+#[trace("FR-054-AC-11")]
+fn authorization_policy_mapping_schema_has_typed_closed_maps() {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/CedarEntityMapping.json"
+    ))
+    .expect("parse Cedar entity mapping schema");
+    assert_eq!(
+        schema["required"],
+        json!(["principal_type", "roles", "resources", "actions"])
+    );
+    assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
+    assert_eq!(
+        schema["properties"]["roles"]["additionalProperties"]["pattern"].as_str(),
+        Some(r#"^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::"[A-Za-z0-9_-]+"$"#)
+    );
+    assert_eq!(
+        schema["properties"]["resources"]["additionalProperties"]["pattern"],
+        "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$"
+    );
+    assert_eq!(
+        schema["properties"]["actions"]["additionalProperties"]["pattern"],
+        schema["properties"]["roles"]["additionalProperties"]["pattern"]
     );
 }
 

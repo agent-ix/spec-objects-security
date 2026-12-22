@@ -224,6 +224,10 @@ object_types:
           from: frontmatter_field
           path: [schema_file]
           required: true
+        cedar_entities:
+          from: frontmatter_field
+          path: [cedar_entities]
+          required: false
         question_trace_bindings:
           from: frontmatter_field
           path: [question_trace_bindings]

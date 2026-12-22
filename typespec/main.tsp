@@ -749,13 +749,33 @@ model PermissionFrontmatter {
   },
 ])
 model QuestionTraceBinding {
-  role_id?: NonBlankText;
-  asset_id?: NonBlankText;
-  verb?: NonBlankText;
-  principal_type?: NonBlankText;
-  action?: NonBlankText;
-  resource_type?: NonBlankText;
-  @minItems(1) @uniqueItems trace_ids: NonBlankText[];
+  role_id?: NonWhitespaceText;
+  asset_id?: NonWhitespaceText;
+  verb?: NonWhitespaceText;
+  principal_type?: CedarEntityTypeName;
+  action?: CedarEntityUid;
+  resource_type?: CedarEntityTypeName;
+  @minItems(1) @uniqueItems trace_ids: NonWhitespaceText[];
+  ...Record<never>;
+}
+
+/** Optional authored mappings from Security ids and verbs to Cedar names. */
+@extension("allOf", #[
+  #{ properties: #{ roles: #{ propertyNames: #{ pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$" } } } },
+  #{ properties: #{ resources: #{ propertyNames: #{ pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$" } } } },
+  #{ properties: #{ actions: #{ propertyNames: #{ pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$" } } } },
+])
+model CedarEntityMapping {
+  principal_type: CedarEntityTypeName;
+  @extension("type", "object")
+  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_-]+\"$" })
+  roles: unknown;
+  @extension("type", "object")
+  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$" })
+  resources: unknown;
+  @extension("type", "object")
+  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_-]+\"$" })
+  actions: unknown;
   ...Record<never>;
 }
 
@@ -771,6 +791,7 @@ model AuthorizationPolicy {
   policy_language: "cedar";
   policy_file: RelativePolicySourcePath;
   schema_file: RelativeSchemaSourcePath;
+  cedar_entities?: CedarEntityMapping;
   @minItems(1) question_trace_bindings?: QuestionTraceBinding[];
   relationships?: AuthorizationPolicyRelationship[];
   ...Record<never>;
@@ -784,6 +805,7 @@ model AuthorizationPolicyFrontmatter {
   policy_language: "cedar";
   policy_file: RelativePolicySourcePath;
   schema_file: RelativeSchemaSourcePath;
+  cedar_entities?: CedarEntityMapping;
   @minItems(1) question_trace_bindings?: QuestionTraceBinding[];
   relationships?: AuthorizationPolicyRelationship[];
   ...Record<unknown>;
@@ -794,6 +816,15 @@ scalar RelativePolicySourcePath extends NonBlankText;
 
 @pattern("^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/]+(?:/[^/]+)*\\.cedarschema(?:\\.json)?$")
 scalar RelativeSchemaSourcePath extends NonBlankText;
+
+@pattern(".*\\S.*")
+scalar NonWhitespaceText extends string;
+
+@pattern("^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$")
+scalar CedarEntityTypeName extends NonWhitespaceText;
+
+@pattern("^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_-]+\"$")
+scalar CedarEntityUid extends NonWhitespaceText;
 
 /** A named permission boundary on a grant. `operations` and `relations` are forbidden by the seal. */
 @extension(

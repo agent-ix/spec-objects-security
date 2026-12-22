@@ -16,7 +16,7 @@ question_trace_bindings:
     verb: read
     trace_ids: [FR-001-AC-1]
   - principal_type: "Example::User"
-    action: "Example::read"
+    action: 'Example::Action::"read"'
     resource_type: "Example::Document"
     trace_ids: [FR-001-AC-2]
 ---
