@@ -11,8 +11,6 @@ relationships:
     type: depends_on
   - target: "ix://agent-ix/spec-objects-security/FR-005"
     type: depends_on
-  - target: "ix://agent-ix/engineering-assurance/FR-112"
-    type: depends_on
 ---
 
 # FR-054: Declare one referenced Cedar authorization policy and schema
@@ -31,7 +29,7 @@ source.
   `object`, `policy_language`, `policy_file`, and `schema_file`.
 - Authored `governs` links to role, permission, and `data_classification`
   objects, and authored `references` links to `authorization_policy` or
-  `policy` objects.
+  `policy` objects. Each link is a Quire `{type, target}` relationship record.
 
 ## Outputs
 
@@ -45,6 +43,10 @@ source.
 - The declaration frontmatter SHALL contain `id`, `title`,
   `type: authorization_policy`, `object: authorization_policy`,
   `policy_language: cedar`, `policy_file`, and `schema_file`.
+- The optional frontmatter `relationships` value SHALL be an array of records
+  with exactly the keys `type` and `target`.
+- Each `relationships[].type` SHALL be `governs` or `references`, and each
+  `relationships[].target` SHALL be a semantic identifier.
 - `policy_file` SHALL be one non-empty string path ending in `.cedar`.
 - An additional Cedar policy file SHALL be represented by a separate
   `authorization_policy` record; the producer validates one policy file and
@@ -64,6 +66,7 @@ source.
   readable file beneath its capability root before launching Cedar.
 - The body SHALL contain a required `## Purpose` section with non-blank prose
   stating what access the policy set governs.
+- The `## Purpose` section SHALL contain at least one non-whitespace character.
 - The body MAY contain a `## Properties` section.
 - The object type SHALL admit `governs` targets `role`, `permission`, and
   `data_classification`.
@@ -87,13 +90,13 @@ source.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-054-AC-1 | The shipped `authorization_policy` skeleton itself passes `quire validate` and `quire extract --semantic`; its extracted record contains `policy_language: cedar`, its `.cedar` `policy_file`, and its `.cedarschema` `schema_file`. | Test |
-| FR-054-AC-2 | A record with all seven required frontmatter keys, valid scalar paths, and a non-blank `## Purpose` validates and extracts; omitting each of `id`, `title`, `type`, `object`, `policy_language`, `policy_file`, `schema_file`, or `## Purpose` is refused with a diagnostic naming the missing key or section. | Test |
+| FR-054-AC-2 | A record with all seven required frontmatter keys, valid scalar paths, and non-blank `## Purpose` text validates and extracts; omitting each of `id`, `title`, `type`, `object`, `policy_language`, `policy_file`, `schema_file`, or `## Purpose`, or using a blank or whitespace-only Purpose body, is refused with a diagnostic naming the missing or invalid field or section. | Test |
 | FR-054-AC-3 | A record with `type` or `object` other than `authorization_policy`, or `policy_language` other than `cedar`, is refused with a diagnostic naming the invalid field. | Test |
 | FR-054-AC-4 | A scalar `policy_file` ending in `.cedar` and scalar `schema_file` ending in `.cedarschema` or `.cedarschema.json` validate; a list-valued `policy_file` or `schema_file`, an empty value, or a wrong suffix is refused. | Test |
 | FR-054-AC-5 | Both path fields refuse POSIX absolute paths, Windows drive paths, UNC paths, backslashes, empty segments, `.` segments, and `..` segments; relative paths using `/` and no forbidden segment validate. | Test |
 | FR-054-AC-6 | Quire accepts structurally valid paths without reading the referenced files; a producer request for a well-formed but absent policy or schema file refuses the missing input before Cedar launches. | Test |
-| FR-054-AC-7 | The manifest admits `governs` links to `role`, `permission`, and `data_classification`, and refuses an unrelated target such as `asset`. | Test |
-| FR-054-AC-8 | The manifest admits `references` links to `authorization_policy` and `policy`, and refuses an unrelated target. | Test |
+| FR-054-AC-7 | A standard Quire `{type: governs, target: <SemanticId>}` relationship to `role`, `permission`, or `data_classification` is admitted; one to an unrelated target such as `asset` is refused. | Test |
+| FR-054-AC-8 | A standard Quire `{type: references, target: <SemanticId>}` relationship to `authorization_policy` or `policy` is admitted; one to an unrelated target is refused. A relationship record using the semantic-core `RelationDecl` shape `{verb, category, target}` is refused. | Test |
 | FR-054-AC-9 | A valid record with existing referenced policy and schema files plus distinct pasted Cedar source in `## Purpose` extracts only its authored metadata, link records, and two file paths; neither the pasted text nor either referenced file's bytes appear in the extracted record. | Test |
 | FR-054-AC-10 | The module exports `authorization_policy` with `schemas/AuthorizationPolicy.json`, and the loaded module exposes that schema and the validated skeleton. | Test |
 
