@@ -4,8 +4,8 @@ title: "Authorization policy example"
 type: authorization_policy
 object: authorization_policy
 policy_language: cedar
-policy_file: security/policies/example.cedar
-schema_file: security/schemas/example.cedarschema
+policy_file: policies/example.cedar
+schema_file: schemas/example.cedarschema
 cedar_entities:
   principal_type: Example::User
   roles:
@@ -36,8 +36,8 @@ relationships:
 <!-- authorization_policy authoring skeleton. The optional cedar_entities
      block maps role ids, asset ids and permission verbs to authored Cedar
      names. Each question_trace_bindings row selects exactly one key form:
-     role_id/asset_id/verb for Quoin, or principal_type/action/resource_type
-     for the Engineering Assurance change-impact consumer. -->
+     role_id/asset_id/verb for ordinary-question projection, or
+     principal_type/action/resource_type for change-impact projection. -->
 # [AUTH-POLICY-001] Authorization policy example
 
 ## Purpose

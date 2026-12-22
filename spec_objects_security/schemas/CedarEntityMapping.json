@@ -8,22 +8,19 @@
     },
     "roles": {
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_.-]+\"$"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/CedarEntityUid.json"
       },
       "type": "object"
     },
     "resources": {
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/CedarEntityTypeName.json"
       },
       "type": "object"
     },
     "actions": {
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_.-]+\"$"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/CedarEntityUid.json"
       },
       "type": "object"
     }

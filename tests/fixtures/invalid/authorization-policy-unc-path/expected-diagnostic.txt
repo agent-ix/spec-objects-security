@@ -1,2 +1,1 @@
-semantic.record-invalid
-policy_file
+semantic.record-invalid: declaration record fails the resolved data schema at policy_file: "\\\\server\\policies\\example.cedar" does not match

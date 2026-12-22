@@ -216,6 +216,7 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-054-AC-7",
     "FR-054-AC-8",
     "FR-054-AC-11",
+    "FR-054-AC-12",
     "FR-054-AC-13"
 )]
 fn each_invalid_case_raises_its_diagnostic() {

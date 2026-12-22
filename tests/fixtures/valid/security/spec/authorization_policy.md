@@ -4,8 +4,8 @@ title: "Authorization policy example"
 type: authorization_policy
 object: authorization_policy
 policy_language: cedar
-policy_file: security/policies/example.cedar
-schema_file: security/schemas/example.cedarschema
+policy_file: policies/example.cedar
+schema_file: schemas/example.cedarschema
 cedar_entities:
   principal_type: Example::User
   roles:

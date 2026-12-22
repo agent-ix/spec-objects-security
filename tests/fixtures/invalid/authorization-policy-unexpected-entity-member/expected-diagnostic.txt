@@ -1,2 +1,1 @@
-semantic.record-invalid
-cedar_entities
+semantic.record-invalid: declaration record fails the resolved data schema at cedar_entities: Unevaluated properties are not allowed ('unexpected' was unexpected)

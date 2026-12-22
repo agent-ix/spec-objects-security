@@ -13,7 +13,7 @@ cedar_entities:
   resources:
     ASSET-example: Example::Document
   actions:
-    read: Example::Action::"read"
+    read: Example::Action::"invoice.read"
 question_trace_bindings:
   - role_id: ROLE-example
     asset_id: ASSET-example
@@ -23,12 +23,21 @@ question_trace_bindings:
     action: "Example::Action::read"
     resource_type: "Example::Document"
     trace_ids: [FR-001-AC-2]
+relationships:
+  - type: governs
+    target: ix://example-org/security-kb/ROLE-001
+  - type: governs
+    target: ix://example-org/security-kb/PERM-001
+  - type: governs
+    target: ix://example-org/security-kb/CLASS-001
+  - type: references
+    target: ix://example-org/security-kb/POL-001
 ---
 <!-- authorization_policy authoring skeleton. The optional cedar_entities
      block maps role ids, asset ids and permission verbs to authored Cedar
      names. Each question_trace_bindings row selects exactly one key form:
-     role_id/asset_id/verb for Quoin, or principal_type/action/resource_type
-     for the Engineering Assurance change-impact consumer. -->
+     role_id/asset_id/verb for ordinary-question projection, or
+     principal_type/action/resource_type for change-impact projection. -->
 # [AUTH-POLICY-001] Authorization policy example
 
 ## Purpose

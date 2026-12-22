@@ -768,13 +768,13 @@ model AuthorizationPolicyTraceBinding {
 model CedarEntityMapping {
   principal_type: CedarEntityTypeName;
   @extension("type", "object")
-  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_.-]+\"$" })
+  @extension("additionalProperties", CedarEntityUid)
   roles: unknown;
   @extension("type", "object")
-  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$" })
+  @extension("additionalProperties", CedarEntityTypeName)
   resources: unknown;
   @extension("type", "object")
-  @extension("additionalProperties", #{ type: "string", pattern: "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_.-]+\"$" })
+  @extension("additionalProperties", CedarEntityUid)
   actions: unknown;
   ...Record<never>;
 }
@@ -823,7 +823,7 @@ scalar NonWhitespaceText extends string;
 @pattern("^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$")
 scalar CedarEntityTypeName extends NonWhitespaceText;
 
-@pattern("^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"[A-Za-z0-9_.-]+\"$")
+@pattern("^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::\"([^\"\\\\]|\\\\.)*\"$")
 scalar CedarEntityUid extends NonWhitespaceText;
 
 /** A named permission boundary on a grant. `operations` and `relations` are forbidden by the seal. */

@@ -1,2 +1,1 @@
-semantic.record-invalid
-action
+semantic.record-invalid: declaration record fails the resolved data schema at question_trace_bindings[1].action: "Example::Action::read" does not match

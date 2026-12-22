@@ -130,10 +130,7 @@ fn authorization_policy_relationship_targets_are_closed_and_allowlisted() {
     .expect("parse relationship schema");
     assert_eq!(schema["required"], json!(["type", "target"]));
     assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
-    assert_eq!(
-        schema["properties"]["type"]["anyOf"][0]["const"],
-        "governs"
-    );
+    assert_eq!(schema["properties"]["type"]["anyOf"][0]["const"], "governs");
     assert_eq!(
         schema["properties"]["type"]["anyOf"][1]["const"],
         "references"
@@ -152,18 +149,22 @@ fn authorization_policy_mapping_schema_has_typed_closed_maps() {
         json!(["principal_type", "roles", "resources", "actions"])
     );
     assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
-    assert_eq!(
-        schema["properties"]["roles"]["additionalProperties"]["pattern"].as_str(),
-        Some(r#"^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::"[A-Za-z0-9_.-]+"$"#)
-    );
-    assert_eq!(
-        schema["properties"]["resources"]["additionalProperties"]["pattern"],
-        "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$"
-    );
-    assert_eq!(
-        schema["properties"]["actions"]["additionalProperties"]["pattern"],
-        schema["properties"]["roles"]["additionalProperties"]["pattern"]
-    );
+    for (map, value) in [
+        ("roles", "CedarEntityUid"),
+        ("resources", "CedarEntityTypeName"),
+        ("actions", "CedarEntityUid"),
+    ] {
+        assert_eq!(schema["properties"][map]["type"], "object", "{map}");
+        assert_eq!(
+            schema["properties"][map]["additionalProperties"],
+            json!({
+                "$ref": format!(
+                    "https://schemas.agent-ix.org/agent-ix/spec-objects-security/{value}.json"
+                )
+            }),
+            "{map}"
+        );
+    }
 }
 
 #[test]
@@ -190,10 +191,21 @@ fn authorization_policy_schema_admits_optional_fields_and_refuses_undeclared_key
         assert_eq!(scalar["type"], "string");
     }
     assert!(schema["properties"].get("cedar_entities").is_some());
-    assert!(schema["properties"].get("question_trace_bindings").is_some());
-    assert!(!schema["required"].as_array().expect("required keys").iter().any(
-        |key| matches!(key.as_str(), Some("cedar_entities" | "question_trace_bindings"))
-    ));
+    assert!(
+        schema["properties"]
+            .get("question_trace_bindings")
+            .is_some()
+    );
+    assert!(
+        !schema["required"]
+            .as_array()
+            .expect("required keys")
+            .iter()
+            .any(|key| matches!(
+                key.as_str(),
+                Some("cedar_entities" | "question_trace_bindings")
+            ))
+    );
 
     let corpus = scratch("authorization-policy-undeclared-field");
     copy_tree(&fixtures().join("valid"), &corpus);
@@ -208,7 +220,9 @@ fn authorization_policy_schema_admits_optional_fields_and_refuses_undeclared_key
     let findings = corpus_findings(&outcome.lines, &corpus);
     assert!(!outcome.success, "undeclared field unexpectedly validated");
     assert!(
-        findings.iter().any(|finding| finding.contains("undeclared_field")),
+        findings
+            .iter()
+            .any(|finding| finding.contains("undeclared_field")),
         "expected undeclared-field diagnostic, got {findings:?}"
     );
     fs::remove_dir_all(corpus).expect("remove undeclared-field corpus");

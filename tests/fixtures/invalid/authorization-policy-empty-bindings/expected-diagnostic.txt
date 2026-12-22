@@ -1,2 +1,1 @@
-semantic.record-invalid
-question_trace_bindings
+semantic.record-invalid: declaration record fails the resolved data schema at question_trace_bindings: [] has less than 1 item

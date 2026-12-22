@@ -1,2 +1,1 @@
-semantic.record-invalid
-cedar_entities
+semantic.record-invalid: declaration record fails the resolved data schema at cedar_entities.roles.ROLE-example: "Example::Role::example" does not match

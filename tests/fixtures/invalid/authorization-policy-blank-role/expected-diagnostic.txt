@@ -1,2 +1,1 @@
-semantic.record-invalid
-role_id
+semantic.record-invalid: declaration record fails the resolved data schema at question_trace_bindings[0].role_id: "   " does not match ".*\S.*"

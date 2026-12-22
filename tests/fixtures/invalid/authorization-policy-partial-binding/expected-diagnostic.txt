@@ -1,2 +1,1 @@
-semantic.record-invalid
-question_trace_bindings
+semantic.record-invalid: declaration record fails the resolved data schema at question_trace_bindings[0]: {"role_id":"ROLE-example","trace_ids":["FR-001-AC-1"]} is not valid under any of the schemas listed in the 'oneOf' keyword
