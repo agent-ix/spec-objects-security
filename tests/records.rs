@@ -11,14 +11,15 @@ use std::process::{Command, Stdio};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, members, module_args,
-    quire, root, scratch, validate,
+    copy_tree, corpus_findings, extract_document, extract_semantic, files, fixtures, members,
+    module_args, quire, root, scratch, validate,
 };
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 30] = [
+const SKELETON_TYPES: [&str; 31] = [
+    "authorization_policy",
     "anomaly",
     "asset",
     "attack_surface",
@@ -150,6 +151,184 @@ fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
         role["relationships"],
         json!([{ "type": "grants", "target": "PERM-001" }])
     );
+}
+
+#[test]
+#[trace("FR-054-AC-7", "FR-054-AC-8", "FR-054-AC-11", "FR-054-AC-12")]
+fn authorization_policy_extracts_entity_maps_and_both_binding_forms() {
+    let policy = record("authorization_policy.md");
+    assert_eq!(policy["cedar_entities"]["principal_type"], "Example::User");
+    assert_eq!(
+        policy["cedar_entities"]["roles"]["ROLE-example"],
+        "Example::Role::\"example\""
+    );
+    assert_eq!(
+        policy["cedar_entities"]["resources"]["ASSET-example"],
+        "Example::Document"
+    );
+    assert_eq!(
+        policy["cedar_entities"]["actions"]["read"],
+        "Example::Action::\"invoice.read\""
+    );
+    assert_eq!(
+        policy["question_trace_bindings"],
+        json!([
+            {
+                "role_id": "ROLE-example",
+                "asset_id": "ASSET-example",
+                "verb": "read",
+                "trace_ids": ["FR-001-AC-1"]
+            },
+            {
+                "principal_type": "Example::User",
+                "action": "Example::Action::\"invoice.read\"",
+                "resource_type": "Example::Document",
+                "trace_ids": ["FR-001-AC-2"]
+            }
+        ])
+    );
+    assert_eq!(
+        policy["relationships"],
+        json!([
+            { "type": "governs", "target": "ix://example-org/security-kb/ROLE-001" },
+            { "type": "governs", "target": "ix://example-org/security-kb/PERM-001" },
+            { "type": "governs", "target": "ix://example-org/security-kb/CLASS-001" },
+            { "type": "references", "target": "ix://example-org/security-kb/POL-001" }
+        ])
+    );
+    let legacy = record("authorization_policy-legacy.md");
+    assert!(legacy.get("cedar_entities").is_none());
+    assert!(legacy.get("question_trace_bindings").is_none());
+}
+
+#[test]
+#[trace("FR-054-AC-11")]
+fn authorization_policy_retains_every_entity_uid_id_form() {
+    let policy = record("authorization_policy-entity-ids.md");
+    assert_eq!(
+        policy["cedar_entities"]["roles"],
+        json!({
+            "ROLE-space": r#"Example::Role::"billing clerk""#,
+            "ROLE-non-ascii": r#"Example::Role::"Pflegekräfte""#
+        })
+    );
+    assert_eq!(
+        policy["cedar_entities"]["actions"],
+        json!({
+            "read": r#"Example::Action::"invoice:read""#,
+            "approve": r#"Example::Action::"approve \"final\"""#
+        })
+    );
+    assert_eq!(
+        policy["question_trace_bindings"][0]["action"],
+        r#"Example::Action::"invoice:read""#
+    );
+    assert_eq!(
+        policy["question_trace_bindings"][1]["action"],
+        r#"Example::Action::"approve \"final\"""#
+    );
+}
+
+#[test]
+#[trace("FR-054-AC-3")]
+fn another_known_type_is_checked_as_that_type_in_its_extraction_record() {
+    let corpus = scratch("authorization-policy-other-known-type");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("authorization_policy.md"));
+    let declared = fs::read_to_string(
+        fixtures()
+            .join("invalid/authorization-policy-other-known-type")
+            .join(spec("authorization_policy.md")),
+    )
+    .expect("other known type fixture");
+    assert!(declared.contains("\ntype: role\nobject: authorization_policy\n"));
+    fs::write(
+        &path,
+        format!("{declared}\n## Permissions\n\n- Read the tenant database.\n"),
+    )
+    .expect("complete the role's required section");
+
+    let location = path.display().to_string();
+    let findings = corpus_findings(&validate(&corpus).lines, &corpus);
+    assert!(
+        !findings.iter().any(|line| line.contains(&location)),
+        "a complete role was refused: {findings:?}"
+    );
+    // Only the extraction record follows `type`; Quire resolves the semantic
+    // record from `object`, which FR-054 leaves out of scope.
+    let document = extract_document(&corpus, &spec("authorization_policy.md"));
+    let records = document["extraction"]["records"]
+        .as_array()
+        .expect("extraction records");
+    assert_eq!(records.len(), 1, "{document}");
+    assert_eq!(records[0]["type"], "role");
+    assert_eq!(
+        keys(&records[0]),
+        ["id", "permissions", "relationships", "title", "type"]
+    );
+    fs::remove_dir_all(corpus).expect("remove other known type corpus");
+}
+
+#[test]
+#[trace("FR-054-AC-6", "FR-054-AC-9")]
+fn authorization_policy_extracts_metadata_without_cedar_source_or_file_reads() {
+    let corpus = scratch("authorization-policy-source-extraction");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let member = corpus.join("security");
+    let document = spec("authorization_policy-body-text.md");
+
+    let semantic = extract_semantic(&corpus, &document);
+    assert_eq!(semantic["diagnostics"], json!([]), "{semantic}");
+    let extracted = semantic["record"].clone();
+    assert_eq!(
+        extracted,
+        json!({
+            "policy_language": "cedar",
+            "policy_file": "policies/example.cedar",
+            "schema_file": "schemas/example.cedarschema"
+        })
+    );
+
+    let declared: Vec<PathBuf> = ["policy_file", "schema_file"]
+        .iter()
+        .map(|key| PathBuf::from(extracted[*key].as_str().expect("declared path")))
+        .collect();
+    let sources: Vec<PathBuf> = files(&member)
+        .into_iter()
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "cedar" || extension == "cedarschema")
+        })
+        .collect();
+    assert_eq!(
+        sources, declared,
+        "the member holds exactly the declared files"
+    );
+
+    let text = extracted.to_string();
+    for (path, marker) in declared
+        .iter()
+        .zip(["POLICY_SOURCE_ONLY", "SCHEMA_SOURCE_ONLY"])
+    {
+        let source = fs::read_to_string(member.join(path)).expect("declared source file");
+        assert!(source.contains(marker), "{}", path.display());
+        for line in source.lines().filter(|line| !line.trim().is_empty()) {
+            assert!(!text.contains(line), "{} leaked {line:?}", path.display());
+        }
+    }
+    let body = fs::read_to_string(corpus.join(&document)).expect("body text fixture");
+    for pasted in ["BODY_SOURCE_ONLY", "permit(principal"] {
+        assert!(body.contains(pasted), "{pasted}");
+        assert!(!text.contains(pasted), "{pasted}");
+    }
+
+    for path in &declared {
+        fs::remove_file(member.join(path)).expect("remove declared source file");
+    }
+    let findings = corpus_findings(&validate(&corpus).lines, &corpus);
+    assert!(findings.is_empty(), "{}", findings.join("\n"));
+    assert_eq!(extract_semantic(&corpus, &document)["record"], extracted);
+    fs::remove_dir_all(corpus).expect("remove extraction corpus");
 }
 
 #[test]

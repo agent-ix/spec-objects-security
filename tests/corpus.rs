@@ -16,7 +16,14 @@ use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
 #[test]
-#[trace("FR-050-AC-2", "FR-050-AC-4", "FR-053-AC-2")]
+#[trace(
+    "FR-050-AC-2",
+    "FR-050-AC-4",
+    "FR-053-AC-2",
+    "FR-054-AC-2",
+    "FR-054-AC-11",
+    "FR-054-AC-12"
+)]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
     let findings = corpus_findings(&validate(&valid).lines, &valid);
@@ -198,7 +205,20 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
 }
 
 #[test]
-#[trace("FR-005-AC-5", "FR-016-AC-7", "FR-050-AC-2", "FR-053-AC-2")]
+#[trace(
+    "FR-005-AC-5",
+    "FR-016-AC-7",
+    "FR-050-AC-2",
+    "FR-053-AC-2",
+    "FR-054-AC-3",
+    "FR-054-AC-4",
+    "FR-054-AC-5",
+    "FR-054-AC-7",
+    "FR-054-AC-8",
+    "FR-054-AC-11",
+    "FR-054-AC-12",
+    "FR-054-AC-13"
+)]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
     let Ok(entries) = fs::read_dir(fixtures().join("invalid")) else {

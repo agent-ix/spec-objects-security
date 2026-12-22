@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at question_trace_bindings[1].principal_type: "not a Cedar type" does not match

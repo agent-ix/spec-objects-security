@@ -106,6 +106,7 @@ fn errors_alone(name: &str) -> (bool, Vec<String>) {
 
 /// Implements: FR-001-AC-1, FR-005-AC-1.
 #[test]
+#[trace("FR-054-AC-10")]
 fn every_exported_type_ships_a_skeleton_and_each_alternate_has_a_table_form() {
     let names = skeletons();
     let tables: Vec<String> = names
@@ -122,7 +123,7 @@ fn every_exported_type_ships_a_skeleton_and_each_alternate_has_a_table_form() {
     }
 }
 
-#[trace("FR-005-AC-1")]
+#[trace("FR-005-AC-1", "FR-054-AC-1", "FR-054-AC-10")]
 #[test]
 fn every_skeleton_validates_alone_with_no_error() {
     let mut failures = Vec::new();

@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at cedar_entities.actions: "actions" is a required property
