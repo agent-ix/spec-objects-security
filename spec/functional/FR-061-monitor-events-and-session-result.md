@@ -111,7 +111,7 @@ The reasons are a closed list:
 | `stream_cut` | `incomplete` | The last event received is no window close, or the windows do not reach from `period.start` to `period.end` |
 | `no_window` | `incomplete` | No window close was received |
 | `verdict_undecided` | `incomplete` | The monitor decided neither way or reached a limit, or a limit of the tool was reached |
-| `monitor_failed` | `incomplete` | The monitor did not start, refused its input, or was killed for another reason than the time limit of the tool |
+| `monitor_failed` | `incomplete` | The monitor did not start, refused its input, or was killed for another reason than a limit of the tool |
 | `rule_changed` | `incomplete` | The rule file or the request changed during the session |
 
 ## Behavior
@@ -142,8 +142,9 @@ The reasons are a closed list:
   events by time.
 - A consumer SHALL refuse a line that is damaged, breaks the event schema or
   names another source (`event_refused`). A line is damaged also when it repeats
-  a member, when a `time` names no real instant, and when an integer is written
-  with a fraction or an exponent, such as `41.0`.
+  a member, when a `time` names no real instant, when an integer is written with a
+  fraction or an exponent, such as `41.0`, and when it is longer than a limit for
+  a line that the tool states.
 - Two events with the same source and sequence number whose members are all
   equal are duplicates. A consumer SHALL drop the copy and count the event once.
 - Any other event whose number is not above the last one received, a late event
@@ -206,11 +207,11 @@ about what lies between windows.
   - no `sequence_conflict` with a number of the range came before the close.
 - A consumer SHALL NOT run the rule on any other window. An event that is missing
   or doubtful there may be the one that satisfies the rule.
-- A consumer MAY set limits on the events in a window, on the time of one run and
-  on the lines of a session, and SHALL state them. A window over the limit of
-  events is not run, a run over the time limit is stopped, and a session ends at
-  the limit of lines. Each of these is a `verdict_undecided`, and no such window
-  is covered.
+- A consumer MAY set limits on the events in a window, on the time and the output
+  of one run and on the lines of a session, and SHALL state them. A window over
+  the limit of events is not run, a run over the limit of time or output is
+  stopped, and a session ends at the limit of lines. Each of these is a
+  `verdict_undecided`, and no such window is covered.
 - A lost close, or a restart between two windows, does not stop the rule from
   running on the window after it. A violation found there is a `violation`, with
   the incomplete reasons beside it.
