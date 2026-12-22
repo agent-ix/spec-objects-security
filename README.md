@@ -116,19 +116,29 @@ supported links, reuse limits, and a synthetic example corpus.
 
 ## Verification status
 
-The entries below identify authored source editions and reader layouts. Status
-records authorship and review only; it does not attest to legal interpretation,
-accuracy, completeness, or legal sufficiency.
+The entries below identify the source edition and date and the verification
+status for each shipped clause set and profile.
 
-| Artifact | Source edition / date | Verification status | Status date |
-|---|---|---|---|
-| Clause set `cra-2024-2847` | Regulation (EU) 2024/2847; source version `2024-11-20` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `eu-cra-2024-2847` | Regulation (EU) 2024/2847; source version `2024-11-20` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `nis2-2024-2690` | Implementing Regulation (EU) 2024/2690; source version `2024-10-17` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nis2-2024-2690` | Implementing Regulation (EU) 2024/2690; source version `2024-10-17` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204 (2002-07-30); profile does not pin a clause edition | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria, revised Points of Focus (2022); ISO/IEC 27001:2022 (published 2022-10-25); profile does not pin clause editions | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554 (2022-12-14); profile does not pin a clause edition | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Set/profile | Source edition and date | Checker status | Date |
+| --- | --- | --- | --- |
+| Clause set `cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, published 2024-10-17 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, published 2024-10-17 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `cip-software` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nerc-cip-software-2026` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `csf` | NIST Cybersecurity Framework 2.0, published 2024-02-26 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nist-csf-2.0` | NIST Cybersecurity Framework 2.0, published 2024-02-26 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `sp800-53` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `ssdf` | NIST SP 800-218 SSDF Version 1.1, published 2022-02 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nist-ssdf-1.1` | NIST SP 800-218 SSDF Version 1.1, published 2022-02 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `asvs` | OWASP ASVS 5.0.0, published 2025-05-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `ssd-attestation` | Secure Software Development Attestation Form Version 1.0, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `cisa-ssd-attestation-1.0` | Secure Software Development Attestation Form Version 1.0, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, published 2023-09-28 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204, enacted 2002-07-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria with revised Points of Focus (2022); ISO/IEC 27001:2022, published 2022-10-25 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554, published 2022-12-14 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 
 ## Contract assets
 
