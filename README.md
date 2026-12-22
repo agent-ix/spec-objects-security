@@ -152,6 +152,19 @@ asked for a longer period. Otherwise `covered_until` shows where it ended.
 `tests/fixtures/monitoring/` has example streams, a result for each outcome and
 the results that the schema refuses.
 
+A Rust program gets the contracts from the crate `agent-ix-monitoring-contracts`
+in `crates/monitoring-contracts/`
+([FR-062](spec/functional/FR-062-monitoring-contracts-crate.md)). It holds no copy
+of a file and evaluates no rule. Pin it by release tag:
+
+```toml
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.1.0" }
+```
+
+Its feature `examples`, for tests, adds the access-logging rule and each example
+with the recorded `fsl` verdicts and the result to expect. Raise the version in its
+`Cargo.toml` when a schema, an example or a type that it exports changes.
+
 ## Verification status
 
 Status for every artifact below: not independently verified; authored and
@@ -224,9 +237,13 @@ schema refusal, flow rule, required relation and link-target rule has a case.
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `monitoring_contracts` applies the two monitoring schemas to the streams and
-results in `tests/fixtures/monitoring/`, and reads the streams with a reference
-reader of the FR-061 rules (`tests/support/session.rs`). It uses the semantic-core
-schemas that `make install` installs.
+results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
+the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
+schemas that `make install` installs, and the recorded verdicts of the crate.
+`make monitor-integration` compares those verdicts with the `fsl` named by
+`FSL_BIN`. It is run by hand; no workflow runs it. Run it after a change of the
+rule file or of a recorded verdict, because the other tests cannot see that a
+recorded verdict is stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

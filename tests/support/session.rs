@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use agent_ix_monitoring_contracts::Verdict;
 use serde_json::{Value, json};
 
 /// An RFC 3339 time, ordered as an instant and written as it was read.
@@ -43,6 +44,21 @@ impl Time {
             nanos: nanos.parse().expect("a fraction"),
             text: text.to_owned(),
         }
+    }
+
+    /// Whether a time that the schema accepts has a day of its month and no second 60.
+    fn is_real(text: &str) -> bool {
+        let field = |from: usize, to: usize| -> u32 { text[from..to].parse().expect("a number") };
+        let year = field(0, 4);
+        let leap =
+            year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+        let days = match field(5, 7) {
+            2 if leap => 29,
+            2 => 28,
+            4 | 6 | 9 | 11 => 30,
+            _ => 31,
+        };
+        field(8, 10) <= days && field(17, 19) < 60
     }
 
     const fn instant(&self) -> (i64, u32) {
@@ -126,16 +142,75 @@ pub enum Line {
     Refused,
 }
 
-/// The verdict of the monitor on one window.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Verdict {
-    Holds,
-    /// The number of the event at which the rule does not hold.
-    Violated(u64),
+impl Line {
+    /// Read one line. `accepts` applies the event schema.
+    pub fn read(text: &[u8], source: &str, accepts: impl Fn(&Value) -> bool) -> Self {
+        serde_json::from_slice::<Value>(text)
+            .ok()
+            .filter(|event| {
+                written_members(text) == members(event)
+                    && has_plain_integers(event)
+                    && accepts(event)
+                    && event["source"] == source
+                    && [&event["time"], &event["window"]["opened"]]
+                        .into_iter()
+                        .filter_map(Value::as_str)
+                        .all(Time::is_real)
+            })
+            .map_or(Self::Refused, |event| Self::Event(Event::read(&event)))
+    }
+}
+
+/// The members of a JSON text: the colons outside its strings. `Value` keeps one
+/// of two members with the same name, so it has fewer when one is repeated.
+fn written_members(text: &[u8]) -> usize {
+    let (mut found, mut in_string, mut escaped) = (0, false, false);
+    for byte in text {
+        match byte {
+            _ if escaped => escaped = false,
+            b'\\' if in_string => escaped = true,
+            b'"' => in_string = !in_string,
+            b':' if !in_string => found += 1,
+            _ => {}
+        }
+    }
+    found
+}
+
+fn members(value: &Value) -> usize {
+    match value {
+        Value::Object(object) => object.len() + object.values().map(members).sum::<usize>(),
+        Value::Array(entries) => entries.iter().map(members).sum(),
+        _ => 0,
+    }
+}
+
+/// No number is written as `-0` or with a fraction or an exponent.
+fn has_plain_integers(value: &Value) -> bool {
+    match value {
+        Value::Object(object) => object.values().all(has_plain_integers),
+        Value::Array(entries) => entries.iter().all(has_plain_integers),
+        Value::Number(number) => number.is_u64(),
+        _ => true,
+    }
+}
+
+/// The period that a session is asked to cover.
+#[derive(Clone, Debug)]
+pub struct Asked {
+    start: Time,
+    end: Time,
+}
+
+impl Asked {
+    /// None for an end before the start, which a tool has to refuse.
+    pub fn new(start: Time, end: Time) -> Option<Self> {
+        (start <= end).then_some(Self { start, end })
+    }
 }
 
 /// What FR-061 calls for over one stream.
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Session {
     pub outcome: &'static str,
     pub reasons: BTreeSet<&'static str>,
@@ -153,9 +228,11 @@ pub struct Session {
 }
 
 /// The events of `lines` that FR-061 counts as received, by number, and the
-/// numbers of the conflicting events, each with the last number before it.
+/// numbers of the conflicting events, each with the last number before it. The
+/// session ends at the first window close received that is not before `end`.
 fn receive<'a>(
     lines: &'a [Line],
+    end: Option<&Time>,
     reasons: &mut BTreeSet<&'static str>,
 ) -> (BTreeMap<u64, &'a Event>, Vec<(u64, u64)>) {
     let mut received: BTreeMap<u64, &Event> = BTreeMap::new();
@@ -168,6 +245,9 @@ fn receive<'a>(
         let last = received.last_key_value().map_or(0, |(number, _)| *number);
         if event.number > last {
             received.insert(event.number, event);
+            if event.window.is_some() && end.is_some_and(|end| event.time >= *end) {
+                break;
+            }
         } else if received.get(&event.number) != Some(&event) {
             reasons.insert("sequence_conflict");
             conflicts.push((event.number, last));
@@ -195,12 +275,13 @@ fn gaps(first: u64, received: &BTreeMap<u64, &Event>) -> Vec<(u64, u64)> {
 /// that FR-061 lets the rule run on, and for no other.
 pub fn session(
     lines: &[Line],
-    asked: Option<(Time, Time)>,
+    asked: Option<Asked>,
     ended: &Time,
     mut verdict: impl FnMut(&[&Event]) -> Verdict,
 ) -> Session {
     let mut reasons = BTreeSet::new();
-    let (received, conflicts) = receive(lines, &mut reasons);
+    let end = asked.as_ref().map(|asked| &asked.end);
+    let (received, conflicts) = receive(lines, end, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
         .values()
         .filter_map(|event| Some((*event, event.window.as_ref()?)))
@@ -265,8 +346,15 @@ pub fn session(
             if decided {
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
-                if let Verdict::Violated(event) = verdict(&of_window) {
-                    violations.push((close.number, event));
+                match verdict(&of_window) {
+                    Verdict::Holds => {}
+                    Verdict::Violated { event_sequence } => {
+                        violations.push((close.number, event_sequence.unwrap_or(close.number)));
+                    }
+                    Verdict::Undecided => {
+                        reasons.insert("verdict_undecided");
+                        decided = false;
+                    }
                 }
             }
         }
@@ -292,18 +380,19 @@ pub fn session(
         reasons.insert("stream_cut");
     }
 
-    let period = asked.unwrap_or_else(|| {
-        let Some((_, first)) = closes.first() else {
-            return (ended.clone(), ended.clone());
-        };
-        let last = received.last_key_value().map(|(_, event)| &event.time);
-        let end = [Some(&first.opened), previous.map(|close| &close.time), last]
-            .into_iter()
-            .flatten()
-            .max()
-            .expect("the first window opened");
-        (first.opened.clone(), end.clone())
-    });
+    let period = match (asked, closes.first()) {
+        (Some(asked), _) => (asked.start, asked.end),
+        (None, None) => (ended.clone(), ended.clone()),
+        (None, Some((_, first))) => {
+            let last = received.last_key_value().map(|(_, event)| &event.time);
+            let end = [Some(&first.opened), previous.map(|close| &close.time), last]
+                .into_iter()
+                .flatten()
+                .max()
+                .expect("the first window opened");
+            (first.opened.clone(), end.clone())
+        }
+    };
     let mut covered_until = period.0.clone();
     if let (Some((_, first)), Some(last)) = (closes.first(), previous) {
         if first.opened > period.0 || last.time < period.1 {

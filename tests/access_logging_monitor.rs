@@ -9,17 +9,17 @@
 
 mod support;
 
-use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Verdict, WindowVerdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::monitoring::{self, EVENT, lines, recorded, streams, validator};
-use support::session::{Event, Verdict, session};
+use support::monitoring::{EVENT, lines, validator};
+use support::session::{Asked, Event, Time, session};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
@@ -567,32 +567,34 @@ fn verdict(window: &[&Event]) -> Verdict {
         return Verdict::Holds;
     }
     let clause = run.clause();
+    if clause["category"] == "incomplete" {
+        return Verdict::Undecided;
+    }
     assert_eq!(clause["category"], "violation", "{log:#?}: {clause}");
     let position = clause["settlement"]["position"].as_str();
-    let position: usize = position.and_then(|it| it.parse().ok()).expect("a position");
-    Verdict::Violated(window[position].number)
+    Verdict::Violated {
+        event_sequence: position.map(|it| window[it.parse::<usize>().expect("a position")].number),
+    }
 }
 
 #[test]
-#[trace("FR-061-AC-12")]
+#[trace("FR-061-AC-12", "FR-062-AC-4")]
 fn the_recorded_verdicts_are_those_of_the_monitor() {
     let events = validator(EVENT);
-    let found: BTreeMap<String, BTreeMap<u64, Verdict>> = streams()
-        .into_iter()
-        .map(|name| {
-            let mut verdicts = BTreeMap::new();
-            session(
-                &lines(&events, &name),
-                None,
-                &monitoring::ended(),
-                |window| {
-                    let verdict = verdict(window);
-                    verdicts.insert(window.last().expect("the close").number, verdict);
-                    verdict
-                },
-            );
-            (name, verdicts)
-        })
-        .collect();
-    assert_eq!(found, recorded());
+    for example in EXAMPLES {
+        let asked = example.asked.map(|(start, end)| {
+            Asked::new(Time::parse(start), Time::parse(end)).expect("a period")
+        });
+        let mut found = Vec::new();
+        let lines = lines(&events, example);
+        session(&lines, asked, &Time::parse(ENDED), |window| {
+            let verdict = verdict(window);
+            found.push(WindowVerdict {
+                window_sequence: window.last().expect("the close").number,
+                verdict,
+            });
+            verdict
+        });
+        assert_eq!(found, example.verdicts, "{}", example.name);
+    }
 }
