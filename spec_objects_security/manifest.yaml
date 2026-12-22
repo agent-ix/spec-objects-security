@@ -844,6 +844,11 @@ object_types:
           path:
           - purl
           required: true
+        integrity_checks:
+          from: frontmatter_field
+          path:
+          - integrity_checks
+          required: false
         # The typed `## Properties` table the semantic layer reads.
         properties:
           from: section_body

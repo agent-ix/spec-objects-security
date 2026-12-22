@@ -836,6 +836,90 @@ fn risk_and_threat_model_records_keep_only_authored_judgments() {
     );
 }
 
+/// Implements: FR-053-AC-1, FR-053-AC-2, FR-053-AC-3.
+#[trace("FR-053-AC-1", "FR-053-AC-2", "FR-053-AC-3")]
+#[test]
+fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
+    let check_schema: Value = serde_json::from_slice(
+        &fs::read(root().join("spec_objects_security/schemas/IntegrityCheck.json"))
+            .expect("read IntegrityCheck schema"),
+    )
+    .expect("parse IntegrityCheck schema");
+    let required: Vec<&str> = check_schema["required"]
+        .as_array()
+        .expect("IntegrityCheck required keys")
+        .iter()
+        .map(|key| key.as_str().expect("required key is a string"))
+        .collect();
+    assert_eq!(
+        required,
+        [
+            "change_ref",
+            "method",
+            "source_ref",
+            "expected_digest",
+            "observed_digest",
+            "outcome"
+        ]
+    );
+    let soup_record = record("soup/SOUP-013.md");
+    let checks = soup_record["integrity_checks"]
+        .as_array()
+        .expect("integrity check history");
+    assert_eq!(checks.len(), 2);
+    assert_eq!(checks[0]["change_ref"], "CHG-001");
+    assert_eq!(checks[0]["method"], "published_sha256");
+    assert_eq!(checks[0]["outcome"], "matched");
+    assert_eq!(checks[0]["expected_digest"], checks[0]["observed_digest"]);
+    assert_eq!(checks[1]["change_ref"], "CHG-002");
+    assert_eq!(checks[1]["outcome"], "mismatched");
+    assert_ne!(checks[1]["expected_digest"], checks[1]["observed_digest"]);
+    assert!(record("soup/SOUP-012.md").get("integrity_checks").is_none());
+    assert!(record("soup_record.md").get("integrity_checks").is_none());
+    assert!(soup_record.get("signer").is_none());
+    assert!(soup_record.get("acceptance").is_none());
+}
+
+/// Implements: FR-053-AC-2.
+#[trace("FR-053-AC-2")]
+#[test]
+fn soup_integrity_check_history_accepts_empty_and_singleton_entries() {
+    let valid = fixtures().join("valid");
+    let path = spec("soup/SOUP-013.md");
+    let original = fs::read_to_string(valid.join(&path)).expect("read SOUP fixture");
+    let history = "integrity_checks:\n  - change_ref: CHG-001\n    method: published_sha256\n    source_ref: https://example.invalid/releases/0.9.1/SHA256SUMS\n    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    observed_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    outcome: matched\n  - change_ref: CHG-002\n    method: published_sha256\n    source_ref: https://example.invalid/releases/0.9.2/SHA256SUMS\n    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    observed_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n    outcome: mismatched";
+    assert!(original.contains(history), "fixture history must be stable");
+    for (name, replacement, expected_count) in [
+        ("empty", "integrity_checks: []", Some(0)),
+        (
+            "singleton",
+            &history[..history.find("\n  - change_ref: CHG-002").unwrap()],
+            Some(1),
+        ),
+        ("absent", "", None),
+    ] {
+        let corpus = scratch(&format!("soup-history-{name}"));
+        copy_tree(&valid, &corpus);
+        let changed = corpus.join(&path);
+        fs::write(&changed, original.replacen(history, replacement, 1))
+            .expect("write history variant");
+        let outcome = validate(&corpus);
+        let findings = corpus_findings(&outcome.lines, &corpus);
+        assert!(findings.is_empty(), "{name}: {}", findings.join("\n"));
+        if let Some(count) = expected_count {
+            let extracted = extract_semantic(&corpus, &path);
+            assert_eq!(
+                extracted["record"]["integrity_checks"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                count
+            );
+        }
+        fs::remove_dir_all(corpus).expect("remove history variant");
+    }
+}
+
 /// Implements: FR-032-AC-4, FR-032-AC-6.
 #[test]
 fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {

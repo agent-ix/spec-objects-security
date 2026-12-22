@@ -4,6 +4,19 @@ title: "ExampleTlsLib"
 type: soup_record
 object: soup_record
 purl: "pkg:cargo/example-tls-lib@0.9.1"
+integrity_checks:
+  - change_ref: CHG-001
+    method: published_sha256
+    source_ref: https://example.invalid/releases/0.9.1/SHA256SUMS
+    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    observed_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    outcome: matched
+  - change_ref: CHG-002
+    method: published_sha256
+    source_ref: https://example.invalid/releases/0.9.2/SHA256SUMS
+    expected_digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    observed_digest: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    outcome: mismatched
 license_fact_ref: ix://example-org/security-kb/SOUP-012
 vex_statements:
   - advisory: CVE-2026-12345

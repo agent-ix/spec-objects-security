@@ -1275,6 +1275,24 @@ model AuditEvent {
 }
 
 /**
+ * A recorded integrity check over a component revision. `change_ref` identifies
+ * the change under review and `source_ref` identifies the published source of
+ * the expected digest. The record states both digests and the check result;
+ * readers require `outcome` to be `matched` exactly when the two digest values
+ * are equal. This model records evidence only and makes no trust or acceptance
+ * decision.
+ */
+model IntegrityCheck {
+  @pattern("\\S") change_ref: string;
+  method: "published_sha256";
+  @pattern("\\S") source_ref: string;
+  @pattern("^[a-f0-9]{64}$") expected_digest: string;
+  @pattern("^[a-f0-9]{64}$") observed_digest: string;
+  outcome: "matched" | "mismatched";
+  ...Record<never>;
+}
+
+/**
  * A reviewed third-party component (SOUP), identified by its purl, which the
  * declaration states as a `purl` field row. Every value
  * is an SBOM-stated fact, a reviewer statement or a pointer to a person-owned
@@ -1310,6 +1328,8 @@ model SoupRecord {
   @pattern("^(unknown|[0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29)$") end_of_support?: string;
   @pattern("\\S") disposition_clause?: string;
   vex_statements?: VexStatement[];
+  /** Historical published digest checks; absence and an empty list mean no check is recorded. */
+  integrity_checks?: IntegrityCheck[];
   ...Record<never>;
 }
 

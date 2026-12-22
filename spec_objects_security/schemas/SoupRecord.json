@@ -69,6 +69,13 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/VexStatement.json"
       }
+    },
+    "integrity_checks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/IntegrityCheck.json"
+      },
+      "description": "Historical published digest checks; absence and an empty list mean no check is recorded."
     }
   },
   "required": [
