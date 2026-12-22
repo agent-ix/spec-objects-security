@@ -59,7 +59,7 @@ fn section<'a>(profile: &'a Yaml<'static>, id: &str) -> &'a Yaml<'static> {
         .unwrap_or_else(|| panic!("missing section {id}"))
 }
 
-#[trace("FR-051-AC-1", "FR-051-AC-2", "FR-051-AC-3", "FR-051-AC-4")]
+#[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3", "FR-052-AC-4")]
 #[test]
 fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() {
     let expectations: [(&str, &[(&str, &[&str], &[&str])]); 3] = [
@@ -365,6 +365,7 @@ fn export_docx(
     input: &Path,
     modules: &[String],
     name: &str,
+    expected_content: &[&str],
 ) {
     assert!(
         Command::new("git")
@@ -405,7 +406,7 @@ fn export_docx(
         .args(["--source-repo"])
         .arg(repo)
         .args(["--source-rev", "HEAD", "--release", "v1.0.0", "--pandoc"])
-        .arg(pandoc)
+        .arg(&pandoc)
         .args(["--engineering-assurance"])
         .arg(ea)
         .args(modules);
@@ -428,6 +429,23 @@ fn export_docx(
         bytes.starts_with(b"PK\x03\x04"),
         "{name}: output is not a DOCX ZIP archive"
     );
+    let rendered = Command::new(pandoc)
+        .arg(&path)
+        .args(["--to", "plain", "--wrap=none"])
+        .output()
+        .expect("render exported DOCX text");
+    assert!(
+        rendered.status.success(),
+        "Pandoc could not read {name} DOCX: {}",
+        String::from_utf8_lossy(&rendered.stderr)
+    );
+    let text = String::from_utf8(rendered.stdout).expect("Pandoc emits UTF-8 plain text");
+    for expected in expected_content {
+        assert!(
+            text.contains(expected),
+            "{name} DOCX omitted {expected:?}: {text}"
+        );
+    }
 }
 
 fn assert_section(body: &str, id: &str, status: &str) {
@@ -438,7 +456,7 @@ fn assert_section(body: &str, id: &str, status: &str) {
     assert!(row.contains(&format!("| {status} |")), "{row}");
 }
 
-fn assert_client_gaps(report: &serde_json::Value, expected: &[&str]) {
+fn assert_client_gaps(report: &serde_json::Value, expected: &[(&str, &str)]) {
     let package = report["documents"]
         .as_array()
         .unwrap()
@@ -446,12 +464,15 @@ fn assert_client_gaps(report: &serde_json::Value, expected: &[&str]) {
         .find(|doc| doc["kind"] == "submission-package")
         .unwrap();
     let gaps = package["gaps"].as_array().unwrap();
-    for subject in expected {
+    for (subject, item_id) in expected {
         assert!(
             gaps.iter()
                 .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["subject"] == *subject),
-            "missing client evidence gap {subject}: {gaps:?}"
+                    && gap["subject"] == *subject
+                    && gap["detail"]
+                        .as_str()
+                        .is_some_and(|detail| detail.starts_with(item_id))),
+            "missing client item {item_id} in section {subject}: {gaps:?}"
         );
     }
 }
@@ -501,9 +522,9 @@ fn stage_example(dest: &Path) {
     );
 }
 
-#[trace("FR-051-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
+#[trace("FR-052-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
 #[test]
-#[ignore = "requires compatible private Dossier executable"]
+#[ignore = "requires compatible Dossier/Quoin and real DOCX export tools"]
 fn example_repository_generation_reports_sections_applicability_and_gaps() {
     let dossier = PathBuf::from(std::env::var_os("DOSSIER").expect("set DOSSIER"));
     let quoin = PathBuf::from(std::env::var_os("QUOIN").unwrap_or_else(|| "quoin".into()));
@@ -511,6 +532,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
     let root = support::scratch("plat2377-packages");
     let config = root.join("config");
     install_modules(&quoin, &config, &modules);
+    let mut exports = Vec::new();
 
     for (name, expected_sections) in [
         (
@@ -545,23 +567,60 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         for id in expected_sections {
             assert_section(&body, id, "applies");
         }
-        let expected_gaps = match name {
-            "sox-itgc-audit-period" => vec![
-                "control-population",
-                "samples-and-operation",
-                "deficiencies-and-fixes",
-            ],
-            "soc2-iso27001-audit-period" => vec![
-                "audit-boundary",
-                "change-management",
-                "secure-development",
-                "findings-and-remediation",
-            ],
-            _ => vec![
-                "change-governance",
-                "implementation-and-release",
-                "operational-risk-and-follow-up",
-            ],
+        let (expected_gaps, expected_export) = match name {
+            "sox-itgc-audit-period" => (
+                vec![
+                    ("control-population", "control-period-and-scope"),
+                    ("samples-and-operation", "sample-selection-and-evidence"),
+                    (
+                        "deficiencies-and-fixes",
+                        "deficiency-register-and-remediation",
+                    ),
+                ],
+                vec![
+                    "control-population",
+                    "control-period-and-scope",
+                    "DOS-SEC",
+                    "applies",
+                ],
+            ),
+            "soc2-iso27001-audit-period" => (
+                vec![
+                    ("audit-boundary", "audit-period-and-system-boundary"),
+                    ("audit-boundary", "external-audit-material"),
+                    ("change-management", "change-population-and-exceptions"),
+                    ("secure-development", "secure-development-practices"),
+                    (
+                        "findings-and-remediation",
+                        "audit-findings-and-management-response",
+                    ),
+                ],
+                vec![
+                    "audit-boundary",
+                    "external-audit-material",
+                    "DOS-ARCH",
+                    "applies",
+                ],
+            ),
+            _ => (
+                vec![
+                    ("change-governance", "ict-change-policy-and-period"),
+                    (
+                        "implementation-and-release",
+                        "change-implementation-records",
+                    ),
+                    (
+                        "operational-risk-and-follow-up",
+                        "ict-risk-and-resilience-context",
+                    ),
+                ],
+                vec![
+                    "change-governance",
+                    "ict-change-policy-and-period",
+                    "DOS-SEC",
+                    "applies",
+                ],
+            ),
         };
         assert_client_gaps(&report, &expected_gaps);
         let package_path = report["documents"]
@@ -572,14 +631,13 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             .unwrap()["path"]
             .as_str()
             .unwrap();
-        export_docx(
-            &support::quire(),
-            &repo,
-            &repo.join("out"),
-            Path::new(package_path),
-            &modules,
-            name,
-        );
+        exports.push((
+            name.to_owned(),
+            repo,
+            root.join(name).join("out"),
+            PathBuf::from(package_path),
+            expected_export,
+        ));
     }
 
     for (name, context, included, excluded) in [
@@ -621,12 +679,39 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         );
         assert_section(&body, included, "applies");
         assert_section(&body, excluded, "does not apply");
-        let subject = if name == "eu-cra-2024-2847" {
-            "components"
+        let (expected_gaps, expected_export) = if name == "eu-cra-2024-2847" {
+            (
+                vec![
+                    ("class-ii", "class-ii-route"),
+                    ("components", "machine-readable-sbom"),
+                ],
+                vec![
+                    "class-ii",
+                    "applies",
+                    "class-i",
+                    "does not apply",
+                    "machine-readable-sbom",
+                    "DOS-SOUP",
+                ],
+            )
         } else {
-            "software-inventory"
+            (
+                vec![
+                    ("cloud-significance", "cloud-significance-evidence"),
+                    ("software-inventory", "machine-readable-sbom"),
+                ],
+                vec![
+                    "cloud-significance",
+                    "applies",
+                    "dns-significance",
+                    "does not apply",
+                    "cloud-significance-evidence",
+                    "machine-readable-sbom",
+                    "DOS-SOUP",
+                ],
+            )
         };
-        assert_client_gaps(&report, &[subject]);
+        assert_client_gaps(&report, &expected_gaps);
         let package_path = report["documents"]
             .as_array()
             .unwrap()
@@ -635,13 +720,24 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             .unwrap()["path"]
             .as_str()
             .unwrap();
+        exports.push((
+            name.to_owned(),
+            repo.clone(),
+            repo.join("out"),
+            PathBuf::from(package_path),
+            expected_export,
+        ));
+    }
+
+    for (name, repo, out, input, expected_content) in exports {
         export_docx(
             &support::quire(),
             &repo,
-            &repo.join("out"),
-            Path::new(package_path),
+            &out,
+            &input,
             &modules,
-            name,
+            &name,
+            &expected_content,
         );
     }
 }
