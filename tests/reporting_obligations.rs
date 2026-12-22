@@ -18,7 +18,7 @@ fn clause<'a>(set: &'a Value, id: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("source clause {id} exists"))
 }
 
-fn obligations<'a>(clause: &'a Value) -> &'a [Value] {
+fn obligations(clause: &Value) -> &[Value] {
     clause["reportingObligations"]
         .as_array()
         .map(Vec::as_slice)
