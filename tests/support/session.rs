@@ -50,7 +50,8 @@ impl Time {
     fn is_real(text: &str) -> bool {
         let field = |from: usize, to: usize| -> u32 { text[from..to].parse().expect("a number") };
         let year = field(0, 4);
-        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let leap =
+            year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
         let days = match field(5, 7) {
             2 if leap => 29,
             2 => 28,

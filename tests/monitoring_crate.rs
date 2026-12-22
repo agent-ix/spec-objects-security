@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 use agent_ix_monitoring_contracts::{
-    EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, REQUEST, RESULT_SCHEMA_ID, RESULTS_REFUSED,
-    RESULTS_VALID, RULE, SCHEMAS,
+    EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, REQUEST, RESULT_SCHEMA_ID,
+    RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS,
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
@@ -114,7 +114,7 @@ fn every_example_file_is_exported_under_its_name() {
 
     let names: BTreeSet<&str> = EXAMPLES.iter().map(|example| example.name).collect();
     assert_eq!(names.len(), EXAMPLES.len(), "a name is there twice");
-    let (asked, plain): (Vec<_>, Vec<_>) =
+    let (asked, plain): (Vec<&Example>, Vec<&Example>) =
         EXAMPLES.iter().partition(|example| example.asked.is_some());
     let plain: Vec<(&str, &str)> = plain.iter().map(|it| (it.name, it.stream)).collect();
     let streams = files("streams");

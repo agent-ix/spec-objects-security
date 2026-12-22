@@ -519,7 +519,7 @@ fn a_line_that_readers_could_read_differently_is_refused() {
         (0, "2026-03-02T", "2024-02-29T"),
         (0, "2026-03-02T", "2000-02-29T"),
         (0, "2026-03-02T", "2026-03-31T"),
-        (0, r#""text":"u1""#, r#""text":"u:1 \"41.0\": \\""#),
+        (0, r#""text":"u1""#, r#""text":"u:1 \"a:1\" \\""#),
     ] {
         assert!(
             matches!(read(&edit(line, from, to)), Line::Event(_)),
