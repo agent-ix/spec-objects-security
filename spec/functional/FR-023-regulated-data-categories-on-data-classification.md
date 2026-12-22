@@ -27,14 +27,14 @@ relationships:
 A `data_classification` has a confidentiality `level` but says nothing about which regulated kind of data it describes, so
 nothing can state that a flow carries health data. The module SHALL let a person state, on a `data_classification`, the
 regulated-data categories its data belongs to: `health`, `personal` and `financial`. A fourth category,
-[`physical_operation`](#physical_operation), classifies an asset that is a machine and not data. The categories are a
-separate axis from `level`. Health data may be `confidential` or `restricted`; the module defines no consistency rule between
-the two. The axis extends the existing `data_classification`; no parallel object type is added.
+[`physical_operation`](#physical_operation), classifies an asset that is physical equipment, or a control system that commands
+it, and not data. The categories are a separate axis from `level`. Health data may be `confidential` or `restricted`; the
+module defines no consistency rule between the two. The axis extends the existing `data_classification`; no parallel object
+type is added.
 
-The category names are generic, and each takes its meaning from public law. `personal` and `health` rest on "personal data"
-and "data concerning health" in GDPR Art 4(1), Art 4(15) and Art 9, and on "protected health information" in HIPAA, 45 CFR
-160.103. `physical_operation` rests on the basis stated [below](#physical_operation). This requirement names and quotes no
-paywalled standard.
+The category names are generic. `personal` and `health` take their meaning from public law: "personal data" and "data
+concerning health" in GDPR Art 4(1), Art 4(15) and Art 9, and "protected health information" in HIPAA, 45 CFR 160.103. This
+requirement itself defines [`physical_operation`](#physical_operation). It names and quotes no paywalled standard.
 
 The `carries` edge that puts a classification on a connection is owned by `agent-ix/spec-objects-architecture` FR-013. The
 trust-boundary crossing edge on a connection is owned by PLAT-1532. Boundary-crossing rules, denials and sinks are
@@ -42,21 +42,22 @@ trust-boundary crossing edge on a connection is owned by PLAT-1532. Boundary-cro
 
 ### `physical_operation`
 
-**Meaning.** What is at stake is control of physical equipment, or harm through its physical operation: someone who can
-command, configure or disable the asset can change what a machine does in the world, or stop it.
+**Meaning.** This requirement defines the category. What is at stake is control of physical equipment, or harm through its
+physical operation: someone who can command, configure or disable the asset can change what the equipment does in the world,
+or stop it.
 
-**When an author uses it.** For the classification of an asset that is a machine, or a control system that commands one, such
-as a turbine and its controller. The asset links to that classification with `references`. The category does not say that the
-asset holds regulated data. Data that a machine produces, such as telemetry, does not get the category because of its origin;
-its author states it only when access to that data also gives control of the equipment. An asset that is a machine and also
-holds personal data states both categories.
+**When an author uses it.** For the classification of an asset that is physical equipment, or a control system that commands
+it, such as a turbine and its controller. A computer that only stores or processes data does not get the category. The asset
+links to that classification with `references`. The category does not say that the asset holds regulated data. Data that the
+equipment produces, such as telemetry, does not get the category because of its origin; its author states it only when access
+to that data also gives control of the equipment. An asset that is in the category and also holds personal data states both
+categories.
 
-**Basis.** Article 21(1) and (2) of Directive (EU) 2022/2555 (NIS2): proportionate security measures that reduce the impact
-of incidents on services, and an all-hazards approach that safeguards systems and their physical environment. The basis
-rests on what this module's clause set `eu/nis2-2024-2690@2024-10-17`
-([FR-043](./FR-043-nis2-risk-management-and-reporting.md)) carries for clauses 21.1 and 21.2; its `sector` values include
-`energy`. The basis says where the category comes from. It does not say that the directive applies to an asset or its
-operator, and it is no legal conclusion.
+**Basis.** The basis only names a law that the category relates to: Article 21(1) and (2) of Directive (EU) 2022/2555 (NIS2),
+as this module's clause set `eu/nis2-2024-2690@2024-10-17` ([FR-043](./FR-043-nis2-risk-management-and-reporting.md))
+summarizes them in clauses 21.1 and 21.2: proportionate security measures that reduce service impacts, and an all-hazards
+approach that safeguards systems and their physical environment. The directive does not define or require this category.
+Naming it does not say that it applies to an asset or its operator, and is no legal conclusion.
 
 Status of this basis: not independently verified; authored and reviewed by AI agents.
 
@@ -153,6 +154,6 @@ used. Section forms are handled by the owned-key rule above.
 ## Dependencies
 
 - **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-006](./FR-006-security-safe-declarations.md); quire-rs FR-069 with the
-  frontmatter-to-`regulatedCategories` mapping, and FR-081 with `regulatedCategories` frontmatter-owned (quoin FR-123), delivered by the PLAT-1441 engine work; [FR-043](./FR-043-nis2-risk-management-and-reporting.md), the clause set behind the basis of `physical_operation`
+  frontmatter-to-`regulatedCategories` mapping, and FR-081 with `regulatedCategories` frontmatter-owned (quoin FR-123), delivered by the PLAT-1441 engine work; [FR-043](./FR-043-nis2-risk-management-and-reporting.md), the clause set that the basis of `physical_operation` names
 - **Constrained by**: [NFR-004](../non-functional/NFR-004-regulated-categories-and-level-are-never-derived.md)
 - **Downstream**: `agent-ix/spec-objects-architecture` FR-013 (the `carries` edge); PLAT-1440, PLAT-1441, PLAT-1532 (these tickets block on this spec)
