@@ -20,11 +20,11 @@
     "responsible-entity": {"values": ["utility", "supplier"]}
   },
   "outputCatalog": {
-    "baseline-records": {"kind": "record", "description": "Configuration and change evidence supplied by the responsible entity"},
-    "release-records": {"kind": "record", "description": "Software release and integrity evidence"},
-    "patch-records": {"kind": "record", "description": "Patch evaluation and disposition evidence"},
-    "supplier-evidence": {"kind": "record", "description": "Supplier security and coordinated vulnerability response evidence"},
-    "incident-notices": {"kind": "record", "description": "Incident reports and submission receipts supplied by the responsible entity"}
+    "baseline-records": {"kind": "record", "description": "Configuration and change evidence supplied by the responsible entity", "producers": ["run", "scan", "customer-artifact"]},
+    "release-records": {"kind": "record", "description": "Software release and integrity evidence", "producers": ["run", "scan", "customer-artifact"]},
+    "patch-records": {"kind": "record", "description": "Patch evaluation and disposition evidence", "producers": ["run", "scan", "customer-artifact"]},
+    "supplier-evidence": {"kind": "record", "description": "Supplier security and coordinated vulnerability response evidence", "producers": ["scan", "analysis-report", "customer-artifact"]},
+    "incident-notices": {"kind": "record", "description": "Incident reports and submission receipts supplied by the responsible entity", "producers": ["customer-artifact"]}
   },
   "crosswalks": [],
   "clauses": [

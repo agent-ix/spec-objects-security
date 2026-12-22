@@ -28,7 +28,8 @@
   "outputCatalog": {
     "attestation-evidence": {
       "kind": "record",
-      "description": "The records that show how the attested practice is carried out"
+      "description": "The records that show how the attested practice is carried out",
+      "producers": ["run", "customer-artifact"]
     }
   },
   "crosswalks": [],

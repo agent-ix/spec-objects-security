@@ -61,11 +61,13 @@
   "outputCatalog": {
     "risk-management-evidence": {
       "kind": "record",
-      "description": "Evidence supporting cybersecurity risk-management measures and their effectiveness"
+      "description": "Evidence supporting cybersecurity risk-management measures and their effectiveness",
+      "producers": ["run", "scan", "customer-artifact", "analysis-report"]
     },
     "incident-report": {
       "kind": "record",
-      "description": "Incident information and reports supplied to the competent authority or CSIRT"
+      "description": "Incident information and reports supplied to the competent authority or CSIRT",
+      "producers": ["customer-artifact"]
     }
   },
   "clauses": [

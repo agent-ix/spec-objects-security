@@ -465,35 +465,72 @@ fn every_attestation_item_carries_its_group_and_no_form_text() {
 }
 
 #[test]
-fn ssdf_and_cisa_outputs_accept_test_runs_and_customer_evidence() {
-    let expected_producers = ["run", "customer-artifact"];
-    for (file, output_name) in [
-        ("nist-ssdf-1.1.json", "practice-implementation"),
-        ("cisa-ssd-attestation-1.0.json", "attestation-evidence"),
+fn every_security_output_catalog_declares_supported_evidence_producers() {
+    let supported_producers = [
+        "run",
+        "scan",
+        "customer-artifact",
+        "analysis-report",
+        "scenario",
+        "mock-inspection",
+    ];
+    for file in [
+        "nist-ssdf-1.1.json",
+        "cisa-ssd-attestation-1.0.json",
+        "nist-csf-2.0.json",
+        "nist-sp800-53-5.2.0.json",
+        "eu-cra-2024-2847.json",
+        "nis2-2024-2690.json",
+        "nerc-cip-software-2026.json",
+        "owasp-asvs-5.0.0.json",
     ] {
         let text = fs::read_to_string(clause_dir().join(file)).expect("clause set");
         let set: Value = serde_json::from_str(&text).expect("json");
-        let output = &set["outputCatalog"][output_name];
-        let producers: Vec<&str> = output["producers"]
-            .as_array()
-            .unwrap_or_else(|| panic!("{file} output {output_name} must declare producers"))
-            .iter()
-            .map(|producer| producer.as_str().expect("producer kind"))
-            .collect();
-        for expected in expected_producers {
+        let catalog = set["outputCatalog"].as_object().expect("output catalog");
+        assert!(!catalog.is_empty(), "{file} output catalog is non-empty");
+        for (output_name, output) in catalog {
+            let producers: Vec<&str> = output["producers"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{file} output {output_name} must declare producers"))
+                .iter()
+                .map(|producer| producer.as_str().expect("producer kind"))
+                .collect();
             assert!(
-                producers.contains(&expected),
-                "{file} output {output_name} must accept retained {expected} evidence"
+                !producers.is_empty(),
+                "{file} output {output_name} must declare at least one producer"
             );
+            for producer in &producers {
+                assert!(
+                    supported_producers.contains(producer),
+                    "{file} output {output_name} names unsupported producer {producer}"
+                );
+            }
+            let must_accept = match (file, output_name.as_str()) {
+                ("nist-ssdf-1.1.json", "practice-implementation")
+                | ("cisa-ssd-attestation-1.0.json", "attestation-evidence") => {
+                    Some(["run", "customer-artifact"])
+                }
+                _ => None,
+            };
+            if let Some(required) = must_accept {
+                for producer in required {
+                    assert!(
+                        producers.contains(&producer),
+                        "{file} output {output_name} must accept retained {producer} evidence"
+                    );
+                }
+            }
         }
 
         for clause in set["clauses"].as_array().expect("clauses") {
-            let outputs = clause["expectedOutputs"].as_array().expect("expected outputs");
-            assert!(
-                outputs.iter().any(|name| name == output_name),
-                "{} must offer the checked output",
-                clause["id"]
-            );
+            for output in clause["expectedOutputs"].as_array().expect("expected outputs") {
+                let output_name = output.as_str().expect("output name");
+                assert!(
+                    catalog.contains_key(output_name),
+                    "{file} clause {} names missing output {output_name}",
+                    clause["id"]
+                );
+            }
         }
     }
 }

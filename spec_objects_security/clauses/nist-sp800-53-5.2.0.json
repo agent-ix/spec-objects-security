@@ -62,7 +62,8 @@
   "outputCatalog": {
     "control-implementation": {
       "kind": "record",
-      "description": "A record of how the control is implemented and the evidence that it operates"
+      "description": "A record of how the control is implemented and the evidence that it operates",
+      "producers": ["run", "scan", "customer-artifact"]
     }
   },
   "clauses": [
