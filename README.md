@@ -133,6 +133,50 @@ supported links, reuse limits, and a synthetic example corpus.
   clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
   the default source profiles. Both ship in the npm package.
 
+## Verification status
+
+Status for every artifact below: not independently verified; authored and
+reviewed by AI agents. Status date: 2026-12-22. The edition and date identify
+the source declared by the artifact; this status does not record an
+independent comparison with that source.
+
+### Clause sets
+
+| Set key | Declared source edition and date |
+| --- | --- |
+| `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form); OMB Control No. 1670-0052, expiration 2027-03-31 |
+| `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
+| `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555 and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), 2024-10-17 |
+| `nerc/cip-software@2026-12-21` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip), module snapshot dated 2026-12-21 |
+| `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), February 2024 |
+| `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), 2025-08-26 |
+| `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
+| `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
+
+### Submission profiles
+
+| Profile | Declared source edition and date |
+| --- | --- |
+| `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0; OMB expiration 2027-03-31 |
+| `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
+| `nerc-cip-software-2026` | NERC CIP Reliability Standards snapshot dated 2026-12-21 |
+| `nis2-2024-2690` | Commission Implementing Regulation (EU) 2024/2690, 2024-10-17 |
+| `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, February 2024 |
+| `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, 2025-08-26 |
+| `nist-ssdf-1.1` | NIST SP 800-218, SSDF Version 1.1, February 2022 |
+
+### Source profiles
+
+| Profile | Declared source edition and date |
+| --- | --- |
+| `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
+| `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1; GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
+| `nerc-cip-software-2026` | NERC CIP Reliability Standards snapshot dated 2026-12-21 |
+| `nis2-2024-2690` | Commission Implementing Regulation (EU) 2024/2690, 2024-10-17 |
+| `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, 2025-08-26 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |
+| `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, 2025-08-26; OWASP ASVS 5.0.0, 2025-05-30 |
+
 ## Development
 
 The tooling is the official TypeSpec compiler for the types and Rust for the
