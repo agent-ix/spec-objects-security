@@ -207,6 +207,8 @@ schema refusal, flow rule, required relation and link-target rule has a case.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
+`bindings` checks what `quire validate` refuses in the `audit_event` access and
+sink bindings.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

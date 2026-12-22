@@ -17,8 +17,8 @@ package fallback, `0.45.0`; cite the exact source commit and peeled tag alongsid
 that fallback. Run the repository's `make build-inputs` target with a
 ticket-local `CARGO_TARGET_DIR`, then build the Rust workspace through
 `ix-build run` with `--units 4 --memory 12GB`, Cargo `-j 4`. Set `QUOIN` to that
-built executable and `QUIRE` to a task-local Quire CLI 0.59.0 executable
-(engine 0.73.1).
+built executable and `QUIRE` to a task-local executable of the Quire CLI that
+`tools/package.json` pins.
 
 Run the regular tests with Cargo through ix-build:
 
