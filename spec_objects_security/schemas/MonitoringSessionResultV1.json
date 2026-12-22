@@ -8,7 +8,7 @@
       "const": "monitoring-session-result/v1"
     },
     "source": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json"
     },
     "period": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringPeriodV1.json"
@@ -177,16 +177,6 @@
           },
           "windows": {
             "minimum": 1
-          },
-          "events": {
-            "properties": {
-              "expected": {
-                "minimum": 1
-              },
-              "seen": {
-                "minimum": 1
-              }
-            }
           },
           "violations": {
             "properties": {

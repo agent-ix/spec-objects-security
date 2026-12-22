@@ -17,5 +17,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "What the source says it sent, and what was received, in the closed windows."
+  "description": "What the window closes state, and what was received in their ranges."
 }

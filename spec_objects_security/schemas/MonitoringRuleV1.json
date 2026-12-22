@@ -4,10 +4,10 @@
   "type": "object",
   "properties": {
     "authority": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleName.json"
     },
     "identity": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleName.json"
     },
     "clause": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json",

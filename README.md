@@ -146,7 +146,9 @@ rules for the source, the consumer and the tool that writes the result.
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
 
-A lost event, a cut stream or a window without a count never gives a `pass`.
+A lost event or a window without a count never gives a `pass`. A stream that ends
+early gives none either when it ends inside a window or when the session was
+asked for a longer period. Otherwise `covered_until` shows where it ended.
 `tests/fixtures/monitoring/` has example streams, a result for each outcome and
 the results that the schema refuses.
 
@@ -222,8 +224,9 @@ schema refusal, flow rule, required relation and link-target rule has a case.
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `monitoring_contracts` applies the two monitoring schemas to the streams and
-results in `tests/fixtures/monitoring/`; it reads the semantic-core schemas that
-`make install` installs.
+results in `tests/fixtures/monitoring/`, and reads the streams with a reference
+reader of the FR-061 rules (`tests/support/session.rs`). It uses the semantic-core
+schemas that `make install` installs.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

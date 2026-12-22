@@ -1629,13 +1629,21 @@ model ReportingObligationV1 {
 // ---------------------------------------------------------------------------
 
 /**
- * The name of a system, or of a rule's authority or identity. It comes from
- * configuration or from the rule, never from an event. A pattern cannot refuse
- * a person's name; whoever configures the source must not use one.
+ * The name of a system that sends events. It comes from configuration, never
+ * from an event. A pattern cannot refuse a person's name; whoever configures
+ * the source must not use one.
  */
 @maxLength(64)
 @pattern("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
-scalar MonitoringName extends string;
+scalar MonitoringSourceName extends string;
+
+/**
+ * The authority or identity of a rule's source, as its monitor request states
+ * it. `fsl` accepts more; a tool refuses a request whose name does not fit.
+ */
+@maxLength(128)
+@pattern("^[A-Za-z0-9](?:[A-Za-z0-9._:/-]*[A-Za-z0-9])?$")
+scalar MonitoringRuleName extends string;
 
 /**
  * An RFC 3339 date and time with an offset. Compare values as instants. The
@@ -1738,7 +1746,7 @@ const emptyObservationText = #{ properties: #{ text: #{ `const`: "" } } };
 @extension("else", #{ properties: #{ window: #{ not: #{} } } })
 model NumberedMonitorEventV1 {
   schema: "numbered-monitor-event/v1";
-  source: MonitoringName;
+  source: MonitoringSourceName;
   sequence: MonitorSequence;
   /** When the source recorded the event, by its own clock. */
   time: Rfc3339Instant;
@@ -1777,7 +1785,7 @@ model MonitoringPeriodV1 {
   ...Record<never>;
 }
 
-/** What the source says it sent, and what was received, in the closed windows. */
+/** What the window closes state, and what was received in their ranges. */
 model MonitoringCountsV1 {
   expected: MonitorCount;
   seen: MonitorCount;
@@ -1827,8 +1835,8 @@ scalar Sha256Digest extends string;
 
 /** The rule a session ran, named as its monitor request names it. */
 model MonitoringRuleV1 {
-  authority: MonitoringName;
-  identity: MonitoringName;
+  authority: MonitoringRuleName;
+  identity: MonitoringRuleName;
   @maxLength(64) clause: Identifier;
   /** Over the bytes of the rule file. */
   digest: Sha256Digest;
@@ -1837,9 +1845,9 @@ model MonitoringRuleV1 {
   ...Record<never>;
 }
 
-/** The semantic version that the `fsl` executable prints. */
-@maxLength(64)
-@pattern("^(?:0|[1-9][0-9]*)[.](?:0|[1-9][0-9]*)[.](?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:[+][0-9A-Za-z.-]+)?$")
+/** The release that the `fsl` executable prints, such as `0.3.1`. */
+@maxLength(17)
+@pattern("^(?:0|[1-9][0-9]{0,4})[.](?:0|[1-9][0-9]{0,4})[.](?:0|[1-9][0-9]{0,4})$")
 scalar FslVersion extends string;
 
 const zeroCounts = #{ properties: #{ expected: #{ `const`: 0 }, seen: #{ `const`: 0 } } };
@@ -1883,7 +1891,6 @@ const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
     `then`: #{ properties: #{
       reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
       windows: #{ minimum: 1 },
-      events: someCounts,
       violations: someCount
     } },
     `else`: #{ properties: #{ violations: noCount } }
@@ -1911,7 +1918,7 @@ const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
 ])
 model MonitoringSessionResultV1 {
   schema: "monitoring-session-result/v1";
-  source: MonitoringName;
+  source: MonitoringSourceName;
   period: MonitoringPeriodV1;
   /** Complete from `period.start` to here; equal to it when nothing is covered. */
   covered_until: Rfc3339Instant;

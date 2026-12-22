@@ -8,7 +8,7 @@
       "const": "numbered-monitor-event/v1"
     },
     "source": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json"
     },
     "sequence": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
