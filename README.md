@@ -114,6 +114,22 @@ The policy, control, risk, and audit-finding types retain their security meaning
 See [corporate governance authoring](docs/corporate-governance.md) for the
 supported links, reuse limits, and a synthetic example corpus.
 
+## Verification status
+
+The entries below identify authored source editions and reader layouts. Status
+records authorship and review only; it does not attest to legal interpretation,
+accuracy, completeness, or legal sufficiency.
+
+| Artifact | Source edition / date | Verification status | Status date |
+|---|---|---|---|
+| Clause set `cra-2024-2847` | Regulation (EU) 2024/2847; source version `2024-11-20` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `eu-cra-2024-2847` | Regulation (EU) 2024/2847; source version `2024-11-20` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `nis2-2024-2690` | Implementing Regulation (EU) 2024/2690; source version `2024-10-17` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nis2-2024-2690` | Implementing Regulation (EU) 2024/2690; source version `2024-10-17` | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204 (2002-07-30); profile does not pin a clause edition | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria, revised Points of Focus (2022); ISO/IEC 27001:2022 (published 2022-10-25); profile does not pin clause editions | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554 (2022-12-14); profile does not pin a clause edition | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+
 ## Contract assets
 
 - `typespec/main.tsp` is the only definition of the types: each declaration

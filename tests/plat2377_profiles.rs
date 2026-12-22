@@ -174,9 +174,11 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
                 ids(row, "clientProvided"),
                 expected_client.iter().map(|v| (*v).to_owned()).collect()
             );
-            assert!(expected_documents
-                .iter()
-                .all(|kind| KNOWN_DOCUMENTS.contains(kind)));
+            assert!(
+                expected_documents
+                    .iter()
+                    .all(|kind| KNOWN_DOCUMENTS.contains(kind))
+            );
             assert!(
                 row.as_mapping()
                     .and_then(|map| map.get(&Yaml::value_from_str("clauses")))
@@ -366,24 +368,30 @@ fn export_docx(
     expected_rows: &[PackageRowExpectation<'_>],
     expected_gaps: &[(&str, &str)],
 ) {
-    assert!(Command::new("git")
-        .current_dir(repo)
-        .args(["add", out.to_str().unwrap()])
-        .status()
-        .expect("stage generated dossier")
-        .success());
-    assert!(Command::new("git")
-        .current_dir(repo)
-        .args(["commit", "-qm", "generated submission dossier"])
-        .status()
-        .expect("commit generated dossier")
-        .success());
-    assert!(Command::new("git")
-        .current_dir(repo)
-        .args(["tag", "v1.0.0"])
-        .status()
-        .expect("tag generated dossier")
-        .success());
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["add", out.to_str().unwrap()])
+            .status()
+            .expect("stage generated dossier")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["commit", "-qm", "generated submission dossier"])
+            .status()
+            .expect("commit generated dossier")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["tag", "v1.0.0"])
+            .status()
+            .expect("tag generated dossier")
+            .success()
+    );
     let path = repo.join(format!("{name}.docx"));
     let pandoc = PathBuf::from(std::env::var_os("PANDOC").expect("set PANDOC"));
     let ea = PathBuf::from(
@@ -497,7 +505,7 @@ fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
         let table = value["c"].as_array().expect("Pandoc Table contents");
         let head_rows = table
             .get(3)
-            .and_then(|head| head["c"].as_array())
+            .and_then(serde_json::Value::as_array)
             .and_then(|parts| parts.get(1))
             .expect("Pandoc TableHead rows");
         append_pandoc_rows(head_rows, rows);
@@ -507,7 +515,7 @@ fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
             .into_iter()
             .flatten()
         {
-            let parts = body["c"].as_array().expect("Pandoc TableBody contents");
+            let parts = body.as_array().expect("Pandoc TableBody contents");
             if let Some(head_rows) = parts.get(2) {
                 append_pandoc_rows(head_rows, rows);
             }
@@ -517,7 +525,7 @@ fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
         }
         if let Some(foot_rows) = table
             .get(5)
-            .and_then(|foot| foot["c"].as_array())
+            .and_then(serde_json::Value::as_array)
             .and_then(|parts| parts.get(1))
         {
             append_pandoc_rows(foot_rows, rows);
@@ -544,7 +552,15 @@ fn pandoc_gap_items(ast: &serde_json::Value) -> BTreeSet<(String, String)> {
         let mut in_gaps = false;
         for block in blocks {
             if block["t"] == "Header" {
-                in_gaps = pandoc_text(&block["c"]) == "Gaps";
+                in_gaps = block["c"]
+                    .as_array()
+                    .and_then(|parts| parts.get(2))
+                    .map(pandoc_text)
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" ")
+                    == "Gaps";
             } else if in_gaps && block["t"] == "BulletList" {
                 if let Some(items) = block["c"].as_array() {
                     for item in items {
@@ -693,35 +709,43 @@ fn stage_example(dest: &Path) {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/corporate-governance"),
         &dest.join("spec"),
     );
-    assert!(Command::new("git")
-        .current_dir(dest)
-        .args(["init", "-q"])
-        .status()
-        .expect("init example repository")
-        .success());
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["init", "-q"])
+            .status()
+            .expect("init example repository")
+            .success()
+    );
     for (key, value) in [
         ("user.name", "PLAT-2377 Test"),
         ("user.email", "plat2377-test@example.invalid"),
     ] {
-        assert!(Command::new("git")
-            .current_dir(dest)
-            .args(["config", key, value])
-            .status()
-            .expect("configure example identity")
-            .success());
+        assert!(
+            Command::new("git")
+                .current_dir(dest)
+                .args(["config", key, value])
+                .status()
+                .expect("configure example identity")
+                .success()
+        );
     }
-    assert!(Command::new("git")
-        .current_dir(dest)
-        .args(["add", "spec"])
-        .status()
-        .expect("stage example scope")
-        .success());
-    assert!(Command::new("git")
-        .current_dir(dest)
-        .args(["commit", "-qm", "synthetic example scope"])
-        .status()
-        .expect("commit example scope")
-        .success());
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["add", "spec"])
+            .status()
+            .expect("stage example scope")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["commit", "-qm", "synthetic example scope"])
+            .status()
+            .expect("commit example scope")
+            .success()
+    );
 }
 
 #[trace("FR-052-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
@@ -955,18 +979,19 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ("technical-file", "standards-and-solutions"),
                     ("declaration", "signed-declaration"),
                     ("conformity-assessment", "category-and-assessment"),
-                    ("vulnerability-reporting", "actively-exploited-vulnerability-notices"),
+                    (
+                        "vulnerability-reporting",
+                        "actively-exploited-vulnerability-notices",
+                    ),
                     ("incident-reporting", "severe-incident-notices"),
-                    ("reporting-coordination", "reporting-channel-and-user-notices"),
+                    (
+                        "reporting-coordination",
+                        "reporting-channel-and-user-notices",
+                    ),
                     ("open-source-route", "open-source-route-decision"),
                 ],
                 vec![
-                    (
-                        "class-i",
-                        "does not apply",
-                        &[][..],
-                        &["class-i-route"][..],
-                    ),
+                    ("class-i", "does not apply", &[][..], &["class-i-route"][..]),
                     ("class-ii", "applies", &[][..], &["class-ii-route"][..]),
                     (
                         "components",
@@ -989,9 +1014,18 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ("supply-chain-security", "supplier-risk-programme"),
                     ("incident-management", "incident-assessment-and-submission"),
                     ("continuity-and-recovery", "continuity-and-crisis-plan"),
-                    ("implementing-incident-significance", "common-significance-assessment"),
-                    ("implementing-technical-measures", "implementing-regulation-assessment"),
-                    ("access-and-protection", "organisation-wide-security-practices"),
+                    (
+                        "implementing-incident-significance",
+                        "common-significance-assessment",
+                    ),
+                    (
+                        "implementing-technical-measures",
+                        "implementing-regulation-assessment",
+                    ),
+                    (
+                        "access-and-protection",
+                        "organisation-wide-security-practices",
+                    ),
                 ],
                 vec![
                     (
