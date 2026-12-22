@@ -55,6 +55,10 @@ name = "submissions"
 path = "tests/submissions.rs"
 
 [[test]]
+name = "policy_questions"
+path = "tests/policy_questions.rs"
+
+[[test]]
 name = "ot_export"
 path = "tests/ot_export.rs"
 required-features = ["ot-export"]

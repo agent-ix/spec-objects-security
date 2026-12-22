@@ -1,0 +1,8 @@
+namespace WindSite {
+  entity Role;
+  entity User in [Role];
+  entity Turbine7;
+  entity SparePartsRegister;
+  action "change_settings" appliesTo { principal: [User], resource: [Turbine7] };
+  action "read" appliesTo { principal: [User], resource: [Turbine7, SparePartsRegister] };
+}

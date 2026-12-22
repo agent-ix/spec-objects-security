@@ -209,6 +209,7 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
 #[trace(
     "FR-005-AC-5",
     "FR-016-AC-7",
+    "FR-023-AC-2",
     "FR-050-AC-2",
     "FR-053-AC-2",
     "FR-054-AC-3",

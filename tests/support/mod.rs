@@ -94,11 +94,16 @@ pub struct Outcome {
 }
 
 pub fn validate(corpus: &Path) -> Outcome {
+    validate_members(corpus, &members())
+}
+
+/// Validate the `(org/repo, subdir)` members of `corpus` as one bundle.
+pub fn validate_members(corpus: &Path, members: &[(String, String)]) -> Outcome {
     let mut command = Command::new(quire());
     command
         .args(["validate", "--okf", "--strict"])
         .args(module_args());
-    for (repo, dir) in members() {
+    for (repo, dir) in members {
         command
             .arg("--repo")
             .arg(format!("{repo}={}", corpus.join(dir).display()));
@@ -166,15 +171,32 @@ pub fn extract_semantic(corpus: &Path, document: &str) -> serde_json::Value {
     extract_document(corpus, document)["semantic"].take()
 }
 
+/// The typed record of one document of the `members` of `corpus`, as JSON.
+pub fn extract_semantic_members(
+    corpus: &Path,
+    document: &str,
+    members: &[(String, String)],
+) -> serde_json::Value {
+    extract_document_members(corpus, document, members)["semantic"].take()
+}
+
 /// The complete Quire extraction report for one corpus document, as JSON.
 pub fn extract_document(corpus: &Path, document: &str) -> serde_json::Value {
+    extract_document_members(corpus, document, &members())
+}
+
+fn extract_document_members(
+    corpus: &Path,
+    document: &str,
+    members: &[(String, String)],
+) -> serde_json::Value {
     let mut command = Command::new(quire());
     command
         .args(["--diagnostics-format", "json", "extract"])
         .arg(corpus.join(document))
         .arg("--semantic")
         .args(module_args());
-    for (repo, dir) in members() {
+    for (repo, dir) in members {
         command
             .arg("--repo")
             .arg(format!("{repo}={}", corpus.join(dir).display()));

@@ -4,7 +4,8 @@ title: "DataRestricted"
 type: data_classification
 object: data_classification
 # Optional. A person states every category that applies (health, personal,
-# financial); it is never derived from field names or from `level`.
+# financial, or physical_operation for an asset that is a machine); it is
+# never derived from field names or from `level`.
 regulated_categories: [health, personal]
 # Optional project or industry characteristics, for example [clinical:diagnosis].
 ---
@@ -12,7 +13,8 @@ regulated_categories: [health, personal]
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: data_classification,
        object: data_classification. It MAY carry regulated_categories, a
-       non-empty list of unique members of health, personal, financial.
+       non-empty list of unique members of health, personal, financial,
+       physical_operation.
      - "## Handling" (H2, required): how data of this class is handled.
      - "## Properties" (H2): the typed declaration. DataClassification.json
        requires a `level` row. -->

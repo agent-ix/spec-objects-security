@@ -13,7 +13,8 @@
         "enum": [
           "health",
           "personal",
-          "financial"
+          "financial",
+          "physical_operation"
         ]
       },
       "minItems": 1,
