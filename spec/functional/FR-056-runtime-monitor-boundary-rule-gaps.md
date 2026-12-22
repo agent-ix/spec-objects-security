@@ -103,8 +103,9 @@ implemented.
   binding contracts are agreed. The existing M1 `AccessObservation` carries
   access, audit and window-close values only; this requirement does not extend
   it with sink fields. The `AccessObservation` schema of
-  [FR-061](./FR-061-monitor-events-and-session-result.md) states that same M1
-  record and adds no field. No runtime fixture may be stated as accepted or as
+  [FR-061](./FR-061-monitor-events-and-session-result.md) is the one exception:
+  it is generated before those contracts are agreed, because it states that same
+  M1 record and adds no field. No runtime fixture may be stated as accepted or as
   producing a monitor verdict until the projection, sink binding, and admitted
   monitor request are specified.
 
