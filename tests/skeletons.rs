@@ -9,7 +9,8 @@
 //! - The valid corpus holds every table skeleton at `security/spec/<type>.md`:
 //!   byte for byte, or, for the types in `ADAPTED`, with the same identity
 //!   and sections and only its clause fences moved to `filament` or the
-//!   relationships a strict corpus needs added.
+//!   relationships a strict corpus needs added. `audit_event` stays the event
+//!   with no access binding; `audit_event-access.md` carries the bound one.
 //! - Each `<type>.sysml.md` validates under `--strict` in place of its table
 //!   form in the valid corpus.
 
@@ -24,7 +25,9 @@ use support::{copy_tree, corpus_findings, fixtures, module_args, quire, root, sc
 /// Skeletons the corpus adapts: `ocl` clause fences, which strict validation
 /// reports as unchecked, become `filament` fences, and `soup_record` and
 /// `threat_model` gain the relations their required-relation checks ask for.
-const ADAPTED: [&str; 9] = [
+/// The `audit_event` copy keeps the declaration without the access binding.
+const ADAPTED: [&str; 10] = [
+    "audit_event",
     "control",
     "dpia",
     "cors_policy",

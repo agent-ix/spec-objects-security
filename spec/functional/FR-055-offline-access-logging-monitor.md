@@ -73,6 +73,8 @@ A run reports its first violation only.
 - The rule SHALL require, for each watched access, a later audit with an equal
   actor and an equal item before the next window close.
 - The rule SHALL apply to a watched access whatever its action.
+- One audit SHALL satisfy every earlier open access with the same actor and
+  item.
 - The rule SHALL define the watched categories in one function, `Watched`.
 - The shipped `Watched` SHALL hold for `health` only.
 - The log writer SHALL write one access observation per category when an item
@@ -80,6 +82,12 @@ A run reports its first violation only.
 - The log writer SHALL write only observation lines and one final end line.
 - The reader's check SHALL refuse a log that holds any other line, a damaged line
   included, without running the monitor and without removing or changing a line.
+- The reader's check SHALL refuse a log with an observation whose
+  `classification` is neither the empty string nor exactly `health`, `personal`
+  or `financial`, without running the monitor and without removing or changing a
+  line.
+- When [FR-023](./FR-023-regulated-data-categories-on-data-classification.md)
+  gains a category, the reader's check SHALL accept it too.
 - The log writer SHALL split a log that is too long for one run at a window
   close, and number the lines of each part from 0.
 - A reader SHALL count a log as a pass only when the reader's check accepted it,
@@ -95,13 +103,16 @@ exit 0 with category `success`. A request that is refused exits 20, and an
 FSL FR-644 also defines control lines. A `checkpoint` line makes the monitor
 write a file, and neither `refused` nor `records` shows it.
 
-One log covers a bounded period. The default `accounting.work_units` limit,
+One log covers a bounded period. In a log where each access has its own actor
+and its own item, the default `accounting.work_units` limit,
 1000000, stopped the example at observation 390 with a close after every audited
 access, at 186 with a close after every 50, at 165 with 100 audited accesses in
 one window, and at 116 with 120 accesses open together. A log of 182
 observations with a close after every 45 audited accesses completed. The command
 option `--limit accounting.work_units=<n>` raises the limit; the request has no
-member for it.
+member for it. The work and the running time grow steeply with the length of
+the log, roughly with its cube, so a long log is split at a window close rather
+than run whole under a raised limit.
 
 ### Example
 
@@ -188,18 +199,21 @@ run on each log as it is, without the reader's check.
 | 13 | case 1 cut from a longer log at a line boundary, no end line | `success` | 0 | none | 0 |
 | 14 | case 1, then `A(health,u2,r2) C` and a second end line | `success` | 0 | none | 0 |
 | 15 | case 1 with `{"checkpoint":"rel.json"}` before the end line | `success` | 0 | none | 0 |
-| 16 | 100 audited accesses, `C` after every 50th | `incomplete` | 22 | none | 0 |
+| 16 | 100 audited accesses, each with its own actor and item, `C` after every 50th | `incomplete` | 22 | none | 0 |
 | 17 | case 1, then `A(health,u2,r2)` cut in the middle of its line, then `C` | `success` | 0 | none | 1 |
 | 18 | `A(health,u1,r1) U(u1,r1) C A(health,u2,r2) C` | `violation` | 10 | 3, 4 | 0 |
+| 19 | `A(Health,u1,r1) C` | `success` | 0 | none | 0 |
 
 Case 6 is not a pass, because `refused` is 1. Its refused line has an event with
 `clause` null, category `refusal` and the line's zero-based number in `record`.
 In case 12 the access is on line 1 and has position 0.
 
-Cases 13 to 15 and 17 are not passes. Case 13 has no end line. In case 14
+Cases 13 to 15, 17 and 19 are not passes. Case 13 has no end line. In case 14
 `records` is 4 and the log has 7 lines. The reader's check refuses cases 15 and
 17. Without it, case 15 wrote `rel.json` with `records` equal to its 5 lines, and
-in case 17 `refused` is 1.
+in case 17 `refused` is 1. The reader's check refuses case 19, because `Health`
+is not a category of FR-023. `Watched` does not hold for it, so the monitor alone
+reports no violation.
 
 Case 16 split at its first close gives `success` for both parts. With the 80th
 access unaudited, the whole log under a raised limit gives a violation at 159,
@@ -230,6 +244,7 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-14 | Case 16 gives category `incomplete` and exit 22 and is not counted as a pass; each of its two parts, split at the first window close, gives category `success`. | Test |
 | FR-055-AC-15 | The reader's check refuses case 17 and leaves the log unchanged; the monitor run on that log gives `refused` 1. | Test |
 | FR-055-AC-16 | Case 18 (unaudited access in the second window) gives category `violation`, access position 3, close position 4 and exit 10. | Test |
+| FR-055-AC-17 | The reader's check refuses case 19, and a log whose `classification` is `HEALTH` or `health,financial`, without running the monitor; the monitor run on case 19 gives category `success`, exit 0 and `refused` 0, and it is not counted as a pass. | Test |
 
 ## Dependencies
 

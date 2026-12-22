@@ -81,6 +81,7 @@ edge_types:
   assesses: { description: "A person-authored DPIA assesses a processing activity.", category: governance }
   considers: { description: "Threat model considers the threat at the target.", category: governance }
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
+  records_access_to: { description: "An audit event identifies an asset whose records were accessed.", category: governance }
 archetypes: []
 grammars:
 - name: security-artifacts
@@ -495,6 +496,7 @@ object_types:
   frontmatter_schema_ref: schemas/AuditEventFrontmatter.json
   allowed_links:
     references: [audit_event]
+    records_access_to: [asset]
   data_schema:
     schema: schemas/AuditEvent.json
   body_extraction:
@@ -511,6 +513,14 @@ object_types:
         retention:
           from: frontmatter_field
           path: [retention]
+          required: false
+        records_access:
+          from: frontmatter_field
+          path: [records_access]
+          required: false
+        relationships:
+          from: frontmatter_field
+          path: [relationships]
           required: false
         # FR-005: the typed `## Properties` table the
         # semantic layer reads. Optional, so existing artifacts stay valid.

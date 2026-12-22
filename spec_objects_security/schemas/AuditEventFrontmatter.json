@@ -7,7 +7,10 @@
       "pattern": "\\S",
       "type": "string",
       "minLength": 1
+    },
+    "records_access": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsAccess.json"
     }
   },
-  "description": "Frontmatter retention statement for an audit-event declaration."
+  "description": "Frontmatter keys authored on an audit-event declaration."
 }

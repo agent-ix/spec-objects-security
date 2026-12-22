@@ -354,6 +354,59 @@ fn asset_inventory_record_is_an_optional_semantic_id() {
 }
 
 #[test]
+#[trace("FR-057-AC-1", "FR-057-AC-2")]
+fn audit_event_preserves_optional_records_access_bindings_and_asset_links() {
+    let access = record("audit_event-access.md");
+    assert_eq!(
+        access["records_access"],
+        json!({
+            "actor_field": "actor_reference",
+            "item_field": "record_reference",
+            "action_field": "action"
+        })
+    );
+    assert_eq!(
+        access["relationships"],
+        json!([{ "type": "records_access_to", "target": "ix://example-org/security-kb/ASSET-001" }])
+    );
+    assert!(record("audit_event.md").get("records_access").is_none());
+}
+
+#[test]
+#[trace("FR-057-AC-1")]
+fn audit_event_records_access_takes_zero_or_several_asset_links() {
+    let corpus = scratch("audit-event-access-links");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("audit_event-access.md"));
+    let original = fs::read_to_string(&path).expect("audit event fixture");
+    let link = "  - type: records_access_to\n    target: ix://example-org/security-kb/ASSET-001\n";
+    let second =
+        "  - type: records_access_to\n    target: ix://example-org/security-kb/ASSET-LEGACY\n";
+    let block = format!("relationships:\n{link}");
+    assert!(original.contains(&block), "{original}");
+    for (authored, expected) in [
+        (String::new(), None),
+        (
+            format!("relationships:\n{link}{second}"),
+            Some(json!([
+                { "type": "records_access_to", "target": "ix://example-org/security-kb/ASSET-001" },
+                { "type": "records_access_to", "target": "ix://example-org/security-kb/ASSET-LEGACY" }
+            ])),
+        ),
+    ] {
+        fs::write(&path, original.replace(&block, &authored)).expect("write variant");
+        let validation = validate(&corpus);
+        let findings = corpus_findings(&validation.lines, &corpus);
+        assert!(findings.is_empty(), "{}", findings.join("\n"));
+        let extracted = extract_document(&corpus, &spec("audit_event-access.md"));
+        let record = &extracted["semantic"]["record"];
+        assert_eq!(record["records_access"]["item_field"], "record_reference");
+        assert_eq!(record.get("relationships"), expected.as_ref());
+    }
+    fs::remove_dir_all(corpus).expect("remove link variants");
+}
+
+#[test]
 #[trace("FR-050-AC-3")]
 fn asset_inventory_record_is_extracted_unchanged_when_authored() {
     assert_eq!(

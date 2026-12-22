@@ -11,6 +11,7 @@ target/
 /clauses/
 /profiles/
 /submissions/
+/monitors/
 
 # git worktrees created under the repo for branch work
 .worktrees/

@@ -33,7 +33,7 @@ if (!inner) {
   process.exit(1);
 }
 
-const PAYLOAD = ["manifest.yaml", "schemas", "skeletons", "clauses", "profiles", "submissions"];
+const PAYLOAD = ["manifest.yaml", "schemas", "skeletons", "clauses", "profiles", "submissions", "monitors"];
 
 // `--clean` (run from `postpack`) removes the staged copies again. Leaving them
 // behind puts a `manifest.yaml` at the repository root, which every Filament

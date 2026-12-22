@@ -13,6 +13,8 @@ autobenches = false
 
 [features]
 ot-export = []
+# The tests of FR-055 need the `fsl` executable named by `FSL_BIN`.
+monitor-integration = []
 
 [dev-dependencies]
 ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.3" }
@@ -26,6 +28,11 @@ path = "tests/corpus.rs"
 [[test]]
 name = "records"
 path = "tests/records.rs"
+
+[[test]]
+name = "access_logging_monitor"
+path = "tests/access_logging_monitor.rs"
+required-features = ["monitor-integration"]
 
 [[test]]
 name = "skeletons"
