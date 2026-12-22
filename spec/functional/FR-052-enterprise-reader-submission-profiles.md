@@ -1,12 +1,8 @@
 ---
-id: FR-051
+id: FR-052
 title: "The module ships IT audit and operational-resilience reader profiles"
 type: FR
 relationships:
-  - target: "ix://agent-ix/quoin/FR-180"
-    type: depends_on
-  - target: "ix://agent-ix/quoin/FR-181"
-    type: depends_on
   - target: "ix://agent-ix/spec-objects-security/FR-020"
     type: depends_on
   - target: "ix://agent-ix/spec-objects-security/FR-041"
@@ -14,7 +10,7 @@ relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-043"
     type: references
 ---
-# FR-051: The module ships IT audit and operational-resilience reader profiles
+# FR-052: The module ships IT audit and operational-resilience reader profiles
 
 ## Description
 
@@ -73,13 +69,13 @@ governed by FR-041 and FR-043 respectively.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-051-AC-1 | The three new files parse as `submission-profile-v1`, use the exact names in this requirement, contain no invented clause references, and list only registered Dossier document kinds or client-provided evidence. | Test |
-| FR-051-AC-2 | SOX reader output separates control-period population, samples, deficiencies and fixes, and lists each missing audit-period item under client-provided evidence. | Test |
-| FR-051-AC-3 | The SOC 2 and ISO 27001 reader output maps change-management and secure-development records, and identifies the audit period, system boundary and external audit materials as client-provided evidence. | Test |
-| FR-051-AC-4 | The DORA reader output maps ICT change, approval, verification and release evidence and names evidence that remains client-provided. | Test |
-| FR-051-AC-5 | Example-repository generation produces a package for each new profile with the requested sections and concrete missing-evidence gaps. The existing CRA and NIS2 profiles retain their applicable and excluded section results and gaps when generated from their example contexts. | Demonstration |
+| FR-052-AC-1 | The three new files parse as `submission-profile-v1`, use the exact names in this requirement, contain no invented clause references, and list only registered Dossier document kinds or client-provided evidence. | Test |
+| FR-052-AC-2 | SOX reader output separates control-period population, samples, deficiencies and fixes, and lists each missing audit-period item under client-provided evidence. | Test |
+| FR-052-AC-3 | The SOC 2 and ISO 27001 reader output maps change-management and secure-development records, and identifies the audit period, system boundary and external audit materials as client-provided evidence. | Test |
+| FR-052-AC-4 | The DORA reader output maps ICT change, approval, verification and release evidence and names evidence that remains client-provided. | Test |
+| FR-052-AC-5 | Example-repository generation and DOCX export preserve each new profile's exact reader sections, selected Dossier records, and named client-evidence gaps. CRA and NIS2 DOCX exports retain their applicable and excluded section results, mapped records, and gaps when generated from their example contexts. | Demonstration |
 
 ## Dependencies
 
-- **Upstream**: [FR-020](./FR-020-source-profile-format.md) and Quoin FR-180/FR-181 provide the public source-profile and clause-applicability contracts used by CRA and NIS2 generation. This requirement defines the reader package sections and evidence mappings.
+- **Upstream**: [FR-020](./FR-020-source-profile-format.md) defines this module's source-profile data. The public Quoin v0.46.0 contracts consumed by profile evaluation and package generation are [FR-180](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-180-source-profile-selection.md), [FR-181](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-181-source-profile-evaluation.md), [FR-244](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-244-submission-profile.md), [FR-245](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-245-submission-package-document.md), and [FR-246](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-246-submission-package-export.md).
 - **Related profiles**: [FR-041](./FR-041-cra-submission-profile.md) and [FR-043](./FR-043-nis2-risk-management-and-reporting.md).
