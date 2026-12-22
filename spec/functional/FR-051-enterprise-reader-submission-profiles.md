@@ -3,11 +3,11 @@ id: FR-051
 title: "The module ships IT audit and operational-resilience reader profiles"
 type: FR
 relationships:
-  - target: "ix://agent-ix/quoin/FR-244"
+  - target: "ix://agent-ix/quoin/FR-180"
     type: depends_on
-  - target: "ix://agent-ix/quoin/FR-245"
+  - target: "ix://agent-ix/quoin/FR-181"
     type: depends_on
-  - target: "ix://agent-ix/quoin/FR-246"
+  - target: "ix://agent-ix/spec-objects-security/FR-020"
     type: depends_on
   - target: "ix://agent-ix/spec-objects-security/FR-041"
     type: references
@@ -81,5 +81,5 @@ governed by FR-041 and FR-043 respectively.
 
 ## Dependencies
 
-- **Upstream**: Quoin FR-244 (profile), FR-245 (applicability and package rendering), FR-246 (export).
+- **Upstream**: [FR-020](./FR-020-source-profile-format.md) and Quoin FR-180/FR-181 provide the public source-profile and clause-applicability contracts used by CRA and NIS2 generation. This requirement defines the reader package sections and evidence mappings.
 - **Related profiles**: [FR-041](./FR-041-cra-submission-profile.md) and [FR-043](./FR-043-nis2-risk-management-and-reporting.md).

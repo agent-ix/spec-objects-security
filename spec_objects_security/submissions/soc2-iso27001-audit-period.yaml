@@ -24,13 +24,13 @@ sections:
           the selected reader and period.
   - id: change-management
     title: Change-management evidence for the audit period
-    documents: [approval-trail, release-record, verification-report, anomalies]
+    documents: [release-record, verification-report, anomalies]
     clientProvided:
       - id: change-population-and-exceptions
         description: >-
           Complete change population for the audit period, selected samples,
-          approvals, emergency-change rationale and any omitted or failed
-          changes with their disposition.
+          required approvals, emergency-change rationale and any omitted or
+          failed changes with their disposition.
   - id: secure-development
     title: Secure-development and release evidence
     documents:
@@ -50,7 +50,7 @@ sections:
           product and period in scope.
   - id: findings-and-remediation
     title: Audit findings and remediation
-    documents: [anomalies, incidents, approval-trail, release-record]
+    documents: [anomalies, incidents, release-record]
     clientProvided:
       - id: audit-findings-and-management-response
         description: >-
