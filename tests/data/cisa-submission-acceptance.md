@@ -27,6 +27,10 @@ or rejection from these records.
 
 The shipped provenance section lists `CAR-1` as expected approval-trail
 scope. Treat this as the repository's expected record ID, not an approval
-assertion. Profiles for other repositories should name their own expected
-record IDs. Without a supplied trail, `DOS-APPR` must report the exact record
-missing and `DOS-PKG` must show the approval document as incomplete.
+assertion. A repository with another record ID can provide its own submission
+profile in a module root selected with `--module`, then select it with
+`--submission`. Pass the matching Engineering Assurance result using the
+repeatable `--approval-trail` option. The report becomes complete only for the
+matching supplied record; listing an ID in a profile does not create approval
+evidence. Without a supplied trail, `DOS-APPR` reports the exact record
+missing and `DOS-PKG` shows the approval document incomplete.
