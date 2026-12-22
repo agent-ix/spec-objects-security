@@ -11,7 +11,7 @@
 CARGO ?= cargo
 
 # The Quire CLI the tests run (FR-005).
-QUIRE_CLI_REV :=
+QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
 .PHONY: help
 help:
