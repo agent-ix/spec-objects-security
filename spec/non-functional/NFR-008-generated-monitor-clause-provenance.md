@@ -6,8 +6,6 @@ quality_attribute: functional_suitability
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-056"
     type: constrains
-  - target: "ix://agent-ix/spec-objects-security/FR-058"
-    type: constrains
   - target: "ix://agent-ix/spec-objects-security/FR-059"
     type: constrains
 ---

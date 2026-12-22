@@ -72,13 +72,17 @@ implemented.
 - The module SHALL NOT claim that FR-821 emits monitor clauses merely because
   it generates native temporal analysis claims. FR-821's output is an
   `analyze` result; FR-644's `native-monitor/1` route is a separate interface.
-- The flow-report contract SHALL add a proposed per-rule
-  `runtime_observation` projection that maps each rule predicate and its full
-  static path to the runtime observation field or fields carrying that fact.
-  FR-096's `FlowRuleSummary`; the current `facts` member contains authored
-  corpus snapshots, not observations from a running system. The exact wire
-  shape and admission rules require agreement between the FR-096 report owner
-  and the PLAT-1541 lowering owner, and are not defined here.
+- The proposed per-rule projection, referred to here as
+  `runtime_observation`, SHALL map each rule predicate and full static path to
+  the runtime observation field or fields carrying that fact. This name is a
+  proposal only: current FR-096 `FlowRuleSummary` has no such member, and its
+  `facts` member contains authored corpus snapshots, not observations from a
+  running system. FR-821 consumes the strict `quire.flow-report/v1` contract;
+  the member SHALL NOT be added to that v1 shape. It requires a new versioned
+  report contract and coordinated producer/consumer compatibility between the
+  FR-096 report owner and PLAT-1541/FR-821 consumer owner. The
+  existing owner record is PLAT-1541 comment
+  [8b2df526](https://linear.app/agent-ix/issue/PLAT-1541/lower-boundary-crossing-rules-to-native-qsl-analysis#comment-8b2df526).
 - The projection SHALL preserve the source predicate and path identity for
   each mapping. It SHALL NOT imply that a static corpus field or edge is a
   runtime observation unless the projection names the observation field that
@@ -89,9 +93,11 @@ implemented.
   role-to-purpose-to-category mapping as a gap.
 - Until the PLAT-1541 lowering gap is resolved, the rule capability
   classification SHALL mark all six rules as not monitorable through that
-  lowering. A future lowering may change a rule's status only when its
-  generated monitor clause preserves that rule's full predicate set and its
-  runtime input supplies each referenced fact.
+  lowering. A rule SHALL be marked runtime-checkable only when a complete
+  projection exists and the admitted lowered monitor clause is semantically
+  equivalent to the source predicate, including all paths, exceptions and
+  closed-scope behavior. A projection without a corresponding admitted,
+  equivalent clause does not make a rule runtime-checkable.
 - The module SHALL NOT define or publish a new runtime observation record type
   or generated schema before the `runtime_observation` projection and M2 sink
   binding contracts are agreed. The existing M1 `AccessObservation` carries

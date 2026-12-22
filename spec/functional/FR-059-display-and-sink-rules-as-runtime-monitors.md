@@ -18,15 +18,20 @@ relationships:
 
 ## Description
 
-The module SHALL mark an FR-025 flow rule runtime-checkable only when the
-flow-report's per-rule `runtime_observation` projection maps every predicate,
-including each complete graph path and each exception, to values available in
-admitted runtime observations. It SHALL NOT treat the static corpus snapshots
-in FR-096 `facts` as events from a running system.
+The module SHALL mark an FR-025 flow rule runtime-checkable only when a
+complete per-rule projection maps every predicate, including each complete
+graph path and exception, to admitted runtime observations, AND the lowered
+monitor clause is admitted and semantically equivalent to that source rule.
+The proposed projection name `runtime_observation` is not a current FR-096
+member. It SHALL NOT treat static corpus snapshots in FR-096 `facts` as events
+from a running system.
 
 The proposed projection is not present in the current `FlowRuleSummary` and
 the completed PLAT-1541/FR-821 route produces static `filament-outcome/1`
-analysis results, not monitor clauses. Therefore none of the six current
+analysis results, not monitor clauses. FR-821 consumes strict
+`quire.flow-report/v1`; the projection SHALL NOT be added to that v1 shape and
+requires a new versioned contract with coordinated producer and consumer
+compatibility. Therefore none of the six current
 FR-025 rules is runtime-checkable through that route. When a rule has no
 complete projection, the module SHALL mark it unsupported for runtime
 monitoring.
@@ -57,13 +62,25 @@ contract and TypeSpec module plan before implementation.
 ## Behavior
 
 - The module SHALL classify a rule as runtime-checkable only when its
-  `runtime_observation` projection maps every `match` and `unless_any`
-  condition, the complete `path` or each path of `any_path`, its field, and its
-  predicate to admitted runtime observation values.
+  proposed projection maps every `match` and `unless_any` condition, the
+  complete `path` or each path of `any_path`, its field, and its predicate to
+  admitted runtime observation values AND an admitted lowered clause is
+  semantically equivalent to that source rule, including paths, exceptions
+  and closed-scope behavior.
 - A projection SHALL retain a reference to the source rule, source condition
   and path. It SHALL NOT silently omit a static predicate, substitute an
   inferred event property, or treat an absent projection as a successful
   match.
+- No projection for a rule means that rule is unsupported for runtime
+  monitoring. If a declared projection names an observation field that is
+  absent, missing, or unavailable/undecodable for a trace item, that item
+  cannot supply a predicate value and the run SHALL be non-conclusive
+  (`pending` or `incomplete`, or refusal if the observation is rejected); it
+  SHALL NOT be classified as a settled non-violation. This does not apply to
+  an admitted domain value such as `processor_agreement: unknown`, which is an
+  explicit FR-025 predicate value. A present projected value that fails a
+  predicate is distinct and may contribute to a settled non-violation in a
+  complete closed scope.
 - Until the projection contract and lowering exist, all six FR-025 rules SHALL
   remain uncheckable through PLAT-1541:
 
@@ -98,13 +115,13 @@ contract and TypeSpec module plan before implementation.
 
   | Draft case | Declared rule/source | Expected result after the named rule and projection exist | Current result |
   |------------|----------------------|-----------------------------------------------------------|----------------|
-  | `ui_screen`, `health`, role purpose `invoicing` | No matching FR-025 rule; the module has no purpose-based display rule. | If a separate declared purpose rule is added and its projection covers role and purpose, violation. | No runtime verdict; current rules do not express purpose. |
-  | Same sink and category, role purpose `treatment` | No matching FR-025 rule; the module has no purpose-based display rule. | If that purpose rule is declared and projected, non-violation. | No runtime verdict; current rules do not express purpose. |
-  | `llm_prompt`, `health`, provider `prov-x` with no agreement | `health-in-llm-prompt-or-tool-call`, whose predicates read `processor_agreement` and the anonymize/pseudonymize exception. | Violation only when the projection supplies `not_covered` or `unknown` and no protective control. A provider name alone is insufficient. | No runtime verdict; current report has no runtime projection. |
-  | Same sink with provider `prov-y` and covered agreement | Same rule; its match requires `not_covered` or `unknown`, and `covered` is an explicit exception. | Non-violation when the projection supplies `covered`. | No runtime verdict; current report has no runtime projection. |
-  | `tool_call`, `health`, provider `prov-x` with no agreement | Same `health-in-llm-prompt-or-tool-call` rule. | Same conditional violation as the `llm_prompt` case when agreement is not covered/unknown and no protective control applies. | No runtime verdict; current report has no runtime projection. |
-  | Sink kind outside the PLAT-1535 vocabulary | Static `data_sink.kind` is closed by architecture FR-015. | Static data_sink validation refuses the unknown kind; no runtime verdict follows from that invalid static record. | Runtime observation admission is unspecified. |
-  | `sink_write` with an empty category list | The health/personal rules' `any_of` predicate does not match an empty category collection. | If the future observation contract admits it, no violation under those category rules. | Runtime record admission and verdict are unspecified. |
+  | `ui_screen`, `health`, role purpose `invoicing` | No matching FR-025 rule; the module has no purpose-based display rule. | After a purpose rule is declared, fully projected, and lowered with semantic parity: for this admitted closed-scope input, settled violation. | No runtime verdict; current rules do not express purpose. |
+  | Same sink and category, role purpose `treatment` | No matching FR-025 rule; the module has no purpose-based display rule. | After a purpose rule is declared, fully projected, and lowered with semantic parity: for this admitted closed-scope input, settled non-violation. | No runtime verdict; current rules do not express purpose. |
+  | `llm_prompt`, `health`, provider `prov-x` with no agreement | `health-in-llm-prompt-or-tool-call`, whose predicates read `processor_agreement` and the anonymize/pseudonymize exception. | With admitted closed scope, projected agreement `not_covered` or `unknown`, and no protective control: settled violation. Provider name alone is insufficient. | No runtime verdict; current report has no runtime projection. |
+  | Same sink with provider `prov-y` and covered agreement | Same rule; its match requires `not_covered` or `unknown`, and `covered` is an explicit exception. | With admitted closed scope and projected agreement `covered`: settled non-violation. | No runtime verdict; current report has no runtime projection. |
+  | `tool_call`, `health`, provider `prov-x` with no agreement | Same `health-in-llm-prompt-or-tool-call` rule. | With admitted closed scope, projected agreement `not_covered` or `unknown`, and no protective control: settled violation. | No runtime verdict; current report has no runtime projection. |
+  | Sink kind outside the PLAT-1535 vocabulary | Static `data_sink.kind` is closed by architecture FR-015. | A future runtime observation with an unknown kind SHALL be refused and produce no verdict; it cannot be treated as a non-violation. | Runtime observation admission and refusal behavior are not implemented. |
+  | `sink_write` with an empty category list | The health/personal rules' `any_of` predicate does not match an empty category collection. | If admitted in a complete closed scope, settled non-violation under those category rules. | Runtime record admission and verdict are not implemented. |
 - When a rule is runtime-checkable, the generated monitor clause SHALL be
   derived from the declared flow rule and its `runtime_observation` projection.
   The clause SHALL preserve the source predicate and evaluate the projected
@@ -114,15 +131,15 @@ contract and TypeSpec module plan before implementation.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-059-AC-1 | The module lists exactly the six FR-025 rule names and marks each uncheckable through PLAT-1541 until its complete per-rule projection is available. | Inspection |
-| FR-059-AC-2 | The `ui_screen` health-data fixture with an unneeded purpose is identified as having no current FR-025 rule and no current runtime verdict; after a purpose-based rule and projection are declared, the matching fixture is a violation. | Inspection |
-| FR-059-AC-3 | The `ui_screen` health-data fixture with the allowed purpose is identified as having no current FR-025 rule and no current runtime verdict; after a purpose-based rule and projection are declared, the matching fixture is a non-violation. | Inspection |
-| FR-059-AC-4 | The `llm_prompt` health-data fixture with provider `prov-x` is a future violation only if its projected sink agreement is `not_covered` or `unknown` and no anonymizing or pseudonymizing control applies; provider identity alone does not satisfy this criterion. | Analysis |
-| FR-059-AC-5 | The `llm_prompt` health-data fixture with provider `prov-y` and projected `processor_agreement: covered` is a future non-violation because the rule's match is false and the covered exception applies. | Analysis |
-| FR-059-AC-6 | The `tool_call` health-data fixture with provider `prov-x` follows the same future violation conditions as the `llm_prompt` case under `health-in-llm-prompt-or-tool-call`. | Analysis |
-| FR-059-AC-7 | An unknown sink kind is refused by static `data_sink` validation under architecture FR-015; this criterion makes no claim that a runtime observation record currently admits or refuses that value. | Inspection |
-| FR-059-AC-8 | An empty category list does not satisfy an FR-025 `health` or `personal` `any_of` predicate; the criterion does not assert runtime record admission. | Analysis |
-| FR-059-AC-9 | When a complete projection and monitor lowering exist, changing only a projected runtime value from a rule-matching value to a non-matching value changes the settled outcome from violation to non-violation; refusal or pending does not satisfy either outcome. | Test |
+| FR-059-AC-1 | The module lists exactly the six FR-025 rule names and marks each uncheckable through PLAT-1541 until its complete per-rule projection and an admitted semantically equivalent lowered clause are available. | Inspection |
+| FR-059-AC-2 | Future test: with an admitted closed-scope `ui_screen`/`health`/`invoicing` input and a separately declared, fully projected purpose rule lowered with semantic parity, the monitor reports settled violation; current FR-025 has no such rule and no current verdict. | Test |
+| FR-059-AC-3 | Future test: with an admitted closed-scope `ui_screen`/`health`/`treatment` input and a separately declared, fully projected purpose rule lowered with semantic parity, the monitor reports settled non-violation; current FR-025 has no such rule and no current verdict. | Test |
+| FR-059-AC-4 | Future test for `health-in-llm-prompt-or-tool-call`: an admitted closed-scope `llm_prompt`/`health` input projected to `processor_agreement: not_covered` (or `unknown`) with no protective control yields settled violation; provider identity alone is not evidence. | Test |
+| FR-059-AC-5 | Future test for `health-in-llm-prompt-or-tool-call`: an admitted closed-scope `llm_prompt`/`health` input projected to `processor_agreement: covered` yields settled non-violation. | Test |
+| FR-059-AC-6 | Future test for `health-in-llm-prompt-or-tool-call`: an admitted closed-scope `tool_call`/`health` input projected to `processor_agreement: not_covered` (or `unknown`) with no protective control yields settled violation. | Test |
+| FR-059-AC-7 | Architecture FR-015 refuses an unknown static `data_sink.kind`; a future runtime observation with an unknown kind is refused and yields no runtime verdict, never a settled non-violation. | Test |
+| FR-059-AC-8 | A future runtime test admits an empty category list in a complete closed scope and obtains settled non-violation for category-membership rules; this list does not match their `health`/`personal` `any_of` predicates. | Test |
+| FR-059-AC-9 | When a complete projection and semantically equivalent monitor lowering exist, changing only a present projected runtime value from matching to non-matching changes settled violation to settled non-violation in a complete closed scope. Refusal, pending, incomplete, absent projection, or absent/missing/unavailable projected fields satisfy neither result; the admitted predicate value `processor_agreement: unknown` remains a domain value. | Test |
 
 ## Dependencies
 
@@ -131,10 +148,15 @@ contract and TypeSpec module plan before implementation.
   records the missing flow-report projection; [FR-060](./FR-060-audit-event-records-sink.md)
   defines the audit-event sink binding.
 - **Blocked capability:** PLAT-1541/FR-821 must define and implement a
-  per-rule `runtime_observation` projection and lower the declared rule plus
-  that projection to an admitted runtime monitor clause. The existing
-  `FlowRuleSummary` has no such member, and its `facts` are static corpus
-  snapshots. The gap is recorded on PLAT-1541 in
+  versioned per-rule projection (proposed member name
+  `runtime_observation`; current `FlowRuleSummary` has no such member), and
+  lower the declared rule plus that projection to an admitted, semantically
+  equivalent runtime monitor clause. FR-821 consumes strict
+  `quire.flow-report/v1`, so the projection must use a new versioned report
+  contract and the report producer and FR-821 consumer must coordinate
+  compatibility before introducing that member.
+  Current `facts` are static corpus snapshots. The gap and ownership handoff
+  are recorded on PLAT-1541 in
   [comment 8b2df526](https://linear.app/agent-ix/issue/PLAT-1541/lower-boundary-crossing-rules-to-native-qsl-analysis#comment-8b2df526).
 - **Downstream:** PLAT-1562 implements the binding in FR-060; runtime monitor
   implementation tickets may proceed only after the lowering and observation
