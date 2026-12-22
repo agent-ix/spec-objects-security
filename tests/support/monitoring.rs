@@ -9,11 +9,12 @@ use agent_ix_monitoring_contracts::{EXAMPLES, Example};
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
 
-use super::session::Line;
+use super::session::{Contract, Line};
 use super::{fixtures, root};
 
 pub const BASE: &str = "https://schemas.agent-ix.org/agent-ix/spec-objects-security/";
 pub const EVENT: &str = "NumberedMonitorEventV1";
+pub const SINK_EVENT: &str = "NumberedSinkEventV1";
 
 pub fn read_json(path: &Path) -> Value {
     let text = fs::read_to_string(path)
@@ -63,13 +64,14 @@ pub fn example(name: &str) -> &'static Example {
         .unwrap_or_else(|| panic!("no example {name}"))
 }
 
-/// The lines of an example stream; `events` is the validator of the event.
-pub fn lines(events: &Validator, example: &Example) -> Vec<Line> {
+/// The lines of an example stream; `events` is the validator of the event of
+/// `contract`.
+pub fn lines(events: &Validator, example: &Example, contract: &Contract) -> Vec<Line> {
     example
         .stream
         .lines()
         .map(|line| {
-            Line::read(line.as_bytes(), example.source, |event| {
+            Line::read(line.as_bytes(), example.source, contract, |event| {
                 events.is_valid(event)
             })
         })

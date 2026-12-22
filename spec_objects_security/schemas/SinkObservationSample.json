@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationSample.json",
+  "type": "object",
+  "properties": {
+    "sample": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservation.json"
+    }
+  },
+  "required": [
+    "sample"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The `observation` member of a line of a log of sink writes."
+}

@@ -126,15 +126,16 @@ It SHALL refuse each of these and name the document or value:
 - a sink without a value that the rule needs, a `protects` edge from a control
   that has no facts, and a kind, agreement or safeguard, in the rule or in a
   document, that is not spelled as in the `vocabularies` of the report;
-- a sink whose processor is `none`, in any case, and one that states `covered` and
-  names no processor;
+- for a rule about agreements: a sink whose processor is `none`, in any case, and
+  one that states `covered` and names no processor;
 - a rule about agreements, when no rule in the report reads `processor`. The
   report then shows no processor, and every sink would seem to have none. In this
   module `dossier-data-sink-facts` reads it;
 - a name, id or value that is empty, longer than 128 characters or has another
   character than ASCII letters, digits, `.`, `_`, `:`, `/` and `-`. So no text of
   a model can become part of the rule. This holds for comments too;
-- a rule name that gives no FSL name, or a clause name of more than 64 characters.
+- a rule name that does not begin with a letter and end with a letter or digit, or
+  that gives a clause name of more than 64 characters.
 
 ### Which rules can be checked
 

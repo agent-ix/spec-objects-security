@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationCategories.json",
+  "type": "object",
+  "properties": {
+    "set": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationCategory.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "set"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A set as `fsl monitor` reads it. Empty when the data has no regulated category."
+}

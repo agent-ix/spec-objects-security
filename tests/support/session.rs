@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use agent_ix_flow_monitor::{KINDS, kinds};
 use agent_ix_monitoring_contracts::Verdict;
 use serde_json::{Value, json};
 
@@ -86,10 +87,50 @@ impl Ord for Time {
     }
 }
 
+/// The one event contract of a session, and which of its events are subject events.
+#[derive(Clone, Debug)]
+pub enum Contract {
+    /// `numbered-monitor-event/v1`: the accesses.
+    Access,
+    /// `numbered-sink-event/v1`: the writes of these kinds.
+    Sink(Vec<u8>),
+}
+
+impl Contract {
+    /// None for a clause name without kinds, which a tool has to refuse.
+    pub fn of_sink_clause(clause: &str) -> Option<Self> {
+        kinds(clause).map(Self::Sink)
+    }
+
+    fn kind(&self, integer: &str) -> Kind {
+        match self {
+            Self::Access if integer == "0" => Kind::Subject,
+            Self::Access if integer == "2" => Kind::Close,
+            Self::Sink(_) if integer == "0" => Kind::Close,
+            Self::Sink(kinds) if kinds.iter().any(|kind| kind.to_string() == integer) => {
+                Kind::Subject
+            }
+            Self::Access | Self::Sink(_) => Kind::Other,
+        }
+    }
+
+    /// The subject events that a close states.
+    fn stated(&self, window: &Value) -> u64 {
+        let count = |value: &Value| value.as_u64().expect("a count");
+        match self {
+            Self::Access => count(&window["accesses"]),
+            Self::Sink(kinds) => kinds
+                .iter()
+                .map(|kind| count(&window["writes"][KINDS[usize::from(*kind) - 1]]))
+                .sum(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    Access,
-    Audit,
+    Subject,
+    Other,
     Close,
 }
 
@@ -97,7 +138,9 @@ pub enum Kind {
 pub struct Window {
     pub opened: Time,
     pub events: u64,
-    pub accesses: u64,
+    pub subjects: u64,
+    /// The counts of a sink event by kind. Two closes that differ in one conflict.
+    pub writes: Value,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,22 +156,19 @@ pub struct Event {
 
 impl Event {
     /// An event that the event schema accepts.
-    pub fn read(event: &Value) -> Self {
+    pub fn read(event: &Value, contract: &Contract) -> Self {
         let text = |value: &Value| value.as_str().expect("a string").to_owned();
         let count = |value: &Value| value.as_u64().expect("a count");
         Self {
             number: count(&event["sequence"]),
             time: Time::parse(&text(&event["time"])),
-            kind: match event["observation"]["sample"]["kind"]["integer"].as_str() {
-                Some("0") => Kind::Access,
-                Some("1") => Kind::Audit,
-                _ => Kind::Close,
-            },
+            kind: contract.kind(&text(&event["observation"]["sample"]["kind"]["integer"])),
             observation: event["observation"].clone(),
             window: event.get("window").map(|window| Window {
                 opened: Time::parse(&text(&window["opened"])),
                 events: count(&window["events"]),
-                accesses: count(&window["accesses"]),
+                subjects: contract.stated(window),
+                writes: window["writes"].clone(),
             }),
         }
     }
@@ -144,7 +184,12 @@ pub enum Line {
 
 impl Line {
     /// Read one line. `accepts` applies the event schema.
-    pub fn read(text: &[u8], source: &str, accepts: impl Fn(&Value) -> bool) -> Self {
+    pub fn read(
+        text: &[u8],
+        source: &str,
+        contract: &Contract,
+        accepts: impl Fn(&Value) -> bool,
+    ) -> Self {
         serde_json::from_slice::<Value>(text)
             .ok()
             .filter(|event| {
@@ -157,7 +202,9 @@ impl Line {
                         .filter_map(Value::as_str)
                         .all(Time::is_real)
             })
-            .map_or(Self::Refused, |event| Self::Event(Event::read(&event)))
+            .map_or(Self::Refused, |event| {
+                Self::Event(Event::read(&event, contract))
+            })
     }
 }
 
@@ -327,22 +374,22 @@ pub fn session(
                 .map(|(_, event)| *event)
                 .collect();
             let seen = range.len() as u64;
-            let accesses = range
+            let of_rule = range
                 .iter()
-                .filter(|event| event.kind == Kind::Access)
+                .filter(|event| event.kind == Kind::Subject)
                 .count() as u64;
             in_ranges += range.len();
             events = (events.0 + window.events, events.1 + seen);
-            subjects = (subjects.0 + window.accesses, subjects.1 + accesses);
+            subjects = (subjects.0 + window.subjects, subjects.1 + of_rule);
             let whole = seen == window.events;
-            sound &= !whole || accesses == window.accesses;
+            sound &= !whole || of_rule == window.subjects;
             let began_earlier = received
                 .get(&(start - 1))
                 .is_some_and(|event| event.kind != Kind::Close);
             let doubtful = conflicts.iter().any(|(number, last)| {
                 (start..close.number).contains(number) && *last < close.number
             });
-            decided = whole && accesses == window.accesses && !began_earlier && !doubtful;
+            decided = whole && of_rule == window.subjects && !began_earlier && !doubtful;
             if decided {
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
@@ -432,8 +479,10 @@ pub fn session(
 }
 
 impl Session {
-    /// The result document, with invented digests.
-    pub fn document(&self, source: &str) -> Value {
+    /// The result document for the rule of a monitor request, with invented digests.
+    pub fn document(&self, source: &str, request: &str) -> Value {
+        let request: Value = serde_json::from_str(request).expect("a monitor request");
+        let request = &request["request"];
         let counts = |(expected, seen): (u64, u64)| json!({"expected": expected, "seen": seen});
         let list = |entries: &[(u64, u64)], names: [&str; 2]| -> Vec<Value> {
             entries
@@ -456,9 +505,9 @@ impl Session {
                 "positions": list(&self.violations, ["window_sequence", "event_sequence"]),
             },
             "rule": {
-                "authority": "agent-ix",
-                "identity": "access-logging",
-                "clause": "AccessIsAudited",
+                "authority": request["program"]["source"]["authority"],
+                "identity": request["program"]["source"]["identity"],
+                "clause": request["clauses"][0]["name"],
                 "digest": format!("sha256:{}", "1".repeat(64)),
                 "request_digest": format!("sha256:{}", "2".repeat(64)),
             },

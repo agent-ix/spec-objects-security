@@ -1,0 +1,29 @@
+manifest_version: 1.0.0
+name: example-purpose-rules
+version: 0.1.0
+description: 'Fixture module: one display rule by purpose'
+depends_on:
+- name: spec-objects-architecture
+  version_range: ^0.5.0
+- name: spec-objects-security
+  version_range: ^0.2.0
+traceability:
+  flow_rules:
+  - name: health-display-for-treatment-only
+    subject: [data_sink]
+    match:
+    - path: []
+      field: kind
+      any_of: [ui_screen]
+    - any_path:
+      - - {edge: delivers_to, direction: incoming, to: [connection]}
+        - {edge: carries, direction: outgoing, to: [data_classification]}
+      - - {edge: carries, direction: outgoing, to: [data_classification]}
+      field: regulated_categories
+      any_of: [health]
+    unless_any:
+    - path: []
+      field: purpose
+      any_of: [treatment]
+    check: health-display-for-treatment-only
+    rationale: Health data is shown on a screen only for the purpose of treatment.

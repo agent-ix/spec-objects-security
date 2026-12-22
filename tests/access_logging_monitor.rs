@@ -9,21 +9,18 @@
 
 mod support;
 
-use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Verdict, WindowVerdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
+use support::fsl::{self, LOG_FILE, Run};
 use support::monitoring::{EVENT, lines, validator};
-use support::session::{Asked, Event, Time, session};
+use support::session::{Asked, Contract, Event, Time, session};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
-const LOG_FILE: &str = "log.jsonl";
 
 #[derive(Clone, Copy)]
 enum Line<'a> {
@@ -113,20 +110,10 @@ fn shipped_rule() -> String {
     fs::read_to_string(monitor_dir().join(RULE_FILE)).expect("shipped rule")
 }
 
-/// A fresh directory holding `rule`, the shipped request and the log, so that
-/// a file the monitor writes is visible and the source tree stays clean.
+/// A fresh directory with `rule`, the shipped request and the log.
 fn sandbox(rule: &str, lines: &[String]) -> PathBuf {
-    static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "access-monitor-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    fs::create_dir_all(&dir).expect("create sandbox");
-    fs::write(dir.join(RULE_FILE), rule).expect("write rule");
-    fs::copy(monitor_dir().join(REQUEST_FILE), dir.join(REQUEST_FILE)).expect("copy request");
-    fs::write(dir.join(LOG_FILE), lines.join("\n") + "\n").expect("write log");
-    dir
+    let request = fs::read_to_string(monitor_dir().join(REQUEST_FILE)).expect("shipped request");
+    fsl::sandbox(&[(RULE_FILE, rule), (REQUEST_FILE, &request)], lines)
 }
 
 fn files(dir: &Path) -> Vec<String> {
@@ -144,56 +131,9 @@ fn files(dir: &Path) -> Vec<String> {
     names
 }
 
-struct Run {
-    exit: Option<i32>,
-    refusals: Vec<Value>,
-    summary: Value,
-}
-
-impl Run {
-    fn clause(&self) -> &Value {
-        &self.summary["clauses"][0]
-    }
-}
-
 /// `fsl monitor` over the log in `dir`, the command of FR-055.
 fn monitor(dir: &Path) -> Run {
-    let fsl = env::var_os("FSL_BIN")
-        .filter(|path| !path.is_empty())
-        .expect("FSL_BIN must name the fsl executable");
-    let output = Command::new(fsl)
-        .current_dir(dir)
-        .args([
-            "monitor",
-            REQUEST_FILE,
-            "--input",
-            LOG_FILE,
-            "--format",
-            "json",
-        ])
-        .output()
-        .expect("run the fsl named by FSL_BIN");
-    let text = String::from_utf8_lossy(&output.stdout);
-    let mut lines: Vec<Value> = text
-        .lines()
-        .map(|line| {
-            serde_json::from_str(line).unwrap_or_else(|e| panic!("output line {line:?}: {e}"))
-        })
-        .collect();
-    let summary = lines.pop().unwrap_or_else(|| {
-        panic!(
-            "no monitor output, exit {:?}: {}",
-            output.status.code(),
-            String::from_utf8_lossy(&output.stderr)
-        )
-    });
-    assert_eq!(summary["format"], "filament.monitor-summary/1", "{summary}");
-    lines.retain(|line| line["category"] == "refusal");
-    Run {
-        exit: output.status.code(),
-        refusals: lines,
-        summary,
-    }
+    fsl::monitor(dir, REQUEST_FILE)
 }
 
 /// The categories of FR-023, and empty for an item that has none.
@@ -600,7 +540,7 @@ fn the_recorded_verdicts_are_those_of_the_monitor() {
             Asked::new(Time::parse(start), Time::parse(end)).expect("a period")
         });
         let mut found = Vec::new();
-        let lines = lines(&events, example);
+        let lines = lines(&events, example, &Contract::Access);
         session(&lines, asked, &Time::parse(ENDED), |window| {
             let verdict = verdict(window);
             found.push(WindowVerdict {
