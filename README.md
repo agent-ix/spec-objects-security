@@ -241,7 +241,9 @@ results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
 schemas that `make install` installs, and the recorded verdicts of the crate.
 `make monitor-integration` compares those verdicts with the `fsl` named by
-`FSL_BIN`. `monitoring_crate` checks that the crate exports each file.
+`FSL_BIN`. It is run by hand; no workflow runs it. Run it after a change of the
+rule file or of a recorded verdict, because the other tests cannot see that a
+recorded verdict is stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
