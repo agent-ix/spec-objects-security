@@ -1,0 +1,4 @@
+// schema source marker: SCHEMA_SOURCE_ONLY
+entity User;
+action read appliesTo { principal: User, resource: Document };
+entity Document;

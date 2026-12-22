@@ -62,22 +62,27 @@ source.
   environment.
 - Cedar entity type names SHALL use the supported qualified-name form
   `Namespace::Type` or `Type`; Cedar EntityUID values SHALL use the supported
-  literal form `EntityType::\"id\"`. Quire validates these structural forms
+  literal form `EntityType::\"id\"` with dots permitted in the quoted id,
+  such as `Example::Action::\"invoice.read\"`. Quire validates these structural forms
   only. Quoin checks that map keys resolve to the named records and refuses a
   missing or invalid mapping before generating output. Cedar remains the
   authority for policy/source compatibility when analysis runs.
 - The optional `question_trace_bindings` field SHALL be a non-empty array of
-  closed `QuestionTraceBinding` records. Each record SHALL include a non-empty,
+  closed `AuthorizationPolicyTraceBinding` records. This authored union type
+  is distinct from the role-key-only `QuestionTraceBinding` semantic-core
+  output record produced by Quoin. Each source record SHALL include a non-empty,
   unique `trace_ids` array and exactly one complete environment key:
   `role_id`, `asset_id`, and `verb`; or `principal_type`, `action`, and
   `resource_type`. A record SHALL NOT mix fields from both key forms or omit a
   member of its selected key. Key fields and trace ids SHALL be non-blank.
-- Quoin FR-275 consumes only bindings with `role_id`, `asset_id`, and `verb`;
-  Engineering Assurance FR-116 consumes only bindings with `principal_type`,
-  `action`, and `resource_type`. Distinct rows for both consumer keys MAY
-  coexist in one declaration. Neither consumer SHALL project one key form
-  into the other. Duplicate environment-tuple handling is defined by the
-  consuming producer.
+- Quoin SHALL read both authored binding forms. It SHALL project each
+  `role_id`/`asset_id`/`verb` binding into an ordinary question's semantic-core
+  `QuestionTraceBinding`, and each `principal_type`/`action`/`resource_type`
+  binding into `change_impact_bindings` for change-impact questions. The EA
+  producer SHALL consume only that materialized question set; it SHALL NOT
+  read AuthorizationPolicy declarations. Distinct source rows for both forms
+  MAY coexist, but one row SHALL NOT be projected into the other form.
+  Duplicate environment-tuple handling is defined by the consuming producer.
 - `policy_file` SHALL be one non-empty string path ending in `.cedar`.
 - An additional Cedar policy file SHALL be represented by a separate
   `authorization_policy` record; the producer validates one policy file and
@@ -128,9 +133,9 @@ source.
 | FR-054-AC-8 | A standard Quire `{type: references, target: <SemanticId>}` relationship to `authorization_policy` or `policy` is admitted; one to an unrelated target is refused. A relationship record using the semantic-core `RelationDecl` shape `{verb, category, target}` is refused. | Test |
 | FR-054-AC-9 | A valid record with existing referenced policy and schema files plus distinct pasted Cedar source in `## Purpose` extracts only its authored metadata, link records, and two file paths; neither the pasted text nor either referenced file's bytes appear in the extracted record. | Test |
 | FR-054-AC-10 | The module exports `authorization_policy` with `schemas/AuthorizationPolicy.json`, and the loaded module exposes that schema and the validated skeleton. | Test |
-| FR-054-AC-11 | An `authorization_policy` record without `cedar_entities` remains valid. A present mapping with all four keys and typed values is retained on extraction; a missing mapping member, unexpected member, malformed map property name, malformed entity type, or malformed EntityUID is refused with a diagnostic naming `cedar_entities` or the field. A well-formed map key that does not resolve to a role, asset, or permission verb is refused by the Quoin generator before output. | Test |
-| FR-054-AC-12 | One declaration can contain distinct `QuestionTraceBinding` rows for the role/asset/verb key consumed by Quoin FR-275 and the principal-type/action-EntityUID/resource-type key consumed by Engineering Assurance FR-116. The two forms cannot be mixed within one row. | Test |
-| FR-054-AC-13 | Binding records with neither key form, either incomplete form, mixed forms, an empty `question_trace_bindings` array, empty `trace_ids`, duplicate trace ids, whitespace-only role/asset/verb or trace ids, malformed principal/resource type, or malformed action EntityUID are refused with a located diagnostic identifying the binding field. | Test |
+| FR-054-AC-11 | An `authorization_policy` record without `cedar_entities` remains valid. A present mapping with all four keys and typed values, including an EntityUID with a dotted id such as `Example::Action::\"invoice.read\"`, is retained on extraction. A missing mapping member, unexpected map member, unexpected outer `cedar_entities` member, malformed map property name, malformed entity type, or malformed EntityUID is refused with a diagnostic naming the field. A well-formed map key that does not resolve to a role, asset, or permission verb is refused by the Quoin generator before output. | Test |
+| FR-054-AC-12 | One declaration can contain distinct `AuthorizationPolicyTraceBinding` rows for role/asset/verb and principal-type/action-EntityUID/resource-type keys. Quoin projects the former into ordinary `QuestionTraceBinding` records and the latter into `change_impact_bindings`; EA reads only the materialized question set. The two authored forms cannot be mixed within one row. | Test |
+| FR-054-AC-13 | Binding records with neither key form, either incomplete form (including missing action or resource type in the environment form), mixed forms, an empty `question_trace_bindings` array, empty `trace_ids`, duplicate trace ids, whitespace-only role/asset/verb or trace ids, malformed principal/resource type, or malformed action EntityUID are refused with a located diagnostic identifying the binding field. | Test |
 
 ## Dependencies
 

@@ -10,7 +10,7 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::{Value, json};
-use support::{copy_tree, fixtures, quire, root, scratch};
+use support::{copy_tree, corpus_findings, fixtures, quire, root, scratch, validate};
 
 /// `quire validate` of one corpus document against a copy of this module
 /// whose manifest `edit` rewrites. Returns (success, stdout + stderr).
@@ -154,7 +154,7 @@ fn authorization_policy_mapping_schema_has_typed_closed_maps() {
     assert_eq!(schema["unevaluatedProperties"]["not"], json!({}));
     assert_eq!(
         schema["properties"]["roles"]["additionalProperties"]["pattern"].as_str(),
-        Some(r#"^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::"[A-Za-z0-9_-]+"$"#)
+        Some(r#"^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*::"[A-Za-z0-9_.-]+"$"#)
     );
     assert_eq!(
         schema["properties"]["resources"]["additionalProperties"]["pattern"],
@@ -164,6 +164,54 @@ fn authorization_policy_mapping_schema_has_typed_closed_maps() {
         schema["properties"]["actions"]["additionalProperties"]["pattern"],
         schema["properties"]["roles"]["additionalProperties"]["pattern"]
     );
+}
+
+#[test]
+#[trace("FR-004-AC-18")]
+fn authorization_policy_schema_admits_optional_fields_and_refuses_undeclared_keys() {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/AuthorizationPolicy.json"
+    ))
+    .expect("parse authorization policy schema");
+    assert_eq!(schema["properties"]["policy_language"]["const"], "cedar");
+    assert_eq!(
+        schema["properties"]["policy_file"]["$ref"],
+        "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RelativePolicySourcePath.json"
+    );
+    assert_eq!(
+        schema["properties"]["schema_file"]["$ref"],
+        "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RelativeSchemaSourcePath.json"
+    );
+    for scalar in [
+        include_str!("../spec_objects_security/schemas/RelativePolicySourcePath.json"),
+        include_str!("../spec_objects_security/schemas/RelativeSchemaSourcePath.json"),
+    ] {
+        let scalar: Value = serde_json::from_str(scalar).expect("parse path scalar schema");
+        assert_eq!(scalar["type"], "string");
+    }
+    assert!(schema["properties"].get("cedar_entities").is_some());
+    assert!(schema["properties"].get("question_trace_bindings").is_some());
+    assert!(!schema["required"].as_array().expect("required keys").iter().any(
+        |key| matches!(key.as_str(), Some("cedar_entities" | "question_trace_bindings"))
+    ));
+
+    let corpus = scratch("authorization-policy-undeclared-field");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    fs::copy(
+        fixtures().join(
+            "invalid/authorization-policy-undeclared-field/security/spec/authorization_policy.md",
+        ),
+        corpus.join("security/spec/authorization_policy.md"),
+    )
+    .expect("install undeclared-field fixture");
+    let outcome = validate(&corpus);
+    let findings = corpus_findings(&outcome.lines, &corpus);
+    assert!(!outcome.success, "undeclared field unexpectedly validated");
+    assert!(
+        findings.iter().any(|finding| finding.contains("undeclared_field")),
+        "expected undeclared-field diagnostic, got {findings:?}"
+    );
+    fs::remove_dir_all(corpus).expect("remove undeclared-field corpus");
 }
 
 #[test]

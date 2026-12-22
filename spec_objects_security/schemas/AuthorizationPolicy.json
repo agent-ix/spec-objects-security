@@ -19,7 +19,7 @@
     "question_trace_bindings": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/QuestionTraceBinding.json"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuthorizationPolicyTraceBinding.json"
       },
       "minItems": 1
     },
