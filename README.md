@@ -16,6 +16,9 @@ npm install -g @agent-ix/quire-cli
 
 See https://github.com/agent-ix/quire-cli#install for details.
 
+Quire CLI 0.59.0 or later refuses a `records_access` or `records_sink` value
+that names no `## Properties` row. An earlier CLI accepts it.
+
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-objects-security`.
@@ -220,7 +223,7 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make modules        # the pinned upstream modules (npm) and Quire CLI (cargo install)
 make test           # cargo test: strict Quire validation of tests/fixtures
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
@@ -236,6 +239,8 @@ schema refusal, flow rule, required relation and link-target rule has a case.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
+`bindings` checks what `quire validate` refuses in the `audit_event` access and
+sink bindings.
 `monitoring_contracts` applies the two monitoring schemas to the streams and
 results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core

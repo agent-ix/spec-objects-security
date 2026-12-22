@@ -398,6 +398,20 @@ fn each_case_of_the_table_gets_its_stated_result() {
         },
         violation(18, &[A, U, C, A2, C, E], "3", "4"),
         success(19, &[classified("Health"), C, E]),
+        // Unaudited accesses outside `Watched`: an item with no FR-023
+        // category, then the categories the rule does not watch.
+        Case {
+            pass: true,
+            ..success(20, &[classified(""), C, E])
+        },
+        Case {
+            pass: true,
+            ..success(21, &[classified("personal"), C, E])
+        },
+        Case {
+            pass: true,
+            ..success(22, &[classified("physical_operation"), C, E])
+        },
     ];
 
     let rule = shipped_rule();

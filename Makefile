@@ -4,10 +4,14 @@
 # The types are defined once, in typespec/main.tsp, and emitted to JSON Schema
 # by the official TypeSpec emitter. The tests are Rust: `cargo test` runs the
 # Quire CLI over the fixture corpus. Node is used only to run the emitter and
-# to install the pinned Quire CLI and upstream modules from npm.
+# to install the pinned upstream modules from npm. Cargo builds the pinned
+# Quire CLI from source.
 # =============================================================================
 
 CARGO ?= cargo
+
+# The Quire CLI the tests run (FR-005).
+QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
 .PHONY: help
 help:
@@ -40,6 +44,7 @@ schemas-check:
 .PHONY: modules
 modules:
 	npm ci --prefix tools --no-audit --no-fund
+	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
 
 .PHONY: test
 test:
@@ -68,4 +73,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules target
+	rm -rf node_modules tools/node_modules tools/quire-cli target

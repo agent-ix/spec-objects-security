@@ -10,7 +10,7 @@ relationships:
 
 ## Objective
 
-Verify that released Quire CLI 0.58.0 loads the pinned Security, Governance
+Verify that the Quire CLI that the Makefile pins loads the pinned Security, Governance
 and vocabulary modules together and validates and extracts a synthetic
 security governance corpus.
 
@@ -22,7 +22,7 @@ applies their declared relation vocabulary to the same corpus.
 ## Preconditions
 
 - A scratch directory for the six module roots and a copy of the test corpus.
-- Released Quire CLI 0.58.0 with quire-rs 0.72.0. `make modules` installs this CLI under `tools/node_modules/.bin/`.
+- The Quire CLI that the Makefile pins. `make modules` installs it under `tools/quire-cli/bin/`.
 - `SECURITY_REV` is the full Git commit of the Security module under review. Stage these module directories from the named commits.
 
 | Repository | Module directory | Git revision |
@@ -36,7 +36,7 @@ applies their declared relation vocabulary to the same corpus.
 
 Quoin 0.40.1's installer refuses the Security manifest's FR-103 `path_families`
 with `QM026_PACK_LOAD_FAILED`. Quoin installation requires a native engine
-that supports FR-103. The procedure uses exact Git module roots and released
+that supports FR-103. The procedure uses exact Git module roots and the pinned
 Quire directly.
 
 ## Inputs

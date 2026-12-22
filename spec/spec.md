@@ -149,8 +149,8 @@ Integration tests in
 `integration/` verify the activation and Quoin-install boundaries; the third
 external boundary, the Quire engine (loader, extraction, record surface), has
 no IT artifact of its own — the FR-003, FR-005 and FR-006 test harness is this
-module's Quire contract test, and the Quire CLI version is pinned once in
-`tools/package.json` (FR-005 Inputs).
+module's Quire contract test, and the Quire CLI is the one that the Makefile
+pins (FR-005 Inputs).
 
 The tests are Rust (`cargo test`, a test-only package that is never published) and observe the module only through the Quire CLI: strict validation of the corpus in `tests/fixtures/valid/` and of the invalid cases beside it, `quire extract --semantic`, `quire clauses evaluate` and `quire publish-check`. A criterion marked `Test` whose former pytest read the manifest, an emitted schema or a hand-built record directly, rather than an authored document through Quire, is verified by inspection of that file from 2026-12-20, when the Python tooling was removed; the criteria that depended on Quoin or on a running filament-core are demonstrated by IT-001 and IT-002.
 
