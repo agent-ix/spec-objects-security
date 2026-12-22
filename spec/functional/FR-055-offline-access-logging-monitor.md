@@ -256,3 +256,5 @@ of it under the event-position profile, over a progressed trace, reported
   values) and FR-285 (exit status); filament-driver FR-025 (the command).
 - **Downstream**: the evidence adapter of PLAT-1557 reads the log and
   the `filament.monitor-summary/1` line of this command.
+  [FR-061](./FR-061-monitor-events-and-session-result.md) numbers the
+  observations of this log, unchanged, and states what a session covered.

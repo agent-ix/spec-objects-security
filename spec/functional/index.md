@@ -65,3 +65,4 @@ description: "Index of artifacts in this directory."
 * [FR-058: Clause outputs declare evidence producer kinds](./FR-058-clause-output-evidence-producers.md)
 * [FR-059: Classify display and sink rules for runtime monitoring](./FR-059-display-and-sink-rules-as-runtime-monitors.md)
 * [FR-060: An audit event may bind properties that record a sink write](./FR-060-audit-event-records-sink.md)
+* [FR-061: Numbered monitor events and a session result state what a monitor covered](./FR-061-monitor-events-and-session-result.md)
