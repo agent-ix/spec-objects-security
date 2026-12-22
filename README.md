@@ -16,6 +16,9 @@ npm install -g @agent-ix/quire-cli
 
 See https://github.com/agent-ix/quire-cli#install for details.
 
+Quire CLI 0.59.0 or later refuses a `records_access` or `records_sink` value
+that names no `## Properties` row. An earlier CLI accepts it.
+
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-objects-security`.

@@ -3,7 +3,7 @@
   "private": true,
   "description": "Test-only tools: the Quire CLI and the published upstream modules the fixture corpus loads. Never packed.",
   "devDependencies": {
-    "@agent-ix/quire-cli": "0.58.0",
+    "@agent-ix/quire-cli": "0.59.0",
     "@agent-ix/quoin": "0.46.0",
     "@agent-ix/spec-artifacts-iso": "0.30.0",
     "@agent-ix/spec-artifacts-process": "0.41.0",
