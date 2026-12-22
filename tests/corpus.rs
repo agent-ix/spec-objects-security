@@ -22,7 +22,8 @@ use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
     "FR-053-AC-2",
     "FR-054-AC-2",
     "FR-054-AC-11",
-    "FR-054-AC-12"
+    "FR-054-AC-12",
+    "FR-060-AC-5"
 )]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
@@ -219,6 +220,7 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-054-AC-12",
     "FR-054-AC-13",
     "FR-060-AC-4",
+    "FR-060-AC-5",
     "FR-060-AC-6"
 )]
 fn each_invalid_case_raises_its_diagnostic() {

@@ -11,7 +11,7 @@
     "categories_field": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
       "pattern": "\\S",
-      "x-quire-property-field-reference": true
+      "x-quire-property-field-reference": "list"
     },
     "role_field": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",

@@ -212,9 +212,15 @@ model ControlFrontmatter {
 
 /** Field bindings used to extract records-access audit events. */
 model AuditEventRecordsAccess {
-  @pattern("\\S") actor_field: NonBlankText;
-  @pattern("\\S") item_field: NonBlankText;
-  @pattern("\\S") action_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  actor_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  item_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  action_field: NonBlankText;
 }
 
 /**
@@ -227,7 +233,7 @@ model AuditEventRecordsSink {
   @pattern("\\S")
   sink_field: NonBlankText;
 
-  @extension("x-quire-property-field-reference", true)
+  @extension("x-quire-property-field-reference", "list")
   @pattern("\\S")
   categories_field: NonBlankText;
 
