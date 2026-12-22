@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringGapsV1.json",
+  "type": "object",
+  "properties": {
+    "count": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "ranges": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringGapV1.json"
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "count",
+    "ranges"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The number of gaps, and the first 100 of them.",
+  "else": {
+    "properties": {
+      "ranges": {
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "ranges": {
+        "maxItems": 0
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "count": {
+        "const": 0
+      }
+    }
+  }
+}

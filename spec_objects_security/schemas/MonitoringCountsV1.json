@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringCountsV1.json",
+  "type": "object",
+  "properties": {
+    "expected": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "seen": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    }
+  },
+  "required": [
+    "expected",
+    "seen"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What the window closes state, and what was received in their ranges."
+}

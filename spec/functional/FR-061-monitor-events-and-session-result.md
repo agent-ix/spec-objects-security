@@ -1,0 +1,321 @@
+---
+id: FR-061
+title: "Numbered monitor events and a session result state what a monitor covered"
+type: FR
+relationships:
+  - target: "ix://agent-ix/spec-objects-security/FR-055"
+    type: "depends_on"
+  - target: "ix://agent-ix/spec-objects-security/FR-057"
+    type: "depends_on"
+  - target: "ix://agent-ix/spec-objects-security/FR-002"
+    type: "depends_on"
+  - target: "ix://agent-ix/filament-spec-language/FR-644"
+    type: "depends_on"
+---
+# FR-061: Numbered monitor events and a session result state what a monitor covered
+
+## Description
+
+The log of [FR-055](./FR-055-offline-access-logging-monitor.md) does not show
+what is missing from it. A log that lost an access, and a log of a source that
+stopped sending, can both read as `success`. This requirement defines two JSON
+contracts that let a reader tell silence from compliance:
+
+- the numbered event, for a live stream or a file: one FR-055 observation with
+  its source, sequence number and time, and at each window close the source's
+  own count of what it sent;
+- the monitoring session result: what one run of a monitor over such events
+  covered, and its outcome.
+
+Both are TypeSpec models of this module, shipped as schemas under
+[FR-002](./FR-002-emitted-json-schemas.md). This requirement runs no monitor. It
+states the rules a tool that runs one has to follow.
+
+## Inputs
+
+- The FR-055 observation. `AccessObservation` is the JSON form of the record of
+  the same name in the FR-055 rule file. It adds no member to that record, and
+  its categories are those of
+  [FR-023](./FR-023-regulated-data-categories-on-data-classification.md) or the
+  empty string.
+- The audit fields that [FR-057](./FR-057-audit-event-records-access.md) names.
+
+## Outputs
+
+| Contract | Schema file | `schema` member |
+|----------|-------------|-----------------|
+| Numbered event | `NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` |
+| Session result | `MonitoringSessionResultV1.json` | `monitoring-session-result/v1` |
+
+The `$id` is `https://schemas.agent-ix.org/agent-ix/spec-objects-security/`
+followed by the file name. A change that refuses a document v1 accepts, or that
+changes the meaning of a member, takes a new model with the next version.
+
+### Numbered event
+
+One JSON object, on one line of a stream or file.
+
+| Member | Value |
+|--------|-------|
+| `schema` | `numbered-monitor-event/v1` |
+| `source` | The name of the system that sent the event |
+| `sequence` | An integer from 1 |
+| `time` | When the source recorded the event, by the source's clock |
+| `observation` | The `observation` member of an FR-055 log line, unchanged |
+| `window` | On a window close only: `opened`, `events` and `accesses` |
+
+In `window`, `opened` is the time from which the source counted, `events` the
+number of events it sent in the window without the close itself, and `accesses`
+how many of them were accesses, whatever their category. The window ends at the
+`time` of the close.
+
+An FR-055 `stamp` is a position in one log, so an event has none. The FR-055 log
+of a window is the `observation` of each event in its range and of its close, in
+sequence order and stamped from 0, and then the end line.
+
+### Monitoring session result
+
+One JSON object for one source, one rule and one session.
+
+| Member | Value |
+|--------|-------|
+| `schema` | `monitoring-session-result/v1` |
+| `source` | The `source` of the events |
+| `period` | `start` and `end` of the period the session was to cover |
+| `covered_until` | The end of the coverage that is complete from `period.start` on |
+| `windows` | The number of window closes received |
+| `events` | `expected` and `seen` numbers of events |
+| `subjects` | `expected` and `seen` numbers of subject events |
+| `gaps` | `count`, and `ranges` of missing sequence numbers, each with `first` and `last` |
+| `violations` | `count`, and `positions`, each with `window_sequence` and `event_sequence` |
+| `rule` | `authority`, `identity`, `clause`, `digest` and `request_digest` |
+| `fsl_version` | The release that the `fsl` executable prints: three numbers with points between them |
+| `outcome` | `pass`, `nothing_observed`, `violation` or `incomplete` |
+| `reasons` | Why the outcome is not `pass`; empty for `pass` |
+
+A subject event is an event of the kind a rule is about. For the FR-055 rule it
+is an access, whatever its category, and `subjects.expected` is the sum of
+`window.accesses`. The result names no other concept of the FR-055 rule, so that
+another rule can use it.
+
+The reasons are a closed list:
+
+| Reason | Outcome | Meaning |
+|--------|---------|---------|
+| `rule_violated` | `violation` | The rule does not hold in a window it was run on |
+| `no_subject_event` | `nothing_observed` | The source confirmed that it sent no subject event |
+| `sequence_gap` | `incomplete` | A sequence number is missing |
+| `sequence_conflict` | `incomplete` | A number is not above the last one received, and the event is no duplicate |
+| `event_refused` | `incomplete` | A line is damaged, breaks the event schema or names another source |
+| `window_mismatch` | `incomplete` | A window close disagrees with the events or with the close before it |
+| `stream_cut` | `incomplete` | The last event received is no window close, or the windows do not reach from `period.start` to `period.end` |
+| `no_window` | `incomplete` | No window close was received |
+| `verdict_undecided` | `incomplete` | The monitor decided neither way, or reached a limit |
+| `monitor_failed` | `incomplete` | The monitor did not start, was killed or refused its input |
+| `rule_changed` | `incomplete` | The rule file or the request changed during the session |
+
+## Behavior
+
+### The source
+
+- A source SHALL number its events from 1 in steps of 1, window closes
+  included. The number belongs to the source and SHALL NOT start again, neither
+  at a window close nor at a restart.
+- A source that cannot read its last number back after a restart SHALL continue
+  above every number it may have used. The jump shows as a gap, and the session
+  in which it falls is incomplete.
+- A source SHALL send a window close at the end of every window, also when it
+  sent nothing else in it. Zero is a valid count, and only a close with
+  `accesses` 0 confirms that no access was sent.
+- `window.opened` SHALL be the `time` of the source's previous window close, or,
+  for its first window and after a time in which it did not record, the time it
+  began to record.
+- A `time` SHALL be an RFC 3339 date and time with an offset, `Z` or `+hh:mm`.
+  Times are compared as instants, never as text.
+- A `source` SHALL be the name of a system, taken from the configuration of the
+  deployment. It SHALL NOT name a person or a record, or be built from a value
+  in an event.
+
+### What the consumer counts as received
+
+- Order SHALL be the order of the sequence numbers. A consumer SHALL NOT order
+  events by time.
+- A consumer SHALL refuse a line that is damaged, breaks the event schema or
+  names another source (`event_refused`).
+- Two events with the same source and sequence number whose members are all
+  equal are duplicates. A consumer SHALL drop the copy and count the event once.
+- Any other event whose number is not above the last one received, a late event
+  included, is a `sequence_conflict`.
+- Every other event is received. A refused line and a conflicting event are not:
+  their number fills no gap, and they are in no window and no count. The first
+  event received with a number stands.
+- A refused window close is therefore a lost one. When a later event is received,
+  its number is a gap. At the end of the events its window has no close, which is
+  a `stream_cut`, and `no_window` when no other close was received.
+- A session SHALL begin with the first event of the file or stream. A consumer
+  that joins a running stream SHALL begin it after the next window close it
+  receives. A consumer SHALL NOT skip an event of a file.
+
+### Windows and gaps
+
+- The range of a window is the numbers from the `sequence` of its close less
+  `events` up to the number before the close. It is empty when `events` is 0.
+- A window has no range when it would begin below 1, which is when `events` is
+  not below `sequence`, or when it would begin at or before the close received
+  before it. Its count is then used for nothing.
+- The first number of the session is the lower of the first number received and
+  the first number of the range of the first window close, when that has a range.
+- A gap is a longest run of numbers that were not received, between the first
+  number of the session and the last number received (`sequence_gap`). No gap
+  holds a number below 1.
+- Each of these is a `window_mismatch`:
+  - a window close without a range;
+  - a window of which every event was received, but not the number of accesses
+    that `accesses` states;
+  - a window whose range does not begin with the number after the close received
+    before it, or whose `opened` is not the `time` of that close;
+  - a window close whose `time` is before its `opened`;
+  - a received event that is no close, is in no range and has a number below that
+    of the last window close received.
+- An event after the last window close is in an unfinished window (`stream_cut`).
+  So every event received is in one window, in the unfinished one, or gives a
+  `window_mismatch`.
+
+### Which windows are run and which are covered
+
+These are two questions. The first is about the events of one window, the second
+about what lies between windows.
+
+- A consumer SHALL run the rule on a window when all of these hold:
+  - it has a range, and every number of the range was received;
+  - `accesses` equals the number of accesses received in the range;
+  - the number before the range is not that of a received access or audit, which
+    would show that the window began earlier than its close states;
+  - no `sequence_conflict` with a number of the range came before the close.
+- A consumer SHALL NOT run the rule on any other window. An event that is missing
+  or doubtful there may be the one that satisfies the rule.
+- A lost close, or a restart between two windows, does not stop the rule from
+  running on the window after it. A violation found there is a `violation`, with
+  the incomplete reasons beside it.
+- A window is covered when the rule was run on it and decided, and the window
+  gives no `window_mismatch`.
+
+### The tool that writes the result
+
+- `period.start` and `period.end` SHALL be the period asked for. Where none was
+  asked for, `start` is `opened` of the first window close received, and `end` is
+  the latest of `start`, the `time` of the last window close and that of the last
+  event received. Without a window close, both are the time at which the session
+  ended.
+- `covered_until` SHALL be the `time` of the last window close for which that
+  window and every window before it are covered, when the first window opened no
+  later than `period.start` and that `time` is not before `period.start`.
+  Otherwise it equals `period.start`. It can be after `period.end`, because a
+  window seldom closes at the exact time asked for.
+- `windows` SHALL count every window close received. `events` and `subjects`
+  SHALL count the windows that have a range: `expected` the numbers their closes
+  state, `seen` the events received in the ranges.
+- The outcome SHALL be the first of these that applies:
+  1. `violation`: the rule does not hold in a window it was run on, whatever the
+     rest shows. Every `incomplete` reason that also applies is listed too. The
+     window may be empty, because a window close alone can break a rule.
+  2. `incomplete`: a reason of that outcome applies.
+  3. `nothing_observed`: `subjects.expected` and `subjects.seen` are 0.
+  4. `pass`.
+- A `pass` and a `nothing_observed` SHALL have `expected` equal to `seen` in both
+  counts and `covered_until` not before `period.end`.
+- `violations` SHALL hold the first violation of each window in which the rule
+  does not hold. `window_sequence` is the number of the window close and
+  `event_sequence` that of the event the monitor names, or of the close when it
+  names none.
+- `gaps.count` and `violations.count` SHALL be the full numbers. Their lists hold
+  at most the first 100 entries, in sequence order.
+- `rule.authority` and `rule.identity` SHALL be those of the monitor request's
+  program source, and `rule.clause` the one clause the result is about. A request
+  with several clauses gives one result for each.
+- The tool SHALL refuse a request whose `authority` or `identity` the result
+  schema does not accept, before it starts the session, and SHALL NOT change such
+  a name. `fsl` 0.3.1 accepts any text that is not blank, line breaks and `@`
+  included. The result accepts at most 128 ASCII letters, digits and `.`, `_`,
+  `:`, `/`, `-`, with a letter or digit at both ends, such as `demo:wind` or
+  `ix://acme/orders`.
+- `rule.digest` SHALL be the SHA-256 digest of the bytes of the rule file, and
+  `rule.request_digest` that of the monitor request, both read when the session
+  begins. A result SHALL NOT be written for a request that names a further source
+  file, because no digest here covers it.
+- The tool SHALL compare both files with the digests after each run of the
+  monitor, and SHALL NOT use the verdict of a run after which they differ.
+- A result SHALL NOT hold a person, an item or any other content of an event.
+  Its text members are closed lists or bounded patterns, and every object
+  refuses an unknown member.
+
+### What the schemas do not enforce
+
+JSON Schema does not compare two members. A reader of a result SHALL refuse one
+that breaks a rule it can check: `expected` and `seen` that differ, or a
+`covered_until` before `period.end`, on a `pass` or `nothing_observed`; a
+`period.end` or `covered_until` before `period.start`; a range whose `last` is
+below its `first`; and a `count` that does not fit its list. A reader SHALL also
+refuse a document that repeats a member, which many JSON parsers accept.
+
+A pattern cannot tell the name of a system or a rule from a person's name, and it
+accepts a day that a month does not have.
+
+### What stays undetected
+
+These losses leave no trace in the events:
+
+- an access or audit that the source never numbered, or numbered with a wrong
+  kind, actor, item or category;
+- a loss before the first or after the last event received, when no period was
+  asked for. The period and `covered_until` then show only what was covered;
+- a source whose clock is wrong;
+- accesses that a rule does not watch. A `pass` says that accesses were sent and
+  that the rule held, not that one was in a watched category.
+
+A numbered stream holds the actor and item of each observation. It needs the same
+protection as the FR-055 log.
+
+### Relation to the other monitor requirements
+
+FR-055 stays as it is: its log, its reader's check and its pass conditions apply
+to the log of each window. The rules that
+[FR-056](./FR-056-runtime-monitor-boundary-rule-gaps.md) and
+[FR-059](./FR-059-display-and-sink-rules-as-runtime-monitors.md) classify stay
+uncheckable at run time, and no event carries the sink fields of
+[FR-060](./FR-060-audit-event-records-sink.md). FR-056 allows no generated schema
+of an observation before two other contracts are agreed. The `AccessObservation`
+schema is the one exception, because it states a record that exists. A result for
+such a rule becomes possible when its observation contract exists. As FR-059
+requires for a missing value, a missing event never gives a non-violation here.
+[FR-058](./FR-058-clause-output-evidence-producers.md) names no producer for this
+result.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+|----|----------|--------------|
+| FR-061-AC-1 | An event without `schema`, `source`, `sequence`, `time` or `observation` is refused, and the message names the missing member. | Test |
+| FR-061-AC-2 | A window close without `window`, or whose `window` lacks `opened`, `events` or `accesses`, is refused, and the message names the missing member. A close with `events` 0 and `accesses` 0 is accepted. | Test |
+| FR-061-AC-3 | An access or audit with a `window`, a close with a nonempty actor, item, action or classification, and a close with `events` 0 and `accesses` 1 are each refused. | Test |
+| FR-061-AC-4 | The observations of the shipped FR-055 log are accepted unchanged in events, and `AccessObservation` has exactly the members of the record in the shipped rule file. A kind of 3, a category FR-023 does not name and an unknown member are refused. | Test |
+| FR-061-AC-5 | A `time` without an offset, a `sequence` that is 0, negative, fractional or text, and a `source` that is empty, over 64 characters, or holds an upper-case letter, a space or `@` are each refused. | Test |
+| FR-061-AC-6 | A reference reader of the rules above, run on example streams, gives the expected outcome, reasons, gaps, violations, counts, `covered_until` and windows run, and each result it writes is accepted by the result schema. The streams are: complete, violated, confirmed empty and without events; a lost event, a lost first event, a lost close, a cut window and events without any close; a duplicate, a reordered pair and a number used twice; a damaged line, a refused close, also as the last line, and an event of another source; a wrong access count, an understated count that leaves an event in no window, a count that is not below its number and one that reaches the close before; a restart inside a window, one between windows and one with a jump in the numbers, and a violation after a lost close and after a restart. | Test |
+| FR-061-AC-7 | A result without any one member of the Outputs table, at the top level or nested, is refused, and the message names it. | Test |
+| FR-061-AC-8 | A result with a member `person`, `actor` or `item` in any of its objects, the entries of its lists included, is refused, and the message names it. | Test |
+| FR-061-AC-9 | A result for each outcome is accepted, for `violation` also with a gap beside it and in a window without events, and for `incomplete` with each of its reasons. | Test |
+| FR-061-AC-10 | Each of these is refused: a `pass` with a gap, a reason, a violation, no window, or 0 as an `expected` or `seen` number of events or subject events; a `nothing_observed` with an `expected` or `seen` subject event, a gap, no window, no reason or another reason; a `violation` without a window, a position or `rule_violated`, or with `no_subject_event`; an `incomplete` without a reason, with a violation, or with a reason of another outcome; a gap without `sequence_gap` or the reverse; no window without `no_window` or the reverse; no window with any number of events or subject events above 0; a `count` of 0 with an entry in its list, or above 0 with none. | Test |
+| FR-061-AC-11 | Every text member the result schema reaches is a constant, a closed list or an anchored pattern with a maximum length, and no member name or listed value holds `access`, `audit`, `actor` or `item`. | Test |
+| FR-061-AC-12 | For each window that the reference reader runs in an example stream, the FR-055 log made from it passes the FR-055 reader's check, and `fsl monitor` gives the same verdict as the reference reader, at the same event. | Test |
+| FR-061-AC-13 | Over every generated stream of up to three windows with up to two events each, from a source that follows this requirement, with and without restarts that leave events without a close or time unrecorded: the complete stream gives the outcome its events call for, which after a restart is never `pass` or `nothing_observed`; and removing any one event never gives `pass` or `nothing_observed`, nor a violation in a window that has none. The only exceptions are the losses named under What stays undetected, when no period was asked for: a first event that is in the range of no window, and a last event that follows a window close. | Test |
+| FR-061-AC-14 | A result for a rule that is not about access, with the identity `demo:wind`, is accepted, and so is `ix://acme/orders`. An `authority` or `identity` that is empty, over 128 characters, or holds a space, a line break or `@`, and an `fsl_version` that is not three numbers, are each refused. | Test |
+
+## Dependencies
+
+- **Upstream**: [FR-055](./FR-055-offline-access-logging-monitor.md) owns the
+  observation, the log and the rule;
+  [FR-057](./FR-057-audit-event-records-access.md) names the audit fields;
+  [FR-002](./FR-002-emitted-json-schemas.md) owns the emitted schemas; FSL FR-644
+  owns the monitor request and summary.
+- **Downstream**: the monitoring command of PLAT-1555 reads the events and writes
+  the result.

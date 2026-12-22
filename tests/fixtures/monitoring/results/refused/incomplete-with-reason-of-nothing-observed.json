@@ -1,0 +1,44 @@
+{
+  "schema": "monitoring-session-result/v1",
+  "source": "ward-records",
+  "period": {
+    "start": "2026-03-02T08:00:00+01:00",
+    "end": "2026-03-02T08:10:00+01:00"
+  },
+  "covered_until": "2026-03-02T08:05:00+01:00",
+  "windows": 2,
+  "events": {
+    "expected": 4,
+    "seen": 3
+  },
+  "subjects": {
+    "expected": 2,
+    "seen": 2
+  },
+  "gaps": {
+    "count": 1,
+    "ranges": [
+      {
+        "first": 45,
+        "last": 45
+      }
+    ]
+  },
+  "violations": {
+    "count": 0,
+    "positions": []
+  },
+  "rule": {
+    "authority": "agent-ix",
+    "identity": "access-logging",
+    "clause": "AccessIsAudited",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "request_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "fsl_version": "0.3.1",
+  "outcome": "incomplete",
+  "reasons": [
+    "sequence_gap",
+    "no_subject_event"
+  ]
+}

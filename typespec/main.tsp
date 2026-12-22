@@ -1621,3 +1621,316 @@ model ReportingObligationV1 {
   @pattern("\\S") note?: string;
   ...Record<never>;
 }
+
+// ---------------------------------------------------------------------------
+// Run-time monitoring (FR-061): a numbered event over the FR-055 observation,
+// and the result of one monitoring session. No text member of the result is
+// free, and every object is closed, so neither can carry a person or an item.
+// ---------------------------------------------------------------------------
+
+/**
+ * The name of a system that sends events. It comes from configuration, never
+ * from an event. A pattern cannot refuse a person's name; whoever configures
+ * the source must not use one.
+ */
+@maxLength(64)
+@pattern("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
+scalar MonitoringSourceName extends string;
+
+/**
+ * The authority or identity of a rule's source, as its monitor request states
+ * it. `fsl` accepts more; a tool refuses a request whose name does not fit.
+ */
+@maxLength(128)
+@pattern("^[A-Za-z0-9](?:[A-Za-z0-9._:/-]*[A-Za-z0-9])?$")
+scalar MonitoringRuleName extends string;
+
+/**
+ * An RFC 3339 date and time with an offset. Compare values as instants. The
+ * pattern accepts a day that the month does not have.
+ */
+@maxLength(35)
+@pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:[.][0-9]{1,9})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$")
+scalar Rfc3339Instant extends string;
+
+/** The number a source gives an event: from 1 in steps of 1, never restarted. */
+@minValue(1)
+@maxValue(9007199254740991)
+scalar MonitorSequence extends safeint;
+
+/** A number of events, windows, gaps or violations. */
+@minValue(0)
+@maxValue(9007199254740991)
+scalar MonitorCount extends safeint;
+
+/** An integer as `fsl monitor` reads it. 0 is access, 1 audit, 2 window close. */
+model AccessObservationKind {
+  integer: "0" | "1" | "2";
+  ...Record<never>;
+}
+
+/** A string as `fsl monitor` reads it. */
+model AccessObservationText {
+  kind: "string";
+  text: string;
+  ...Record<never>;
+}
+
+/** The category of the item, or empty when it has none and on a window close. */
+model AccessObservationClassification {
+  kind: "string";
+  text: RegulatedDataCategory | "";
+  ...Record<never>;
+}
+
+/**
+ * The `AccessObservation` record of the FR-055 rule file, in the JSON form of
+ * the log. FR-055 owns the record; this model adds nothing to it.
+ */
+model AccessObservation {
+  kind: AccessObservationKind;
+  actor: AccessObservationText;
+  item: AccessObservationText;
+  action: AccessObservationText;
+  classification: AccessObservationClassification;
+  ...Record<never>;
+}
+
+/** The `observation` member of an FR-055 log line. */
+model AccessObservationSample {
+  sample: AccessObservation;
+  ...Record<never>;
+}
+
+/**
+ * What the source sent in the window that a close ends. `events` leaves out the
+ * close itself, so an empty window has 0. Source rule: `accesses` is at most
+ * `events`.
+ */
+@extension("if", #{ properties: #{ events: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ accesses: #{ `const`: 0 } } })
+model MonitorWindowCountsV1 {
+  /** The time from which the source counted. */
+  opened: Rfc3339Instant;
+  events: MonitorCount;
+  accesses: MonitorCount;
+  ...Record<never>;
+}
+
+const emptyObservationText = #{ properties: #{ text: #{ `const`: "" } } };
+
+/**
+ * One FR-055 observation with its source, sequence number and time. A window
+ * close, and only a window close, carries the source's counts, and holds no
+ * actor, item, action or classification.
+ */
+@extension("if", #{
+  required: #["observation"],
+  properties: #{ observation: #{
+    required: #["sample"],
+    properties: #{ sample: #{
+      required: #["kind"],
+      properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "2" } } } }
+    } }
+  } }
+})
+@extension("then", #{
+  required: #["window"],
+  properties: #{ observation: #{ properties: #{ sample: #{ properties: #{
+    actor: emptyObservationText,
+    item: emptyObservationText,
+    action: emptyObservationText,
+    classification: emptyObservationText
+  } } } } }
+})
+@extension("else", #{ properties: #{ window: #{ not: #{} } } })
+model NumberedMonitorEventV1 {
+  schema: "numbered-monitor-event/v1";
+  source: MonitoringSourceName;
+  sequence: MonitorSequence;
+  /** When the source recorded the event, by its own clock. */
+  time: Rfc3339Instant;
+  observation: AccessObservationSample;
+  window?: MonitorWindowCountsV1;
+  ...Record<never>;
+}
+
+/** What a monitoring session shows about its rule and period. */
+enum MonitoringOutcomeV1 {
+  pass,
+  nothing_observed,
+  violation,
+  incomplete,
+}
+
+/** Why an outcome is not `pass`. FR-061 gives the meaning of each. */
+enum MonitoringReasonV1 {
+  rule_violated,
+  no_subject_event,
+  sequence_gap,
+  sequence_conflict,
+  event_refused,
+  window_mismatch,
+  stream_cut,
+  no_window,
+  verdict_undecided,
+  monitor_failed,
+  rule_changed,
+}
+
+/** Reader rule: `start` is not after `end`. */
+model MonitoringPeriodV1 {
+  start: Rfc3339Instant;
+  end: Rfc3339Instant;
+  ...Record<never>;
+}
+
+/** What the window closes state, and what was received in their ranges. */
+model MonitoringCountsV1 {
+  expected: MonitorCount;
+  seen: MonitorCount;
+  ...Record<never>;
+}
+
+/** Missing sequence numbers, both ends included. Reader rule: `last` >= `first`. */
+model MonitoringGapV1 {
+  first: MonitorSequence;
+  last: MonitorSequence;
+  ...Record<never>;
+}
+
+/** The number of gaps, and the first 100 of them. */
+@extension("if", #{ properties: #{ count: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ ranges: #{ maxItems: 0 } } })
+@extension("else", #{ properties: #{ ranges: #{ minItems: 1 } } })
+model MonitoringGapsV1 {
+  count: MonitorCount;
+  @maxItems(100) ranges: MonitoringGapV1[];
+  ...Record<never>;
+}
+
+/** Where a rule does not hold, by the source's sequence numbers. */
+model MonitoringViolationV1 {
+  /** The number of the close of the window. */
+  window_sequence: MonitorSequence;
+  /** The number of the event the monitor names. */
+  event_sequence: MonitorSequence;
+  ...Record<never>;
+}
+
+/** The number of windows with a violation, and the first violation of each. */
+@extension("if", #{ properties: #{ count: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ positions: #{ maxItems: 0 } } })
+@extension("else", #{ properties: #{ positions: #{ minItems: 1 } } })
+model MonitoringViolationsV1 {
+  count: MonitorCount;
+  @maxItems(100) positions: MonitoringViolationV1[];
+  ...Record<never>;
+}
+
+/** `sha256:` and 64 lower-case hexadecimal digits. */
+@maxLength(71)
+@pattern("^sha256:[0-9a-f]{64}$")
+scalar Sha256Digest extends string;
+
+/** The rule a session ran, named as its monitor request names it. */
+model MonitoringRuleV1 {
+  authority: MonitoringRuleName;
+  identity: MonitoringRuleName;
+  @maxLength(64) clause: Identifier;
+  /** Over the bytes of the rule file. */
+  digest: Sha256Digest;
+  /** Over the bytes of the monitor request. */
+  request_digest: Sha256Digest;
+  ...Record<never>;
+}
+
+/** The release that the `fsl` executable prints, such as `0.3.1`. */
+@maxLength(17)
+@pattern("^(?:0|[1-9][0-9]{0,4})[.](?:0|[1-9][0-9]{0,4})[.](?:0|[1-9][0-9]{0,4})$")
+scalar FslVersion extends string;
+
+const zeroCounts = #{ properties: #{ expected: #{ `const`: 0 }, seen: #{ `const`: 0 } } };
+const someCounts = #{ properties: #{ expected: #{ minimum: 1 }, seen: #{ minimum: 1 } } };
+const noCount = #{ properties: #{ count: #{ `const`: 0 } } };
+const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
+
+/**
+ * What one run of a monitor over one source's events covered, and its outcome.
+ * It names no concept of a particular rule: a subject event is an event of the
+ * kind the rule is about. It holds counts and positions, never the content of
+ * an event.
+ *
+ * Reader rules, which JSON Schema cannot state: on `pass` and
+ * `nothing_observed`, `expected` equals `seen` in both counts and
+ * `covered_until` is not before `period.end`; `covered_until` is never before
+ * `period.start`; each list holds the smaller of its `count` and 100 entries.
+ */
+@extension("allOf", #[
+  #{
+    `if`: #{ properties: #{ outcome: #{ `const`: "pass" } } },
+    `then`: #{ properties: #{
+      reasons: #{ maxItems: 0 },
+      windows: #{ minimum: 1 },
+      events: someCounts,
+      subjects: someCounts,
+      gaps: noCount
+    } }
+  },
+  #{
+    `if`: #{ properties: #{ outcome: #{ `const`: "nothing_observed" } } },
+    `then`: #{ properties: #{
+      reasons: #{ minItems: 1, items: #{ `const`: "no_subject_event" } },
+      windows: #{ minimum: 1 },
+      subjects: zeroCounts,
+      gaps: noCount
+    } }
+  },
+  #{
+    `if`: #{ properties: #{ outcome: #{ `const`: "violation" } } },
+    `then`: #{ properties: #{
+      reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
+      windows: #{ minimum: 1 },
+      violations: someCount
+    } },
+    `else`: #{ properties: #{ violations: noCount } }
+  },
+  #{
+    `if`: #{ properties: #{ outcome: #{ `const`: "incomplete" } } },
+    `then`: #{ properties: #{
+      reasons: #{ minItems: 1, items: #{ not: #{ `enum`: #["rule_violated", "no_subject_event"] } } }
+    } }
+  },
+  #{
+    `if`: #{ properties: #{ gaps: #{ properties: #{ count: #{ `const`: 0 } } } } },
+    `then`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "sequence_gap" } } } } },
+    `else`: #{ properties: #{ reasons: #{ contains: #{ `const`: "sequence_gap" } } } }
+  },
+  #{
+    `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
+    `then`: #{ properties: #{
+      reasons: #{ contains: #{ `const`: "no_window" } },
+      events: zeroCounts,
+      subjects: zeroCounts
+    } },
+    `else`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "no_window" } } } } }
+  }
+])
+model MonitoringSessionResultV1 {
+  schema: "monitoring-session-result/v1";
+  source: MonitoringSourceName;
+  period: MonitoringPeriodV1;
+  /** Complete from `period.start` to here; equal to it when nothing is covered. */
+  covered_until: Rfc3339Instant;
+  /** The number of window closes received. */
+  windows: MonitorCount;
+  events: MonitoringCountsV1;
+  subjects: MonitoringCountsV1;
+  gaps: MonitoringGapsV1;
+  violations: MonitoringViolationsV1;
+  rule: MonitoringRuleV1;
+  fsl_version: FslVersion;
+  outcome: MonitoringOutcomeV1;
+  @uniqueItems reasons: MonitoringReasonV1[];
+  ...Record<never>;
+}

@@ -628,6 +628,7 @@ fn require_success(output: Output, action: &str) -> Output {
     output
 }
 
+#[expect(clippy::too_many_arguments, reason = "one row of a case table")]
 fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     name: &str,
     profile_path: &str,

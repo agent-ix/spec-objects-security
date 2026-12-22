@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringGapV1.json",
+  "type": "object",
+  "properties": {
+    "first": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    },
+    "last": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    }
+  },
+  "required": [
+    "first",
+    "last"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Missing sequence numbers, both ends included. Reader rule: `last` >= `first`."
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationKind.json",
+  "type": "object",
+  "properties": {
+    "integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "0"
+        },
+        {
+          "type": "string",
+          "const": "1"
+        },
+        {
+          "type": "string",
+          "const": "2"
+        }
+      ]
+    }
+  },
+  "required": [
+    "integer"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An integer as `fsl monitor` reads it. 0 is access, 1 audit, 2 window close."
+}
