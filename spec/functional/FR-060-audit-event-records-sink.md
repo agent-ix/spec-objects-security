@@ -83,5 +83,6 @@ flow-analysis output can generate a monitor from these fields.
   audit-event binding pattern; architecture
   [FR-015](ix://agent-ix/spec-objects-architecture/FR-015) owns `data_sink`.
 - **Downstream:** [FR-059](./FR-059-display-and-sink-rules-as-runtime-monitors.md)
-  consumes the binding only through a complete runtime-observation projection.
+  says when a rule about sinks can be checked at run time. The observation itself
+  is that of [FR-063](./FR-063-numbered-sink-event.md).
   PLAT-1562 implements this requirement after the spec contract is accepted.

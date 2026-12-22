@@ -21,15 +21,18 @@ what is missing from it. A log that lost an access, and a log of a source that
 stopped sending, can both read as `success`. This requirement defines two JSON
 contracts that let a reader tell silence from compliance:
 
-- the numbered event, for a live stream or a file: one FR-055 observation with
+- the numbered event, for a live stream or a file: one observation with
   its source, sequence number and time, and at each window close the source's
-  own count of what it sent;
+  own count of what it sent. This requirement defines the event for the FR-055
+  observation; [FR-063](./FR-063-numbered-sink-event.md) defines a second one, for
+  a write to a data sink;
 - the monitoring session result: what one run of a monitor over such events
   covered, and its outcome.
 
 Both are TypeSpec models of this module, shipped as schemas under
 [FR-002](./FR-002-emitted-json-schemas.md). This requirement runs no monitor. It
-states the rules a tool that runs one has to follow.
+states the rules a tool that runs one has to follow. They are the same for both
+events.
 
 ## Inputs
 
@@ -93,10 +96,15 @@ One JSON object for one source, one rule and one session.
 | `outcome` | `pass`, `nothing_observed`, `violation` or `incomplete` |
 | `reasons` | Why the outcome is not `pass`; empty for `pass` |
 
-A subject event is an event of the kind a rule is about. For the FR-055 rule it
-is an access, whatever its category, and `subjects.expected` is the sum of
-`window.accesses`. The result names no other concept of the FR-055 rule, so that
-another rule can use it.
+A subject event is an event of a kind a rule is about:
+
+| Event | Subject event | `subjects.expected` |
+|-------|---------------|---------------------|
+| `numbered-monitor-event/v1` | An access, whatever its category | The sum of `window.accesses` |
+| `numbered-sink-event/v1` | A write of a kind that the clause name of the rule states ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)), whatever its category | The sum of the counts in `window.writes` for these kinds |
+
+The kind is the one in the event. The result names no other concept of a rule, so
+that another rule can use it.
 
 The reasons are a closed list:
 
@@ -125,8 +133,8 @@ The reasons are a closed list:
   above every number it may have used. The jump shows as a gap, and the session
   in which it falls is incomplete.
 - A source SHALL send a window close at the end of every window, also when it
-  sent nothing else in it. Zero is a valid count, and only a close with
-  `accesses` 0 confirms that no access was sent.
+  sent nothing else in it. Zero is a valid count, and only a close that states 0
+  subject events confirms that none was sent.
 - `window.opened` SHALL be the `time` of the source's previous window close, or,
   for its first window and after a time in which it did not record, the time it
   began to record.
@@ -139,6 +147,11 @@ The reasons are a closed list:
 
 ### What the consumer counts as received
 
+- A session SHALL read events of one contract, which is fixed before it begins. An
+  event of another contract breaks the schema and is refused.
+- For `numbered-sink-event/v1`, a tool SHALL refuse a rule whose clause name states
+  no kinds, before the session begins. Which writes count as subject events would
+  be unknown.
 - Order SHALL be the order of the sequence numbers. A consumer SHALL NOT order
   events by time.
 - A consumer SHALL refuse a line that is damaged, breaks the event schema or
@@ -195,13 +208,17 @@ The reasons are a closed list:
   holds a number below 1.
 - Each of these is a `window_mismatch`:
   - a window close without a range;
-  - a window of which every event was received, but not the number of accesses
-    that `accesses` states;
+  - a window of which every event was received, but not the number of subject
+    events that its close states;
   - a window whose range does not begin with the number after the close received
     before it, or whose `opened` is not the `time` of that close;
   - a window close whose `time` is before its `opened`;
   - a received event that is no close, is in no range and has a number below that
     of the last window close received.
+- Of the counts in `window.writes`, only those for the kinds of the rule are
+  compared with the events. A close that is wrong about another kind gives no
+  `window_mismatch`. It cannot lead to a `pass`, because the rule is not about
+  that kind.
 - An event after the last window close is in an unfinished window (`stream_cut`).
   So every event received is in one window, in the unfinished one, or gives a
   `window_mismatch`.
@@ -215,9 +232,10 @@ about what lies between windows.
 
 - A consumer SHALL run the rule on a window when all of these hold:
   - it has a range, and every number of the range was received;
-  - `accesses` equals the number of accesses received in the range;
-  - the number before the range is not that of a received access or audit, which
-    would show that the window began earlier than its close states;
+  - the number of subject events that the close states equals the number of them
+    received in the range;
+  - the number before the range is not that of a received event that is no window
+    close, which would show that the window began earlier than its close states;
   - no `sequence_conflict` with a number of the range came before the close.
 - A consumer SHALL NOT run the rule on any other window. An event that is missing
   or doubtful there may be the one that satisfies the rule.
@@ -313,8 +331,11 @@ These losses leave no trace in the events:
   asked for and they close at or before `period.start`. They are outside that
   period;
 - a source whose clock is wrong;
-- accesses that a rule does not watch. A `pass` says that accesses were sent and
-  that the rule held, not that one was in a watched category.
+- subject events that a rule does not watch. A `pass` says that subject events
+  were sent and that the rule held, not that one was in a watched category, or
+  that each kind the rule is about was among them.
+
+For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses.
 
 A numbered stream holds the actor and item of each observation. It needs the same
 protection as the FR-055 log.
@@ -325,14 +346,11 @@ FR-055 stays as it is: its log, its reader's check and its pass conditions apply
 to the log of each window. As
 [NFR-009](../non-functional/NFR-009-access-monitor-rule-source.md) requires, only
 FSL evaluates the access rule, in a consumer and in the tests of this
-requirement. The rules that
-[FR-056](./FR-056-runtime-monitor-boundary-rule-gaps.md) and
-[FR-059](./FR-059-display-and-sink-rules-as-runtime-monitors.md) classify stay
-uncheckable at run time, and no event carries the sink fields of
-[FR-060](./FR-060-audit-event-records-sink.md). FR-056 allows no generated schema
-of an observation before two other contracts are agreed. The `AccessObservation`
-schema is the one exception, because it states a record that exists. A result for
-such a rule becomes possible when its observation contract exists. As FR-059
+requirement. [NFR-008](../non-functional/NFR-008-generated-monitor-clause-provenance.md)
+requires the same for a generated rule. Of the rules that
+[FR-056](./FR-056-runtime-monitor-boundary-rule-gaps.md) classifies, the four about
+data sinks can have a result here, over the events of FR-063. The two about a trust
+boundary cannot. As [FR-059](./FR-059-display-and-sink-rules-as-runtime-monitors.md)
 requires for a missing value, a missing event never gives a non-violation here.
 [FR-058](./FR-058-clause-output-evidence-producers.md) names no producer for this
 result.
@@ -357,6 +375,9 @@ result.
 | FR-061-AC-14 | A result for a rule that is not about access, with the identity `demo:wind`, is accepted, and so is `ix://acme/orders`. An `authority` or `identity` that is empty, over 128 characters, or holds a space, a line break or `@`, and an `fsl_version` that is not three numbers, are each refused. | Test |
 | FR-061-AC-15 | With a period asked for, the reference reader ends the session at the first window close not before `period.end`. A stream with a violation, a gap or a damaged line only after that close gives the same result as the stream without what follows it. A stream whose last close is before `period.end` gives `stream_cut`. A period that ends before it starts is refused, and one that ends at the instant at which it starts is not. | Test |
 | FR-061-AC-16 | A line with a repeated member, a `time` on 30 February or with the second 60, a `sequence` written as `41.0` or a count written as `-0` is `event_refused`, although a JSON Schema validator accepts such times and numbers. An empty line, a line cut short, one with two objects, one with an unpaired surrogate and one that is not valid UTF-8 are each `event_refused` too. | Test |
+| FR-061-AC-17 | The reference reader of FR-061-AC-6, run on example streams of sink events, gives the expected session. The streams and outcomes are: a covered write, `pass`; an uncovered write, `violation` at its event; only writes of kinds that the rule is not about, `nothing_observed`; an event with an unknown kind, one without `categories` and one without `provider`, `incomplete` with `event_refused`; and a covered write without a window close after it, `incomplete`. No window with a refused event is run. | Test |
+| FR-061-AC-18 | A window close that states one write too many or too few of a kind that the rule is about gives `window_mismatch`, and the window is not run. With the same difference in another kind the result is that of the correct stream. | Test |
+| FR-061-AC-19 | A stream of access events in a session over sink events gives `incomplete` with every event refused, and so does the reverse. A sink session with a clause name without kinds is refused before it begins. | Test |
 
 ## Dependencies
 
@@ -366,5 +387,6 @@ result.
   [FR-002](./FR-002-emitted-json-schemas.md) owns the emitted schemas; FSL FR-644
   owns the monitor request and summary.
 - **Downstream**: the monitoring command of PLAT-1555 reads the events and writes
-  the result; [FR-062](./FR-062-monitoring-contracts-crate.md) exports the
-  contracts and the examples to Rust programs.
+  the result; [FR-063](./FR-063-numbered-sink-event.md) defines the second event
+  that these rules apply to; [FR-062](./FR-062-monitoring-contracts-crate.md)
+  exports the contracts and the examples to Rust programs.

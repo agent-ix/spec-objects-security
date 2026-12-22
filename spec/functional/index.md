@@ -67,3 +67,5 @@ description: "Index of artifacts in this directory."
 * [FR-060: An audit event may bind properties that record a sink write](./FR-060-audit-event-records-sink.md)
 * [FR-061: Numbered monitor events and a session result state what a monitor covered](./FR-061-monitor-events-and-session-result.md)
 * [FR-062: A Rust crate exports the run-time monitoring contracts](./FR-062-monitoring-contracts-crate.md)
+* [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
+* [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)

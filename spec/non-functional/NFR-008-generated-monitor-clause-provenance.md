@@ -8,33 +8,37 @@ relationships:
     type: constrains
   - target: "ix://agent-ix/spec-objects-security/FR-059"
     type: constrains
+  - target: "ix://agent-ix/spec-objects-security/FR-064"
+    type: constrains
 ---
 # NFR-008: Runtime monitoring has no handwritten duplicate rule
 
 ## Statement
 
 The runtime monitoring path SHALL NOT maintain a handwritten duplicate of a
-boundary rule declared in the module manifest.
+declared flow rule.
 
 ## Scope
 
-- Applies after the flow-rule-to-monitor lowering and the M1 monitor input
-  contract are available.
-- It does not claim that the current PLAT-1541 analysis route emits monitor
-  clauses.
+- Applies to the module package, its Rust crates and its tests, in FSL and in any
+  other language. An evaluator of such a rule outside `fsl` is a duplicate too.
+- The mapping of FR-064 names conditions and where their values come from. It is
+  no copy of a rule.
 
 ## Rationale
 
 An independent handwritten copy can diverge from the rule that static analysis
-evaluates, so a future runtime path must consume the declared rule.
+evaluates, so the runtime path has to consume the declared rule.
 
 ## Measurement and Evaluation
 
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
-| Handwritten runtime copies of the six declared rules | 0 | 0 | Inspection |
+| Rule files about data sinks in the repository that the generator of FR-064 does not give | 0 | 0 | Test |
+| Evaluators of a declared flow rule in this repository | 0 | 0 | Inspection |
 
 ## Verification
 
-Inspect the future runtime monitor package and confirm that it contains no
-handwritten copy of any of the six manifest rules.
+The test of FR-064-AC-1 finds every FSL file in the repository that reads the sink
+observation and compares it with the output of the generator. Inspect the crates
+and tests for code that decides whether such a rule holds.
