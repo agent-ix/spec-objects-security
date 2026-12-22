@@ -2,18 +2,18 @@
   "schema": "monitoring-session-result/v1",
   "source": "ward-records",
   "period": {
-    "start": "2026-03-02T08:00:00+01:00",
-    "end": "2026-03-02T08:10:00+01:00"
+    "start": "2026-03-02T08:10:00+01:00",
+    "end": "2026-03-02T08:15:00+01:00"
   },
-  "covered_until": "2026-03-02T08:10:00+01:00",
-  "windows": 2,
+  "covered_until": "2026-03-02T08:15:00+01:00",
+  "windows": 1,
   "events": {
     "expected": 0,
     "seen": 0
   },
   "subjects": {
-    "expected": 2,
-    "seen": 2
+    "expected": 0,
+    "seen": 0
   },
   "gaps": {
     "count": 0,
@@ -23,8 +23,8 @@
     "count": 1,
     "positions": [
       {
-        "window_sequence": 43,
-        "event_sequence": 41
+        "window_sequence": 47,
+        "event_sequence": 47
       }
     ]
   },

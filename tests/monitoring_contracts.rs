@@ -12,6 +12,9 @@ use std::path::{Path, PathBuf};
 use ix_trace_rs::trace;
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
+use support::session::{
+    Event, Kind, Line, Rule, Session, Time, Window, access_is_audited, session,
+};
 use support::{fixtures, root};
 
 const BASE: &str = "https://schemas.agent-ix.org/agent-ix/spec-objects-security/";
@@ -364,130 +367,538 @@ fn a_time_sequence_or_source_outside_its_form_is_refused() {
     );
 }
 
-/// What the numbers and counts of a stream show, by the FR-061 definitions of
-/// a duplicate, a gap and a window.
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Shown {
-    missing: Vec<u64>,
-    duplicates: Vec<u64>,
-    /// The closes whose window is confirmed empty.
-    empty: Vec<u64>,
-    /// The closes whose access count differs from the accesses received.
-    miscounted: Vec<u64>,
-    /// The events end inside a window.
-    cut: bool,
+const SOURCE: &str = "ward-records";
+
+/// The lines of an example stream; `events` is the validator of the event.
+fn lines(events: &Validator, name: &str) -> Vec<Line> {
+    fs::read_to_string(monitoring(&format!("streams/{name}.jsonl")))
+        .expect("stream fixture")
+        .lines()
+        .map(|line| {
+            serde_json::from_str::<Value>(line)
+                .ok()
+                .filter(|event| events.is_valid(event) && event["source"] == SOURCE)
+                .map_or(Line::Refused, |event| Line::Event(Event::read(&event)))
+        })
+        .collect()
 }
 
-fn number(value: &Value) -> u64 {
-    value.as_u64().expect("a number")
+/// The time at which the example sessions end.
+fn ended() -> Time {
+    Time::parse("2026-03-02T09:00:00+01:00")
 }
 
-fn shown(events: &[Value]) -> Shown {
-    let mut shown = Shown::default();
-    let mut received: BTreeMap<u64, &Value> = BTreeMap::new();
-    for event in events {
-        let sequence = number(&event["sequence"]);
-        if let Some(earlier) = received.insert(sequence, event) {
-            assert_eq!(earlier, event, "a duplicate is equal");
-            shown.duplicates.push(sequence);
-        }
-    }
-    let closes: Vec<(u64, &Value)> = received
-        .iter()
-        .filter_map(|(sequence, event)| Some((*sequence, event.get("window")?)))
+/// What a session over one example stream has to report.
+struct Expected {
+    stream: &'static str,
+    outcome: &'static str,
+    reasons: &'static [&'static str],
+    gaps: &'static [(u64, u64)],
+    run: &'static [u64],
+    violations: &'static [(u64, u64)],
+    /// The expected and seen numbers.
+    events: (u64, u64),
+    subjects: (u64, u64),
+    /// The time of day of `covered_until`.
+    covered_until: &'static str,
+}
+
+const PASS: Expected = Expected {
+    stream: "complete",
+    outcome: "pass",
+    reasons: &[],
+    gaps: &[],
+    run: &[43, 46],
+    violations: &[],
+    events: (4, 4),
+    subjects: (2, 2),
+    covered_until: "08:10:00",
+};
+
+const INCOMPLETE: Expected = Expected {
+    outcome: "incomplete",
+    ..PASS
+};
+
+const VIOLATION: Expected = Expected {
+    outcome: "violation",
+    violations: &[(46, 44)],
+    ..PASS
+};
+
+const EXAMPLES: [Expected; 27] = [
+    PASS,
+    Expected {
+        stream: "other-offset",
+        ..PASS
+    },
+    Expected {
+        stream: "duplicate",
+        ..PASS
+    },
+    Expected {
+        stream: "empty-window",
+        run: &[43, 46, 47],
+        covered_until: "08:15:00",
+        ..PASS
+    },
+    Expected {
+        stream: "confirmed-empty",
+        outcome: "nothing_observed",
+        reasons: &["no_subject_event"],
+        run: &[46, 47],
+        covered_until: "08:15:00",
+        events: (0, 0),
+        subjects: (0, 0),
+        ..PASS
+    },
+    Expected {
+        stream: "violation",
+        reasons: &["rule_violated"],
+        ..VIOLATION
+    },
+    Expected {
+        stream: "silent",
+        reasons: &["no_window"],
+        run: &[],
+        covered_until: "09:00:00",
+        events: (0, 0),
+        subjects: (0, 0),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "lost-event",
+        reasons: &["sequence_gap"],
+        gaps: &[(45, 45)],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (4, 3),
+        subjects: (2, 2),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "lost-first-event",
+        reasons: &["sequence_gap"],
+        gaps: &[(41, 41)],
+        run: &[46],
+        covered_until: "08:00:00",
+        events: (4, 3),
+        subjects: (2, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "lost-close",
+        reasons: &["sequence_gap", "window_mismatch"],
+        gaps: &[(43, 43)],
+        run: &[46],
+        events: (2, 2),
+        subjects: (1, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "cut-window",
+        reasons: &["stream_cut"],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (2, 2),
+        subjects: (1, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "no-close",
+        reasons: &["no_window", "stream_cut"],
+        run: &[],
+        events: (0, 0),
+        subjects: (0, 0),
+        covered_until: "09:00:00",
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "refused-last-close",
+        reasons: &["event_refused", "stream_cut"],
+        run: &[43],
+        events: (2, 2),
+        subjects: (1, 1),
+        covered_until: "08:05:00",
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "reordered-pair",
+        reasons: &["sequence_conflict", "sequence_gap"],
+        gaps: &[(44, 44)],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (4, 3),
+        subjects: (2, 1),
+        ..INCOMPLETE
+    },
+    // The dropped event is the audit that would satisfy 41.
+    Expected {
+        stream: "number-used-twice",
+        reasons: &["sequence_conflict"],
+        run: &[46],
+        covered_until: "08:00:00",
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "damaged-line",
+        reasons: &["event_refused", "sequence_gap"],
+        gaps: &[(42, 42)],
+        run: &[46],
+        covered_until: "08:00:00",
+        events: (4, 3),
+        subjects: (2, 2),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "refused-close",
+        reasons: &["event_refused", "sequence_gap", "window_mismatch"],
+        gaps: &[(43, 43)],
+        run: &[46],
+        events: (2, 2),
+        subjects: (1, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "other-source",
+        reasons: &["event_refused", "sequence_gap"],
+        gaps: &[(44, 44)],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (4, 3),
+        subjects: (2, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "wrong-access-count",
+        reasons: &["window_mismatch"],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (4, 4),
+        subjects: (3, 2),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "understated-count",
+        reasons: &["window_mismatch"],
+        run: &[],
+        covered_until: "08:00:00",
+        events: (1, 1),
+        subjects: (0, 0),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "oversized-count",
+        reasons: &["window_mismatch"],
+        run: &[],
+        covered_until: "08:00:00",
+        events: (0, 0),
+        subjects: (0, 0),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "count-over-earlier-close",
+        reasons: &["window_mismatch"],
+        run: &[43],
+        covered_until: "08:05:00",
+        events: (2, 2),
+        subjects: (1, 1),
+        ..INCOMPLETE
+    },
+    // The access 41 has no audit, and no close counts it.
+    Expected {
+        stream: "restart-inside-window",
+        reasons: &["window_mismatch"],
+        run: &[],
+        covered_until: "08:03:00",
+        events: (2, 2),
+        subjects: (1, 1),
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "restart-between-windows",
+        reasons: &["window_mismatch"],
+        covered_until: "08:05:00",
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "restart-with-jump",
+        reasons: &["sequence_gap", "window_mismatch"],
+        gaps: &[(44, 1043)],
+        run: &[43, 1046],
+        covered_until: "08:05:00",
+        ..INCOMPLETE
+    },
+    Expected {
+        stream: "violation-after-lost-close",
+        reasons: &["rule_violated", "sequence_gap", "window_mismatch"],
+        gaps: &[(43, 43)],
+        run: &[40, 46],
+        covered_until: "08:00:00",
+        events: (2, 2),
+        subjects: (1, 1),
+        ..VIOLATION
+    },
+    Expected {
+        stream: "violation-after-restart",
+        reasons: &["rule_violated", "window_mismatch"],
+        covered_until: "08:05:00",
+        ..VIOLATION
+    },
+];
+
+#[test]
+#[trace("FR-061-AC-6")]
+fn each_example_stream_gives_the_expected_session() {
+    let (events, results) = (validator(EVENT), validator(RESULT));
+    let mut streams: Vec<String> = fs::read_dir(monitoring("streams"))
+        .expect("streams")
+        .map(|entry| entry.expect("entry").path())
+        .map(|path| path.file_stem().unwrap().to_string_lossy().into_owned())
         .collect();
-    let opening = |sequence: u64, window: &Value| sequence - number(&window["events"]);
-    let (first, _) = received.first_key_value().expect("an event");
-    let (last, _) = received.last_key_value().expect("an event");
-    let first = closes
-        .first()
-        .map_or(*first, |(sequence, window)| opening(*sequence, window))
-        .min(*first);
-    shown.missing = (first..*last)
-        .filter(|sequence| !received.contains_key(sequence))
-        .collect();
-    for (sequence, window) in &closes {
-        let accesses = received
-            .range(opening(*sequence, window)..*sequence)
-            .filter(|(_, event)| event["observation"]["sample"]["kind"]["integer"] == "0")
-            .count();
-        if number(&window["events"]) == 0 {
-            shown.empty.push(*sequence);
-        }
-        // A window that lost an event is a gap, whatever its count of accesses.
-        let whole = (opening(*sequence, window)..*sequence).all(|it| received.contains_key(&it));
-        if whole && number(&window["accesses"]) != accesses as u64 {
-            shown.miscounted.push(*sequence);
-        }
+    streams.sort();
+    let mut tested = EXAMPLES.map(|example| example.stream.to_owned());
+    tested.sort();
+    assert_eq!(streams, tested);
+
+    for expected in EXAMPLES {
+        let name = expected.stream;
+        let found = session(&lines(&events, name), access_is_audited, None, &ended());
+        assert_eq!(found.outcome, expected.outcome, "{name}: {found:#?}");
+        assert!(
+            found.reasons.iter().eq(expected.reasons),
+            "{name}: {found:#?}"
+        );
+        assert_eq!(found.gaps, expected.gaps, "{name}");
+        assert_eq!(found.run, expected.run, "{name}");
+        assert_eq!(found.violations, expected.violations, "{name}");
+        assert_eq!(found.events, expected.events, "{name}");
+        assert_eq!(found.subjects, expected.subjects, "{name}");
+        let covered = format!("2026-03-02T{}+01:00", expected.covered_until);
+        assert_eq!(found.covered_until, Time::parse(&covered), "{name}");
+        assert_accepted(&results, name, &found.document(SOURCE));
     }
-    shown.cut = closes.last().is_none_or(|(sequence, _)| sequence != last);
-    shown
 }
 
 #[test]
 #[trace("FR-061-AC-6")]
-fn the_numbers_and_counts_show_a_loss_a_duplicate_a_cut_and_an_empty_window() {
-    let events = validator(EVENT);
-    let none = Shown::default;
-    let cases = [
-        ("complete", none()),
-        (
-            "lost-event",
-            Shown {
-                missing: vec![45],
-                ..none()
-            },
-        ),
-        (
-            "lost-first-event",
-            Shown {
-                missing: vec![41],
-                ..none()
-            },
-        ),
-        (
-            "lost-close",
-            Shown {
-                missing: vec![43],
-                ..none()
-            },
-        ),
-        (
-            "duplicate",
-            Shown {
-                duplicates: vec![42],
-                ..none()
-            },
-        ),
-        (
-            "cut-window",
-            Shown {
-                cut: true,
-                ..none()
-            },
-        ),
-        (
-            "empty-window",
-            Shown {
-                empty: vec![47],
-                ..none()
-            },
-        ),
-        (
-            "wrong-access-count",
-            Shown {
-                miscounted: vec![46],
-                ..none()
-            },
-        ),
-    ];
-    for (name, expected) in cases {
-        let stream = stream(name);
-        for event in &stream {
-            assert_accepted(&events, name, event);
-        }
-        assert_eq!(shown(&stream), expected, "{name}");
+fn a_session_that_does_not_reach_the_period_asked_for_is_incomplete() {
+    let lines = lines(&validator(EVENT), "complete");
+    let time = |of_day: &str| Time::parse(&format!("2026-03-02T{of_day}+01:00"));
+    for (start, end, outcome) in [
+        ("08:00:00", "08:10:00", "pass"),
+        ("08:01:00", "08:09:00", "pass"),
+        ("07:59:00", "08:10:00", "incomplete"),
+        ("08:00:00", "08:10:01", "incomplete"),
+    ] {
+        let asked = Some((time(start), time(end)));
+        let found = session(&lines, access_is_audited, asked, &ended());
+        assert_eq!(found.outcome, outcome, "{start} to {end}: {found:#?}");
+        assert_eq!(found.reasons.contains("stream_cut"), outcome != "pass");
     }
+}
+
+/// A rule that a window close alone can break: each window holds an audit.
+fn window_has_an_audit(window: &[&Event]) -> Option<u64> {
+    let found = window.iter().any(|event| event.kind == Kind::Audit);
+    (!found).then(|| window.last().expect("the close").number)
+}
+
+#[test]
+#[trace("FR-061-AC-6", "FR-061-AC-9")]
+fn a_rule_can_be_violated_in_a_window_without_events() {
+    let lines = lines(&validator(EVENT), "confirmed-empty");
+    let found = session(&lines, window_has_an_audit, None, &ended());
+    assert_eq!(found.outcome, "violation");
+    assert_eq!(found.events, (0, 0));
+    assert_eq!(found.violations, [(46, 46), (47, 47)]);
+    let document = found.document(SOURCE);
+    assert_accepted(&validator(RESULT), "an empty window", &document);
+}
+
+/// A window as a source sees it.
+#[derive(Clone, Debug)]
+struct Sent {
+    events: &'static [Kind],
+    /// The source did not record for a time before it.
+    unrecorded: bool,
+    /// The source stopped before it sent the close.
+    abandoned: bool,
+}
+
+/// Every sequence of up to three windows of up to two events, with and without
+/// restarts. A source that stopped inside a window did not record for a time.
+/// A stop before the first event of a window is only time without a record.
+fn sources() -> Vec<Vec<Sent>> {
+    use Kind::{Access as A, Audit as U};
+    const EVENTS: [&[Kind]; 7] = [&[], &[A], &[U], &[A, A], &[A, U], &[U, A], &[U, U]];
+    let mut all: Vec<Vec<Sent>> = Vec::new();
+    let mut open: Vec<Vec<Sent>> = vec![Vec::new()];
+    for _ in 0..3 {
+        let mut next = Vec::new();
+        for windows in &open {
+            for events in EVENTS {
+                for (unrecorded, abandoned) in
+                    [(false, false), (false, true), (true, false), (true, true)]
+                {
+                    if events.is_empty() && abandoned {
+                        continue;
+                    }
+                    let after_a_stop = windows.last().is_some_and(|last| last.abandoned);
+                    if unrecorded != after_a_stop && (windows.is_empty() || after_a_stop) {
+                        continue;
+                    }
+                    let mut windows = windows.clone();
+                    windows.push(Sent {
+                        events,
+                        unrecorded,
+                        abandoned,
+                    });
+                    next.push(windows);
+                }
+            }
+        }
+        all.extend(next.iter().cloned());
+        open = next;
+    }
+    all
+}
+
+/// The time `minute` minutes after a fixed one.
+fn minute(minute: usize) -> Time {
+    Time::parse(&format!(
+        "2026-03-02T{:02}:{:02}:00Z",
+        minute / 60,
+        minute % 60
+    ))
+}
+
+/// The events that the source sends, with one actor and one item, and the
+/// period from its first window to its last close or event.
+fn send(windows: &[Sent]) -> (Vec<Event>, (Time, Time)) {
+    let mut events: Vec<Event> = Vec::new();
+    let mut clock = 0;
+    let mut opened = minute(clock);
+    for window in windows {
+        if window.unrecorded {
+            clock += 5;
+            opened = minute(clock);
+        }
+        let close = (!window.abandoned).then_some(Kind::Close);
+        for kind in window.events.iter().copied().chain(close) {
+            clock += 1;
+            let text = |text: &str| {
+                if kind == Kind::Close {
+                    String::new()
+                } else {
+                    text.to_owned()
+                }
+            };
+            let accesses = window.events.iter().filter(|kind| **kind == Kind::Access);
+            events.push(Event {
+                number: events.len() as u64 + 1,
+                time: minute(clock),
+                kind,
+                actor: text("u1"),
+                item: text("r1"),
+                classification: text("health"),
+                window: (kind == Kind::Close).then(|| Window {
+                    opened: opened.clone(),
+                    events: window.events.len() as u64,
+                    accesses: accesses.count() as u64,
+                }),
+            });
+        }
+        opened = minute(clock);
+    }
+    (events, (minute(0), minute(clock)))
+}
+
+fn reads_as_compliant(session: &Session) -> bool {
+    matches!(session.outcome, "pass" | "nothing_observed")
+}
+
+#[test]
+#[trace("FR-061-AC-13")]
+fn losing_any_one_event_of_a_correct_source_never_reads_as_a_pass() {
+    let rule: Rule = access_is_audited;
+    let read = |events: Vec<Event>, asked: Option<(Time, Time)>| {
+        let lines: Vec<Line> = events.into_iter().map(Line::Event).collect();
+        session(&lines, rule, asked, &minute(600))
+    };
+    let (mut streams, mut losses, mut excepted) = (0, 0, 0);
+    for windows in sources() {
+        let (events, period) = send(&windows);
+        // The close numbers of the windows in which no audit follows an access.
+        // Events that a stop left without a close put the start of the next
+        // window in doubt, so the whole stream does not show its violation.
+        let (mut broken, mut shown, mut number) = (BTreeSet::new(), false, 0);
+        let mut doubtful = false;
+        for window in &windows {
+            number += window.events.len() as u64 + u64::from(!window.abandoned);
+            let last = |kind| window.events.iter().rposition(|it| *it == kind);
+            if !window.abandoned && last(Kind::Audit) < last(Kind::Access) {
+                broken.insert(number);
+                shown |= !doubtful;
+            }
+            doubtful = window.abandoned;
+        }
+        let closed = events.iter().any(|event| event.kind == Kind::Close);
+        let restarted = windows
+            .iter()
+            .any(|window| window.unrecorded || window.abandoned);
+        let observed = events.iter().any(|event| event.kind == Kind::Access);
+        let expected = match (shown, !closed || restarted, observed) {
+            (true, ..) => "violation",
+            (_, true, _) => "incomplete",
+            (.., true) => "pass",
+            (.., false) => "nothing_observed",
+        };
+        for asked in [Some(period.clone()), None] {
+            let found = read(events.clone(), asked);
+            assert_eq!(found.outcome, expected, "{windows:?}: {found:#?}");
+        }
+        streams += 1;
+
+        for lost in 0..events.len() {
+            let mut rest = events.clone();
+            rest.remove(lost);
+            // The losses that leave no trace when no period was asked for.
+            let first = lost == 0
+                && !events.iter().any(|close| {
+                    close.window.as_ref().is_some_and(|window| {
+                        (close.number - window.events..close.number).contains(&events[0].number)
+                    })
+                });
+            let last = lost + 1 == events.len()
+                && rest.last().is_some_and(|event| event.kind == Kind::Close);
+            for asked in [Some(period.clone()), None] {
+                if asked.is_none() && (first || last) {
+                    excepted += 1;
+                    continue;
+                }
+                let found = read(rest.clone(), asked);
+                assert!(
+                    !reads_as_compliant(&found),
+                    "{windows:?} without {}: {found:#?}",
+                    lost + 1
+                );
+                assert!(
+                    found
+                        .violations
+                        .iter()
+                        .all(|(close, _)| broken.contains(close)),
+                    "{windows:?} without {}: {found:#?}",
+                    lost + 1
+                );
+                losses += 1;
+            }
+        }
+    }
+    assert!(
+        streams > 3_000 && losses > 20_000 && excepted > 0,
+        "{streams} streams, {losses} losses, {excepted} excepted"
+    );
 }
 
 #[test]
@@ -583,6 +994,7 @@ fn a_result_of_each_outcome_is_accepted() {
         ("nothing-observed", "nothing_observed"),
         ("violation", "violation"),
         ("violation-with-gap", "violation"),
+        ("violation-in-empty-window", "violation"),
         ("incomplete", "incomplete"),
         ("incomplete-no-window", "incomplete"),
     ] {
@@ -635,7 +1047,6 @@ fn a_result_that_contradicts_itself_is_refused() {
         ("pass-without-subject-event", "/subjects/seen"),
         ("pass-without-window", "/windows"),
         ("violation-without-count", "/violations/count"),
-        ("violation-without-event", "/events/seen"),
         ("violation-without-position", "/violations/positions"),
         ("violation-without-rule-violated", "/reasons"),
     ];
@@ -649,6 +1060,94 @@ fn a_result_that_contradicts_itself_is_refused() {
     for (name, path) in cases {
         let document = read_json(&monitoring(&format!("results/refused/{name}.json")));
         assert_refused(&results, name, &document, path, "");
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-10")]
+fn a_result_with_a_number_or_reason_of_another_outcome_is_refused() {
+    let results = validator(RESULT);
+    // Each case is a valid result with one member replaced.
+    let gap = json!([{"first": 45, "last": 45}]);
+    let position = json!([{"window_sequence": 43, "event_sequence": 41}]);
+    let cases = [
+        ("pass", "/events/expected", json!(0)),
+        ("pass", "/events/seen", json!(0)),
+        ("pass", "/subjects/expected", json!(0)),
+        ("pass", "/subjects/seen", json!(0)),
+        ("pass", "/gaps/ranges", gap),
+        ("pass", "/violations/positions", position),
+        ("nothing-observed", "/reasons", json!([])),
+        ("nothing-observed", "/reasons/0", json!("verdict_undecided")),
+        ("nothing-observed", "/subjects/expected", json!(1)),
+        ("nothing-observed", "/subjects/seen", json!(1)),
+        ("violation", "/windows", json!(0)),
+        (
+            "violation-with-gap",
+            "/reasons/1",
+            json!("no_subject_event"),
+        ),
+        ("incomplete-no-window", "/events/expected", json!(1)),
+        ("incomplete-no-window", "/events/seen", json!(1)),
+        ("incomplete-no-window", "/subjects/expected", json!(1)),
+        ("incomplete-no-window", "/subjects/seen", json!(1)),
+    ];
+    for (name, path, value) in cases {
+        let mut document = result(name);
+        *document.pointer_mut(path).expect("a member") = value;
+        assert_refused(&results, &format!("{name} {path}"), &document, path, "");
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-14")]
+fn a_result_takes_the_names_of_other_rules_and_a_release_of_fsl() {
+    let results = validator(RESULT);
+    let other = result("violation-of-another-rule");
+    assert_eq!(other["rule"]["identity"], "demo:wind");
+    assert_accepted(&results, "another rule", &other);
+    for name in ["ix://acme/orders", "filament.temporal.timed/v1", "A_b"] {
+        for member in ["authority", "identity"] {
+            let document = with(&other, "/rule", member, json!(name));
+            assert_accepted(&results, name, &document);
+        }
+    }
+    let refused = [
+        String::new(),
+        "a b".into(),
+        "a\n".into(),
+        "a\nb".into(),
+        "someone@example.org".into(),
+        ":a".into(),
+        "a".repeat(129),
+    ];
+    for name in refused {
+        for member in ["authority", "identity"] {
+            let document = with(&other, "/rule", member, json!(name));
+            assert_refused(&results, &name, &document, &format!("/rule/{member}"), "");
+        }
+    }
+    assert_accepted(
+        &results,
+        "12.0.34",
+        &with(&other, "", "fsl_version", json!("12.0.34")),
+    );
+    for version in [
+        "0.3",
+        "0.3.1-rc.1",
+        "0.3.1+build",
+        "v0.3.1",
+        "0.03.1",
+        "0.3.123456",
+    ] {
+        let document = with(&other, "", "fsl_version", json!(version));
+        assert_refused(
+            &results,
+            version,
+            &document,
+            "/fsl_version",
+            "does not match",
+        );
     }
 }
 
