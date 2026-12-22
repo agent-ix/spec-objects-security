@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json",
+  "type": "integer",
+  "minimum": 1,
+  "maximum": 9007199254740991,
+  "description": "The number a source gives an event: from 1 in steps of 1, never restarted."
+}

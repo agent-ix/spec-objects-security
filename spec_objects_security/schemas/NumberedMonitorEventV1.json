@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NumberedMonitorEventV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "numbered-monitor-event/v1"
+    },
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json"
+    },
+    "sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    },
+    "time": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "When the source recorded the event, by its own clock."
+    },
+    "observation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationSample.json"
+    },
+    "window": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorWindowCountsV1.json"
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "sequence",
+    "time",
+    "observation"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One FR-055 observation with its source, sequence number and time. A window\nclose, and only a window close, carries the source's counts, and holds no\nactor, item, action or classification.",
+  "else": {
+    "properties": {
+      "window": {
+        "not": {}
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "window"
+    ],
+    "properties": {
+      "observation": {
+        "properties": {
+          "sample": {
+            "properties": {
+              "actor": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "item": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "action": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "classification": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "observation"
+    ],
+    "properties": {
+      "observation": {
+        "required": [
+          "sample"
+        ],
+        "properties": {
+          "sample": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "required": [
+                  "integer"
+                ],
+                "properties": {
+                  "integer": {
+                    "const": "2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

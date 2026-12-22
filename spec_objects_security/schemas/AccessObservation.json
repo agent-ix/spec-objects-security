@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservation.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationKind.json"
+    },
+    "actor": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json"
+    },
+    "item": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json"
+    },
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json"
+    },
+    "classification": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationClassification.json"
+    }
+  },
+  "required": [
+    "kind",
+    "actor",
+    "item",
+    "action",
+    "classification"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The `AccessObservation` record of the FR-055 rule file, in the JSON form of\nthe log. FR-055 owns the record; this model adds nothing to it."
+}

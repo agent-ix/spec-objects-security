@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "text"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A string as `fsl monitor` reads it."
+}

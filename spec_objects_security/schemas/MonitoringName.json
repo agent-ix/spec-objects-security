@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringName.json",
+  "type": "string",
+  "maxLength": 64,
+  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+  "description": "The name of a system, or of a rule's authority or identity. It comes from\nconfiguration or from the rule, never from an event. A pattern cannot refuse\na person's name; whoever configures the source must not use one."
+}

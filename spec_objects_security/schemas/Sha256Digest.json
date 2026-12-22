@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Sha256Digest.json",
+  "type": "string",
+  "maxLength": 71,
+  "pattern": "^sha256:[0-9a-f]{64}$",
+  "description": "`sha256:` and 64 lower-case hexadecimal digits."
+}

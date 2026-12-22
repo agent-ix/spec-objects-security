@@ -132,6 +132,23 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/clauses/` holds the NIST SP 800-53 and OWASP ASVS
   clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
   the default source profiles. Both ship in the npm package.
+- `spec_objects_security/monitors/` holds the access-logging rule in FSL and
+  its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+
+### Run-time monitoring contracts
+
+Two of the schemas are JSON contracts for programs, not Markdown object types.
+[FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
+rules for the source, the consumer and the tool that writes the result.
+
+| Schema | `schema` member | Content |
+| --- | --- | --- |
+| `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
+| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+
+A lost event, a cut stream or a window without a count never gives a `pass`.
+`tests/fixtures/monitoring/` has example streams, a result for each outcome and
+the results that the schema refuses.
 
 ## Verification status
 
@@ -204,6 +221,9 @@ schema refusal, flow rule, required relation and link-target rule has a case.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
+`monitoring_contracts` applies the two monitoring schemas to the streams and
+results in `tests/fixtures/monitoring/`; it reads the semantic-core schemas that
+`make install` installs.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

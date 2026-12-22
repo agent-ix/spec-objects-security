@@ -254,7 +254,7 @@ result.
 | FR-061-AC-7 | A result without any one member of the Outputs table, at the top level or nested, is refused, and the message names it. | Test |
 | FR-061-AC-8 | A result with a member `person`, `actor` or `item` in any of its objects, the entries of its lists included, is refused, and the message names it. | Test |
 | FR-061-AC-9 | A result for each outcome is accepted, for `violation` also with a gap beside it and for `incomplete` with each of its reasons. | Test |
-| FR-061-AC-10 | Each of these is refused: a `pass` with a gap, a reason, a violation, no window, no event or no subject event; a `nothing_observed` with a subject event, a gap or no window; a `violation` without a position or without `rule_violated`; an `incomplete` without a reason, with a violation, or with a reason of another outcome; a gap without `sequence_gap` or the reverse; no window without `no_window` or the reverse. | Test |
+| FR-061-AC-10 | Each of these is refused: a `pass` with a gap, a reason, a violation, no window, no event or no subject event; a `nothing_observed` with a subject event, a gap or no window; a `violation` without an event, a position or `rule_violated`; an `incomplete` without a reason, with a violation, or with a reason of another outcome; a gap without `sequence_gap` or the reverse; no window without `no_window` or the reverse. | Test |
 | FR-061-AC-11 | Every text member the result schema reaches is a constant, a closed list or an anchored pattern with a maximum length, and no member name or listed value holds `access`, `audit`, `actor` or `item`. | Test |
 | FR-061-AC-12 | The FR-055 log made from each window of the complete example stream passes the FR-055 reader's check and gives category `success` in `fsl monitor`. | Test |
 
