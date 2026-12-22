@@ -867,6 +867,9 @@ object_types:
           from: section_body
           after_heading: Responsible
           required: true
+          assert:
+            # Match one inline-code value in Quire's bare artifact ID alphabet.
+            id_pattern: &scope_exclusion_bare_id '^`+[[:space:]]*[A-Za-z0-9][A-Za-z0-9._~:-]*[[:space:]]*`+$'
         rationale:
           from: section_body
           after_heading: Rationale
@@ -879,6 +882,8 @@ object_types:
           from: section_body
           after_heading: Decision owner
           required: true
+          assert:
+            id_pattern: *scope_exclusion_bare_id
         approval_ref:
           from: section_body
           after_heading: Approval ref
