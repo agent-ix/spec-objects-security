@@ -12,7 +12,7 @@ relationships:
 
 ## Description
 
-The module ships up to five default selectable profiles, under these names and no others. Each lists only clause sets whose
+The module ships default selectable profiles under these names. Each lists only clause sets whose
 sources are free to publish: NIST and OWASP publications and public law.
 
 | Profile `name` | Intended sources |
@@ -21,6 +21,7 @@ sources are free to publish: NIST and OWASP publications and public law.
 | `eu-device-gdpr-ai-act` | EU device regulation cybersecurity, GDPR, and the AI Act |
 | `eu-cra-2024-2847` | EU Cyber Resilience Act |
 | `nis2-2024-2690` | Directive (EU) 2022/2555 Articles 21 and 23 and Implementing Regulation (EU) 2024/2690 |
+| `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3 OT overlay on the SP 800-53 Rev. 5 clause set |
 | `web-app-baseline` | NIST and OWASP application security |
 
 The clause sets these profiles draw on are specified and published by other work (PLAT-1593, PLAT-1612, PLAT-1627,
@@ -42,11 +43,12 @@ reported `unresolved`.
 
 The NIS2 profile leaves the entity type and sector or service unset. The
 repository declares the applicable context for its scope.
+The OT profile leaves the impact level unset. The selecting repository supplies it as specified in
+[FR-042](./FR-042-nist-sp800-82r3-ot-overlay-profile.md).
 
 ## Behavior
 
-- The direct files in `profiles/` SHALL contain no profile whose `name` is not in the table above. Staged source profiles
-  in nested directories are not selectable profiles and are outside this requirement.
+- The direct files in `profiles/` SHALL contain only profiles named in the table above.
 - When a published module declares a clause set for an intended source in the table, this module SHALL list the set's key in the matching profile in a following change.
 - A shipped profile SHALL list only keys that a module in the reference module set declares.
 - A shipped profile SHALL list only keys whose declaring module the engine's publishability check (`check_publishable`, run by `quire publish-check`) accepts, with no further rights test of its own.
@@ -61,7 +63,7 @@ repository declares the applicable context for its scope.
 | FR-021-AC-2 | For every key in every shipped profile, a module in the reference module set declares that key; a profile listing an undeclared key fails the test. | Inspection |
 | FR-021-AC-3 | For every key in every shipped profile, `quire publish-check --module <declaring module>` exits 0. | Inspection |
 | FR-021-AC-4 | Each `context` entry of a shipped profile states a market or product-kind fact implied by the profile name; none states a fact about a particular product (safety class, data processed). | Inspection |
-| FR-021-AC-5 | The set of `name` values in direct `profiles/*.yaml` files is a subset of the five names in the table; an extra profile fails the test. | Inspection |
+| FR-021-AC-5 | The set of `name` values in direct `profiles/*.yaml` files is a subset of the names in the table. | Inspection |
 | FR-021-AC-6 | The module's published files contain no name of a licensed pack. | Inspection |
 | FR-021-AC-7 | While a published module in the reference module set declares a clause set for an intended source whose key the matching profile omits, review reports the omission. | Inspection |
 

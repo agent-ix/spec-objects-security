@@ -9,20 +9,6 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/spec-objects-security/FR-021"
     type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-180"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-181"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-244"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-245"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-246"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-249"
-    type: "depends_on"
-  - target: "ix://agent-ix/quoin/FR-250"
-    type: "depends_on"
 ---
 # FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53
 
@@ -32,20 +18,16 @@ NIST SP 800-82 Rev. 3 (September 2023) Appendix F Table 22 specifies OT control 
 existing NIST SP 800-53 Rev. 5 control IDs. This requirement uses the final Rev. 3 publication
 ([NIST SP 800-82 Rev. 3](https://doi.org/10.6028/NIST.SP.800-82r3)), not the initial public draft of Rev. 4. The
 source profile names the existing `nist/sp800-53@5.2.0` set, and the submission profile routes the Table 22 base
-control IDs by family. No control titles, descriptions or standard text are copied. The source artifact is staged at
-`profiles/staged/nist-sp800-82r3-ot.yaml`. The current consumer selects only direct `profiles/<name>.yaml` files, so
-this staged artifact is not selectable and this module does not present it as supported. Its `baseline` dimension is
-unset for a future overlay-aware consumer to supply an impact level.
+control IDs by family. The selectable source profile lives at `profiles/nist-sp800-82r3-ot.yaml`. The selecting
+repository supplies `context.baseline` as `low`, `moderate` or `high`.
 
-The current source-profile format cannot encode the Table 22 baseline-specific additions, removals or control
-enhancements. The submission profile records the union of base control IDs by family; that list alone is not a
-complete OT applicability result. Quoin MUST select the requested low, moderate or high Table 22 column, apply its
-control and enhancement additions/removals over SP 800-53B, and preserve that effective applicability through package
-export. Consumer applicability and export acceptance remain pending that Quoin capability.
+The submission profile records the union of base control IDs by family. Dossier evaluates the selected Table 22
+column, applies its control and enhancement additions and removals over SP 800-53B, and records organization-scope
+Program Management controls separately. Dossier carries that evaluation through package generation and DOCX export.
 
 ## Behavior
 
-- The module SHALL ship `profiles/staged/nist-sp800-82r3-ot.yaml`, a staged, non-selectable `source-profile-v1` profile naming only
+- The module SHALL ship `profiles/nist-sp800-82r3-ot.yaml`, a selectable `source-profile-v1` profile naming only
   `nist/sp800-53@5.2.0`, with no baseline context value.
 - The module SHALL ship `submissions/nist-sp800-82r3-ot.yaml`, a `submission-profile-v1` profile that references the
   unique base control IDs in Appendix F Table 22, grouped by the family encoded in the existing clause set.
@@ -53,25 +35,22 @@ export. Consumer applicability and export acceptance remain pending that Quoin c
 - The `sa`, `cm`, `si` and `sr` sections SHALL name registered software-evidence document kinds. Each other Appendix F
   family section SHALL list a client-provided evidence item.
 - The profiles SHALL NOT claim that a control or enhancement is implemented or satisfied.
-- Quoin SHALL preserve the selected Table 22 impact-level applicability, including baseline differences and
-  enhancement membership, when generating and exporting the report. This consumer behavior is pending the tracked
-  Quoin overlay-evaluation requirement; FR-180 selects profile context, and FR-181 is the current evaluation owner but
-  only evaluates ordinary clause-set context, not Table 22 additions, removals or enhancements.
+- When a repository selects `nist-sp800-82r3-ot`, Dossier SHALL preserve the selected Table 22 applicability, including
+  baseline differences and enhancement membership, when generating and exporting the report.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-042-AC-1 | The source profile names exactly `nist/sp800-53@5.2.0`, has no context, and carries no control text. | Test |
+| FR-042-AC-1 | The source profile is selectable, names exactly `nist/sp800-53@5.2.0`, has no context, and carries no control text. | Test |
 | FR-042-AC-2 | Every Table 22 base control ID appears once in the submission profile, every ID resolves to the existing set, and each section contains only IDs from its declared family. | Test |
 | FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence; all other listed families have client-provided evidence, and neither profile contains copied control text. | Test and inspection |
 | FR-042-AC-4 | The npm archive contains both OT profile files at their source paths with byte-for-byte identical content. | Test |
-| FR-042-AC-5 | For low, moderate and high OT baselines, a named witness inspects the exported package for the baseline-specific Table 22 selections, additions, removals and enhancements, plus missing client evidence gaps, as detailed in the acceptance procedure. | Demonstration (pending PLAT-2487 and Quoin FR-245/FR-246) |
+| FR-042-AC-5 | A repository that selects the shipped profile exports a DOCX for each impact level. Each DOCX shows the named Table 22 selections, additions, removals and enhancements, the mapped software evidence, and the missing client evidence gaps in the acceptance procedure. | Test |
 
 ## Dependencies
 
-- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md);
-  Quoin FR-180, FR-181 and FR-244.
-- **Downstream**: Quoin FR-245 (package rendering), FR-246 (export), FR-249 (security-controls) and FR-250
-  (approval-trail); PLAT-2393. PLAT-2487 tracks the required Quoin FR-181 extension for evaluating Table 22
-  impact-level additions, removals and enhancements before package export.
+- **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md),
+  and [FR-021](./FR-021-default-source-profiles.md).
+- **Consumer**: Dossier source profile selection (FR-180), OT evaluation (FR-181), submission package generation
+  (FR-244 and FR-245), and export (FR-246), including the security controls (FR-249) and approval trail (FR-250) generators.
