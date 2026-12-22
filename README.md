@@ -123,8 +123,8 @@ status for each shipped clause set and profile.
 | --- | --- | --- | --- |
 | Clause set `cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Profile `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, published 2024-10-17 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, published 2024-10-17 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Clause set `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Clause set `cip-software` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Profile `nerc-cip-software-2026` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Clause set `csf` | NIST Cybersecurity Framework 2.0, published 2024-02-26 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
@@ -135,10 +135,13 @@ status for each shipped clause set and profile.
 | Clause set `asvs` | OWASP ASVS 5.0.0, published 2025-05-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Clause set `ssd-attestation` | Secure Software Development Attestation Form Version 1.0, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Profile `cisa-ssd-attestation-1.0` | Secure Software Development Attestation Form Version 1.0, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, published 2023-09-28 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, published 2023-09-28; overlay over NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Source profile `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, published 2025-05-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Source profile `eu-device-gdpr-ai-act` | Regulation (EU) 2017/745, consolidated 2026-07-19; MDCG 2019-16 rev. 1, July 2020; Regulation (EU) 2016/679, dated 2016-04-27 and published 2016-05-04; Regulation (EU) 2024/1689, consolidated 2026-07-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Source profile `us-device-cybersecurity-hipaa` | FD&C Act § 524B, added by law dated 2022-12-29; FDA cybersecurity guidance, issued 2026-02-03; 45 CFR Part 164 Subpart C, eCFR as of 2026-11-12 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Profile `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204, enacted 2002-07-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 | Profile `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria with revised Points of Focus (2022); ISO/IEC 27001:2022, published 2022-10-25 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554, published 2022-12-14 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
+| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554, dated 2022-12-14 and published 2022-12-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
 
 ## Contract assets
 
