@@ -365,7 +365,7 @@ fn export_docx(
     input: &Path,
     modules: &[String],
     name: &str,
-    expected_content: &[&str],
+    expected_rows: &[PackageRowExpectation<'_>],
 ) {
     assert!(
         Command::new("git")
@@ -431,19 +431,136 @@ fn export_docx(
     );
     let rendered = Command::new(pandoc)
         .arg(&path)
-        .args(["--to", "plain", "--wrap=none"])
+        .args(["--to", "json"])
         .output()
-        .expect("render exported DOCX text");
+        .expect("render exported DOCX as Pandoc AST");
     assert!(
         rendered.status.success(),
-        "Pandoc could not read {name} DOCX: {}",
+        "Pandoc could not parse {name} DOCX: {}",
         String::from_utf8_lossy(&rendered.stderr)
     );
-    let text = String::from_utf8(rendered.stdout).expect("Pandoc emits UTF-8 plain text");
-    for expected in expected_content {
+    let ast: serde_json::Value =
+        serde_json::from_slice(&rendered.stdout).expect("Pandoc JSON document AST");
+    assert_docx_package_rows(&ast, expected_rows, name);
+}
+
+type PackageRowExpectation<'a> = (&'a str, &'a str, &'a [&'a str], &'a [&'a str]);
+
+fn pandoc_text(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::String(text) => text.clone(),
+        serde_json::Value::Array(items) => items
+            .iter()
+            .map(pandoc_text)
+            .filter(|text| !text.is_empty())
+            .collect::<Vec<_>>()
+            .join(" "),
+        serde_json::Value::Object(fields) => match fields.get("t").and_then(|tag| tag.as_str()) {
+            Some("Space" | "SoftBreak" | "LineBreak") => " ".to_owned(),
+            Some("Str") => fields
+                .get("c")
+                .and_then(|content| content.as_str())
+                .unwrap_or_default()
+                .to_owned(),
+            Some("Code") => fields
+                .get("c")
+                .and_then(|content| content.as_array())
+                .and_then(|parts| parts.get(1))
+                .and_then(|text| text.as_str())
+                .unwrap_or_default()
+                .to_owned(),
+            _ => fields.get("c").map(pandoc_text).unwrap_or_default(),
+        },
+        _ => String::new(),
+    }
+}
+
+fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
+    if value["t"] == "Row" {
+        let cells = value["c"]
+            .as_array()
+            .and_then(|parts| parts.get(1))
+            .and_then(serde_json::Value::as_array)
+            .expect("Pandoc Row cell list");
+        rows.push(
+            cells
+                .iter()
+                .map(|cell| {
+                    pandoc_text(&cell["c"][4])
+                        .split_whitespace()
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                })
+                .collect(),
+        );
+        return;
+    }
+    match value {
+        serde_json::Value::Array(items) => {
+            for item in items {
+                pandoc_rows(item, rows);
+            }
+        }
+        serde_json::Value::Object(fields) => {
+            for item in fields.values() {
+                pandoc_rows(item, rows);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn item_ids(cell: &str) -> BTreeSet<String> {
+    cell.split(';')
+        .filter_map(|part| part.trim().split_once(':').map(|(id, _)| id.trim()))
+        .filter(|id| {
+            !id.is_empty()
+                && id.chars().all(|character| {
+                    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+                })
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
+fn document_ids(cell: &str) -> BTreeSet<String> {
+    cell.split_whitespace()
+        .map(|token| {
+            token.trim_matches(|character: char| {
+                !character.is_ascii_alphanumeric() && character != '-'
+            })
+        })
+        .filter(|token| token.starts_with("DOS-"))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn assert_docx_package_rows(
+    ast: &serde_json::Value,
+    expected: &[PackageRowExpectation<'_>],
+    profile: &str,
+) {
+    let mut rows = Vec::new();
+    pandoc_rows(ast, &mut rows);
+    for (section_id, status, documents, client_items) in expected {
+        let row = rows
+            .iter()
+            .find(|row| row.first().is_some_and(|id| id == section_id))
+            .unwrap_or_else(|| panic!("{profile} DOCX missing section row {section_id}: {rows:?}"));
         assert!(
-            text.contains(expected),
-            "{name} DOCX omitted {expected:?}: {text}"
+            row.len() >= 6,
+            "{profile} {section_id} row has too few cells: {row:?}"
+        );
+        assert_eq!(row[2], *status, "{profile} {section_id} applicability");
+        assert_eq!(
+            document_ids(&row[4]),
+            documents.iter().map(|id| (*id).to_owned()).collect(),
+            "{profile} {section_id} mapped Dossier documents"
+        );
+        assert_eq!(
+            item_ids(&row[5]),
+            client_items.iter().map(|id| (*id).to_owned()).collect(),
+            "{profile} {section_id} named client evidence"
         );
     }
 }
@@ -567,7 +684,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         for id in expected_sections {
             assert_section(&body, id, "applies");
         }
-        let (expected_gaps, expected_export) = match name {
+        let (expected_gaps, expected_rows) = match name {
             "sox-itgc-audit-period" => (
                 vec![
                     ("control-population", "control-period-and-scope"),
@@ -578,10 +695,24 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ),
                 ],
                 vec![
-                    "control-population",
-                    "control-period-and-scope",
-                    "DOS-SEC",
-                    "applies",
+                    (
+                        "control-population",
+                        "applies",
+                        &["DOS-SEC"][..],
+                        &["control-period-and-scope"][..],
+                    ),
+                    (
+                        "samples-and-operation",
+                        "applies",
+                        &["DOS-SEC", "DOS-VR"][..],
+                        &["sample-selection-and-evidence"][..],
+                    ),
+                    (
+                        "deficiencies-and-fixes",
+                        "applies",
+                        &["DOS-ANOM", "DOS-INC", "DOS-REL"][..],
+                        &["deficiency-register-and-remediation"][..],
+                    ),
                 ],
             ),
             "soc2-iso27001-audit-period" => (
@@ -596,10 +727,36 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ),
                 ],
                 vec![
-                    "audit-boundary",
-                    "external-audit-material",
-                    "DOS-ARCH",
-                    "applies",
+                    (
+                        "audit-boundary",
+                        "applies",
+                        &["DOS-ARCH", "DOS-SEC"][..],
+                        &[
+                            "audit-period-and-system-boundary",
+                            "external-audit-material",
+                        ][..],
+                    ),
+                    (
+                        "change-management",
+                        "applies",
+                        &["DOS-ANOM", "DOS-REL", "DOS-VR"][..],
+                        &["change-population-and-exceptions"][..],
+                    ),
+                    (
+                        "secure-development",
+                        "applies",
+                        &[
+                            "DOS-ARCH", "DOS-RMM", "DOS-REL", "DOS-SOUP", "DOS-SRS", "DOS-SEC",
+                            "DOS-TM", "DOS-VMP", "DOS-VR",
+                        ][..],
+                        &["secure-development-practices"][..],
+                    ),
+                    (
+                        "findings-and-remediation",
+                        "applies",
+                        &["DOS-ANOM", "DOS-INC", "DOS-REL"][..],
+                        &["audit-findings-and-management-response"][..],
+                    ),
                 ],
             ),
             _ => (
@@ -615,10 +772,24 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ),
                 ],
                 vec![
-                    "change-governance",
-                    "ict-change-policy-and-period",
-                    "DOS-SEC",
-                    "applies",
+                    (
+                        "change-governance",
+                        "applies",
+                        &["DOS-SEC"][..],
+                        &["ict-change-policy-and-period"][..],
+                    ),
+                    (
+                        "implementation-and-release",
+                        "applies",
+                        &["DOS-ANOM", "DOS-REL", "DOS-VR"][..],
+                        &["change-implementation-records"][..],
+                    ),
+                    (
+                        "operational-risk-and-follow-up",
+                        "applies",
+                        &["DOS-INC", "DOS-RISK", "DOS-RMP", "DOS-TM"][..],
+                        &["ict-risk-and-resilience-context"][..],
+                    ),
                 ],
             ),
         };
@@ -636,7 +807,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             repo,
             root.join(name).join("out"),
             PathBuf::from(package_path),
-            expected_export,
+            expected_rows,
         ));
     }
 
@@ -679,19 +850,21 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         );
         assert_section(&body, included, "applies");
         assert_section(&body, excluded, "does not apply");
-        let (expected_gaps, expected_export) = if name == "eu-cra-2024-2847" {
+        let (expected_gaps, expected_rows) = if name == "eu-cra-2024-2847" {
             (
                 vec![
                     ("class-ii", "class-ii-route"),
                     ("components", "machine-readable-sbom"),
                 ],
                 vec![
-                    "class-ii",
-                    "applies",
-                    "class-i",
-                    "does not apply",
-                    "machine-readable-sbom",
-                    "DOS-SOUP",
+                    ("class-i", "does not apply", &[][..], &[][..]),
+                    ("class-ii", "applies", &[][..], &["class-ii-route"][..]),
+                    (
+                        "components",
+                        "applies",
+                        &["DOS-ANOM", "DOS-REL", "DOS-SOUP"][..],
+                        &["component-risk-and-release-review", "machine-readable-sbom"][..],
+                    ),
                 ],
             )
         } else {
@@ -701,13 +874,23 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ("software-inventory", "machine-readable-sbom"),
                 ],
                 vec![
-                    "cloud-significance",
-                    "applies",
-                    "dns-significance",
-                    "does not apply",
-                    "cloud-significance-evidence",
-                    "machine-readable-sbom",
-                    "DOS-SOUP",
+                    (
+                        "cloud-significance",
+                        "applies",
+                        &[][..],
+                        &["cloud-significance-evidence"][..],
+                    ),
+                    ("dns-significance", "does not apply", &[][..], &[][..]),
+                    (
+                        "software-inventory",
+                        "applies",
+                        &["DOS-ANOM", "DOS-REL", "DOS-SOUP", "DOS-VMP"][..],
+                        &[
+                            "change-records",
+                            "machine-readable-sbom",
+                            "vulnerability-findings",
+                        ][..],
+                    ),
                 ],
             )
         };
@@ -725,11 +908,11 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             repo.clone(),
             repo.join("out"),
             PathBuf::from(package_path),
-            expected_export,
+            expected_rows,
         ));
     }
 
-    for (name, repo, out, input, expected_content) in exports {
+    for (name, repo, out, input, expected_rows) in exports {
         export_docx(
             &support::quire(),
             &repo,
@@ -737,7 +920,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             &input,
             &modules,
             &name,
-            &expected_content,
+            &expected_rows,
         );
     }
 }
