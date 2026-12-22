@@ -544,3 +544,38 @@ fn the_shipped_fixture_logs_pass_and_do_not_pass() {
     assert_eq!(run.summary["refused"], 1);
     assert!(!is_pass(&lines, &run));
 }
+
+/// The FR-055 log of each window of a stream of numbered events (FR-061): the
+/// observations as they are, stamped from 0, and the end line.
+fn window_logs(events: &str) -> Vec<Vec<String>> {
+    let events: Vec<Value> = events
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    events
+        .split_inclusive(|event| event.get("window").is_some())
+        .map(|window| {
+            window
+                .iter()
+                .enumerate()
+                .map(|(stamp, event)| {
+                    json!({"observation": event["observation"], "stamp": stamp.to_string()})
+                        .to_string()
+                })
+                .chain([json!({"end": true}).to_string()])
+                .collect()
+        })
+        .collect()
+}
+
+#[test]
+#[trace("FR-061-AC-12")]
+fn each_window_of_numbered_events_is_a_log_the_monitor_accepts() {
+    let logs = window_logs(include_str!("fixtures/monitoring/streams/complete.jsonl"));
+    assert_eq!(logs.len(), 2);
+    for log in logs {
+        let dir = sandbox(&shipped_rule(), &log);
+        let run = read(&dir, &log).expect("the reader's check accepts the window");
+        assert!(is_pass(&log, &run), "{}", run.summary);
+    }
+}
