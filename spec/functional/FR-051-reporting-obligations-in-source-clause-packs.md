@@ -16,17 +16,17 @@ relationships:
 
 The source regulation pack SHALL carry the structured reporting obligations
 next to the clause that imposes each duty. The pack's existing clause-set key
-and the source clause's `id` identify the rule; a Quoin-owned project sidecar
-does not duplicate its deadline, recipient or contents. This module defines
+and the source clause's `id` identify the rule; a consumer-owned sidecar does
+not duplicate its deadline, recipient or contents. This module defines
 the source data and its versioned wire schema. The reporting-clock consumer
 loads the raw installed source file using the module manifest and validates
-the extension under its own contract; ordinary Quire clause evaluation is
+the extension under its own contract; ordinary clause evaluation is
 unchanged.
 
 ## Behavior
 
 - A clause set that carries reporting obligations SHALL declare
-  `reportingObligationSchema: "quoin.reporting-packs/v1"`.
+  `reportingObligationSchema: "reporting-packs/v1"`.
 - A clause MAY carry a nonempty `reportingObligations` array. Each record
   SHALL name a nonempty `regime` key, exact nonempty `stage` key, tagged
   `deadline`, nonempty `recipient`, and nonempty `contents` array of original
@@ -44,9 +44,9 @@ unchanged.
   `trust_aware_hours`, `after_notification_month`, `handled_month`,
   `on_request`, `no_deadline` or `cip_attempt_next_day`. Parameterized forms
   use positive integer hours or days.
-- Regime and stage values SHALL remain data keys, not new Quoin or Rust enum
-  members. Adding a source record that uses an existing deadline and condition
-  form SHALL require no Quoin code change.
+- Regime and stage values SHALL remain data keys, not new Rust enum members.
+  Adding a source record that uses an existing deadline and condition form
+  SHALL require no consumer code change.
 - For records selected together, `(regime, stage)` SHALL identify one rule.
   A consumer SHALL reject duplicate pairs across selected packs. The Stage
   text in Incident notices may repeat because a rule may generate repeated
@@ -93,13 +93,13 @@ unchanged.
 | FR-051-AC-3 | NIS2 records are attached to `eu/nis2-2024-2690@2024-10-17` clauses `23.4(a)`–`23.4(e)`; applicable-only early-warning contents, prompt reporting, the trust-service impact trigger, and mutually exclusive ongoing/non-ongoing final-report paths are preserved. | Test and inspection |
 | FR-051-AC-4 | CIP-008 records are attached to `nerc/cip-software@2026-12-21` clause `CIP-008-6-R4`, cite Parts 4.1, 4.2 and 4.3 as applicable, preserve successors and the legal exception, and give initial and per-attribute updates the required Part 4.1 contents. | Test and inspection |
 | FR-051-AC-5 | Each reporting record has one nonempty source-clause identity, nonempty recipients and nonblank contents, and no duplicate `(regime, stage)` pair exists in the module's current reporting records. | Test |
-| FR-051-AC-6 | Quire clause outcomes for the extended CRA, NIS2 and CIP-008 packs match outcomes for markerless copies with the reporting extension removed; a markerless source pack loads and evaluates. | Test |
+| FR-051-AC-6 | Clause outcomes for the extended CRA, NIS2 and CIP-008 packs match outcomes for markerless copies with the reporting extension removed; a markerless source pack loads and evaluates. | Test |
 
 ## Dependencies
 
 - [FR-040](./FR-040-cra-clause-set.md), [FR-043](./FR-043-nis2-risk-management-and-reporting.md) and [FR-049](./FR-049-nerc-cip-software-evidence.md) own the source clause sets.
-- [Quoin FR-262](ix://agent-ix/quoin/FR-262) owns deadline calculation and incident inputs; PLAT-2423 owns installed-pack discovery and raw extension consumption.
-- [Quoin FR-262](ix://agent-ix/quoin/FR-262) and PLAT-2497 own the versioned Incident producer contract and fixture.
+- The deadline-calculation consumer owns rule evaluation and incident inputs; PLAT-2423 owns installed-pack discovery and raw extension consumption.
+- PLAT-2497 owns the versioned Incident producer contract and fixture.
 
 ## Sources
 

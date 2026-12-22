@@ -4,7 +4,7 @@
   "id": "cip-software",
   "title": "NERC CIP software and supply-chain requirements",
   "version": "2026-12-21",
-  "reportingObligationSchema": "quoin.reporting-packs/v1",
+  "reportingObligationSchema": "reporting-packs/v1",
   "rights": {
     "structure": "citation_only",
     "text": "original",

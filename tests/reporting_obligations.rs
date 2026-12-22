@@ -52,7 +52,7 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
     let mut keys = BTreeSet::new();
     let mut source_clauses = BTreeSet::new();
     for set in all_reporting_sets() {
-        assert_eq!(set["reportingObligationSchema"], "quoin.reporting-packs/v1");
+        assert_eq!(set["reportingObligationSchema"], "reporting-packs/v1");
         for field in ["authority", "id", "version"] {
             assert!(set[field].as_str().is_some_and(|value| !value.is_empty()));
         }
