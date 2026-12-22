@@ -160,11 +160,7 @@ and is not in the npm package.
 
 The corpus carries the skeletons' declarations; where a skeleton holds `ocl`
 clause fences, which strict validation reports as unchecked, its corpus copy
-holds the same clauses as `filament` fences. The `scope_exclusion` skeleton does
-not validate under Quire 0.57.0 (the engine adds `id`, `title` and `type` to the
-record and the sealed schema refuses them), so the skeletons suite records it
-as an expected failure and its invalid cases check only the diagnostics that
-do not depend on it.
+holds the same clauses as `filament` fences.
 
 To add a rule, add the document to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed file and the diagnostic it must

@@ -28,7 +28,177 @@ fn valid_corpus_passes_strict_validation() {
 }
 
 #[test]
-#[trace("FR-050-AC-2")]
+#[trace("FR-016-AC-3", "FR-016-AC-9")]
+fn scope_exclusion_enforces_disposition_and_expiry() {
+    let corpus = scratch("scope-exclusion-disposition");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join("security/spec/scope_exclusion.md");
+    let location = path.display().to_string();
+    let original = fs::read_to_string(&path).expect("scope exclusion fixture");
+    let (without_expiry, _) = original
+        .split_once("\n## Expires at\n")
+        .expect("expiry section");
+    let forbidden_expiry = r#"{"required":["expires_at"]} is not allowed"#;
+    let required_expiry = r#"at expires_at: "expires_at" is a required property"#;
+    for (label, document, expected) in [
+        ("UTC expiry", original.clone(), None),
+        (
+            "numeric offset expiry",
+            original.replace("12:00:00Z", "05:00:00-07:00"),
+            None,
+        ),
+        (
+            "delegated without expiry",
+            without_expiry.replace("`temporary_exception`", "`delegated`"),
+            None,
+        ),
+        (
+            "accepted risk without expiry",
+            without_expiry.replace("`temporary_exception`", "`accepted_risk`"),
+            None,
+        ),
+        (
+            "unknown decision",
+            without_expiry.replace("`temporary_exception`", "`unknown`"),
+            Some(r#"at decision: "unknown" does not match"#),
+        ),
+        (
+            "temporary exception without expiry",
+            without_expiry.to_owned(),
+            Some(required_expiry),
+        ),
+        (
+            "temporary exception with empty expiry",
+            original.replace("`2026-11-14T12:00:00Z`", ""),
+            Some(required_expiry),
+        ),
+        (
+            "delegated with expiry",
+            original.replace("`temporary_exception`", "`delegated`"),
+            Some(forbidden_expiry),
+        ),
+        (
+            "accepted risk with expiry",
+            original.replace("`temporary_exception`", "`accepted_risk`"),
+            Some(forbidden_expiry),
+        ),
+        (
+            "malformed expiry",
+            original.replace("2026-11-14T12:00:00Z", "tomorrow"),
+            Some(r#"at expires_at: "tomorrow" does not match"#),
+        ),
+        (
+            "expiry without timezone",
+            original.replace("12:00:00Z", "12:00:00"),
+            Some(r#"at expires_at: "2026-11-14T12:00:00" does not match"#),
+        ),
+    ] {
+        fs::write(&path, document).expect("write scope exclusion variant");
+        let outcome = validate(&corpus);
+        let findings = corpus_findings(&outcome.lines, &corpus);
+        if let Some(expected) = expected {
+            assert!(
+                !outcome.success
+                    && findings.iter().any(|line| {
+                        line.contains(&location)
+                            && line.contains("semantic.record-invalid")
+                            && line.contains(expected)
+                    }),
+                "{label}: expected {expected:?}, got {findings:?}"
+            );
+        } else {
+            assert!(findings.is_empty(), "{label}: {findings:?}");
+        }
+    }
+    fs::remove_dir_all(corpus).expect("remove scope exclusion variants");
+}
+
+#[test]
+#[trace("FR-016-AC-4")]
+fn scope_exclusion_names_each_omitted_required_section() {
+    let corpus = scratch("scope-exclusion-omissions");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join("security/spec/scope_exclusion.md");
+    let original = fs::read_to_string(&path).expect("scope exclusion fixture");
+    for (heading, key) in [
+        ("Set", "set"),
+        ("Clause", "clause"),
+        ("Responsible", "responsible"),
+        ("Rationale", "rationale"),
+        ("Decision", "decision"),
+        ("Decision owner", "decision_owner"),
+        ("Approval ref", "approval_ref"),
+    ] {
+        let (prefix, section) = original
+            .split_once(&format!("\n## {heading}\n"))
+            .unwrap_or_else(|| panic!("fixture is missing {heading}"));
+        let (_, suffix) = section.split_once("\n## ").expect("following heading");
+        fs::write(&path, format!("{prefix}\n## {suffix}")).expect("omit required section");
+        assert_scope_exclusion_finding(
+            &corpus,
+            &[
+                "semantic.record-invalid",
+                &format!(r#"at {key}: "{key}" is a required property"#),
+            ],
+        );
+    }
+    fs::remove_dir_all(corpus).expect("remove scope exclusion variants");
+}
+
+#[test]
+#[trace("FR-016-AC-7")]
+fn scope_exclusion_refuses_qualified_references_to_existing_bundle_artifacts() {
+    let corpus = scratch("scope-exclusion-qualified-references");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join("security/spec/scope_exclusion.md");
+    let original = fs::read_to_string(&path).expect("scope exclusion fixture");
+    for (key, id, reference) in [
+        (
+            "responsible",
+            "COMP-001",
+            "ix://example-org/security-kb/COMP-001",
+        ),
+        (
+            "decision_owner",
+            "SEC-OWNER-001",
+            "ix://example-org/security-kb/SEC-OWNER-001",
+        ),
+        (
+            "responsible",
+            "COMP-001",
+            "ix://example-org/shared-kb/THREAT-SHARED",
+        ),
+    ] {
+        let document = original.replace(&format!("`{id}`"), &format!("`{reference}`"));
+        fs::write(&path, document).expect("write qualified reference");
+        assert_scope_exclusion_finding(
+            &corpus,
+            &[
+                &format!("[scope_exclusion] '{key}':"),
+                reference,
+                "does not match pattern",
+            ],
+        );
+    }
+    fs::remove_dir_all(corpus).expect("remove scope exclusion variants");
+}
+
+fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
+    let path = corpus.join("security/spec/scope_exclusion.md");
+    let location = path.display().to_string();
+    let outcome = validate(corpus);
+    let findings = corpus_findings(&outcome.lines, corpus);
+    assert!(
+        !outcome.success
+            && findings.iter().any(|line| {
+                line.contains(&location) && expected.iter().all(|part| line.contains(part))
+            }),
+        "expected {expected:?}, got {findings:?}"
+    );
+}
+
+#[test]
+#[trace("FR-005-AC-5", "FR-016-AC-7", "FR-050-AC-2")]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
     let Ok(entries) = fs::read_dir(fixtures().join("invalid")) else {

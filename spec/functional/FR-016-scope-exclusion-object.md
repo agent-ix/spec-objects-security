@@ -41,20 +41,19 @@ The authored form has one inline-code value under each required heading: `## Set
 value required only for `temporary_exception`. The headings normalize to their record keys (`decision_owner`,
 `approval_ref`, and `expires_at`) under `record-sections` (agent-ix/quire-rs FR-081); the `Owner` heading is intentionally
 not used. The decision, owner and approval reference are explicit human-authored proposed disposition metadata; Quire
-validates their shape, not whether the reference actually approves the decision. The mapping does not read frontmatter,
-so no record key is authored there. The frontmatter carries `id`, `title`, `type` and `object`, as every skeleton does.
+validates their shape. A separate attestation establishes authorization. The manifest uses these sections for the data
+projection. The frontmatter carries the document's `id`, `title`, `type` and `object`.
 
 ## Behavior
 
 - The `scope_exclusion` record schema SHALL require `set`, `clause`, `responsible`, `rationale`, `decision`, `decision_owner` and `approval_ref`.
 - The sealed `scope_exclusion` schema SHALL additionally permit the optional `expires_at` property; no property outside these eight keys is admitted.
+- The module SHALL seal `ScopeExclusion.json` at its root so Quire can admit shared document metadata in its private validation view while the published schema and the extracted declaration stay limited to the eight payload keys (`agent-ix/quire-rs` FR-069-AC-50).
 - `responsible` SHALL be a `SemanticId` naming the component, service or document that is responsible for the clause.
-- The `responsible` value SHALL name the bare id of an artifact in the same bundle, for example `COMP-001`, which is the form Quire resolves with a bundle package.
-- A `responsible` written as a cross-repository id such as `ix://agent-ix/example-platform/COMP-001` is refused by Quire as not a bundle artifact id when a bundle package is supplied, so this module does not admit it; a party outside the repository is named by an artifact in this bundle that stands for it.
+- The `## Responsible` and `## Decision owner` sections SHALL each contain the bare id of a bundle artifact. The manifest's section locators check this syntax during document validation. A party outside the repository can be represented by a local artifact.
 - `rationale` SHALL be a non-empty string.
 - `decision` SHALL be exactly one of `delegated`, `accepted_risk` or `temporary_exception`.
 - `decision_owner` SHALL be a non-empty `SemanticId` naming the person or authority accountable for the decision.
-- The `decision_owner` value SHALL name the bare id of an artifact in the same bundle that represents that person or authority.
 - `decision_owner` SHALL remain distinct from `responsible`.
 - `approval_ref` SHALL be a non-empty string identifying the approval record.
 - `approval_ref` SHALL NOT itself be treated as proof of approval.
@@ -67,7 +66,7 @@ so no record key is authored there. The frontmatter carries `id`, `title`, `type
 - The `scope_exclusion` schema SHALL reject every property outside the seven required properties and optional `expires_at`.
 - The `scope_exclusion` schema SHALL declare no approval-status or score property.
 - The module SHALL export `scope_exclusion` and ship a skeleton that validates.
-- The manifest entry for `scope_exclusion` SHALL require `section_body` locators for the seven required headings and a `required: false` `section_body` locator for `## Expires at`.
+- The manifest entry for `scope_exclusion` SHALL project only the seven required `section_body` locators and the `required: false` `section_body` locator for `## Expires at`. Frontmatter identity SHALL remain available as document metadata.
 - An authored exclusion with no `## Responsible` section SHALL fail validation with `semantic.record-invalid` naming `responsible`.
 
 ## Acceptance Criteria
@@ -77,11 +76,11 @@ so no record key is authored there. The frontmatter carries `id`, `title`, `type
 | FR-016-AC-1 | `ScopeExclusion.json` requires exactly `set`, `clause`, `responsible`, `rationale`, `decision`, `decision_owner` and `approval_ref`, permits optional `expires_at`, rejects every other key, and `scope_exclusion` appears in the manifest `exports`. | Test |
 | FR-016-AC-2 | A record without `responsible`, `decision_owner` or `approval_ref`, with either identifier not a `SemanticId`, or with empty `rationale` or `approval_ref` fails validation. | Test |
 | FR-016-AC-3 | Each of `delegated`, `accepted_risk` and `temporary_exception` is accepted as `decision`; any other value is rejected. `temporary_exception` without `expires_at` and either other value with `expires_at` are rejected. | Test |
-| FR-016-AC-4 | The `scope_exclusion` skeleton validates with no `semantic.record-invalid` and has no placeholder token; removing any required section makes it fail naming the corresponding key. The validation half is blocked as FR-016-AC-8 records; the removed-section half is a test case. | Test |
-| FR-016-AC-7 | With a bundle package supplied, a fixture whose `## Responsible` is the bare id of a bundle artifact validates, and one whose `## Responsible` is `ix://agent-ix/example-platform/COMP-001` fails with `not a bundle artifact id`. The validating half is blocked as FR-016-AC-8 records; the refusal half is a test case. | Test |
+| FR-016-AC-4 | The `scope_exclusion` skeleton validates with no `semantic.record-invalid` and has no placeholder token. Removing any required section makes validation fail naming the corresponding key. | Test |
 | FR-016-AC-5 | The empty record `{}` fails `ScopeExclusion.json`. | Test |
-| FR-016-AC-6 | The manifest entry declares a required `section_body` locator for each required heading and an optional locator for `## Expires at`. | Test |
-| FR-016-AC-8 | The authored `scope_exclusion` skeleton, validated with bundle artifacts `COMP-001` and `SEC-OWNER-001`, has `example.invalid/std@1`, `EX-1`, `COMP-001`, `The deployment platform owns this clause for every service it hosts.`, `temporary_exception`, `SEC-OWNER-001`, `APPROVAL-001` and `2026-11-14T12:00:00Z` under headings `Set`, `Clause`, `Responsible`, `Rationale`, `Decision`, `Decision owner`, `Approval ref` and `Expires at`; it validates and extraction yields `decision_owner`, `approval_ref` and `expires_at`, without producing an `owner` key from those sections. Blocked (2026-12-20): under Quire CLI 0.57.0 the record also carries the frontmatter `id`, `title` and `type`, which every sealed `ScopeExclusion` variant refuses, so no `scope_exclusion` document validates; the former positive fixture was removed with the Python tooling and the skeletons suite holds this as an expected failure (FR-005). | Test |
+| FR-016-AC-6 | The manifest data projection consists of seven required `section_body` locators for the required headings and one optional `section_body` locator for `## Expires at`. | Test |
+| FR-016-AC-7 | With a bundle package supplied, bare bundle ids in `## Responsible` and `## Decision owner` validate. A qualified identity in either heading fails with a pattern finding naming the corresponding key, even when the identity resolves in the bundle. An id for an artifact outside the bundle fails resolution. | Test |
+| FR-016-AC-8 | With bundle artifacts `COMP-001` and `SEC-OWNER-001`, the `scope_exclusion` skeleton validates. `quire extract --semantic` returns exactly `set`, `clause`, `responsible`, `rationale`, `decision`, `decision_owner`, `approval_ref` and `expires_at` in the semantic record, with the authored values and the two references resolved to their bundle identities. `quire parse` returns the authored `id`, `title`, `type` and `object` in `frontmatter`. | Test |
 | FR-016-AC-9 | An expiry `2026-11-14T12:00:00Z` validates, while empty expiry, `tomorrow`, and `2026-11-14T12:00:00` fail validation; an explicit numeric UTC offset is also accepted. | Test |
 
 ## Dependencies

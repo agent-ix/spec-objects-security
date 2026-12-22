@@ -1318,7 +1318,12 @@ model SoupRecord {
  * proposed disposition metadata. The disposition and approval reference are
  * not approval; a separate Quoin attestation supplies human authorization.
  */
-@discriminator("decision")
+// Seal the root so Quire can admit shared artifact metadata in its private
+// validation view without changing the published declaration schema.
+@extension("additionalProperties", false)
+@extension("if", #{ properties: #{ decision: #{ `const`: "temporary_exception" } } })
+@extension("then", #{ required: #["expires_at"] })
+@extension("else", #{ not: #{ required: #["expires_at"] } })
 model ScopeExclusion {
   @pattern("^[!-.0-?A-~]{1,64}/[!-.0-?A-~]{1,64}@[!-.0-?A-~]{1,64}$") set: string;
   @pattern("^[!-~]{1,64}$") clause: string;

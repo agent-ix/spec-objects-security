@@ -1,2 +1,3 @@
 semantic.invalid-model-cell
 target `ix://agent-ix/example-platform/COMP-001` is not a bundle artifact id
+does not match pattern

@@ -1,1 +1,2 @@
 [scope_exclusion] required 'responsible' (section_body(Responsible)) is missing [missing]
+semantic.record-invalid: declaration record fails the resolved data schema at responsible: "responsible" is a required property
