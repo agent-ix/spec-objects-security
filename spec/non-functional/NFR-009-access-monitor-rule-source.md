@@ -1,5 +1,5 @@
 ---
-id: NFR-006
+id: NFR-009
 title: "The access monitor rule has QSL as its sole source"
 type: NFR
 quality_attribute: maintainability
@@ -7,7 +7,7 @@ relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-055"
     type: "constrains"
 ---
-# NFR-006: The access monitor rule has QSL as its sole source
+# NFR-009: The access monitor rule has QSL as its sole source
 
 ## Statement
 
@@ -19,7 +19,7 @@ rule implementation for this rule.
 
 - Applies to: the access-monitor rule and its offline execution path.
 - Out of scope: the FSL engine implementation and the record shape owned by
-  [FR-054](../functional/FR-054-audit-event-records-access.md).
+  [FR-057](../functional/FR-057-audit-event-records-access.md).
 
 ## Rationale
 

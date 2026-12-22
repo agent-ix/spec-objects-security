@@ -1,5 +1,5 @@
 ---
-id: FR-054
+id: FR-057
 title: "An audit event binds a records access to its actor and item"
 type: FR
 relationships:
@@ -8,7 +8,7 @@ relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-004"
     type: "depends_on"
 ---
-# FR-054: An audit event binds a records access to its actor and item
+# FR-057: An audit event binds a records access to its actor and item
 
 ## Description
 
@@ -48,9 +48,9 @@ Existing event identity rules continue to apply to every Properties row.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-054-AC-1 | An audit event with `records_access` naming existing actor, item and action Properties rows and zero, one or multiple `records_access_to` asset links validates and extracts each authored value without a field-to-link association. | Test |
-| FR-054-AC-2 | An absent `records_access` block and the existing positive and negative audit-event fixtures retain their previous validation results; no access binding is inferred. | Test |
-| FR-054-AC-3 | For each unknown binding field, validation names the corresponding `actor_field`, `item_field` or `action_field`; a binding whose `actor_field` names an identity-marked row is refused by the existing IdentityField seal, and a `records_access_to` link to a `role` is refused. | Test |
+| FR-057-AC-1 | An audit event with `records_access` naming existing actor, item and action Properties rows and zero, one or multiple `records_access_to` asset links validates and extracts each authored value without a field-to-link association. | Test |
+| FR-057-AC-2 | An absent `records_access` block and the existing positive and negative audit-event fixtures retain their previous validation results; no access binding is inferred. | Test |
+| FR-057-AC-3 | For each unknown binding field, validation names the corresponding `actor_field`, `item_field` or `action_field`; a binding whose `actor_field` names an identity-marked row is refused by the existing IdentityField seal, and a `records_access_to` link to a `role` is refused. | Test |
 
 ## Dependencies
 

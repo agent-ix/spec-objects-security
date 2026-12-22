@@ -3,7 +3,7 @@ id: FR-055
 title: "A QSL rule checks access logs as an offline monitor"
 type: FR
 relationships:
-  - target: "ix://agent-ix/spec-objects-security/FR-054"
+  - target: "ix://agent-ix/spec-objects-security/FR-057"
     type: "depends_on"
   - target: "ix://agent-ix/spec-objects-security/FR-023"
     type: "depends_on"
@@ -137,7 +137,7 @@ and the accepted offline result. The module-package obligation is in
 
 ## Dependencies
 
-- **Upstream**: [FR-054](./FR-054-audit-event-records-access.md),
+- **Upstream**: [FR-057](./FR-057-audit-event-records-access.md),
   [FR-023](./FR-023-regulated-data-categories-on-data-classification.md),
   [FSL FR-283](ix://agent-ix/filament-spec-language/FR-283),
   [FSL FR-285](ix://agent-ix/filament-spec-language/FR-285),
