@@ -836,6 +836,28 @@ fn risk_and_threat_model_records_keep_only_authored_judgments() {
     );
 }
 
+/// Implements: FR-052-AC-1, FR-052-AC-2, FR-052-AC-3.
+#[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3")]
+#[test]
+fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
+    let soup_record = record("soup/SOUP-013.md");
+    let checks = soup_record["integrity_checks"]
+        .as_array()
+        .expect("integrity check history");
+    assert_eq!(checks.len(), 2);
+    assert_eq!(checks[0]["change_ref"], "CHG-001");
+    assert_eq!(checks[0]["method"], "published_sha256");
+    assert_eq!(checks[0]["outcome"], "matched");
+    assert_eq!(checks[0]["expected_digest"], checks[0]["observed_digest"]);
+    assert_eq!(checks[1]["change_ref"], "CHG-002");
+    assert_eq!(checks[1]["outcome"], "mismatched");
+    assert_ne!(checks[1]["expected_digest"], checks[1]["observed_digest"]);
+    assert!(record("soup/SOUP-012.md").get("integrity_checks").is_none());
+    assert!(record("soup_record.md").get("integrity_checks").is_none());
+    assert!(soup_record.get("signer").is_none());
+    assert!(soup_record.get("acceptance").is_none());
+}
+
 /// Implements: FR-032-AC-4, FR-032-AC-6.
 #[test]
 fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {

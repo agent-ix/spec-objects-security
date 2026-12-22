@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/IntegrityCheck.json",
+  "type": "object",
+  "properties": {
+    "change_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "method": {
+      "type": "string",
+      "const": "published_sha256"
+    },
+    "source_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "expected_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observed_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "outcome": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "matched"
+        },
+        {
+          "type": "string",
+          "const": "mismatched"
+        }
+      ]
+    }
+  },
+  "required": [
+    "change_ref",
+    "method",
+    "source_ref",
+    "expected_digest",
+    "observed_digest",
+    "outcome"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A recorded integrity check over a component revision. `change_ref` identifies\nthe change under review and `source_ref` identifies the published source of\nthe expected digest. The record states both digests and the check result;\nreaders require `outcome` to be `matched` exactly when the two digest values\nare equal. This model records evidence only and makes no trust or acceptance\ndecision."
+}
