@@ -655,7 +655,19 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
 
     let run_dir = repo.join("spec/evidence/runs/SUITE-1");
     fs::create_dir_all(&run_dir).expect("run evidence directory");
-    fs::write(run_dir.join("wrong-kind.json"), "{}").expect("wrong-kind record");
+    fs::write(
+        run_dir.join("wrong-kind.json"),
+        serde_json::json!({
+            "schemaVersion": 1,
+            "suite": "SUITE-1",
+            "tool": "fixture-runner 1.0.0",
+            "evidenceKind": "Unit",
+            "timestamp": "2026-12-01T00:00:00Z",
+            "entries": [{"symbol": "fixture::checks::one", "outcome": "pass"}]
+        })
+        .to_string(),
+    )
+    .expect("valid wrong-kind run record");
     let binding_path = work.join("binding.json");
     fs::write(
         &binding_path,
@@ -665,11 +677,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
 
     for (name, reference, expected) in [
         ("accepted", evidence_ref.as_str(), "direct"),
-        (
-            "wrong-kind",
-            "evidence://runs/SUITE-1/wrong-kind.json",
-            "open",
-        ),
+        ("wrong-kind", "evidence://runs/SUITE-1/wrong-kind", "open"),
     ] {
         let facts = work.join(format!("{name}-facts.json"));
         fs::write(
