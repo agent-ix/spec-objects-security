@@ -65,7 +65,8 @@ engine refuse.
 - If the Quire CLI or the upstream modules are absent, then every Quire test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test. This is the disposition of `agent-ix/spec-objects-security#10`, which asked for exactly this and named the wrong blame in its skip message.
 - Where a skeleton carries `ocl` clause fences, which `quire validate --strict` reports as unchecked, the test corpus SHALL carry the same clauses as `filament` fences and otherwise the skeleton's identity and sections unchanged.
 - The gate that runs this suite SHALL be this repository's `.github/workflows/ci.yml`, dispatched manually, which runs `make install`, `make modules`, `make lint` (`schemas-check`, `cargo fmt --check`, `clippy -D warnings`) and `make test` (`cargo test`). (Amended 2026-12-20: the shared `semantic-module-ci` Python workflow is no longer used.)
-- The `audit_event` skeleton SHALL show the optional `records_access` binding and the related `records_access_to` relation when the access-logging requirement is implemented; the package SHALL ship the QSL access-monitor rule source with the skeleton package.
+- When FR-054 is implemented, the `audit_event` skeleton SHALL show the optional `records_access` binding and the related `records_access_to` relation.
+- When FR-055 is implemented, the module package SHALL include the normative QSL access-monitor source.
 
 ## Constraints
 
@@ -88,7 +89,8 @@ engine refuse.
 | FR-005-AC-7 | The skeleton for each of the twenty-eight types has no placeholder token and every asserted section body is non-empty (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type` (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
 | FR-005-AC-9 | No skeleton or negative fixture matches a credential-shaped literal (a private-key PEM header, a JWT triple, an `AKIA` or `ghp_`/`sk-` prefixed token, or a `password`/`secret`/`token` assignment to a literal) (Amended 2026-12-20: the pytest scan left with the Python tooling; Quire validation of the skeletons does not observe it.) | Inspection |
-| FR-005-AC-10 | The package includes the QSL access-monitor source, and the `audit_event` skeleton declares the optional access binding and target relation required by FR-054. | Inspection |
+| FR-005-AC-10 | The `audit_event` skeleton declares the optional access binding and target relation required by FR-054. | Inspection |
+| FR-005-AC-11 | The module package includes the normative QSL access-monitor source required by FR-055. | Inspection |
 
 ## Dependencies
 

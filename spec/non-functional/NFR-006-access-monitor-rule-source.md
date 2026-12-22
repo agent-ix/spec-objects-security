@@ -11,9 +11,9 @@ relationships:
 
 ## Statement
 
-The access-logging monitor SHALL have one normative rule source in QSL data;
-the offline FSL monitor SHALL evaluate that source without a separately
-maintained evaluator or duplicated rule implementation.
+The FSL offline `Monitor` SHALL evaluate the access-logging rule from its QSL
+source. The module SHALL NOT include an independent evaluator or duplicated
+rule implementation for this rule.
 
 ## Scope
 

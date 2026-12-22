@@ -5,9 +5,19 @@ type: FR
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-054"
     type: "depends_on"
+  - target: "ix://agent-ix/spec-objects-security/FR-023"
+    type: "depends_on"
   - target: "ix://agent-ix/filament-spec-language/FR-283"
     type: "depends_on"
   - target: "ix://agent-ix/filament-spec-language/FR-285"
+    type: "depends_on"
+  - target: "ix://agent-ix/filament-spec-language/FR-286"
+    type: "depends_on"
+  - target: "ix://agent-ix/filament-spec-language/FR-328"
+    type: "depends_on"
+  - target: "ix://agent-ix/filament-spec-language/FR-330"
+    type: "depends_on"
+  - target: "ix://agent-ix/filament-spec-language/FR-860"
     type: "depends_on"
   - target: "ix://agent-ix/filament-driver/FR-025"
     type: "depends_on"
@@ -16,73 +26,127 @@ relationships:
 
 ## Description
 
-The access-logging monitor SHALL be authored as QSL clauses over ordered
-`AccessObservation` samples. For each monitored access, it SHALL capture the
-actor and item from that access activation and require a later audit
-observation with the same actor and item before the next `window_close`.
-Classification and action selection SHALL be explicit in the rule. The monitor
-SHALL distinguish a settled match, a violation and an unfinished prefix.
+This requirement defines the QSL rule source, its sample contract, and the
+offline dispositions for access logging. The module-package obligation is in
+[FR-005](./FR-005-executable-skeletons.md); this requirement defines evaluation
+and verdict behavior.
 
 ## Inputs
 
-- QSL clauses over `AccessObservation` samples with `kind`, `actor`, `item`,
-  `action` and `classification` values.
-- The recorded observations supplied to FSL's offline monitor request.
+- `AccessObservation` samples in trace-position order. `kind` is the closed
+  `AccessKind` vocabulary (`access`, `audit`, `window_close`). `actor`, `item`
+  and `action` are optional strings, required on `access` and `audit` samples
+  and absent on `window_close`. `classification` is an optional
+  `RegulatedDataCategory` from
+  [FR-023](./FR-023-regulated-data-categories-on-data-classification.md),
+  required on `access` and `audit` samples and absent on `window_close`.
+- A `watch_categories` set parameter with zero or more
+  `RegulatedDataCategory` values, defaulting to `{health}` when the caller
+  supplies none.
+- For `access` and `audit`, each sample's classification is one category
+  authored in the regulated categories of the `data_classification` linked
+  from the sampled asset. A sample is emitted once for each authored category
+  when the asset has several. Confidentiality `level`
+  values (`public`, `internal`, `confidential`, `restricted`, `unknown`) are a
+  separate axis and SHALL NOT be treated as regulated categories.
 
 ## Outputs
 
-- FSL monitor events and summary (or refusal outcome) for the supplied finite
-  prefix, with the FR-285 status and exit code.
+- FR-283 `MonitorOutcome` records, one per selected clause, with `Tested`,
+  `Violated` or `Pending` disposition as the trace decides.
+- For the driver path, FR-644 `filament.monitor-event/1` lines and one
+  `filament.monitor-summary/1` whose per-clause `category`, `settled` and
+  `disposition` are authoritative. Exit 0 alone does not mean success because
+  pending also exits 0 under FR-285.
 
 ## Behavior
 
-- The rule source SHALL be QSL data compiled and checked by FSL; this
-  requirement SHALL NOT be implemented by an independent Rust or Python
-  evaluator.
-- The rule SHALL treat `access`, `audit` and `window_close` as the only known
-  observation kinds. An unknown kind SHALL be refused before any passing
-  verdict is produced.
-- For each access observation whose classification is `health` or another
-  explicitly watched classification and whose action is the configured
-  record-read action, the rule SHALL capture that observation's actor and item
-  for that activation.
-- The rule SHALL require a later `audit` observation with actor and item equal
-  to the captured values before the next `window_close` observation. An audit
-  before the access SHALL NOT satisfy that obligation.
-- An access in an unwatched classification SHALL NOT create an audit
-  obligation. An audit with a different actor or item SHALL NOT satisfy an
-  obligation.
-- A `window_close` before a matching audit SHALL settle the corresponding
-  obligation as a violation.
-- When the finite prefix ends while an obligation has neither matched audit
-  nor a closing window, the monitor SHALL report pending; pending SHALL NOT be
-  reported as a pass.
-- The rule SHALL use QSL's per-activation capture semantics. QSL FR-860
-  demonstrates a captured value retained for its activation, while the offline
-  `Monitor` path in FR-283 checks the supplied `Samples` trace. This is the
-  supported actor/item correlation path; no general-purpose value-capture
-  workaround is required.
-- The current driver contract for offline execution is
-  `fsl monitor <request-file>` from filament-driver FR-025. The request is
-  `native-monitor/1`; `--input <file>` optionally supplies JSON Lines and
-  otherwise records come from standard input. The driver emits
-  `filament.monitor-event/1` entries followed by `filament.monitor-summary/1`
-  or an outcome document and uses the FR-285 exit code. The older `quire
-  monitor` name and `quire.monitor-trace/1` label are not current contracts.
+- The FSL offline `Monitor` SHALL evaluate the QSL source over `Samples`, with
+  a record-trace-subject clause and the
+  `filament.temporal.infinite-trace/v1` profile for the finite,
+  position-counted prefix.
+- The QSL rule SHALL use per-activation captures for actor and item, as
+  specified by FR-860.
+- The QSL rule SHALL check each `window_close` as a safety condition: a
+  matching audit after the captured access and before that close must already
+  exist.
+- When a close occurs without that match, the FSL offline `Monitor` SHALL
+  report a violation at the access activation, with `decisive.position` equal
+  to the close position.
+- When a prefix ends without a close or matching audit, the FSL offline
+  `Monitor` SHALL report pending, never passing evidence.
+- FR-328 supplies these finite-prefix dispositions; FR-860-AC-3 supplies the
+  per-activation capture semantics. The verification witness SHALL exercise a
+  matched access, a close without a match, and an unmatched access with no
+  close under this profile.
+- For each `access` sample whose `classification` belongs to the watched set,
+  the QSL rule SHALL capture its actor and item at that activation.
+- For each captured access, the QSL rule SHALL require a later `audit` sample
+  with both captured values equal before the next `window_close`.
+- An audit before the access, with another actor, or with another item SHALL
+  NOT satisfy the obligation.
+- The QSL rule SHALL create the obligation for every action on a watched
+  category, including a `write` action.
+- An access whose regulated category is not in the watched set SHALL create no
+  obligation. Under the default set, `financial` is unwatched; `internal` is
+  not a member of `RegulatedDataCategory` and SHALL NOT be used as a category
+  fixture.
+- An unknown `kind` SHALL fail typed sample admission before a passing record
+  can be emitted.
+- The offline CLI acceptance check SHALL reject the entire run if any
+  `filament.monitor-event/1` has `clause: null` and a refusal disposition, even
+  if a later summary reports a successful clause; FR-644 continues after a
+  refused stream record.
+- For the FR-283 outcome, `Tested` maps to category `success`, exit 0;
+  `Violated` maps to `violation`, exit 10; and `Pending` maps to `pending`,
+  exit 0 and SHALL NOT be represented as passing evidence. Refusal and other
+  categories retain their FR-285 mapping.
+- The current CLI is the separate FR-644/driver interface:
+  `fsl monitor request.json --input observations.jsonl --format json`.
+  `request.json` is a `native-monitor/1` request; each JSONL line is a record
+  or an end record `{"end": true}`. The canonical JSONL records for the
+  positive example are:
+
+  ```jsonl
+  {"observation":{"sample":{"kind":"access","actor":"u1","item":"r1","action":"write","classification":"health"}}}
+  {"observation":{"sample":{"kind":"audit","actor":"u1","item":"r1","action":"write","classification":"health"}}}
+  {"observation":{"sample":{"kind":"window_close"}}}
+  {"end":true}
+  ```
+  Its output is a sequence of event documents followed by a summary, not the
+  FR-283 outcome envelope. A CLI success fixture SHALL require
+  `summary.clauses[i].settled == true` and
+  `summary.clauses[i].category == "success"`; a pending fixture SHALL require
+  `settled == false` and category `pending`. A refusal event invalidates that
+  fixture regardless of the process exit code. This is the current driver
+  contract; the former `quire monitor` name and `quire.monitor-trace/1` label
+  are stale. FR-283's Document trace profile, when used by a library caller,
+  is `filament.monitor-trace/1` and is not the FR-644 request or event wire.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-055-AC-1 | A QSL rule captures actor and item per watched access activation and settles the obligation only on a later audit carrying equal actor and item before the next `window_close`; an earlier audit, another actor, or another item does not satisfy it. | Test |
-| FR-055-AC-2 | Unwatched classifications create no obligation; a matching audit settles the watched access; a closing window without a match produces a violation with FR-285 exit 10. | Test |
-| FR-055-AC-3 | A finite prefix ending with an open obligation produces pending status and exit 0, and the result is not represented as a pass. | Test |
-| FR-055-AC-4 | An unknown `kind` is refused before a passing verdict, and the offline driver invocation `fsl monitor <request-file> [--input <file>]` emits the documented monitor summary or refusal outcome with the corresponding FR-285 exit behavior. | Test |
-| FR-055-AC-5 | The executable rule is QSL source evaluated through the offline FSL monitor path; no separate Rust or Python monitor implementation is needed. | Inspection |
+| FR-055-AC-1 | Under FR-283's `Samples` trace and infinite-trace profile, a watched health write access at position 0, a later matching audit at position 1 and `window_close` at position 2 yields a `Tested` record, category `success`, exit 0; a prior audit, wrong actor or wrong item leaves the access unmatched. | Test |
+| FR-055-AC-2 | A watched health access followed by `window_close` without a matching audit yields `Violated`, category `violation`, exit 10; this also holds when the only audit has the wrong actor or item or when the only matching audit precedes the access. The record's activation `position` identifies the access and its `decisive.position` identifies the close that made the violation observable. | Test |
+| FR-055-AC-3 | A watched access followed by end of finite prefix without a matching audit or `window_close` yields `Pending`, category `pending`, exit 0, and no `Tested` record. | Test |
+| FR-055-AC-4 | With default watch set `{health}`, a financial access with matching audit followed by `window_close` yields `Inactive`, category `success`; with `watch_categories: [financial]`, that same trace yields `Tested`, category `success`. The test does not encode `internal` as a category because it is a confidentiality level, not a regulated-data category. | Test |
+| FR-055-AC-5 | A sample whose `kind` is outside the closed vocabulary is refused during admission. In a CLI stream with valid records before and after that malformed sample, the output may contain a refusal event and later clause status, but the run is rejected as evidence and cannot be accepted as a pass. | Test |
+| FR-055-AC-6 | `fsl monitor request.json --input observations.jsonl --format json` emits `filament.monitor-event/1` lines and one `filament.monitor-summary/1`; success requires each relevant summary clause to be settled with category `success`, while pending requires unsettled status and category `pending`. Exit 0 by itself does not distinguish them. | Test |
+| FR-055-AC-7 | The QSL `Monitor` `Samples` path and the FR-644 CLI path are treated as distinct wire contracts: a CLI event/summary is not accepted as an FR-283 outcome document or as a `Tested` `MonitorRecord`. | Inspection |
 
 ## Dependencies
 
 - **Upstream**: [FR-054](./FR-054-audit-event-records-access.md),
+  [FR-023](./FR-023-regulated-data-categories-on-data-classification.md),
   [FSL FR-283](ix://agent-ix/filament-spec-language/FR-283),
   [FSL FR-285](ix://agent-ix/filament-spec-language/FR-285),
+  [FSL FR-286](ix://agent-ix/filament-spec-language/FR-286),
+  [FSL FR-328](ix://agent-ix/filament-spec-language/FR-328),
+  [FSL FR-330](ix://agent-ix/filament-spec-language/FR-330),
+  [FSL FR-860](ix://agent-ix/filament-spec-language/FR-860),
   [filament-driver FR-025](ix://agent-ix/filament-driver/FR-025)
+- **Downstream**: PLAT-1557 evidence ingestion depends on FR-283 record
+  dispositions and SHALL separately adapt any FR-644 CLI summary; its
+  currently named `quire-outcome/1` expectation is not a wire alias for the
+  driver event/summary format.
