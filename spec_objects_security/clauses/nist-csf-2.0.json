@@ -32,6 +32,11 @@
       "kind": "record",
       "description": "A record of how the outcome is achieved and the evidence that it is",
       "producers": ["run", "scan", "customer-artifact"]
+    },
+    "policy-documentation": {
+      "kind": "document",
+      "description": "Authored cybersecurity policy documentation",
+      "producers": ["customer-artifact"]
     }
   },
   "clauses": [
@@ -270,7 +275,7 @@
       "approvalRoles": [],
       "styles": {},
       "expectedOutputs": [
-        "control-implementation"
+        "policy-documentation"
       ]
     },
     {
@@ -284,7 +289,7 @@
       "approvalRoles": [],
       "styles": {},
       "expectedOutputs": [
-        "control-implementation"
+        "policy-documentation"
       ]
     },
     {

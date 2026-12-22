@@ -7,18 +7,19 @@ type: FR
 
 ## Description
 
-Each output in a published security clause set SHALL declare the retained
-evidence producer kinds that can meaningfully demonstrate that output. Quoin
-SHALL count evidence toward an output only when the retained evidence kind is
-declared by that output. Each clause SHALL declare at least one expected
-output.
+The module SHALL list one or more retained evidence producer kinds that
+meaningfully demonstrate the claim in every published output catalog entry.
+Each clause SHALL declare at least one expected output.
+
+Quoin's existing FR-211 discharge prerequisites still apply: a matching
+retained kind alone does not establish a direct result.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-058-AC-1 | All outputs in the eight published security clause sets have a non-empty list of supported producer kinds; the list is semantically appropriate to the output, and SSDF practice implementation and CISA attestation evidence include `run` and `customer-artifact`. No clause has an empty expectedOutputs array, and the named stable clauses in the test refer to their expected output catalog keys. | A traced test asserts stable output keys, non-empty clause output lists and clause references in all eight catalogs and checks exact producer mappings. |
-| FR-058-AC-2 | Quoin discharge results are direct for retained evidence whose producer kind is listed by the clause's expected output, and remain open with a kind mismatch for retained evidence whose producer kind is not listed. | A traced integration test uses Quire clause evaluation and Quoin discharge with positive and wrong-kind evidence records. |
+| FR-058-AC-1 | All outputs in NIST SSDF 1.1, CISA SSD attestation 1.0, NIST CSF 2.0, NIST SP 800-53 5.2.0, EU CRA 2024/2847, NIS2 2024/2690, NERC CIP software 2026, and OWASP ASVS 5.0.0 have non-empty, supported producer lists that match the evidence needed for their claims. SSDF practice implementation and CISA attestation evidence include `run` and `customer-artifact`. No clause has an empty `expectedOutputs` array, and each named policy clause references only its authored-document output. | Test |
+| FR-058-AC-2 | For a binding clause with a valid, in-force direct fact and no unresolved approval prerequisite, Quoin discharges a retained evidence kind listed by the clause's expected output and leaves the otherwise identical wrong-kind fact open with a kind mismatch. | Test |
 
 ## Dependencies
 
