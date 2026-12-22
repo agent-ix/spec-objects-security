@@ -635,18 +635,21 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     work_name: &str,
     documents_flow: &str,
     documents_block: &str,
+    expected_client_items: &[(&str, &str)],
+    expected_approval_scope: Option<(&str, &str)>,
 ) {
     let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
     let work = scratch(work_name);
     fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
     let mut modules = module_args();
-    let run = |modules: &[String], out: &Path| {
-        Command::new(&quoin)
+    let run = |modules: &[String], out: &Path, submission: &str, trail: Option<&Path>| {
+        let mut command = Command::new(&quoin);
+        command
             .args([
                 "dossier",
                 "generate",
                 "--submission",
-                name,
+                submission,
                 "--version",
                 "1.0",
                 "--json",
@@ -655,11 +658,15 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
             .arg("--scope")
             .arg(&work)
             .arg("--out")
-            .arg(out)
+            .arg(out);
+        if let Some(trail) = trail {
+            command.arg("--approval-trail").arg(trail);
+        }
+        command
             .output()
             .expect("run Quoin submission profile consumer")
     };
-    let accepted = run(&modules, &work.join("accepted"));
+    let accepted = run(&modules, &work.join("accepted"), name, None);
     assert!(
         matches!(accepted.status.code(), Some(0 | 1)),
         "{}{}",
@@ -670,6 +677,162 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         work.join("accepted/DOS-PKG.md").is_file(),
         "the shipped profile should produce its package index"
     );
+    let report: Value =
+        serde_json::from_slice(&accepted.stdout).expect("Quoin submission generation report JSON");
+    let documents = report["documents"].as_array().expect("generated documents");
+    let package = documents
+        .iter()
+        .find(|document| document["id"] == "DOS-PKG")
+        .expect("submission package report");
+    let gaps = package["gaps"].as_array().expect("package gaps");
+    for (section, item) in expected_client_items {
+        let matching: Vec<_> = gaps
+            .iter()
+            .filter(|gap| {
+                gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["subject"] == *section
+                    && gap["detail"]
+                        .as_str()
+                        .and_then(|detail| detail.split_once(' '))
+                        .is_some_and(|(actual_item, _)| actual_item == *item)
+            })
+            .collect();
+        assert_eq!(
+            matching.len(),
+            1,
+            "expected one exact unconfirmed {section}/{item} gap: {report}"
+        );
+    }
+    if let Some((section, record)) = expected_approval_scope {
+        let approval = documents
+            .iter()
+            .find(|document| document["id"] == "DOS-APPR")
+            .expect("approval trail report");
+        assert!(
+            approval["gaps"].as_array().is_some_and(|gaps| {
+                gaps.iter().any(|gap| {
+                    gap["gap_kind"] == "approval_trail_missing" && gap["subject"] == record
+                })
+            }),
+            "DOS-APPR must preserve the declared missing trail, not invent evidence: {report}"
+        );
+        assert!(
+            gaps.iter().any(|gap| {
+                gap["gap_kind"] == "section_document_incomplete"
+                    && gap["subject"] == section
+                    && gap["detail"] == "DOS-APPR carries 1 gap(s)"
+            }),
+            "DOS-PKG must project the incomplete approval trail: {report}"
+        );
+
+        // Repository profiles may use any explicit approval record ID. The
+        // consumer must preserve an override instead of assuming CAR-1.
+        let override_module = work.join("record-override");
+        require_success(
+            Command::new("cp")
+                .arg("-R")
+                .arg(root().join(MODULE))
+                .arg(&override_module)
+                .output()
+                .expect("copy module for approval record override"),
+            "copy module for approval record override",
+        );
+        let profile = override_module.join(profile_path);
+        let original = fs::read_to_string(&profile).expect("read copied submission profile");
+        let custom_name = format!("{name}-repo-specific");
+        let renamed =
+            original.replacen(&format!("name: {name}"), &format!("name: {custom_name}"), 1);
+        let overridden = renamed.replacen(
+            &format!("approvalRecords: [{record}]"),
+            "approvalRecords: [REG-CHANGE-42]",
+            1,
+        );
+        assert_ne!(
+            overridden, original,
+            "profile declares expected record {record}"
+        );
+        let custom_profile = override_module.join(format!("submissions/{custom_name}.yaml"));
+        fs::write(&custom_profile, overridden).expect("write repository-specific profile");
+        fs::remove_file(profile).expect("remove copied profile with shared submission name");
+        *modules.last_mut().expect("security module argument") =
+            override_module.display().to_string();
+        let trail = work.join("record-override.json");
+        fs::write(
+            &trail,
+            serde_json::json!({
+                "protocol": "engineering-assurance.approval-trail-result/v1",
+                "ea_version": "0.14.0",
+                "generated_at": "2026-12-21T00:00:00Z",
+                "record_id": "REG-CHANGE-42",
+                "record_digest": "sha256:abc",
+                "trust": {"allowed_signers_sha256": "sha256:def"},
+                "ordering": "claimed_at_ascending",
+                "entries": [{
+                    "ea_version": "0.14.0",
+                    "generated_at": "2026-12-21T00:00:00Z",
+                    "tag": "approve/REG-CHANGE-42",
+                    "object": "abc123",
+                    "claimed_at": "2026-12-01T00:00:00Z",
+                    "status": "approved",
+                    "approver": "alice@example.test",
+                    "meaning": ["reviewed"],
+                    "signature_kind": "ssh",
+                    "signature": {"status": "signed_valid", "signer": {
+                        "source": "allowed_signers",
+                        "mapping": "mapped",
+                        "principal": "alice@example.test"
+                    }},
+                    "tag_receipt": "verified"
+                }],
+                "unreadable": [],
+                "complete": true
+            })
+            .to_string(),
+        )
+        .expect("write synthetic matching approval trail test fixture");
+        let alternate = run(
+            &modules,
+            &work.join("alternate-record"),
+            &custom_name,
+            Some(&trail),
+        );
+        assert!(
+            matches!(alternate.status.code(), Some(0 | 1)),
+            "{}{}",
+            String::from_utf8_lossy(&alternate.stdout),
+            String::from_utf8_lossy(&alternate.stderr)
+        );
+        let alternate_report: Value = serde_json::from_slice(&alternate.stdout)
+            .expect("alternate approval record generation report JSON");
+        let alternate_documents = alternate_report["documents"]
+            .as_array()
+            .expect("alternate generated documents");
+        let alternate_approval = alternate_documents
+            .iter()
+            .find(|document| document["id"] == "DOS-APPR")
+            .expect("alternate approval trail report");
+        assert!(
+            alternate_approval["status"] == "complete"
+                && alternate_approval["gaps"]
+                    .as_array()
+                    .is_some_and(Vec::is_empty),
+            "a supplied matching trail must satisfy the repository-specific expected record: {alternate_report}"
+        );
+        let alternate_package = alternate_documents
+            .iter()
+            .find(|document| document["id"] == "DOS-PKG")
+            .expect("alternate package report");
+        assert!(
+            alternate_package["gaps"].as_array().is_some_and(|gaps| {
+                !gaps.iter().any(|gap| {
+                    gap["gap_kind"] == "section_document_incomplete"
+                        && gap["subject"] == section
+                        && gap["detail"] == "DOS-APPR carries 1 gap(s)"
+                })
+            }),
+            "DOS-PKG must show no missing approval document for the supplied trail: {alternate_report}"
+        );
+    }
 
     let changed = work.join("changed");
     require_success(
@@ -688,7 +851,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     );
     fs::write(changed.join(profile_path), changed_yaml).expect("write mutated submission profile");
     *modules.last_mut().expect("security module argument") = changed.display().to_string();
-    let rejected = run(&modules, &work.join("rejected"));
+    let rejected = run(&modules, &work.join("rejected"), name, None);
     let error = String::from_utf8_lossy(&rejected.stderr);
     assert_eq!(rejected.status.code(), Some(2), "{error}");
     assert!(
@@ -794,6 +957,7 @@ fn the_npm_archive_contains_the_shipped_profile() {
 /// Run against Quoin with the security-controls and approval-trail registry entries.
 /// See tests/data/ssdf-submission-acceptance.md.
 #[trace("FR-036-AC-2")]
+#[trace("FR-036-AC-6")]
 #[test]
 #[ignore = "consumer acceptance requires Quoin FR-249 and FR-250; see tests/data/ssdf-submission-acceptance.md"]
 fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds() {
@@ -804,6 +968,11 @@ fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds(
         "ssdf-registry",
         "documents: [verification-report, trace-matrix]",
         "documents:\n      - verification-report\n      - trace-matrix\n      - unknown-dossier-kind",
+        &[
+            ("PS.2-PS.3", "release-sbom"),
+            ("PS.2-PS.3", "component-provenance"),
+        ],
+        Some(("PW.2", "CAR-1")),
     );
 }
 
@@ -819,6 +988,11 @@ fn quoin_validates_the_actual_cisa_profile_and_rejects_unknown_block_list_kinds(
         "cisa-registry",
         "documents: [security-controls, incidents]",
         "documents:\n      - security-controls\n      - incidents\n      - unknown-dossier-kind",
+        &[
+            ("provenance", "component-provenance"),
+            ("signature", "signed-attestation"),
+        ],
+        Some(("provenance", "CAR-1")),
     );
 }
 
@@ -835,5 +1009,7 @@ fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
         "csf-registry",
         "documents: [verification-report]",
         "documents:\n      - verification-report\n      - unknown-dossier-kind",
+        &[],
+        None,
     );
 }

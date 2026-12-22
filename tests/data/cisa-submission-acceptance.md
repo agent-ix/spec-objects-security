@@ -24,3 +24,17 @@ and generated JSON:
 Record the producer-item descriptions and both gap rows from the generated
 JSON and exported DOCX as acceptance evidence. Do not infer agency acceptance
 or rejection from these records.
+
+The shipped `CAR-1` is an example expected record ID, not an approval
+assertion or a universal repository ID. A repository with another record ID
+can provide a distinct profile such as
+`module-root/submissions/cisa-ssd-attestation-1.0-repo-specific.yaml`,
+declaring `name: cisa-ssd-attestation-1.0-repo-specific` and its own
+`approvalRecords`. Load that module root with `--module module-root` and
+select the profile with `--submission cisa-ssd-attestation-1.0-repo-specific`;
+do not load two roots that expose the same profile name. Pass the matching
+Engineering Assurance result using the repeatable `--approval-trail` option.
+The report becomes complete only for the matching supplied record; listing an
+ID in a profile does not create approval evidence. Without a supplied trail,
+`DOS-APPR` reports the exact record missing and `DOS-PKG` shows the approval
+document incomplete.

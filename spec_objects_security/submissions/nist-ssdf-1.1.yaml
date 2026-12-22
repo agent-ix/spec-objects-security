@@ -116,6 +116,7 @@ sections:
       - set: {authority: nist, id: ssdf, version: "1.1"}
         ids: [PW.2.1]
     documents: [architecture, approval-trail]
+    approvalRecords: [CAR-1]
   - id: PW.4-third-party
     title: Third-party components
     clauses:
