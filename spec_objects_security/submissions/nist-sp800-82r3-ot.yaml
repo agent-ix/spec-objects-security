@@ -59,6 +59,7 @@ sections:
       - set: {authority: nist, id: sp800-53, version: "5.2.0"}
         ids: [CM-1, CM-2, CM-3, CM-4, CM-5, CM-6, CM-7, CM-8, CM-9, CM-10, CM-11, CM-12]
     documents: [security-controls, soup, release-record]
+    requiredAssetFields: [asset_kind]
   - id: cp
     title: Contingency planning
     clauses:

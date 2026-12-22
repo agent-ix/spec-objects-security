@@ -1,4 +1,4 @@
-schemaVersion: source-profile-v1
+schemaVersion: source-profile-ot-v1
 name: nist-sp800-82r3-ot
 title: NIST SP 800-82 Rev. 3 operational technology overlay
 description: >-

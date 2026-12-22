@@ -67,6 +67,17 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
                 "section {id} has evidence fields in the wrong direction"
             ));
         }
+        let asset_fields = &section["requiredAssetFields"];
+        if family == "cm" {
+            if !asset_fields
+                .as_sequence()
+                .is_some_and(|fields| fields.as_slice() == [Yaml::value_from_str("asset_kind")])
+            {
+                return Err("configuration management must require asset kinds".to_owned());
+            }
+        } else if mapping.contains_key(&Yaml::value_from_str("requiredAssetFields")) {
+            return Err(format!("section {id} is outside the asset inventory scope"));
+        }
         if software {
             let docs = section["documents"]
                 .as_sequence()
@@ -293,6 +304,10 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         panic!("expected one OT source profile");
     };
     assert_eq!(source["name"].as_str(), Some(OT_NAME));
+    assert_eq!(
+        source["schemaVersion"].as_str(),
+        Some("source-profile-ot-v1")
+    );
     assert!(
         source
             .as_mapping()

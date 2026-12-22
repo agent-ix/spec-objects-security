@@ -9,7 +9,7 @@ context:
   baseline: low
 ```
 
-Use an overlay-aware Dossier build. `dossier profile evaluate` produces the
+Use a Dossier build that accepts `source-profile-ot-v1`. `dossier profile evaluate` produces the
 applicability input for `dossier generate --submission nist-sp800-82r3-ot`.
 Commit the generated documents before `dossier export --submission
 nist-sp800-82r3-ot --to docx`. Pass the same applicability file and generation
@@ -21,11 +21,10 @@ must name the exact change assurance record IDs in `approvalRecords`.
 
 ## Run the acceptance test
 
-Use a Dossier binary with Table 22 support and Quoin `0.45.1` for local module
-installation. Set `DOSSIER` and `QUOIN` to their absolute executable paths.
-Git needs a configured commit identity for the disposable repository. Set
-`OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and Engineering
-Assurance `0.12.1`.
+Use the Dossier binary described above and Quoin `0.45.1` for local module installation
+and the legacy refusal checks. Set `DOSSIER` and `QUOIN` to their absolute executable
+paths. Set `OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and
+Engineering Assurance `0.12.1`.
 
 Run `make modules` for Quire `0.58.0`. Install the following published modules
 into a separate npm prefix. Set `OT_EXPORT_MODULES_DIR` to that prefix's
@@ -44,8 +43,9 @@ ix-build run --units 2 --memory 6GB -- cargo test --locked -j 4 \
 
 The test installs this checkout's security module into an isolated IX home.
 For each impact level it selects the shipped source profile, evaluates the
-shipped SP 800-53 set, generates and commits the submission, exports DOCX and
-checks these witnesses in the exported package:
+shipped SP 800-53 set, regenerates the submission into a scratch directory and
+compares it with the committed fixture. It exports the matching committed
+documents to DOCX and checks these witnesses:
 
 | Baseline | Selected | Added | Removed | Selected enhancement |
 |---|---|---|---|---|
@@ -56,3 +56,7 @@ checks these witnesses in the exported package:
 Each export must also show `PM-1` as an organization-scope control, include
 the client gaps for physical and environmental protection and program
 management, and show the mapped software evidence for SA, CM, SI and SR.
+
+The legacy test checks that Quoin `0.45.1` refuses `source-profile-ot-v1`, and that
+both submission commands refuse the `requiredAssetFields` evidence requirement
+instead of writing an OT package with ordinary applicability.
