@@ -1,6 +1,6 @@
 # NIST SP 800-82 Rev. 3 Appendix F Table 22 control IDs, grouped by family.
 # This profile adds no control text. Appendix F selects different controls
-# and enhancements for low, moderate and high baselines; Quoin must apply
+# and enhancements for low, moderate and high baselines; Dossier applies
 # those baseline-specific overlay changes before reporting applicability.
 schemaVersion: submission-profile-v1
 name: nist-sp800-82r3-ot
@@ -9,9 +9,9 @@ bundleId: NIST-SP800-82R3-OT
 description: >-
   Evidence routing for the Table 22 base control IDs in the NIST SP 800-82
   Rev. 3 OT overlay. SA, CM, SI and SR controls are grouped with software
-  evidence; other overlay families are producer-supplied. The selected
-  low, moderate or high baseline and the Table 22 additions/removals remain
-  the caller's applicability context and require the Quoin overlay consumer.
+  evidence; other overlay families are client-supplied. Dossier evaluates
+  the repository's selected low, moderate or high baseline and applies
+  the Table 22 additions and removals.
 sections:
   - id: ac
     title: Access control
@@ -186,4 +186,4 @@ sections:
     clauses:
       - set: {authority: nist, id: sp800-53, version: "5.2.0"}
         ids: [SR-1, SR-2, SR-3, SR-5, SR-6, SR-8, SR-9, SR-10, SR-11, SR-12]
-    documents: [soup, release-record, approval-trail]
+    documents: [soup, release-record]

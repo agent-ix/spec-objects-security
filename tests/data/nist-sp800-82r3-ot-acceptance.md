@@ -1,36 +1,57 @@
 # NIST SP 800-82 Rev. 3 OT overlay consumer acceptance
 
-The module profiles name the existing SP 800-53 Rev. 5 base control IDs from
-Appendix F Table 22. They do not encode control enhancements or Table 22's
-baseline-specific additions and removals. End-to-end acceptance is pending
-PLAT-2487, which tracks Quoin's FR-181 overlay-evaluation extension, plus
-package rendering and export in Quoin FR-245 and FR-246.
+Install the security module in the repository's IX configuration. Select the
+profile and supply the system's impact level in `.ix/source-profile.yaml`:
 
-With an overlay-aware Quoin build, use a disposable repository selecting
-`nist-sp800-82r3-ot` and separately set the existing `baseline` context to
-`low`, `moderate` and `high`. A named witness records their name, the baseline,
-and the exported package id for each run. Inspect only the named package
-applicability entries below. This is a witness set, not an exhaustive list;
-other controls and enhancements remain unasserted by this procedure.
+```yaml
+profile: nist-sp800-82r3-ot
+context:
+  baseline: low
+```
 
-| Baseline | Expected state for named witnesses in exported applicability |
-|---|---|
-| Low | `PE-12` is present/selected; `PE-17` and `PE-22` are absent/not selected; `AU-4(1)` is present as an OT-added enhancement. |
-| Moderate | `PE-12` and `PE-17` are present/selected; `PE-22` is present as an OT addition; `SC-10` is absent as an OT removal; `AU-4(1)` is present as an OT-added enhancement. |
-| High | `PE-12`, `PE-17` and `PE-18` are present/selected; `PE-22` is present as an OT addition; `SC-10` is absent as an OT removal; `AU-4(1)` is present as an OT-added enhancement. |
+Use an overlay-aware Dossier build. `dossier profile evaluate` produces the
+applicability input for `dossier generate --submission nist-sp800-82r3-ot`.
+Commit the generated documents before `dossier export --submission
+nist-sp800-82r3-ot --to docx`. Pass the same applicability file and generation
+options to both commands. An incomplete package still exports and exits `1`.
 
-For each baseline:
+The shared supply chain section requests a component inventory and release
+record. If a repository requires approval trails, its own submission profile
+must name the exact change assurance record IDs in `approvalRecords`.
 
-1. Confirm the package identifies each named control/enhancement with the expected presence or absence and matching
-   Table 22 action (`Select`, `Add`, or `Remove`) against SP 800-53B. Do not infer expected states for unlisted items.
-2. Generate and export the package using
-   `nist-sp800-82r3-ot`. Inspect the package index for the client-provided
-   evidence sections and their missing-item gaps.
-3. Inspect SA, CM, SI and SR sections to confirm their registered software
-   evidence documents appear with applicability and gaps from the same
-   baseline evaluation.
+## Run the acceptance test
 
-Record the generated applicability and gap JSON plus the exported package
-index for all three impact levels. Until Quoin supports the Table 22 overlay
-selection and tailoring, these results are pending and the source profile's
-baseline context alone does not establish OT overlay applicability.
+Use a Dossier binary with Table 22 support and Quoin `0.45.1` for local module
+installation. Set `DOSSIER` and `QUOIN` to their absolute executable paths.
+Git needs a configured commit identity for the disposable repository. Put
+Pandoc `3.14` and Engineering Assurance `0.12.1` on `PATH`.
+
+Run `make modules` for Quire `0.58.0`. Install the following published modules
+into a separate npm prefix. Set `OT_EXPORT_MODULES_DIR` to that prefix's
+`node_modules/@agent-ix` directory:
+
+- `spec-artifacts-iso` `0.30.0`
+- `spec-artifacts-process` `0.43.0`
+- `spec-objects-architecture` `0.15.0`
+- `spec-objects-business` `0.14.0`
+- `spec-objects-safety` `0.11.0`
+
+```bash
+ix-build run --units 2 --memory 6GB -- cargo test --locked -j 4 \
+    --features ot-export --test submissions --test ot_export -- --test-threads=4
+```
+
+The test installs this checkout's security module into an isolated IX home.
+For each impact level it selects the shipped source profile, evaluates the
+shipped SP 800-53 set, generates and commits the submission, exports DOCX and
+checks these witnesses in the exported package:
+
+| Baseline | Selected | Added | Removed | Selected enhancement |
+|---|---|---|---|---|
+| Low | `PE-12`; excludes `PE-17`, `PE-18`, `PE-22` and `SC-10` | `AU-4(1)` | | `AU-4(1)` |
+| Moderate | `PE-12`, `PE-17`, `PE-22`; excludes `PE-18` and `SC-10` | `PE-22`, `AU-4(1)` | `SC-10` | `AU-4(1)` |
+| High | `PE-12`, `PE-17`, `PE-18`, `PE-22`; excludes `SC-10` | `PE-22`, `AU-4(1)` | `SC-10` | `AU-4(1)` |
+
+Each export must also show `PM-1` as an organization-scope control, include
+the client gaps for physical and environmental protection and program
+management, and show the mapped software evidence for SA, CM, SI and SR.

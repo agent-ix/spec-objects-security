@@ -25,18 +25,17 @@ const CISA_PROFILE: &str = "submissions/cisa-ssd-attestation-1.0.yaml";
 const CISA_NAME: &str = "cisa-ssd-attestation-1.0";
 const SHIPPED_CISA_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/cisa-ssd-attestation-1.0.yaml");
-const OT_SOURCE_PROFILE: &str = "profiles/staged/nist-sp800-82r3-ot.yaml";
+const OT_SOURCE_PROFILE: &str = "profiles/nist-sp800-82r3-ot.yaml";
 const OT_SUBMISSION_PROFILE: &str = "submissions/nist-sp800-82r3-ot.yaml";
 const OT_NAME: &str = "nist-sp800-82r3-ot";
 const SHIPPED_OT_SOURCE_PROFILE: &str =
-    include_str!("../spec_objects_security/profiles/staged/nist-sp800-82r3-ot.yaml");
+    include_str!("../spec_objects_security/profiles/nist-sp800-82r3-ot.yaml");
 const SHIPPED_OT_SUBMISSION_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-sp800-82r3-ot.yaml");
 
 // Quoin FR-191's registry plus the Quoin FR-249/FR-250 registered generators.
 const REGISTERED_DOSSIER_DOCUMENT_KINDS: [&str; 9] = [
     "anomalies",
-    "approval-trail",
     "release-record",
     "security-controls",
     "soup",
@@ -107,9 +106,7 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
                 ]
                 .into_iter()
                 .collect(),
-                "sr" => ["approval-trail", "release-record", "soup"]
-                    .into_iter()
-                    .collect(),
+                "sr" => ["release-record", "soup"].into_iter().collect(),
                 _ => return Err(format!("unknown software evidence family {family}")),
             };
             if kinds != expected {
@@ -296,14 +293,6 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         panic!("expected one OT source profile");
     };
     assert_eq!(source["name"].as_str(), Some(OT_NAME));
-    assert!(
-        root().join(MODULE).join(OT_SOURCE_PROFILE).is_file()
-            && !root()
-                .join(MODULE)
-                .join("profiles/nist-sp800-82r3-ot.yaml")
-                .exists(),
-        "staged source profiles stay outside Quoin's selectable profiles/<name>.yaml paths"
-    );
     assert!(
         source
             .as_mapping()
