@@ -31,7 +31,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - Person-authored DPIA records linked to processing activities and data-flow model elements ([FR-048](./functional/FR-048-dpia-record.md)).
 - Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
-- Two JSON contracts for run-time monitoring: a numbered event over the access-logging observation, and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)).
+- Two JSON contracts for run-time monitoring: a numbered event over the access-logging observation, and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), and a Rust crate that exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The semantic-module contract (issue #13): a TypeSpec source importing
