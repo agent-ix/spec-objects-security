@@ -65,6 +65,8 @@ unchanged.
 - For the NIS2 24-hour trust-provider deadline, the shorter maximum SHALL
   apply only when the significant incident impacts provision of the provider's
   trust services. Provider status by itself is not that trigger.
+- CRA Article 14(8) SHALL preserve the prompt notice duty to impacted users;
+  extending notice to all users is conditional on appropriateness.
 - The deadline variants SHALL encode outer timing limits. Where the source
   also requires action without undue delay, the source record's note SHALL
   retain that promptness qualification so the clock does not treat the outer

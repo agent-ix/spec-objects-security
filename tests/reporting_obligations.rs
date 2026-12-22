@@ -182,6 +182,19 @@ fn cra_reporting_stages_are_attached_to_their_article_14_clauses() {
         obligation(clause(&set, "Art14(8)"), severe, "CRA user notice")["deadline"]["kind"],
         "no_deadline"
     );
+    let user_notice = obligation(clause(&set, "Art14(8)"), severe, "CRA user notice");
+    assert!(
+        user_notice["note"]
+            .as_str()
+            .unwrap()
+            .contains("impacted users without undue delay")
+    );
+    assert!(
+        user_notice["note"]
+            .as_str()
+            .unwrap()
+            .contains("all users is conditional")
+    );
 }
 
 #[trace("FR-051-AC-3")]
