@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSessionResultV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "monitoring-session-result/v1"
+    },
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json"
+    },
+    "period": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringPeriodV1.json"
+    },
+    "covered_until": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "Complete from `period.start` to here; equal to it when nothing is covered."
+    },
+    "windows": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json",
+      "description": "The number of window closes received."
+    },
+    "events": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringCountsV1.json"
+    },
+    "subjects": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringCountsV1.json"
+    },
+    "gaps": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringGapsV1.json"
+    },
+    "violations": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringViolationsV1.json"
+    },
+    "rule": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleV1.json"
+    },
+    "fsl_version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/FslVersion.json"
+    },
+    "outcome": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringOutcomeV1.json"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringReasonV1.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "period",
+    "covered_until",
+    "windows",
+    "events",
+    "subjects",
+    "gaps",
+    "violations",
+    "rule",
+    "fsl_version",
+    "outcome",
+    "reasons"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What one run of a monitor over one source's events covered, and its outcome.\nIt names no concept of a particular rule: a subject event is an event of the\nkind the rule is about. It holds counts and positions, never the content of\nan event.\n\nReader rules, which JSON Schema cannot state: on `pass` and\n`nothing_observed`, `expected` equals `seen` in both counts and\n`covered_until` is not before `period.end`; `covered_until` is never before\n`period.start`; each list holds the smaller of its `count` and 100 entries.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "maxItems": 0
+          },
+          "windows": {
+            "minimum": 1
+          },
+          "events": {
+            "properties": {
+              "expected": {
+                "minimum": 1
+              },
+              "seen": {
+                "minimum": 1
+              }
+            }
+          },
+          "subjects": {
+            "properties": {
+              "expected": {
+                "minimum": 1
+              },
+              "seen": {
+                "minimum": 1
+              }
+            }
+          },
+          "gaps": {
+            "properties": {
+              "count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "nothing_observed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "minItems": 1,
+            "items": {
+              "const": "no_subject_event"
+            }
+          },
+          "windows": {
+            "minimum": 1
+          },
+          "subjects": {
+            "properties": {
+              "expected": {
+                "const": 0
+              },
+              "seen": {
+                "const": 0
+              }
+            }
+          },
+          "gaps": {
+            "properties": {
+              "count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "violation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "const": "rule_violated"
+            },
+            "items": {
+              "not": {
+                "const": "no_subject_event"
+              }
+            }
+          },
+          "windows": {
+            "minimum": 1
+          },
+          "violations": {
+            "properties": {
+              "count": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "violations": {
+            "properties": {
+              "count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "incomplete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "minItems": 1,
+            "items": {
+              "not": {
+                "enum": [
+                  "rule_violated",
+                  "no_subject_event"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "gaps": {
+            "properties": {
+              "count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "not": {
+              "contains": {
+                "const": "sequence_gap"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "const": "sequence_gap"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "windows": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reasons": {
+            "contains": {
+              "const": "no_window"
+            }
+          },
+          "events": {
+            "properties": {
+              "expected": {
+                "const": 0
+              },
+              "seen": {
+                "const": 0
+              }
+            }
+          },
+          "subjects": {
+            "properties": {
+              "expected": {
+                "const": 0
+              },
+              "seen": {
+                "const": 0
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reasons": {
+            "not": {
+              "contains": {
+                "const": "no_window"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

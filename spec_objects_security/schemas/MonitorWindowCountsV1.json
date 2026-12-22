@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorWindowCountsV1.json",
+  "type": "object",
+  "properties": {
+    "opened": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "The time from which the source counted."
+    },
+    "events": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "accesses": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    }
+  },
+  "required": [
+    "opened",
+    "events",
+    "accesses"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What the source sent in the window that a close ends. `events` leaves out the\nclose itself, so an empty window has 0. Source rule: `accesses` is at most\n`events`.",
+  "then": {
+    "properties": {
+      "accesses": {
+        "const": 0
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "events": {
+        "const": 0
+      }
+    }
+  }
+}

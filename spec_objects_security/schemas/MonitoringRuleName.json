@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleName.json",
+  "type": "string",
+  "maxLength": 128,
+  "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._:/-]*[A-Za-z0-9])?$",
+  "description": "The authority or identity of a rule's source, as its monitor request states\nit. `fsl` accepts more; a tool refuses a request whose name does not fit."
+}

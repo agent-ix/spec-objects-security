@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json",
+  "type": "string",
+  "maxLength": 64,
+  "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+  "description": "The name of a system that sends events. It comes from configuration, never\nfrom an event. A pattern cannot refuse a person's name; whoever configures\nthe source must not use one."
+}

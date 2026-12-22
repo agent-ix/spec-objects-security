@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringViolationsV1.json",
+  "type": "object",
+  "properties": {
+    "count": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringViolationV1.json"
+      },
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "count",
+    "positions"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The number of windows with a violation, and the first violation of each.",
+  "else": {
+    "properties": {
+      "positions": {
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "positions": {
+        "maxItems": 0
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "count": {
+        "const": 0
+      }
+    }
+  }
+}

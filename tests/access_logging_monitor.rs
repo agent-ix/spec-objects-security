@@ -7,14 +7,19 @@
 //! table counts as a pass. The shipped implementation of that check is the
 //! `fsl-monitor` adapter of quoin FR-277, not this module.
 
+mod support;
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Verdict, WindowVerdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
+use support::monitoring::{EVENT, lines, validator};
+use support::session::{Asked, Event, Time, session};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
@@ -557,4 +562,53 @@ fn the_shipped_fixture_logs_pass_and_do_not_pass() {
     let run = monitor(&sandbox(&rule, &lines));
     assert_eq!(run.summary["refused"], 1);
     assert!(!is_pass(&lines, &run));
+}
+
+/// The verdict of the monitor on one window of a stream of FR-061, given as its
+/// events and then its close.
+fn verdict(window: &[&Event]) -> Verdict {
+    let log: Vec<String> = window
+        .iter()
+        .enumerate()
+        .map(|(stamp, event)| {
+            json!({"observation": event.observation, "stamp": stamp.to_string()}).to_string()
+        })
+        .chain([json!({"end": true}).to_string()])
+        .collect();
+    let dir = sandbox(&shipped_rule(), &log);
+    let run = read(&dir, &log).expect("the reader's check accepts the window");
+    if is_pass(&log, &run) {
+        return Verdict::Holds;
+    }
+    let clause = run.clause();
+    if clause["category"] == "incomplete" {
+        return Verdict::Undecided;
+    }
+    assert_eq!(clause["category"], "violation", "{log:#?}: {clause}");
+    let position = clause["settlement"]["position"].as_str();
+    Verdict::Violated {
+        event_sequence: position.map(|it| window[it.parse::<usize>().expect("a position")].number),
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-12", "FR-062-AC-4")]
+fn the_recorded_verdicts_are_those_of_the_monitor() {
+    let events = validator(EVENT);
+    for example in EXAMPLES {
+        let asked = example.asked.map(|(start, end)| {
+            Asked::new(Time::parse(start), Time::parse(end)).expect("a period")
+        });
+        let mut found = Vec::new();
+        let lines = lines(&events, example);
+        session(&lines, asked, &Time::parse(ENDED), |window| {
+            let verdict = verdict(window);
+            found.push(WindowVerdict {
+                window_sequence: window.last().expect("the close").number,
+                verdict,
+            });
+            verdict
+        });
+        assert_eq!(found, example.verdicts, "{}", example.name);
+    }
 }

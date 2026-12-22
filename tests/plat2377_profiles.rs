@@ -59,10 +59,13 @@ fn section<'a>(profile: &'a Yaml<'static>, id: &str) -> &'a Yaml<'static> {
         .unwrap_or_else(|| panic!("missing section {id}"))
 }
 
+/// A section id, its documents and its client inputs.
+type SectionExpectation<'a> = (&'a str, &'a [&'a str], &'a [&'a str]);
+
 #[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3", "FR-052-AC-4")]
 #[test]
 fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() {
-    let expectations: [(&str, &[(&str, &[&str], &[&str])]); 3] = [
+    let expectations: [(&str, &[SectionExpectation<'_>]); 3] = [
         (
             "sox-itgc-audit-period",
             &[
@@ -288,8 +291,10 @@ fn evaluate(quoin: &Path, repo: &Path, config: &Path) -> serde_json::Value {
 
 fn install_modules(quoin: &Path, config: &Path, modules: &[String]) {
     let mut pairs: Vec<_> = modules
-        .chunks_exact(2)
-        .map(|pair| pair[1].as_str())
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|[_, path]| path.as_str())
         .collect();
     pairs.sort_by_key(
         |path| match Path::new(path).file_name().and_then(|name| name.to_str()) {
@@ -362,6 +367,10 @@ fn generate(
     (report, body)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one caller, all parts of one export"
+)]
 fn export_docx(
     quire: &Path,
     repo: &Path,
@@ -565,17 +574,17 @@ fn pandoc_gap_items(ast: &serde_json::Value) -> BTreeSet<(String, String)> {
                     .collect::<Vec<_>>()
                     .join(" ")
                     == "Gaps";
-            } else if in_gaps && block["t"] == "BulletList" {
-                if let Some(items) = block["c"].as_array() {
-                    for item in items {
-                        let text = pandoc_text(item);
-                        if let Some((_, detail)) = text.split_once("client_item_unconfirmed ") {
-                            if let Some((section, rest)) = detail.split_once(':') {
-                                if let Some(item_id) = rest.split_whitespace().next() {
-                                    result.insert((section.trim().to_owned(), item_id.to_owned()));
-                                }
-                            }
-                        }
+            } else if in_gaps
+                && block["t"] == "BulletList"
+                && let Some(items) = block["c"].as_array()
+            {
+                for item in items {
+                    let text = pandoc_text(item);
+                    if let Some((_, detail)) = text.split_once("client_item_unconfirmed ")
+                        && let Some((section, rest)) = detail.split_once(':')
+                        && let Some(item_id) = rest.split_whitespace().next()
+                    {
+                        result.insert((section.trim().to_owned(), item_id.to_owned()));
                     }
                 }
             }

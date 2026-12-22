@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringReasonV1.json",
+  "type": "string",
+  "enum": [
+    "rule_violated",
+    "no_subject_event",
+    "sequence_gap",
+    "sequence_conflict",
+    "event_refused",
+    "window_mismatch",
+    "stream_cut",
+    "no_window",
+    "verdict_undecided",
+    "monitor_failed",
+    "rule_changed"
+  ],
+  "description": "Why an outcome is not `pass`. FR-061 gives the meaning of each."
+}

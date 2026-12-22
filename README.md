@@ -135,6 +135,38 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/clauses/` holds the NIST SP 800-53 and OWASP ASVS
   clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
   the default source profiles. Both ship in the npm package.
+- `spec_objects_security/monitors/` holds the access-logging rule in FSL and
+  its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+
+### Run-time monitoring contracts
+
+Two of the schemas are JSON contracts for programs, not Markdown object types.
+[FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
+rules for the source, the consumer and the tool that writes the result.
+
+| Schema | `schema` member | Content |
+| --- | --- | --- |
+| `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
+| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+
+A lost event or a window without a count never gives a `pass`. A stream that ends
+early gives none either when it ends inside a window or when the session was
+asked for a longer period. Otherwise `covered_until` shows where it ended.
+`tests/fixtures/monitoring/` has example streams, a result for each outcome and
+the results that the schema refuses.
+
+A Rust program gets the contracts from the crate `agent-ix-monitoring-contracts`
+in `crates/monitoring-contracts/`
+([FR-062](spec/functional/FR-062-monitoring-contracts-crate.md)). It holds no copy
+of a file and evaluates no rule. Pin it by release tag:
+
+```toml
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.1.0" }
+```
+
+Its feature `examples`, for tests, adds the access-logging rule and each example
+with the recorded `fsl` verdicts and the result to expect. Raise the version in its
+`Cargo.toml` when a schema, an example or a type that it exports changes.
 
 ## Verification status
 
@@ -191,7 +223,7 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make modules        # the pinned upstream modules (npm) and Quire CLI (cargo install)
 make test           # cargo test: strict Quire validation of tests/fixtures
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
@@ -209,6 +241,14 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.
+`monitoring_contracts` applies the two monitoring schemas to the streams and
+results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
+the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
+schemas that `make install` installs, and the recorded verdicts of the crate.
+`make monitor-integration` compares those verdicts with the `fsl` named by
+`FSL_BIN`. It is run by hand; no workflow runs it. Run it after a change of the
+rule file or of a recorded verdict, because the other tests cannot see that a
+recorded verdict is stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

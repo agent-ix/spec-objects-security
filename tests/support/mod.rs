@@ -10,6 +10,9 @@
 
 #![allow(dead_code)]
 
+pub mod monitoring;
+pub mod session;
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};

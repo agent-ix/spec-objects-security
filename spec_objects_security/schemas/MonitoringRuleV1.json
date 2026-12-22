@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleV1.json",
+  "type": "object",
+  "properties": {
+    "authority": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleName.json"
+    },
+    "identity": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRuleName.json"
+    },
+    "clause": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json",
+      "maxLength": 64
+    },
+    "digest": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Sha256Digest.json",
+      "description": "Over the bytes of the rule file."
+    },
+    "request_digest": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Sha256Digest.json",
+      "description": "Over the bytes of the monitor request."
+    }
+  },
+  "required": [
+    "authority",
+    "identity",
+    "clause",
+    "digest",
+    "request_digest"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The rule a session ran, named as its monitor request names it."
+}

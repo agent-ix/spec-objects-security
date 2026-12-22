@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringViolationV1.json",
+  "type": "object",
+  "properties": {
+    "window_sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json",
+      "description": "The number of the close of the window."
+    },
+    "event_sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json",
+      "description": "The number of the event the monitor names."
+    }
+  },
+  "required": [
+    "window_sequence",
+    "event_sequence"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Where a rule does not hold, by the source's sequence numbers."
+}

@@ -2,3 +2,5 @@
 *.tsp text eol=lf
 *.yaml text eol=lf
 *.md text eol=lf
+*.jsonl text eol=lf
+*.fsl text eol=lf

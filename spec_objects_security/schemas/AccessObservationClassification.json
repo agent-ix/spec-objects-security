@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationClassification.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "string"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RegulatedDataCategory.json"
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "text"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The category of the item, or empty when it has none and on a window close."
+}
