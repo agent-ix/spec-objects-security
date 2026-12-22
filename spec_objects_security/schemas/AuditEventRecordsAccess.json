@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsAccess.json",
+  "type": "object",
+  "properties": {
+    "actor_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S"
+    },
+    "item_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S"
+    },
+    "action_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "actor_field",
+    "item_field",
+    "action_field"
+  ],
+  "description": "Field bindings used to extract records-access audit events."
+}

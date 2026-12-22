@@ -28,6 +28,10 @@ name = "records"
 path = "tests/records.rs"
 
 [[test]]
+name = "access_logging_monitor"
+path = "tests/access_logging_monitor.rs"
+
+[[test]]
 name = "skeletons"
 path = "tests/skeletons.rs"
 

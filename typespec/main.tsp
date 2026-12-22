@@ -210,10 +210,24 @@ model ControlFrontmatter {
   verification_evidence_refs?: SemanticId[];
 }
 
-/** Frontmatter retention statement for an audit-event declaration. */
+/** Field bindings used to extract records-access audit events. */
+model AuditEventRecordsAccess {
+  @pattern("\\S") actor_field: NonBlankText;
+  @pattern("\\S") item_field: NonBlankText;
+  @pattern("\\S") action_field: NonBlankText;
+}
+
+/** Frontmatter keys authored on an audit-event declaration. */
 model AuditEventFrontmatter {
   @pattern("\\S")
   retention?: NonBlankText;
+  records_access?: AuditEventRecordsAccess;
+  relationships?: {
+    target: SemanticId;
+    type: "references" | "records_access_to";
+    cardinality?: string;
+    ...Record<never>;
+  }[];
 }
 
 /** Frontmatter keys authored on a data-classification document. */
@@ -1271,6 +1285,8 @@ model AuditEvent {
   source?: SemanticId;
   @pattern("\\S")
   retention?: NonBlankText;
+  records_access?: AuditEventRecordsAccess;
+  relationships?: unknown[];
   ...Record<never>;
 }
 

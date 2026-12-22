@@ -42,6 +42,11 @@ modules:
 test:
 	$(CARGO) test --locked
 
+.PHONY: monitor-integration
+monitor-integration:
+	@test -n "$(FSL_BIN)" || { echo "FSL_BIN must name the fsl executable" >&2; exit 2; }
+	$(CARGO) test --locked --test access_logging_monitor -j 4 -- --test-threads=4
+
 .PHONY: lint
 lint: schemas-check
 	$(CARGO) fmt --all --check

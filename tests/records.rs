@@ -141,7 +141,7 @@ fn scoped_permissions_extract_independent_actions_and_resolve_the_same_asset() {
         assert_eq!(permission["tenant"], "tenant-cedar");
         assert_eq!(
             permission["relationships"],
-            json!([{ "type": "acts_on", "target": "ASSET-001" }])
+            json!([{ "type": "acts_on", "target": "ix://example-org/security-kb/ASSET-001" }])
         );
         assert!(permission.get("resource").is_none());
     }
@@ -172,6 +172,25 @@ fn asset_inventory_record_is_an_optional_semantic_id() {
             "{path}"
         );
     }
+}
+
+#[test]
+#[trace("FR-057-AC-1", "FR-057-AC-2")]
+fn audit_event_preserves_optional_records_access_bindings_and_asset_links() {
+    let access = record("audit_event-access.md");
+    assert_eq!(
+        access["records_access"],
+        json!({
+            "actor_field": "actor_reference",
+            "item_field": "record_reference",
+            "action_field": "action"
+        })
+    );
+    assert_eq!(
+        access["relationships"],
+        json!([{ "type": "records_access_to", "target": "ix://example-org/security-kb/ASSET-001" }])
+    );
+    assert!(record("audit_event.md").get("records_access").is_none());
 }
 
 #[test]
