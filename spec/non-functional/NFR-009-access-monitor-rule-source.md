@@ -1,17 +1,17 @@
 ---
 id: NFR-009
-title: "The access monitor rule has QSL as its sole source"
+title: "The access monitor rule has FSL as its sole source"
 type: NFR
 quality_attribute: maintainability
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-055"
     type: "constrains"
 ---
-# NFR-009: The access monitor rule has QSL as its sole source
+# NFR-009: The access monitor rule has FSL as its sole source
 
 ## Statement
 
-The FSL offline `Monitor` SHALL evaluate the access-logging rule from its QSL
+The FSL offline `Monitor` SHALL evaluate the access-logging rule from its FSL
 source. The module SHALL NOT include an independent evaluator or duplicated
 rule implementation for this rule.
 
@@ -24,19 +24,19 @@ rule implementation for this rule.
 ## Rationale
 
 A second evaluator could disagree with the rule that is reviewed and executed
-by FSL. A single QSL source keeps the authored temporal semantics inspectable
+by FSL. A single FSL source keeps the authored temporal semantics inspectable
 and makes the offline monitor result attributable to that rule.
 
 ## Measurement and Evaluation
 
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
-| Normative access-monitor rule sources outside QSL | 0 | 0 | Inspection |
+| Normative access-monitor rule sources outside FSL | 0 | 0 | Inspection |
 | Independent evaluator implementations for the access-monitor rule | 0 | 0 | Inspection |
 
 ## Verification
 
-Inspect the rule artifacts and implementation path to confirm QSL is the only
+Inspect the rule artifacts and implementation path to confirm FSL is the only
 normative rule source and FSL's offline monitor evaluates it.
 
 ## Dependencies
