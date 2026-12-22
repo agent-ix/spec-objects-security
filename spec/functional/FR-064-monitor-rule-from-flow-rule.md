@@ -76,6 +76,12 @@ when it has a condition that the table refuses or does not list.
 - Values SHALL be compared exactly. FR-096 ignores case and outer spaces. A
   purpose, provider or sink in another spelling is therefore an unknown value
   here, which can add a violation and never remove one.
+- A sink document may state several purposes, and a write states one. FR-096 denies
+  no sink of which one purpose is in the list. The generated rule denies a write to
+  that sink for a purpose that is not in the list. A sink with several purposes is
+  therefore checked more strictly at run time than in the model, as intended: a
+  screen may serve two purposes, and only the write for the wrong one is a
+  violation.
 
 ### The generated rule
 
@@ -182,7 +188,7 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-064-AC-1 | For the four rules above and a purpose rule of a fixture module, `fsl monitor` accepts the generated files. Every generated rule file and request in the repository equals, byte for byte, what the generator gives now for the fixture model. | Test |
-| FR-064-AC-2 | For each of these five rules and each sink of the fixture model, one write that repeats the facts of the model gives `violation` in `fsl monitor` exactly when the flow report of Quire has a denial of that sink by that rule. The model has, for each rule, a sink that is denied and one that is not, and it has a sink that gets its data only through a connection. | Test |
+| FR-064-AC-2 | For each of these five rules and each sink of the fixture model, one write that repeats the facts of the model gives `violation` in `fsl monitor` exactly when the flow report of Quire has a denial of that sink by that rule. The model has, for each rule, a sink that is denied and one that is not, and it has a sink that gets its data only through a connection. No sink of it states more than one purpose. | Test |
 | FR-064-AC-3 | The table is complete: a rule with each condition in each place is generated or refused as the table says. The cases include `match` on `purpose`, on `safeguards` and on an agreement list without `unknown`; `unless_any` on `kind`, on `regulated_categories` and on an agreement list with `unknown`; two `kind` conditions; `present`; `absent`; one data path alone; an unlisted field, path and subject. Each refusal names the condition. | Test |
 | FR-064-AC-4 | In `fsl monitor`, each of these is a `violation` under the prompt rule for a write with `health`: an empty provider at a sink that states `covered` and at one that states `not_applicable`; a provider and a sink that the model does not state; `none` at a sink with a processor; a provider that is `covered` at one sink, at a sink that names another; `prov-Y` where the model has `prov-y`; and a write to a prompt sink of the model that the event calls a log. | Test |
 | FR-064-AC-5 | In `fsl monitor`, each of these is no violation under the same rule: the covered provider of the sink; `none` at a sink that names no processor and states `not_applicable`; a write without a category or with `financial` only; and an uncovered provider at a sink with a `pseudonymize` control. | Test |
@@ -194,6 +200,7 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-11 | The comparing function reports no difference for the two texts just generated, and names the file for a changed byte in either one. After the agreement of a sink is withdrawn in the report, it reports the rule file. | Test |
 | FR-064-AC-12 | With the agreement of a covered sink withdrawn in the model and the rule generated again, the write that passed is a `violation`. | Test |
 | FR-064-AC-13 | The crate has no code that decides whether a rule holds, reads no file, starts no program and opens no connection. | Inspection |
+| FR-064-AC-14 | With a `ui_screen` sink that states the purposes `treatment` and `invoicing`, the flow report of Quire has no denial of that sink by the purpose rule. In `fsl monitor`, a write with `health` to it for `treatment` is no violation, and one for `invoicing` is. | Test |
 
 ## Dependencies
 
