@@ -18,7 +18,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::session::{Event, Line as Numbered, Time, access_is_audited, session};
+use support::monitoring::{self, EVENT, lines, recorded, streams, validator};
+use support::session::{Event, Verdict, session};
 
 const RULE_FILE: &str = "access_logging.fsl";
 const REQUEST_FILE: &str = "request.json";
@@ -549,69 +550,49 @@ fn the_shipped_fixture_logs_pass_and_do_not_pass() {
     assert!(!is_pass(&lines, &run));
 }
 
-/// The numbered events of a stream of FR-061 as JSON, by number. The first
-/// event with a number stands, and a line that is no JSON is left out. That is
-/// enough to compare verdicts: tests/monitoring_contracts.rs has the rest.
-fn numbered(stream: &str) -> BTreeMap<u64, Value> {
-    let mut events = BTreeMap::new();
-    for line in stream.lines() {
-        if let Ok(event) = serde_json::from_str::<Value>(line) {
-            let number = event["sequence"].as_u64().expect("a number");
-            events.entry(number).or_insert(event);
-        }
+/// The verdict of the monitor on one window of a stream of FR-061, given as its
+/// events and then its close.
+fn verdict(window: &[&Event]) -> Verdict {
+    let log: Vec<String> = window
+        .iter()
+        .enumerate()
+        .map(|(stamp, event)| {
+            json!({"observation": event.observation, "stamp": stamp.to_string()}).to_string()
+        })
+        .chain([json!({"end": true}).to_string()])
+        .collect();
+    let dir = sandbox(&shipped_rule(), &log);
+    let run = read(&dir, &log).expect("the reader's check accepts the window");
+    if is_pass(&log, &run) {
+        return Verdict::Holds;
     }
-    events
+    let clause = run.clause();
+    assert_eq!(clause["category"], "violation", "{log:#?}: {clause}");
+    let position = clause["settlement"]["position"].as_str();
+    let position: usize = position.and_then(|it| it.parse().ok()).expect("a position");
+    Verdict::Violated(window[position].number)
 }
 
 #[test]
 #[trace("FR-061-AC-12")]
-fn the_monitor_agrees_with_the_reference_reader_on_each_window_it_runs() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/monitoring/streams");
-    let mut verdicts: BTreeMap<Vec<String>, Option<usize>> = BTreeMap::new();
-    for path in fs::read_dir(dir).expect("streams") {
-        let path = path.expect("entry").path();
-        let stream = fs::read_to_string(&path).expect("stream");
-        let events = numbered(&stream);
-        // The event schema refuses a close without a count.
-        let accepted: Vec<Numbered> = events
-            .values()
-            .filter(|event| {
-                let close = event["observation"]["sample"]["kind"]["integer"] == "2";
-                close == event.get("window").is_some()
-            })
-            .map(|event| Numbered::Event(Event::read(event)))
-            .collect();
-        let ended = Time::parse("2026-03-02T09:00:00+01:00");
-        let session = session(&accepted, access_is_audited, None, &ended);
-        for close in session.run {
-            let first = close - events[&close]["window"]["events"].as_u64().expect("events");
-            let log: Vec<String> = (first..=close)
-                .enumerate()
-                .map(|(stamp, number)| {
-                    let observation = &events[&number]["observation"];
-                    json!({"observation": observation, "stamp": stamp.to_string()}).to_string()
-                })
-                .chain([json!({"end": true}).to_string()])
-                .collect();
-            let violation = session.violations.iter().find(|(at, _)| *at == close);
-            let position = violation.map(|(_, event)| usize::try_from(event - first).unwrap());
-            verdicts.insert(log, position);
-        }
-    }
-    assert!(verdicts.values().any(Option::is_some));
-    assert!(verdicts.values().any(Option::is_none));
-    for (log, position) in verdicts {
-        let dir = sandbox(&shipped_rule(), &log);
-        let run = read(&dir, &log).expect("the reader's check accepts the window");
-        if let Some(position) = position {
-            assert_eq!(run.clause()["category"], "violation", "{log:#?}");
-            assert_eq!(
-                run.clause()["settlement"]["position"],
-                position.to_string(),
-                "{log:#?}"
+fn the_recorded_verdicts_are_those_of_the_monitor() {
+    let events = validator(EVENT);
+    let found: BTreeMap<String, BTreeMap<u64, Verdict>> = streams()
+        .into_iter()
+        .map(|name| {
+            let mut verdicts = BTreeMap::new();
+            session(
+                &lines(&events, &name),
+                None,
+                &monitoring::ended(),
+                |window| {
+                    let verdict = verdict(window);
+                    verdicts.insert(window.last().expect("the close").number, verdict);
+                    verdict
+                },
             );
-        } else {
-            assert!(is_pass(&log, &run), "{log:#?}: {}", run.summary);
-        }
-    }
+            (name, verdicts)
+        })
+        .collect();
+    assert_eq!(found, recorded());
 }

@@ -10,6 +10,7 @@
 
 #![allow(dead_code)]
 
+pub mod monitoring;
 pub mod session;
 
 use std::env;

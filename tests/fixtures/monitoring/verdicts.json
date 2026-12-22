@@ -1,0 +1,97 @@
+{
+  "close-before-opened": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "complete": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "confirmed-empty": {
+    "46": {"category": "success"},
+    "47": {"category": "success"}
+  },
+  "conflict-after-close": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "count-over-earlier-close": {
+    "43": {"category": "success"}
+  },
+  "cut-window": {
+    "43": {"category": "success"}
+  },
+  "damaged-line": {
+    "46": {"category": "success"}
+  },
+  "duplicate": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "empty-window": {
+    "43": {"category": "success"},
+    "46": {"category": "success"},
+    "47": {"category": "success"}
+  },
+  "impossible-count": {},
+  "lost-close": {
+    "46": {"category": "success"}
+  },
+  "lost-event": {
+    "43": {"category": "success"}
+  },
+  "lost-first-event": {
+    "46": {"category": "success"}
+  },
+  "no-close": {},
+  "number-used-twice": {
+    "46": {"category": "success"}
+  },
+  "other-offset": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "other-source": {
+    "43": {"category": "success"}
+  },
+  "oversized-count": {},
+  "refused-close": {
+    "46": {"category": "success"}
+  },
+  "refused-last-close": {
+    "43": {"category": "success"}
+  },
+  "reordered-pair": {
+    "43": {"category": "success"}
+  },
+  "restart-between-windows": {
+    "43": {"category": "success"},
+    "46": {"category": "success"}
+  },
+  "restart-inside-window": {},
+  "restart-with-jump": {
+    "43": {"category": "success"},
+    "1046": {"category": "success"}
+  },
+  "silent": {},
+  "skipped-number": {
+    "43": {"category": "success"},
+    "47": {"category": "success"}
+  },
+  "understated-count": {},
+  "violation": {
+    "43": {"category": "success"},
+    "46": {"category": "violation", "event_sequence": 44}
+  },
+  "violation-after-lost-close": {
+    "40": {"category": "success"},
+    "46": {"category": "violation", "event_sequence": 44}
+  },
+  "violation-after-restart": {
+    "43": {"category": "success"},
+    "46": {"category": "violation", "event_sequence": 44}
+  },
+  "wrong-access-count": {
+    "43": {"category": "success"}
+  }
+}
