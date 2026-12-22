@@ -32,9 +32,11 @@ Existing event identity rules continue to apply to every Properties row.
 
 ## Behavior
 
+- When `records_access` is present, it SHALL hold all three keys, because the
+  [FR-055](./FR-055-offline-access-logging-monitor.md) log needs each field.
 - Each value in `records_access` SHALL name an existing Properties row.
-- When a named row is missing, validation SHALL name the corresponding binding
-  key in its diagnostic.
+- When a key or its named row is missing, validation SHALL fail with a non-zero
+  exit status and name the key in its diagnostic.
 - `records_access_to` SHALL admit only `asset` targets.
 - A `records_access_to` link SHALL NOT identify a particular Properties row or
   require a one-to-one relation with `item_field`.
@@ -50,7 +52,7 @@ Existing event identity rules continue to apply to every Properties row.
 |----|----------|--------------|
 | FR-057-AC-1 | An audit event with `records_access` naming existing actor, item and action Properties rows and zero, one or multiple `records_access_to` asset links validates and extracts each authored value without a field-to-link association. | Test |
 | FR-057-AC-2 | An absent `records_access` block and the existing positive and negative audit-event fixtures retain their previous validation results; no access binding is inferred. | Test |
-| FR-057-AC-3 | For each unknown binding field, validation names the corresponding `actor_field`, `item_field` or `action_field`; a binding whose `actor_field` names an identity-marked row is refused by the existing IdentityField seal, and a `records_access_to` link to a `role` is refused. | Test |
+| FR-057-AC-3 | For each of `actor_field`, `item_field` and `action_field`, validation exits non-zero and names the key when the key is absent from `records_access` or names no Properties row; a binding whose `actor_field` names an identity-marked row is refused by the existing IdentityField seal, and a `records_access_to` link to a `role` is refused. | Test |
 
 ## Dependencies
 
