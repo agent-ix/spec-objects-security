@@ -642,14 +642,14 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     let work = scratch(work_name);
     fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
     let mut modules = module_args();
-    let run = |modules: &[String], out: &Path, trail: Option<&Path>| {
+    let run = |modules: &[String], out: &Path, submission: &str, trail: Option<&Path>| {
         let mut command = Command::new(&quoin);
         command
             .args([
                 "dossier",
                 "generate",
                 "--submission",
-                name,
+                submission,
                 "--version",
                 "1.0",
                 "--json",
@@ -666,7 +666,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
             .output()
             .expect("run Quoin submission profile consumer")
     };
-    let accepted = run(&modules, &work.join("accepted"), None);
+    let accepted = run(&modules, &work.join("accepted"), name, None);
     assert!(
         matches!(accepted.status.code(), Some(0 | 1)),
         "{}{}",
@@ -739,7 +739,10 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         );
         let profile = override_module.join(profile_path);
         let original = fs::read_to_string(&profile).expect("read copied submission profile");
-        let overridden = original.replacen(
+        let custom_name = format!("{name}-repo-specific");
+        let renamed =
+            original.replacen(&format!("name: {name}"), &format!("name: {custom_name}"), 1);
+        let overridden = renamed.replacen(
             &format!("approvalRecords: [{record}]"),
             "approvalRecords: [REG-CHANGE-42]",
             1,
@@ -748,7 +751,9 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
             overridden, original,
             "profile declares expected record {record}"
         );
-        fs::write(profile, overridden).expect("write repository-specific record override");
+        let custom_profile = override_module.join(format!("submissions/{custom_name}.yaml"));
+        fs::write(&custom_profile, overridden).expect("write repository-specific profile");
+        fs::remove_file(profile).expect("remove copied profile with shared submission name");
         *modules.last_mut().expect("security module argument") =
             override_module.display().to_string();
         let trail = work.join("record-override.json");
@@ -785,7 +790,12 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
             .to_string(),
         )
         .expect("write synthetic matching approval trail test fixture");
-        let alternate = run(&modules, &work.join("alternate-record"), Some(&trail));
+        let alternate = run(
+            &modules,
+            &work.join("alternate-record"),
+            &custom_name,
+            Some(&trail),
+        );
         assert!(
             matches!(alternate.status.code(), Some(0 | 1)),
             "{}{}",
@@ -841,7 +851,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     );
     fs::write(changed.join(profile_path), changed_yaml).expect("write mutated submission profile");
     *modules.last_mut().expect("security module argument") = changed.display().to_string();
-    let rejected = run(&modules, &work.join("rejected"), None);
+    let rejected = run(&modules, &work.join("rejected"), name, None);
     let error = String::from_utf8_lossy(&rejected.stderr);
     assert_eq!(rejected.status.code(), Some(2), "{error}");
     assert!(

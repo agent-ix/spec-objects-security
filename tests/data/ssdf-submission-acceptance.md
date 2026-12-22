@@ -81,12 +81,15 @@ Execution of source-profile applicability and DOCX export is pending compatible
 Quoin FR-245, FR-246, FR-249 and FR-250 generators. The profile-loading check
 also remains pending FR-249 and FR-250.
 
-The shipped profile lists `CAR-1` as the expected approval-trail scope for
-`PW.2`. Treat this as the repository's expected record ID, not an approval
-assertion. A repository with another record ID can provide its own submission
-profile in a module root selected with `--module`, then select it with
-`--submission`. Pass the matching Engineering Assurance result using the
-repeatable `--approval-trail` option. The report becomes complete only for the
-matching supplied record; listing an ID in a profile does not create approval
-evidence. With no trail supplied, `DOS-APPR` reports the exact record missing
-and `DOS-PKG` shows the approval document incomplete.
+The shipped `CAR-1` is an example expected record ID, not an approval
+assertion or a universal repository ID. A repository with another record ID
+can provide a distinct profile such as
+`module-root/submissions/nist-ssdf-1.1-repo-specific.yaml`, declaring
+`name: nist-ssdf-1.1-repo-specific` and its own `approvalRecords`. Load that
+module root with `--module module-root` and select the profile with
+`--submission nist-ssdf-1.1-repo-specific`; do not load two roots that expose
+the same profile name. Pass the matching Engineering Assurance result using
+the repeatable `--approval-trail` option. The report becomes complete only
+for the matching supplied record; listing an ID in a profile does not create
+approval evidence. With no trail supplied, `DOS-APPR` reports the exact
+record missing and `DOS-PKG` shows the approval document incomplete.
