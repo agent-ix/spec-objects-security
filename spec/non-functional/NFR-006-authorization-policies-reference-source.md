@@ -4,7 +4,7 @@ title: "Authorization policy declarations reference source without copying it"
 type: NFR
 quality_attribute: security
 relationships:
-  - target: "ix://agent-ix/spec-objects-security/FR-033"
+  - target: "ix://agent-ix/spec-objects-security/FR-054"
     type: constrains
 ---
 
@@ -47,9 +47,8 @@ files.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | NFR-006-AC-1 | A packaged module inspection finds no `.cedar`, `.cedarschema`, or `.cedarschema.json` source files outside test fixtures. | Inspection |
-| NFR-006-AC-2 | Extracting a declaration that references a policy and schema file produces only the authored metadata, links, and paths; it contains neither source file's bytes or text. | Test |
-| NFR-006-AC-3 | Markdown that contains pasted Cedar policy or schema text without file references produces no extracted policy source. | Test |
+| NFR-006-AC-2 | Extracting a valid declaration with both referenced files and distinct Cedar source text pasted into its `## Purpose` section produces only authored metadata, links, and paths; neither the pasted text nor either referenced file's bytes appears in the extracted record. | Test |
 
 ## Dependencies
 
-- **Upstream**: [FR-033](../functional/FR-033-authorization-policy-artifact.md)
+- **Upstream**: [FR-054](../functional/FR-054-authorization-policy-artifact.md)

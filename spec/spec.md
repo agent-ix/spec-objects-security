@@ -25,12 +25,12 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 ### In Scope
 
 - The Module manifest this package publishes and its activation against filament-core.
-- The 30 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
+- The 31 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
 - Namespaced data classification characteristics and explicit reclassification decisions. Reclassification includes typed links to the source and result classes, endpoint coverage checks, and path families for those links ([FR-046](./functional/FR-046-field-classification-characteristics.md) and [FR-047](./functional/FR-047-evidenced-reclassification.md)).
 - A typed `vulnerability_management_plan` artifact type for recording a product's person-authored vulnerability intake, coordination, corrective-action, and communication process ([US-002](./usecase/US-002-vulnerability-management-plan.md), [FR-031](./functional/FR-031-vulnerability-management-plan-archetype.md)).
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - Person-authored DPIA records linked to processing activities and data-flow model elements ([FR-048](./functional/FR-048-dpia-record.md)).
-- Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-033](./functional/FR-033-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
+- Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The semantic-module contract (issue #13): a TypeSpec source importing
@@ -142,7 +142,7 @@ person-authored vulnerability lifecycle facts and graph links.
 namespaced classification characteristics.
 [FR-047](./functional/FR-047-evidenced-reclassification.md) defines explicit
 classification changes and their supporting evidence.
-FR-033 defines the authorization-policy artifact and its references to Cedar
+FR-054 defines the authorization-policy artifact and its references to Cedar
 policy and schema files. NFR-006 keeps those source files outside the module.
 Integration tests in
 `integration/` verify the activation and Quoin-install boundaries; the third

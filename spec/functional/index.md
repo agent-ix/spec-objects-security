@@ -37,7 +37,6 @@ description: "Index of artifacts in this directory."
 * [FR-030: A requirement a SOUP record serves is asked for the requirements placed on that SOUP](./FR-030-soup-requirements-design-relation.md)
 * [FR-031: Define a vulnerability-management plan artifact type](./FR-031-vulnerability-management-plan-archetype.md)
 * [FR-032: Record vulnerability lifecycle and addressable anomalies](./FR-032-vulnerability-lifecycle.md)
-* [FR-033: Declare an authorization policy by repository-relative Cedar file references](./FR-033-authorization-policy-artifact.md)
 * [FR-033: The module declares the NIST CSF 2.0 Core as a clause set](./FR-033-nist-csf-clause-set.md)
 * [FR-034: The module ships the NIST CSF 2.0 submission profile](./FR-034-nist-csf-submission-profile.md)
 * [FR-035: The module declares the NIST SSDF 1.1 as a clause set](./FR-035-nist-ssdf-clause-set.md)
@@ -59,3 +58,4 @@ description: "Index of artifacts in this directory."
 * [FR-051: Source clause packs carry versioned reporting obligations](./FR-051-reporting-obligations-in-source-clause-packs.md)
 * [FR-052: The module ships IT audit and operational-resilience reader profiles](./FR-052-enterprise-reader-submission-profiles.md)
 * [FR-053: A SOUP record preserves component integrity check evidence](./FR-053-soup-integrity-check-history.md)
+* [FR-054: Declare one referenced Cedar authorization policy and schema](./FR-054-authorization-policy-artifact.md)
