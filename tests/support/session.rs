@@ -1,7 +1,6 @@
-//! A reference reader of FR-061, for the tests only: it turns the events of one
-//! stream into what a session over them has to report. It evaluates a rule in
-//! place of the monitor; `tests/access_logging_monitor.rs` compares that with
-//! `fsl monitor`.
+//! A reader of the session rules of FR-061, for the tests only: it turns the
+//! events of one stream into what a session over them has to report. It
+//! evaluates no rule. The caller gives the verdict of each window it runs.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -90,9 +89,8 @@ pub struct Event {
     pub number: u64,
     pub time: Time,
     pub kind: Kind,
-    pub actor: String,
-    pub item: String,
-    pub classification: String,
+    /// What the event holds for the monitor. Nothing here reads it.
+    pub observation: Value,
     /// On a close only.
     pub window: Option<Window>,
 }
@@ -100,20 +98,17 @@ pub struct Event {
 impl Event {
     /// An event that the event schema accepts.
     pub fn read(event: &Value) -> Self {
-        let sample = &event["observation"]["sample"];
         let text = |value: &Value| value.as_str().expect("a string").to_owned();
         let count = |value: &Value| value.as_u64().expect("a count");
         Self {
             number: count(&event["sequence"]),
             time: Time::parse(&text(&event["time"])),
-            kind: match sample["kind"]["integer"].as_str() {
+            kind: match event["observation"]["sample"]["kind"]["integer"].as_str() {
                 Some("0") => Kind::Access,
                 Some("1") => Kind::Audit,
                 _ => Kind::Close,
             },
-            actor: text(&sample["actor"]["text"]),
-            item: text(&sample["item"]["text"]),
-            classification: text(&sample["classification"]["text"]),
+            observation: event["observation"].clone(),
             window: event.get("window").map(|window| Window {
                 opened: Time::parse(&text(&window["opened"])),
                 events: count(&window["events"]),
@@ -131,22 +126,12 @@ pub enum Line {
     Refused,
 }
 
-/// The number of the first event at which the rule does not hold in a window,
-/// given as its events and then its close.
-pub type Rule = fn(&[&Event]) -> Option<u64>;
-
-/// The rule of FR-055.
-pub fn access_is_audited(window: &[&Event]) -> Option<u64> {
-    window.iter().enumerate().find_map(|(at, access)| {
-        let open = access.kind == Kind::Access
-            && access.classification == "health"
-            && !window[at..].iter().any(|audit| {
-                audit.kind == Kind::Audit
-                    && audit.actor == access.actor
-                    && audit.item == access.item
-            });
-        open.then_some(access.number)
-    })
+/// The verdict of the monitor on one window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    Holds,
+    /// The number of the event at which the rule does not hold.
+    Violated(u64),
 }
 
 /// What FR-061 calls for over one stream.
@@ -205,8 +190,15 @@ fn gaps(first: u64, received: &BTreeMap<u64, &Event>) -> Vec<(u64, u64)> {
 }
 
 /// Read a stream. `asked` is the period the session was asked to cover, and
-/// `ended` the time at which it ended.
-pub fn session(lines: &[Line], rule: Rule, asked: Option<(Time, Time)>, ended: &Time) -> Session {
+/// `ended` the time at which it ended. `verdict` gives the verdict on a window,
+/// which it gets as its events and then its close. It is asked for each window
+/// that FR-061 lets the rule run on, and for no other.
+pub fn session(
+    lines: &[Line],
+    asked: Option<(Time, Time)>,
+    ended: &Time,
+    mut verdict: impl FnMut(&[&Event]) -> Verdict,
+) -> Session {
     let mut reasons = BTreeSet::new();
     let (received, conflicts) = receive(lines, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
@@ -273,7 +265,9 @@ pub fn session(lines: &[Line], rule: Rule, asked: Option<(Time, Time)>, ended: &
             if decided {
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
-                violations.extend(rule(&of_window).map(|event| (close.number, event)));
+                if let Verdict::Violated(event) = verdict(&of_window) {
+                    violations.push((close.number, event));
+                }
             }
         }
         if !sound {
