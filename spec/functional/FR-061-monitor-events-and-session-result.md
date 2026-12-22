@@ -131,7 +131,8 @@ The reasons are a closed list:
   for its first window and after a time in which it did not record, the time it
   began to record.
 - A `time` SHALL be an RFC 3339 date and time with an offset, `Z` or `+hh:mm`.
-  Times are compared as instants, never as text.
+  Times are compared as instants, never as text. A source SHALL write a leap
+  second as second 59 or as the following second, never as second 60.
 - A `source` SHALL be the name of a system, taken from the configuration of the
   deployment. It SHALL NOT name a person or a record, or be built from a value
   in an event.
@@ -142,9 +143,9 @@ The reasons are a closed list:
   events by time.
 - A consumer SHALL refuse a line that is damaged, breaks the event schema or
   names another source (`event_refused`). A line is damaged also when it repeats
-  a member, when a `time` names no real instant, when an integer is written with a
-  fraction or an exponent, such as `41.0`, and when it is longer than a limit for
-  a line that the tool states.
+  a member, when a `time` names no real instant or has the second 60, when an
+  integer is written as `-0` or with a fraction or an exponent, such as `41.0`,
+  and when it is longer than a limit for a line that the tool states.
 - Two events with the same source and sequence number whose members are all
   equal are duplicates. A consumer SHALL drop the copy and count the event once.
 - Any other event whose number is not above the last one received, a late event
@@ -193,6 +194,8 @@ The reasons are a closed list:
 - An event after the last window close is in an unfinished window (`stream_cut`).
   So every event received is in one window, in the unfinished one, or gives a
   `window_mismatch`.
+- A session that received no event gives `no_window` and no `stream_cut`, also
+  when a period was asked for.
 
 ### Which windows are run and which are covered
 
@@ -284,7 +287,7 @@ below its `first`; and a `count` that does not fit its list. A reader SHALL also
 refuse a document that repeats a member, which many JSON parsers accept.
 
 A pattern cannot tell the name of a system or a rule from a person's name, and it
-accepts a day that a month does not have.
+accepts a day that a month does not have and the second 60.
 
 ### What stays undetected
 
@@ -328,7 +331,7 @@ result.
 | FR-061-AC-3 | An access or audit with a `window`, a close with a nonempty actor, item, action or classification, and a close with `events` 0 and `accesses` 1 are each refused. | Test |
 | FR-061-AC-4 | The observations of the shipped FR-055 log are accepted unchanged in events, and `AccessObservation` has exactly the members of the record in the shipped rule file. A kind of 3, a category FR-023 does not name and an unknown member are refused. | Test |
 | FR-061-AC-5 | A `time` without an offset, a `sequence` that is 0, negative, fractional or text, and a `source` that is empty, over 64 characters, or holds an upper-case letter, a space or `@` are each refused. | Test |
-| FR-061-AC-6 | A reference reader of the session rules above, run on example streams, gives the expected outcome, reasons, gaps, violations, counts, period, `covered_until` and windows run, and each result it writes is accepted by the result schema. It evaluates no monitor rule: the verdict of each window it runs is recorded with the example, as [FR-062](./FR-062-monitoring-contracts-crate.md) states, and a recorded verdict that is missing or that no window uses is a failure. The streams are: complete, violated, confirmed empty and without events; a lost event, a lost first event, a lost close, a cut window and events without any close; a duplicate, a reordered pair, a skipped number and a number used twice, before and after the close of its window; a damaged line, also each kind of FR-061-AC-16, a refused close, also as the last line, and an event of another source; a wrong access count, an understated count that leaves an event in no window, a count that is not below its number, with and without events before it, one that reaches the close before and a close before its own `opened`; a restart inside a window, one between windows and one with a jump in the numbers, and a violation after a lost close and after a restart. | Test |
+| FR-061-AC-6 | A reference reader of the session rules above, run on example streams, gives the expected outcome, reasons, gaps, violations, counts, period, `covered_until` and windows run, and each result it writes is accepted by the result schema. It evaluates no monitor rule: the verdict of each window it runs is recorded with the example, as [FR-062](./FR-062-monitoring-contracts-crate.md) states, and a recorded verdict that is missing or that no window uses is a failure. The streams are: complete, violated, confirmed empty and without events, the last also with a period asked for; a lost event, a lost first event, a lost close, a cut window and events without any close; a duplicate, a reordered pair, a skipped number and a number used twice, before and after the close of its window; a damaged line, also each kind of FR-061-AC-16, a refused close, also as the last line, and an event of another source; a wrong access count, an understated count that leaves an event in no window, a count that is not below its number, with and without events before it, one that reaches the close before and a close before its own `opened`; a restart inside a window, one between windows and one with a jump in the numbers, and a violation after a lost close and after a restart. | Test |
 | FR-061-AC-7 | A result without any one member of the Outputs table, at the top level or nested, is refused, and the message names it. | Test |
 | FR-061-AC-8 | A result with a member `person`, `actor` or `item` in any of its objects, the entries of its lists included, is refused, and the message names it. | Test |
 | FR-061-AC-9 | A result for each outcome is accepted, for `violation` also with a gap beside it and in a window without events, and for `incomplete` with each of its reasons. | Test |
@@ -338,7 +341,7 @@ result.
 | FR-061-AC-13 | Over every generated stream of up to three windows with up to two events each, from a source that follows this requirement, with and without restarts that leave events without a close or time unrecorded, and with the verdict that the rule holds in every window: the complete stream gives `pass`, or `nothing_observed` without an access, but `incomplete` after a restart or without a close; and removing any one event never gives `pass` or `nothing_observed`. Every window that is run, with or without a loss, holds exactly the events its source sent in it, so a loss cannot change its verdict. The only exceptions are the losses named under What stays undetected, when no period was asked for: a first event that is in the range of no window, and a last event that follows a window close. | Test |
 | FR-061-AC-14 | A result for a rule that is not about access, with the identity `demo:wind`, is accepted, and so is `ix://acme/orders`. An `authority` or `identity` that is empty, over 128 characters, or holds a space, a line break or `@`, and an `fsl_version` that is not three numbers, are each refused. | Test |
 | FR-061-AC-15 | With a period asked for, the reference reader ends the session at the first window close not before `period.end`. A stream with a violation, a gap or a damaged line only after that close gives the same result as the stream without what follows it. A stream whose last close is before `period.end` gives `stream_cut`. | Test |
-| FR-061-AC-16 | A line with a repeated member, a `time` on 30 February, or a `sequence` written as `41.0` is `event_refused`, although a JSON Schema validator accepts the last. | Test |
+| FR-061-AC-16 | A line with a repeated member, a `time` on 30 February or with the second 60, a `sequence` written as `41.0` or a count written as `-0` is `event_refused`, although a JSON Schema validator accepts such times and numbers. | Test |
 
 ## Dependencies
 
