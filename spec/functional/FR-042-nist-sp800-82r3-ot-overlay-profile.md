@@ -34,6 +34,9 @@ Program Management controls separately. Dossier carries that evaluation through 
 - The profile SHALL add no clause, control or enhancement text.
 - The `sa`, `cm`, `si` and `sr` sections SHALL name registered software-evidence document kinds. Each other Appendix F
   family section SHALL list a client-provided evidence item.
+- The shared `sr` section SHALL route software evidence to the component inventory and release record. Dossier requires
+  exact repository record IDs for an approval trail, so a repository that needs that trail declares its IDs in its own
+  submission profile.
 - The profiles SHALL NOT claim that a control or enhancement is implemented or satisfied.
 - When a repository selects `nist-sp800-82r3-ot`, Dossier SHALL preserve the selected Table 22 applicability, including
   baseline differences and enhancement membership, when generating and exporting the report.
@@ -53,4 +56,4 @@ Program Management controls separately. Dossier carries that evaluation through 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md),
   and [FR-021](./FR-021-default-source-profiles.md).
 - **Consumer**: Dossier source profile selection (FR-180), OT evaluation (FR-181), submission package generation
-  (FR-244 and FR-245), and export (FR-246), including the security controls (FR-249) and approval trail (FR-250) generators.
+  (FR-244 and FR-245), and export (FR-246), including the security controls generator (FR-249).
