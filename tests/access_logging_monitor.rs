@@ -191,7 +191,11 @@ fn monitor(dir: &Path) -> Run {
     }
 }
 
-/// FR-055 reader's check: only observation lines, and the end line last.
+/// The categories of FR-023, and empty for an item that has none.
+const CLASSIFICATIONS: [&str; 4] = ["", "health", "personal", "financial"];
+
+/// FR-055 reader's check: only observation lines, and the end line last, each
+/// observation with a category of FR-023 or none.
 fn reader_accepts(lines: &[String]) -> bool {
     lines.iter().enumerate().all(|(number, line)| {
         let Ok(value) = serde_json::from_str::<Value>(line) else {
@@ -215,6 +219,9 @@ fn is_observation(line: &Value) -> bool {
         && ["actor", "item", "action", "classification"]
             .iter()
             .all(|field| sample[field]["kind"] == "string" && sample[field]["text"].is_string())
+        && sample["classification"]["text"]
+            .as_str()
+            .is_some_and(|class| CLASSIFICATIONS.contains(&class))
 }
 
 /// FR-055: every condition under which a reader counts a log as a pass.
@@ -232,21 +239,34 @@ fn read(dir: &Path, lines: &[String]) -> Option<Run> {
     reader_accepts(lines).then(|| monitor(dir))
 }
 
-/// 100 audited accesses, a window close after every 50th.
-fn audited_window(items: &[String]) -> Vec<Line<'_>> {
-    items
+/// 100 audited accesses, each with its own actor and item, a window close after
+/// every 50th.
+fn audited_window(pairs: &[(String, String)]) -> Vec<Line<'_>> {
+    pairs
         .chunks(50)
         .flat_map(|window| {
             window
                 .iter()
-                .flat_map(|item| [health("u1", item), Line::Audit("u1", item)])
+                .flat_map(|(actor, item)| [health(actor, item), Line::Audit(actor, item)])
                 .chain([Line::Close])
         })
         .collect()
 }
 
-fn hundred_items() -> Vec<String> {
-    (1..=100).map(|number| format!("r{number}")).collect()
+fn hundred_pairs() -> Vec<(String, String)> {
+    (1..=100)
+        .map(|number| (format!("u{number}"), format!("r{number}")))
+        .collect()
+}
+
+/// An access whose category is written as `classification`.
+const fn classified(classification: &str) -> Line<'_> {
+    Line::Access {
+        classification,
+        actor: "u1",
+        item: "r1",
+        action: "read",
+    }
 }
 
 fn ended<'a>(mut lines: Vec<Line<'a>>) -> Vec<Line<'a>> {
@@ -312,7 +332,8 @@ fn violation<'a>(
     "FR-055-AC-11",
     "FR-055-AC-12",
     "FR-055-AC-14",
-    "FR-055-AC-16"
+    "FR-055-AC-16",
+    "FR-055-AC-17"
 )]
 fn each_case_of_the_table_gets_its_stated_result() {
     let financial = Line::Access {
@@ -329,7 +350,7 @@ fn each_case_of_the_table_gets_its_stated_result() {
     };
     let (u_r2, u_u2) = (Line::Audit("u1", "r2"), Line::Audit("u2", "r1"));
     let (u2, k) = (Line::Audit("u2", "r2"), Line::UnknownKind);
-    let items = hundred_items();
+    let pairs = hundred_pairs();
 
     let cases = [
         Case {
@@ -365,12 +386,13 @@ fn each_case_of_the_table_gets_its_stated_result() {
             ..success(14, &[A, U, C, E, A2, C, E])
         },
         success(15, &[A, U, C, Line::Checkpoint, E]),
-        case(16, &ended(audited_window(&items)), "incomplete", 22),
+        case(16, &ended(audited_window(&pairs)), "incomplete", 22),
         Case {
             refused: Some(3),
             ..success(17, &[A, U, C, Line::Damaged, C, E])
         },
         violation(18, &[A, U, C, A2, C, E], "3", "4"),
+        success(19, &[classified("Health"), C, E]),
     ];
 
     let rule = shipped_rule();
@@ -467,11 +489,29 @@ fn the_reader_refuses_a_log_without_running_the_monitor_or_changing_it() {
 }
 
 #[test]
+#[trace("FR-055-AC-17")]
+fn the_reader_refuses_a_category_that_fr_023_does_not_name() {
+    let rule = shipped_rule();
+    for class in ["Health", "HEALTH", "health,financial"] {
+        let lines = log(&[classified(class), C, E]);
+        let dir = sandbox(&rule, &lines);
+        let written = fs::read(dir.join(LOG_FILE)).expect("log");
+        assert!(read(&dir, &lines).is_none(), "{class}");
+        assert_eq!(files(&dir), [RULE_FILE, LOG_FILE, REQUEST_FILE], "{class}");
+        assert_eq!(fs::read(dir.join(LOG_FILE)).expect("log"), written);
+    }
+    for class in CLASSIFICATIONS {
+        let lines = log(&[classified(class), U, C, E]);
+        assert!(read(&sandbox(&rule, &lines), &lines).is_some(), "{class}");
+    }
+}
+
+#[test]
 #[trace("FR-055-AC-14")]
 fn each_part_of_a_log_too_long_for_one_run_succeeds_when_split_at_a_close() {
     let rule = shipped_rule();
-    let items = hundred_items();
-    let whole = audited_window(&items);
+    let pairs = hundred_pairs();
+    let whole = audited_window(&pairs);
     let first_close = whole
         .iter()
         .position(|line| matches!(line, Line::Close))
