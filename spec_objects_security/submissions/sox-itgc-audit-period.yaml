@@ -17,12 +17,13 @@ sections:
           the population source, owners and scope decisions.
   - id: samples-and-operation
     title: Samples and operating evidence
-    documents: [security-controls, approval-trail, verification-report]
+    documents: [security-controls, verification-report]
     clientProvided:
       - id: sample-selection-and-evidence
         description: >-
           Sample selection, selected instances, evidence reviewed, test
-          procedure, result and reviewer for each sampled control.
+          procedure, result, required approvals and reviewer for each sampled
+          control.
   - id: deficiencies-and-fixes
     title: Deficiencies and remediation
     documents: [anomalies, incidents, release-record]

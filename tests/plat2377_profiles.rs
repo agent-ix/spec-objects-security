@@ -4,13 +4,14 @@ use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use std::collections::BTreeSet;
 use std::fs;
-use std::path::Path;
-use std::process::Command;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+mod support;
 
 const ROOT: &str = "spec_objects_security/submissions";
 const KNOWN_DOCUMENTS: &[&str] = &[
     "architecture",
-    "approval-trail",
     "anomalies",
     "incidents",
     "risk-management",
@@ -35,46 +36,160 @@ fn profile(name: &str) -> Yaml<'static> {
     docs.into_iter().next().unwrap()
 }
 
+fn ids(section: &Yaml, key: &str) -> BTreeSet<String> {
+    section[key]
+        .as_sequence()
+        .into_iter()
+        .flatten()
+        .map(|item| {
+            item.as_str()
+                .or_else(|| item["id"].as_str())
+                .expect("string item or item id")
+                .to_owned()
+        })
+        .collect()
+}
+
+fn section<'a>(profile: &'a Yaml<'static>, id: &str) -> &'a Yaml<'static> {
+    profile["sections"]
+        .as_sequence()
+        .expect("sections")
+        .iter()
+        .find(|item| item["id"].as_str() == Some(id))
+        .unwrap_or_else(|| panic!("missing section {id}"))
+}
+
 #[trace("FR-051-AC-1", "FR-051-AC-2", "FR-051-AC-3", "FR-051-AC-4")]
 #[test]
-fn enterprise_profiles_map_only_registered_dossier_kinds_and_request_client_evidence() {
-    for name in [
-        "sox-itgc-audit-period",
-        "soc2-iso27001-audit-period",
-        "dora-ict-change-management",
-    ] {
+fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() {
+    let expectations: [(&str, &[(&str, &[&str], &[&str])]); 3] = [
+        (
+            "sox-itgc-audit-period",
+            &[
+                (
+                    "control-population",
+                    &["security-controls"],
+                    &["control-period-and-scope"],
+                ),
+                (
+                    "samples-and-operation",
+                    &["security-controls", "verification-report"],
+                    &["sample-selection-and-evidence"],
+                ),
+                (
+                    "deficiencies-and-fixes",
+                    &["anomalies", "incidents", "release-record"],
+                    &["deficiency-register-and-remediation"],
+                ),
+            ],
+        ),
+        (
+            "soc2-iso27001-audit-period",
+            &[
+                (
+                    "audit-boundary",
+                    &["architecture", "security-controls"],
+                    &[
+                        "audit-period-and-system-boundary",
+                        "external-audit-material",
+                    ],
+                ),
+                (
+                    "change-management",
+                    &["release-record", "verification-report", "anomalies"],
+                    &["change-population-and-exceptions"],
+                ),
+                (
+                    "secure-development",
+                    &[
+                        "srs",
+                        "architecture",
+                        "threat-model",
+                        "security-controls",
+                        "verification-report",
+                        "soup",
+                        "vulnerability-management-plan",
+                        "release-record",
+                    ],
+                    &["secure-development-practices"],
+                ),
+                (
+                    "findings-and-remediation",
+                    &["anomalies", "incidents", "release-record"],
+                    &["audit-findings-and-management-response"],
+                ),
+            ],
+        ),
+        (
+            "dora-ict-change-management",
+            &[
+                (
+                    "change-governance",
+                    &["security-controls"],
+                    &["ict-change-policy-and-period"],
+                ),
+                (
+                    "implementation-and-release",
+                    &["release-record", "verification-report", "anomalies"],
+                    &["change-implementation-records"],
+                ),
+                (
+                    "operational-risk-and-follow-up",
+                    &[
+                        "threat-model",
+                        "risk-management",
+                        "risk-management-plan",
+                        "incidents",
+                    ],
+                    &["ict-risk-and-resilience-context"],
+                ),
+            ],
+        ),
+    ];
+
+    for (name, expected_sections) in expectations {
         let doc = profile(name);
         assert_eq!(doc["schemaVersion"].as_str(), Some("submission-profile-v1"));
         assert_eq!(doc["name"].as_str(), Some(name));
-        let sections = doc["sections"].as_sequence().expect("sections");
-        assert!(!sections.is_empty());
-        for section in sections {
-            assert!(
-                section
-                    .as_mapping()
-                    .and_then(|mapping| mapping.get(&Yaml::value_from_str("clauses")))
-                    .is_none(),
-                "these reader layouts do not claim a legal clause set"
+        let actual_ids: Vec<_> = doc["sections"]
+            .as_sequence()
+            .expect("sections")
+            .iter()
+            .map(|item| item["id"].as_str().expect("section id"))
+            .collect();
+        assert_eq!(
+            actual_ids,
+            expected_sections
+                .iter()
+                .map(|(id, _, _)| *id)
+                .collect::<Vec<_>>()
+        );
+        for (id, expected_documents, expected_client) in expected_sections {
+            let row = section(&doc, id);
+            assert_eq!(
+                ids(row, "documents"),
+                expected_documents.iter().map(|v| (*v).to_owned()).collect()
             );
-            let kinds = section["documents"].as_sequence().expect("document kinds");
-            assert!(!kinds.is_empty());
-            for kind in kinds {
-                assert!(
-                    KNOWN_DOCUMENTS.contains(&kind.as_str().unwrap()),
-                    "unknown Dossier kind {kind:?}"
-                );
-            }
+            assert_eq!(
+                ids(row, "clientProvided"),
+                expected_client.iter().map(|v| (*v).to_owned()).collect()
+            );
             assert!(
-                section["clientProvided"]
-                    .as_sequence()
-                    .is_some_and(|items| !items.is_empty()),
-                "each reader section records client evidence that may be missing"
+                expected_documents
+                    .iter()
+                    .all(|kind| KNOWN_DOCUMENTS.contains(kind))
+            );
+            assert!(
+                row.as_mapping()
+                    .and_then(|map| map.get(&Yaml::value_from_str("clauses")))
+                    .is_none(),
+                "enterprise reader layouts do not claim a legal clause set"
             );
         }
     }
 }
 
-#[trace("FR-043-AC-1", "FR-043-AC-2", "FR-051-AC-5")]
+#[trace("FR-041-AC-1")]
 #[test]
 fn cra_and_nis2_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
     for (name, authority, set_id, version, clause_file) in [
@@ -123,58 +238,410 @@ fn cra_and_nis2_profiles_keep_exact_clause_set_identity_and_complete_unique_clau
     }
 }
 
-/// Runs the real dossier generator when a compatible private Dossier build is supplied.
-/// The example repository is intentionally minimal so both applicable and missing rows are observable.
-#[trace("FR-051-AC-5")]
-#[test]
-#[ignore = "requires compatible Dossier executable and installed module set"]
-fn example_repository_generation_reports_applicability_and_evidence_gaps() {
-    let dossier = std::env::var_os("DOSSIER").expect("set DOSSIER to Dossier executable");
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/corporate-governance");
-    for name in [
-        "sox-itgc-audit-period",
-        "soc2-iso27001-audit-period",
-        "dora-ict-change-management",
-        "eu-cra-2024-2847",
-        "nis2-2024-2690",
-    ] {
-        let out = Command::new(&dossier)
-            .current_dir(&repo)
-            .args([
-                "generate",
-                "--submission",
-                name,
-                "--version",
-                "1.0",
-                "--json",
-            ])
+fn require_success(output: Output, action: &str) -> Output {
+    assert!(
+        output.status.success(),
+        "{action}: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    output
+}
+
+fn module_args() -> Vec<String> {
+    if let Some(roots) = std::env::var_os("DOSSIER_MODULES") {
+        let mut args = Vec::new();
+        for root in std::env::split_paths(&roots) {
+            args.push("--module".to_owned());
+            args.push(root.display().to_string());
+        }
+        args.push("--module".to_owned());
+        args.push(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("spec_objects_security")
+                .display()
+                .to_string(),
+        );
+        args
+    } else {
+        support::module_args()
+    }
+}
+
+fn evaluate(quoin: &Path, repo: &Path, config: &Path) -> serde_json::Value {
+    let output = require_success(
+        Command::new(quoin)
+            .current_dir(repo)
+            .args(["profile", "evaluate"])
+            .arg("--config-root")
+            .arg(config)
             .output()
-            .expect("run Dossier");
-        assert!(
-            out.status.success() || out.status.code() == Some(1),
-            "Dossier failed: {}",
-            String::from_utf8_lossy(&out.stderr)
+            .expect("evaluate example source profile"),
+        "Dossier profile evaluation",
+    );
+    serde_json::from_slice(&output.stdout).expect("source-profile evaluation JSON")
+}
+
+fn install_modules(quoin: &Path, config: &Path, modules: &[String]) {
+    let mut pairs: Vec<_> = modules
+        .chunks_exact(2)
+        .map(|pair| pair[1].as_str())
+        .collect();
+    pairs.sort_by_key(
+        |path| match Path::new(path).file_name().and_then(|name| name.to_str()) {
+            Some("spec-artifacts-iso") => 0,
+            Some("spec-artifacts-process") => 1,
+            _ => 2,
+        },
+    );
+    for path in pairs {
+        require_success(
+            Command::new(quoin)
+                .args(["module", "install", "--config-root"])
+                .arg(config)
+                .arg(format!("path:{path}"))
+                .output()
+                .expect("install profile module"),
+            "Quoin module install",
         );
-        let report: serde_json::Value = serde_json::from_slice(&out.stdout).expect("Dossier JSON");
+    }
+}
+
+fn generate(
+    dossier: &Path,
+    repo: &Path,
+    out: &Path,
+    modules: &[String],
+    name: &str,
+    applicability: Option<&Path>,
+) -> (serde_json::Value, String) {
+    let mut command = Command::new(dossier);
+    command
+        .current_dir(repo)
+        .args([
+            "generate",
+            "--submission",
+            name,
+            "--version",
+            "1.0",
+            "--json",
+            "--out",
+        ])
+        .arg(out)
+        .args(modules);
+    if let Some(path) = applicability {
+        command.args(["--applicability"]).arg(path);
+    }
+    let output = command.output().expect("generate example package");
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "expected missing evidence for {name}: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("Dossier JSON report");
+    let docs = report["documents"].as_array().expect("documents");
+    let package = docs
+        .iter()
+        .find(|doc| doc["kind"] == "submission-package")
+        .expect("DOS-PKG document");
+    assert!(
+        package["gaps"]
+            .as_array()
+            .is_some_and(|gaps| !gaps.is_empty()),
+        "{name}: report needs explicit document gaps"
+    );
+    let body = fs::read_to_string(package["path"].as_str().expect("package path"))
+        .expect("DOS-PKG output");
+    (report, body)
+}
+
+fn export_docx(
+    quire: &Path,
+    repo: &Path,
+    out: &Path,
+    input: &Path,
+    modules: &[String],
+    name: &str,
+) {
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["add", out.to_str().unwrap()])
+            .status()
+            .expect("stage generated dossier")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["commit", "-qm", "generated submission dossier"])
+            .status()
+            .expect("commit generated dossier")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["tag", "v1.0.0"])
+            .status()
+            .expect("tag generated dossier")
+            .success()
+    );
+    let path = repo.join(format!("{name}.docx"));
+    let pandoc = PathBuf::from(std::env::var_os("PANDOC").expect("set PANDOC"));
+    let ea = PathBuf::from(
+        std::env::var_os("ENGINEERING_ASSURANCE").expect("set ENGINEERING_ASSURANCE"),
+    );
+    let mut command = Command::new(quire);
+    command
+        .current_dir(repo)
+        .arg("export")
+        .arg(input)
+        .args(["--to", "docx", "--output"])
+        .arg(&path)
+        .args(["--source-repo"])
+        .arg(repo)
+        .args(["--source-rev", "HEAD", "--release", "v1.0.0", "--pandoc"])
+        .arg(pandoc)
+        .args(["--engineering-assurance"])
+        .arg(ea)
+        .args(modules);
+    let result = command.output().expect("export DOCX");
+    assert!(
+        result.status.code() == Some(1),
+        "Dossier DOCX export for {name}: {}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let bytes = fs::read(&path).unwrap_or_else(|error| {
+        panic!(
+            "real DOCX output missing ({error}); status={} stdout={} stderr={}",
+            result.status,
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        )
+    });
+    assert!(
+        bytes.starts_with(b"PK\x03\x04"),
+        "{name}: output is not a DOCX ZIP archive"
+    );
+}
+
+fn assert_section(body: &str, id: &str, status: &str) {
+    let row = body
+        .lines()
+        .find(|line| line.starts_with(&format!("| {id} |")))
+        .unwrap_or_else(|| panic!("missing generated section {id}"));
+    assert!(row.contains(&format!("| {status} |")), "{row}");
+}
+
+fn assert_client_gaps(report: &serde_json::Value, expected: &[&str]) {
+    let package = report["documents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|doc| doc["kind"] == "submission-package")
+        .unwrap();
+    let gaps = package["gaps"].as_array().unwrap();
+    for subject in expected {
         assert!(
-            report["sections"]
-                .as_array()
-                .is_some_and(|rows| !rows.is_empty()),
-            "{name}: sections absent"
+            gaps.iter()
+                .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["subject"] == *subject),
+            "missing client evidence gap {subject}: {gaps:?}"
         );
+    }
+}
+
+fn stage_example(dest: &Path) {
+    fs::create_dir_all(dest.join("spec")).expect("spec dir");
+    support::copy_tree(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/corporate-governance"),
+        &dest.join("spec"),
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["init", "-q"])
+            .status()
+            .expect("init example repository")
+            .success()
+    );
+    for (key, value) in [
+        ("user.name", "PLAT-2377 Test"),
+        ("user.email", "plat2377-test@example.invalid"),
+    ] {
         assert!(
-            report["gaps"]
-                .as_array()
-                .is_some_and(|gaps| !gaps.is_empty()),
-            "{name}: missing client evidence should be visible"
+            Command::new("git")
+                .current_dir(dest)
+                .args(["config", key, value])
+                .status()
+                .expect("configure example identity")
+                .success()
         );
-        assert!(
-            report["sections"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|row| row["applicability"].as_str().is_some()),
-            "{name}: applicability absent"
+    }
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["add", "spec"])
+            .status()
+            .expect("stage example scope")
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(dest)
+            .args(["commit", "-qm", "synthetic example scope"])
+            .status()
+            .expect("commit example scope")
+            .success()
+    );
+}
+
+#[trace("FR-051-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
+#[test]
+#[ignore = "requires compatible private Dossier executable"]
+fn example_repository_generation_reports_sections_applicability_and_gaps() {
+    let dossier = PathBuf::from(std::env::var_os("DOSSIER").expect("set DOSSIER"));
+    let quoin = PathBuf::from(std::env::var_os("QUOIN").unwrap_or_else(|| "quoin".into()));
+    let modules = module_args();
+    let root = support::scratch("plat2377-packages");
+    let config = root.join("config");
+    install_modules(&quoin, &config, &modules);
+
+    for (name, expected_sections) in [
+        (
+            "sox-itgc-audit-period",
+            vec![
+                "control-population",
+                "samples-and-operation",
+                "deficiencies-and-fixes",
+            ],
+        ),
+        (
+            "soc2-iso27001-audit-period",
+            vec![
+                "audit-boundary",
+                "change-management",
+                "secure-development",
+                "findings-and-remediation",
+            ],
+        ),
+        (
+            "dora-ict-change-management",
+            vec![
+                "change-governance",
+                "implementation-and-release",
+                "operational-risk-and-follow-up",
+            ],
+        ),
+    ] {
+        let repo = root.join(name);
+        stage_example(&repo);
+        let (report, body) = generate(&dossier, &repo, &repo.join("out"), &modules, name, None);
+        for id in expected_sections {
+            assert_section(&body, id, "applies");
+        }
+        let expected_gaps = match name {
+            "sox-itgc-audit-period" => vec![
+                "control-population",
+                "samples-and-operation",
+                "deficiencies-and-fixes",
+            ],
+            "soc2-iso27001-audit-period" => vec![
+                "audit-boundary",
+                "change-management",
+                "secure-development",
+                "findings-and-remediation",
+            ],
+            _ => vec![
+                "change-governance",
+                "implementation-and-release",
+                "operational-risk-and-follow-up",
+            ],
+        };
+        assert_client_gaps(&report, &expected_gaps);
+        let package_path = report["documents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|doc| doc["kind"] == "submission-package")
+            .unwrap()["path"]
+            .as_str()
+            .unwrap();
+        export_docx(
+            &support::quire(),
+            &repo,
+            &repo.join("out"),
+            Path::new(package_path),
+            &modules,
+            name,
+        );
+    }
+
+    for (name, context, included, excluded) in [
+        (
+            "eu-cra-2024-2847",
+            "profile: eu-cra-2024-2847\ncontext:\n  cra-product-class: important-class-ii\n",
+            "class-ii",
+            "class-i",
+        ),
+        (
+            "nis2-2024-2690",
+            "profile: nis2-2024-2690\ncontext:\n  entity-type: essential\n  sector: cloud-computing\n",
+            "cloud-significance",
+            "dns-significance",
+        ),
+    ] {
+        let repo = root.join(name);
+        stage_example(&repo);
+        fs::create_dir_all(repo.join(".ix")).expect("project config dir");
+        fs::write(repo.join(".ix/source-profile.yaml"), context).expect("source-profile selection");
+        let applicability = evaluate(&quoin, &repo, &config);
+        assert_eq!(
+            applicability["schemaVersion"],
+            "source-profile-evaluation-v1"
+        );
+        let applicability_path = repo.join("applicability.json");
+        fs::write(
+            &applicability_path,
+            serde_json::to_vec(&applicability).unwrap(),
+        )
+        .unwrap();
+        let (report, body) = generate(
+            &dossier,
+            &repo,
+            &repo.join("out"),
+            &modules,
+            name,
+            Some(&applicability_path),
+        );
+        assert_section(&body, included, "applies");
+        assert_section(&body, excluded, "does not apply");
+        let subject = if name == "eu-cra-2024-2847" {
+            "components"
+        } else {
+            "software-inventory"
+        };
+        assert_client_gaps(&report, &[subject]);
+        let package_path = report["documents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|doc| doc["kind"] == "submission-package")
+            .unwrap()["path"]
+            .as_str()
+            .unwrap();
+        export_docx(
+            &support::quire(),
+            &repo,
+            &repo.join("out"),
+            Path::new(package_path),
+            &modules,
+            name,
         );
     }
 }

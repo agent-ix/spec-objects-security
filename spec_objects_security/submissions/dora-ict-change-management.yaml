@@ -10,11 +10,11 @@ description: >-
 sections:
   - id: change-governance
     title: ICT change governance and approvals
-    documents: [security-controls, approval-trail]
+    documents: [security-controls]
     clientProvided:
       - id: ict-change-policy-and-period
         description: >-
-          Approved ICT change policy, in-scope services and systems, audit
+          ICT change policy and its approval, in-scope services and systems, audit
           period, control owners and the complete change population.
   - id: implementation-and-release
     title: Change implementation, verification and release
