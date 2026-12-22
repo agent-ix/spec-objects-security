@@ -34,11 +34,9 @@ monitor's predicate aligned with the rule the static model evaluates.
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
 | Handwritten runtime copies of the six declared rules | 0 | 0 | Inspection |
-| Generated monitor clauses traceable to a declared rule name and revision | 100% | 100% | Inspection |
 
 ## Verification
 
-Inspect the future lowering output and runtime monitor package. Each generated
-clause must identify its source rule, and no independent handwritten runtime
-rule may encode the same behavior. Until the lowering exists, verify that no
-runtime-monitor capability is claimed for the current PLAT-1541 analysis path.
+Inspect the future runtime monitor package for a second handwritten rule
+definition. Until a lowering exists, verify that no runtime-monitor capability
+is claimed for the current PLAT-1541 analysis path.

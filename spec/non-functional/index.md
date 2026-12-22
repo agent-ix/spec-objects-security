@@ -13,4 +13,5 @@ description: "Index of artifacts in this directory."
 * [NFR-004: A regulated-data category or confidentiality level reaches a record only as written by a person](./NFR-004-regulated-categories-and-level-are-never-derived.md)
 * [NFR-005: The module never derives or defaults a threat, a rating or an acceptance](./NFR-005-threats-ratings-and-acceptance-are-person-authored.md)
 * [NFR-007: Runtime monitor clauses have one declared rule source](./NFR-007-runtime-monitor-rule-source.md)
+* [NFR-008: Generated monitor clauses retain their declared rule identity](./NFR-008-generated-monitor-clause-provenance.md)
 * [NFR-006: Authorization policy declarations reference source without copying it](./NFR-006-authorization-policies-reference-source.md)
