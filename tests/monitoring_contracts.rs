@@ -345,7 +345,7 @@ fn replay(events: &Validator, example: &Example) -> Session {
 }
 
 #[test]
-#[trace("FR-061-AC-6")]
+#[trace("FR-061-AC-6", "FR-061-AC-15", "FR-061-AC-16")]
 fn each_example_gives_the_expected_session() {
     let (events, results) = (validator(EVENT), validator(RESULT));
     let counts = |(expected, seen)| Counts { expected, seen };
@@ -425,6 +425,106 @@ fn a_window_without_events_can_have_a_violation() {
         assert_eq!(found.violations, [(46, 46), (47, 47)]);
         let document = found.document(empty.source);
         assert_accepted(&validator(RESULT), "an empty window", &document);
+    }
+}
+
+/// A session over the period from 08:00 to `end`, with the verdicts of a rule that
+/// holds up to the window close 43 and in no window after it.
+fn holds_until_43(lines: &[Line], end: &str) -> Session {
+    let time = |of_day: &str| Time::parse(&format!("2026-03-02T{of_day}+01:00"));
+    let asked = Some((time("08:00:00"), time(end)));
+    session(lines, asked, &Time::parse(ENDED), |window| {
+        let close = window.last().expect("the close").number;
+        if close <= 43 {
+            Verdict::Holds
+        } else {
+            Verdict::Violated {
+                event_sequence: Some(close),
+            }
+        }
+    })
+}
+
+#[test]
+#[trace("FR-061-AC-15")]
+fn a_session_ends_at_the_first_window_close_that_reaches_the_period_end() {
+    let events = validator(EVENT);
+    let complete = lines(&events, example("complete"));
+    let (first, second) = complete.split_at(3);
+    let alone = holds_until_43(first, "08:05:00");
+    assert_eq!(alone.outcome, "pass");
+
+    // After the close: a violation, a gap, a line of another source.
+    for name in ["violation", "lost-event", "other-source"] {
+        let lines = lines(&events, example(name));
+        assert_eq!(holds_until_43(&lines, "08:05:00"), alone, "{name}");
+        let later = holds_until_43(&lines, "08:05:01");
+        assert_ne!(later.outcome, "pass", "{name}: {later:#?}");
+    }
+    let damaged = [first, &[Line::Refused], second].concat();
+    assert_eq!(holds_until_43(&damaged, "08:05:00"), alone);
+
+    // An access or audit after the end is no window close.
+    let found = holds_until_43(&complete, "08:06:00");
+    assert_eq!(found.run, [43, 46]);
+
+    // A close that is not received does not end the session.
+    let mut other = first[2].clone();
+    if let Line::Event(close) = &mut other {
+        close.time = Time::parse("2026-03-02T08:10:00+01:00");
+    }
+    let conflict = [first, &[other], second].concat();
+    let found = holds_until_43(&conflict, "08:10:00");
+    assert_eq!(found.run, [43, 46]);
+    assert!(found.reasons.contains("sequence_conflict"), "{found:#?}");
+
+    // No close reaches the end.
+    let found = holds_until_43(first, "08:05:01");
+    assert_eq!(found.outcome, "incomplete");
+    assert_eq!(found.reasons, BTreeSet::from(["stream_cut"]));
+}
+
+#[test]
+#[trace("FR-061-AC-16")]
+fn a_line_that_readers_could_read_differently_is_refused() {
+    let events = validator(EVENT);
+    let complete = example("complete");
+    let texts: Vec<&str> = complete.stream.lines().collect();
+    let read = |text: &str| Line::read(text, complete.source, |event| events.is_valid(event));
+    let edit = |line: usize, from: &str, to: &str| {
+        assert_eq!(texts[line].matches(from).count(), 1, "{from}");
+        let text = texts[line].replace(from, to);
+        // The schema sees the parsed line, in which nothing is wrong.
+        let event: Value = serde_json::from_str(&text).expect("JSON");
+        assert_accepted(&events, to, &event);
+        text
+    };
+    for (line, from, to) in [
+        (0, r#""sequence":41"#, r#""sequence":41,"sequence":41"#),
+        (0, r#""sequence":41"#, r#""sequence":41,"\u0073equence":41"#),
+        (0, r#""text":"u1""#, r#""text":"u2","text":"u1""#),
+        (0, "2026-03-02T", "2026-02-30T"),
+        (0, "2026-03-02T", "2026-02-29T"),
+        (0, "2026-03-02T", "2100-02-29T"),
+        (0, "2026-03-02T", "2026-04-31T"),
+        (2, r#""opened":"2026-03-02T"#, r#""opened":"2026-02-30T"#),
+        (0, r#""sequence":41"#, r#""sequence":41.0"#),
+        (0, r#""sequence":41"#, r#""sequence":4.1e1"#),
+        (2, r#""events":2"#, r#""events":2.0"#),
+        (2, r#""accesses":1"#, r#""accesses":1E0"#),
+    ] {
+        assert!(matches!(read(&edit(line, from, to)), Line::Refused), "{to}");
+    }
+    for (line, from, to) in [
+        (0, "2026-03-02T", "2024-02-29T"),
+        (0, "2026-03-02T", "2000-02-29T"),
+        (0, "2026-03-02T", "2026-03-31T"),
+        (0, r#""text":"u1""#, r#""text":"u:1 \"41.0\": \\""#),
+    ] {
+        assert!(
+            matches!(read(&edit(line, from, to)), Line::Event(_)),
+            "{to}"
+        );
     }
 }
 

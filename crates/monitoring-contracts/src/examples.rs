@@ -169,7 +169,7 @@ const VIOLATION: Expected = Expected {
     ..PASS
 };
 
-/// Every example stream, and one of them again with periods asked for.
+/// Every example stream, and some of them again with a period asked for.
 pub const EXAMPLES: &[Example] = &[
     COMPLETE,
     Example {
@@ -410,6 +410,61 @@ pub const EXAMPLES: &[Example] = &[
                 seen: 3,
             },
             gaps: &[(42, 42)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The line of 42 has the member `sequence` twice.
+    Example {
+        name: "repeated-member",
+        stream: stream!("repeated-member"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            gaps: &[(42, 42)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The time of 42 is on 30 February.
+    Example {
+        name: "impossible-date",
+        stream: stream!("impossible-date"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            gaps: &[(42, 42)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The number 41 is written as `41.0`.
+    Example {
+        name: "sequence-with-fraction",
+        stream: stream!("sequence-with-fraction"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            subjects: Counts {
+                expected: 2,
+                seen: 1,
+            },
+            gaps: &[(41, 41)],
             ..INCOMPLETE
         },
         ..COMPLETE
@@ -659,6 +714,28 @@ pub const EXAMPLES: &[Example] = &[
             reasons: &["rule_violated", "window_mismatch"],
             covered_until: at!("08:05:00"),
             ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    // The session ends at the close 43. The violation is in the window after it.
+    Example {
+        name: "violation-after-period-asked",
+        stream: stream!("violation"),
+        asked: Some((at!("08:00:00"), at!("08:05:00"))),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            period: (at!("08:00:00"), at!("08:05:00")),
+            covered_until: at!("08:05:00"),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..PASS
         },
         ..COMPLETE
     },

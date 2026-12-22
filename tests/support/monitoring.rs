@@ -9,7 +9,7 @@ use agent_ix_monitoring_contracts::{EXAMPLES, Example};
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
 
-use super::session::{Event, Line};
+use super::session::Line;
 use super::{fixtures, root};
 
 pub const BASE: &str = "https://schemas.agent-ix.org/agent-ix/spec-objects-security/";
@@ -68,11 +68,6 @@ pub fn lines(events: &Validator, example: &Example) -> Vec<Line> {
     example
         .stream
         .lines()
-        .map(|line| {
-            serde_json::from_str::<Value>(line)
-                .ok()
-                .filter(|event| events.is_valid(event) && event["source"] == example.source)
-                .map_or(Line::Refused, |event| Line::Event(Event::read(&event)))
-        })
+        .map(|line| Line::read(line, example.source, |event| events.is_valid(event)))
         .collect()
 }

@@ -46,6 +46,20 @@ impl Time {
         }
     }
 
+    /// Whether the month of a time that the schema accepts has its day.
+    fn is_real(text: &str) -> bool {
+        let field = |from: usize, to: usize| -> u32 { text[from..to].parse().expect("a number") };
+        let year = field(0, 4);
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let days = match field(5, 7) {
+            2 if leap => 29,
+            2 => 28,
+            4 | 6 | 9 | 11 => 30,
+            _ => 31,
+        };
+        field(8, 10) <= days
+    }
+
     const fn instant(&self) -> (i64, u32) {
         (self.seconds, self.nanos)
     }
@@ -127,8 +141,61 @@ pub enum Line {
     Refused,
 }
 
+impl Line {
+    /// Read one line. `accepts` applies the event schema.
+    pub fn read(text: &str, source: &str, accepts: impl Fn(&Value) -> bool) -> Self {
+        serde_json::from_str::<Value>(text)
+            .ok()
+            .filter(|event| {
+                written_members(text) == members(event)
+                    && has_plain_integers(event)
+                    && accepts(event)
+                    && event["source"] == source
+                    && [&event["time"], &event["window"]["opened"]]
+                        .into_iter()
+                        .filter_map(Value::as_str)
+                        .all(Time::is_real)
+            })
+            .map_or(Self::Refused, |event| Self::Event(Event::read(&event)))
+    }
+}
+
+/// The members of a JSON text: the colons outside its strings. `Value` keeps one
+/// of two members with the same name, so it has fewer when one is repeated.
+fn written_members(text: &str) -> usize {
+    let (mut found, mut in_string, mut escaped) = (0, false, false);
+    for byte in text.bytes() {
+        match byte {
+            _ if escaped => escaped = false,
+            b'\\' if in_string => escaped = true,
+            b'"' => in_string = !in_string,
+            b':' if !in_string => found += 1,
+            _ => {}
+        }
+    }
+    found
+}
+
+fn members(value: &Value) -> usize {
+    match value {
+        Value::Object(object) => object.len() + object.values().map(members).sum::<usize>(),
+        Value::Array(entries) => entries.iter().map(members).sum(),
+        _ => 0,
+    }
+}
+
+/// No number is written with a fraction or an exponent.
+fn has_plain_integers(value: &Value) -> bool {
+    match value {
+        Value::Object(object) => object.values().all(has_plain_integers),
+        Value::Array(entries) => entries.iter().all(has_plain_integers),
+        Value::Number(number) => number.is_u64(),
+        _ => true,
+    }
+}
+
 /// What FR-061 calls for over one stream.
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Session {
     pub outcome: &'static str,
     pub reasons: BTreeSet<&'static str>,
@@ -146,9 +213,11 @@ pub struct Session {
 }
 
 /// The events of `lines` that FR-061 counts as received, by number, and the
-/// numbers of the conflicting events, each with the last number before it.
+/// numbers of the conflicting events, each with the last number before it. The
+/// session ends at the first window close received that is not before `end`.
 fn receive<'a>(
     lines: &'a [Line],
+    end: Option<&Time>,
     reasons: &mut BTreeSet<&'static str>,
 ) -> (BTreeMap<u64, &'a Event>, Vec<(u64, u64)>) {
     let mut received: BTreeMap<u64, &Event> = BTreeMap::new();
@@ -161,6 +230,9 @@ fn receive<'a>(
         let last = received.last_key_value().map_or(0, |(number, _)| *number);
         if event.number > last {
             received.insert(event.number, event);
+            if event.window.is_some() && end.is_some_and(|end| event.time >= *end) {
+                break;
+            }
         } else if received.get(&event.number) != Some(&event) {
             reasons.insert("sequence_conflict");
             conflicts.push((event.number, last));
@@ -193,7 +265,8 @@ pub fn session(
     mut verdict: impl FnMut(&[&Event]) -> Verdict,
 ) -> Session {
     let mut reasons = BTreeSet::new();
-    let (received, conflicts) = receive(lines, &mut reasons);
+    let end = asked.as_ref().map(|(_, end)| end);
+    let (received, conflicts) = receive(lines, end, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
         .values()
         .filter_map(|event| Some((*event, event.window.as_ref()?)))
