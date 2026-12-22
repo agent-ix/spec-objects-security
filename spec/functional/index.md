@@ -56,3 +56,4 @@ description: "Index of artifacts in this directory."
 * [FR-049: The module ships NERC CIP software and supply-chain evidence](./FR-049-nerc-cip-software-evidence.md)
 * [FR-050: A security asset may link to its governed inventory record](./FR-050-security-asset-inventory-record.md)
 * [FR-051: Source clause packs carry versioned reporting obligations](./FR-051-reporting-obligations-in-source-clause-packs.md)
+* [FR-051: The module ships IT audit and operational-resilience reader profiles](./FR-051-enterprise-reader-submission-profiles.md)
