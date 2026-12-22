@@ -91,10 +91,10 @@ implemented.
   the six FR-025 rules. FR-025 declares `health-display-unvalidated`, not a
   rule that evaluates a role's purpose; FR-025 records the missing
   role-to-purpose-to-category mapping as a gap.
-- Until the PLAT-1541 lowering gap is resolved, the rule capability
-  classification SHALL mark all six rules as not monitorable through that
-  lowering. A rule SHALL be marked runtime-checkable only when a complete
-  projection exists and the admitted lowered monitor clause is semantically
+- Until the PLAT-1541 lowering gap is resolved, the module's rule capability
+  classification SHALL report all six rules as not monitorable through that
+  lowering. The classification SHALL report a rule as runtime-checkable only
+  when a complete projection exists and the admitted lowered monitor clause is semantically
   equivalent to the source predicate, including all paths, exceptions and
   closed-scope behavior. A projection without a corresponding admitted,
   equivalent clause does not make a rule runtime-checkable.

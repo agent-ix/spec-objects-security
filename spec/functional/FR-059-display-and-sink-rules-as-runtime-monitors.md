@@ -75,10 +75,11 @@ contract and TypeSpec module plan before implementation.
   monitoring. If a declared projection names an observation field that is
   absent, missing, or unavailable/undecodable for a trace item, that item
   cannot supply a predicate value and the run SHALL be non-conclusive
-  (`pending` or `incomplete`, or refusal if the observation is rejected); it
-  SHALL NOT be classified as a settled non-violation. This does not apply to
-  an admitted domain value such as `processor_agreement: unknown`, which is an
-  explicit FR-025 predicate value. A present projected value that fails a
+  (`pending` or `incomplete`, or refusal if the observation is rejected); a
+  consumer SHALL NOT treat that result as a settled non-violation. This does
+  not apply to an admitted domain value such as
+  `processor_agreement: unknown`, which is an explicit FR-025 predicate value.
+  A present projected value that fails a
   predicate is distinct and may contribute to a settled non-violation in a
   complete closed scope.
 - Until the projection contract and lowering exist, all six FR-025 rules SHALL
@@ -140,7 +141,7 @@ contract and TypeSpec module plan before implementation.
 | FR-059-AC-7 | Architecture FR-015 refuses an unknown static `data_sink.kind`; a future runtime observation with an unknown kind is refused and yields no runtime verdict, never a settled non-violation. | Test |
 | FR-059-AC-8 | A future runtime test admits an empty category list in a complete closed scope and obtains settled non-violation for category-membership rules; this list does not match their `health`/`personal` `any_of` predicates. | Test |
 | FR-059-AC-9 | When a complete projection and semantically equivalent monitor lowering exist, changing only a present projected runtime value from matching to non-matching changes settled violation to settled non-violation in a complete closed scope. Refusal, pending, incomplete, absent projection, or absent/missing/unavailable projected fields satisfy neither result; the admitted predicate value `processor_agreement: unknown` remains a domain value. | Test |
-| FR-059-AC-10 | Future test for `health-in-llm-prompt-or-tool-call`: in otherwise identical admitted closed-scope `llm_prompt`/`health` input without a protective control, omitting the projected `processor_agreement` field yields refusal or a non-conclusive (`pending`/`incomplete`) result, while explicitly projecting `processor_agreement: unknown` yields settled violation. The missing-fact result SHALL NOT count as non-violation. | Test |
+| FR-059-AC-10 | Future test for `health-in-llm-prompt-or-tool-call`: in otherwise identical admitted closed-scope `llm_prompt`/`health` input without a protective control, omitting the projected `processor_agreement` field yields refusal or a non-conclusive (`pending`/`incomplete`) result, while explicitly projecting `processor_agreement: unknown` yields settled violation. The missing-fact result is not a non-violation. | Test |
 
 ## Dependencies
 
