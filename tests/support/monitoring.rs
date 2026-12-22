@@ -1,20 +1,19 @@
-//! The shipped schemas of FR-061 and the example streams in
-//! `tests/fixtures/monitoring/`, each with the recorded verdict of `fsl monitor`
-//! on every window that a session over it runs.
+//! The shipped schemas of FR-061, and the lines of the example streams that the
+//! crate `agent-ix-monitoring-contracts` exports.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use agent_ix_monitoring_contracts::{EXAMPLES, Example};
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
 
-use super::session::{Event, Line, Time, Verdict};
+use super::session::{Event, Line};
 use super::{fixtures, root};
 
 pub const BASE: &str = "https://schemas.agent-ix.org/agent-ix/spec-objects-security/";
 pub const EVENT: &str = "NumberedMonitorEventV1";
-pub const SOURCE: &str = "ward-records";
 
 pub fn read_json(path: &Path) -> Value {
     let text = fs::read_to_string(path)
@@ -57,51 +56,23 @@ pub fn monitoring(path: &str) -> PathBuf {
     fixtures().join("monitoring").join(path)
 }
 
-/// The names of the example streams.
-pub fn streams() -> BTreeSet<String> {
-    fs::read_dir(monitoring("streams"))
-        .expect("streams")
-        .map(|entry| entry.expect("entry").path())
-        .map(|path| path.file_stem().unwrap().to_string_lossy().into_owned())
-        .collect()
+pub fn example(name: &str) -> &'static Example {
+    EXAMPLES
+        .iter()
+        .find(|example| example.name == name)
+        .unwrap_or_else(|| panic!("no example {name}"))
 }
 
 /// The lines of an example stream; `events` is the validator of the event.
-pub fn lines(events: &Validator, name: &str) -> Vec<Line> {
-    fs::read_to_string(monitoring(&format!("streams/{name}.jsonl")))
-        .expect("stream fixture")
+pub fn lines(events: &Validator, example: &Example) -> Vec<Line> {
+    example
+        .stream
         .lines()
         .map(|line| {
             serde_json::from_str::<Value>(line)
                 .ok()
-                .filter(|event| events.is_valid(event) && event["source"] == SOURCE)
+                .filter(|event| events.is_valid(event) && event["source"] == example.source)
                 .map_or(Line::Refused, |event| Line::Event(Event::read(&event)))
-        })
-        .collect()
-}
-
-/// The time at which the example sessions end.
-pub fn ended() -> Time {
-    Time::parse("2026-03-02T09:00:00+01:00")
-}
-
-/// The verdicts of `verdicts.json`: by stream, and in it by the number of the
-/// window close. `make monitor-integration` compares them with `fsl monitor`.
-pub fn recorded() -> BTreeMap<String, BTreeMap<u64, Verdict>> {
-    let verdict = |verdict: &Value| match verdict["category"].as_str() {
-        Some("success") => Verdict::Holds,
-        Some("violation") => Verdict::Violated(verdict["event_sequence"].as_u64().expect("event")),
-        _ => panic!("no verdict: {verdict}"),
-    };
-    read_json(&monitoring("verdicts.json"))
-        .as_object()
-        .expect("streams")
-        .iter()
-        .map(|(stream, windows)| {
-            let windows = windows.as_object().expect("windows").iter();
-            let windows =
-                windows.map(|(close, it)| (close.parse().expect("a number"), verdict(it)));
-            (stream.clone(), windows.collect())
         })
         .collect()
 }

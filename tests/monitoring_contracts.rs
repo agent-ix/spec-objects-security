@@ -8,14 +8,13 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
+use agent_ix_monitoring_contracts::{Counts, ENDED, EXAMPLES, Example, Verdict};
 use ix_trace_rs::trace;
 use jsonschema::Validator;
 use serde_json::{Value, json};
-use support::monitoring::{
-    BASE, EVENT, SOURCE, ended, lines, monitoring, read_json, recorded, schemas, streams, validator,
-};
+use support::monitoring::{BASE, EVENT, example, lines, monitoring, read_json, schemas, validator};
 use support::root;
-use support::session::{Event, Kind, Line, Session, Time, Verdict, Window, session};
+use support::session::{Event, Kind, Line, Session, Time, Window, session};
 
 const RESULT: &str = "MonitoringSessionResultV1";
 
@@ -324,396 +323,109 @@ fn a_time_sequence_or_source_outside_its_form_is_refused() {
     );
 }
 
-/// A session over one example stream, with its recorded verdicts. It needs each
-/// of them, and no other.
-fn example(events: &Validator, name: &str, asked: Option<(Time, Time)>) -> Session {
-    let mut verdicts = recorded().remove(name).expect("a recorded stream");
-    let found = session(&lines(events, name), asked, &ended(), |window| {
+/// A session over one example, with its recorded verdicts. It needs each of them,
+/// in their order, and no other.
+fn replay(events: &Validator, example: &Example) -> Session {
+    let name = example.name;
+    let asked = example
+        .asked
+        .map(|(start, end)| (Time::parse(start), Time::parse(end)));
+    let mut recorded = example.verdicts.iter();
+    let lines = lines(events, example);
+    let found = session(&lines, asked, &Time::parse(ENDED), |window| {
         let close = window.last().expect("the close").number;
-        verdicts
-            .remove(&close)
-            .unwrap_or_else(|| panic!("{name}: no recorded verdict for window {close}"))
+        let next = recorded.next();
+        let next = next.unwrap_or_else(|| panic!("{name}: no recorded verdict for window {close}"));
+        assert_eq!(next.window_sequence, close, "{name}");
+        next.verdict
     });
-    assert!(verdicts.is_empty(), "{name}: not run: {verdicts:?}");
+    let unused: Vec<_> = recorded.collect();
+    assert!(unused.is_empty(), "{name}: not run: {unused:?}");
     found
 }
 
-/// A time of the day of the example streams.
-fn time(of_day: &str) -> Time {
-    Time::parse(&format!("2026-03-02T{of_day}+01:00"))
-}
-
-/// What a session over one example stream has to report.
-struct Expected {
-    stream: &'static str,
-    outcome: &'static str,
-    reasons: &'static [&'static str],
-    gaps: &'static [(u64, u64)],
-    run: &'static [u64],
-    violations: &'static [(u64, u64)],
-    /// The expected and seen numbers.
-    events: (u64, u64),
-    subjects: (u64, u64),
-    /// The time of day of `covered_until`.
-    covered_until: &'static str,
-}
-
-const PASS: Expected = Expected {
-    stream: "complete",
-    outcome: "pass",
-    reasons: &[],
-    gaps: &[],
-    run: &[43, 46],
-    violations: &[],
-    events: (4, 4),
-    subjects: (2, 2),
-    covered_until: "08:10:00",
-};
-
-const INCOMPLETE: Expected = Expected {
-    outcome: "incomplete",
-    ..PASS
-};
-
-const VIOLATION: Expected = Expected {
-    outcome: "violation",
-    violations: &[(46, 44)],
-    ..PASS
-};
-
-const EXAMPLES: [Expected; 31] = [
-    PASS,
-    Expected {
-        stream: "other-offset",
-        ..PASS
-    },
-    Expected {
-        stream: "duplicate",
-        ..PASS
-    },
-    Expected {
-        stream: "empty-window",
-        run: &[43, 46, 47],
-        covered_until: "08:15:00",
-        ..PASS
-    },
-    Expected {
-        stream: "confirmed-empty",
-        outcome: "nothing_observed",
-        reasons: &["no_subject_event"],
-        run: &[46, 47],
-        covered_until: "08:15:00",
-        events: (0, 0),
-        subjects: (0, 0),
-        ..PASS
-    },
-    Expected {
-        stream: "violation",
-        reasons: &["rule_violated"],
-        ..VIOLATION
-    },
-    Expected {
-        stream: "silent",
-        reasons: &["no_window"],
-        run: &[],
-        covered_until: "09:00:00",
-        events: (0, 0),
-        subjects: (0, 0),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "lost-event",
-        reasons: &["sequence_gap"],
-        gaps: &[(45, 45)],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (4, 3),
-        subjects: (2, 2),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "lost-first-event",
-        reasons: &["sequence_gap"],
-        gaps: &[(41, 41)],
-        run: &[46],
-        covered_until: "08:00:00",
-        events: (4, 3),
-        subjects: (2, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "lost-close",
-        reasons: &["sequence_gap", "window_mismatch"],
-        gaps: &[(43, 43)],
-        run: &[46],
-        events: (2, 2),
-        subjects: (1, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "cut-window",
-        reasons: &["stream_cut"],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (2, 2),
-        subjects: (1, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "no-close",
-        reasons: &["no_window", "stream_cut"],
-        run: &[],
-        events: (0, 0),
-        subjects: (0, 0),
-        covered_until: "09:00:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "refused-last-close",
-        reasons: &["event_refused", "stream_cut"],
-        run: &[43],
-        events: (2, 2),
-        subjects: (1, 1),
-        covered_until: "08:05:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "reordered-pair",
-        reasons: &["sequence_conflict", "sequence_gap"],
-        gaps: &[(44, 44)],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (4, 3),
-        subjects: (2, 1),
-        ..INCOMPLETE
-    },
-    // The dropped event is the audit that would satisfy 41.
-    Expected {
-        stream: "number-used-twice",
-        reasons: &["sequence_conflict"],
-        run: &[46],
-        covered_until: "08:00:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "damaged-line",
-        reasons: &["event_refused", "sequence_gap"],
-        gaps: &[(42, 42)],
-        run: &[46],
-        covered_until: "08:00:00",
-        events: (4, 3),
-        subjects: (2, 2),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "refused-close",
-        reasons: &["event_refused", "sequence_gap", "window_mismatch"],
-        gaps: &[(43, 43)],
-        run: &[46],
-        events: (2, 2),
-        subjects: (1, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "other-source",
-        reasons: &["event_refused", "sequence_gap"],
-        gaps: &[(44, 44)],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (4, 3),
-        subjects: (2, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "wrong-access-count",
-        reasons: &["window_mismatch"],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (4, 4),
-        subjects: (3, 2),
-        ..INCOMPLETE
-    },
-    // The first event with the number stands, and its window was closed.
-    Expected {
-        stream: "conflict-after-close",
-        reasons: &["sequence_conflict"],
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "skipped-number",
-        reasons: &["sequence_gap", "window_mismatch"],
-        gaps: &[(44, 44)],
-        run: &[43, 47],
-        covered_until: "08:05:00",
-        ..INCOMPLETE
-    },
-    // One close, with the number 1, that counts an event before it.
-    Expected {
-        stream: "impossible-count",
-        reasons: &["window_mismatch"],
-        run: &[],
-        events: (0, 0),
-        subjects: (0, 0),
-        covered_until: "08:00:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "close-before-opened",
-        reasons: &["window_mismatch"],
-        covered_until: "08:05:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "understated-count",
-        reasons: &["window_mismatch"],
-        run: &[],
-        covered_until: "08:00:00",
-        events: (1, 1),
-        subjects: (0, 0),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "oversized-count",
-        reasons: &["window_mismatch"],
-        run: &[],
-        covered_until: "08:00:00",
-        events: (0, 0),
-        subjects: (0, 0),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "count-over-earlier-close",
-        reasons: &["window_mismatch"],
-        run: &[43],
-        covered_until: "08:05:00",
-        events: (2, 2),
-        subjects: (1, 1),
-        ..INCOMPLETE
-    },
-    // The access 41 has no audit, and no close counts it.
-    Expected {
-        stream: "restart-inside-window",
-        reasons: &["window_mismatch"],
-        run: &[],
-        covered_until: "08:03:00",
-        events: (2, 2),
-        subjects: (1, 1),
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "restart-between-windows",
-        reasons: &["window_mismatch"],
-        covered_until: "08:05:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "restart-with-jump",
-        reasons: &["sequence_gap", "window_mismatch"],
-        gaps: &[(44, 1043)],
-        run: &[43, 1046],
-        covered_until: "08:05:00",
-        ..INCOMPLETE
-    },
-    Expected {
-        stream: "violation-after-lost-close",
-        reasons: &["rule_violated", "sequence_gap", "window_mismatch"],
-        gaps: &[(43, 43)],
-        run: &[40, 46],
-        covered_until: "08:00:00",
-        events: (2, 2),
-        subjects: (1, 1),
-        ..VIOLATION
-    },
-    Expected {
-        stream: "violation-after-restart",
-        reasons: &["rule_violated", "window_mismatch"],
-        covered_until: "08:05:00",
-        ..VIOLATION
-    },
-];
-
 #[test]
 #[trace("FR-061-AC-6")]
-fn each_example_stream_gives_the_expected_session() {
+fn each_example_gives_the_expected_session() {
     let (events, results) = (validator(EVENT), validator(RESULT));
-    let tested = BTreeSet::from(EXAMPLES.map(|example| example.stream.to_owned()));
-    assert_eq!(streams(), tested);
-    assert!(recorded().keys().eq(&tested));
-
-    for expected in EXAMPLES {
-        let name = expected.stream;
-        let found = example(&events, name, None);
+    let counts = |(expected, seen)| Counts { expected, seen };
+    for example in EXAMPLES {
+        let (name, expected) = (example.name, &example.expected);
+        let found = replay(&events, example);
         assert_eq!(found.outcome, expected.outcome, "{name}: {found:#?}");
-        assert!(
-            found.reasons.iter().eq(expected.reasons),
-            "{name}: {found:#?}"
-        );
+        let reasons: BTreeSet<&str> = expected.reasons.iter().copied().collect();
+        assert_eq!(found.reasons, reasons, "{name}: {found:#?}");
+        let (start, end) = expected.period;
+        let period = (Time::parse(start), Time::parse(end));
+        assert_eq!(found.period, period, "{name}");
+        let covered_until = Time::parse(expected.covered_until);
+        assert_eq!(found.covered_until, covered_until, "{name}");
+        assert_eq!(found.windows as u64, expected.windows, "{name}");
+        assert_eq!(counts(found.events), expected.events, "{name}");
+        assert_eq!(counts(found.subjects), expected.subjects, "{name}");
         assert_eq!(found.gaps, expected.gaps, "{name}");
-        assert_eq!(found.run, expected.run, "{name}");
         assert_eq!(found.violations, expected.violations, "{name}");
-        assert_eq!(found.events, expected.events, "{name}");
-        assert_eq!(found.subjects, expected.subjects, "{name}");
-        assert_eq!(found.covered_until, time(expected.covered_until), "{name}");
-        assert_accepted(&results, name, &found.document(SOURCE));
+        assert_accepted(&results, name, &found.document(example.source));
     }
 }
 
 #[test]
 #[trace("FR-061-AC-6")]
-fn a_session_that_does_not_reach_the_period_asked_for_is_incomplete() {
-    let events = validator(EVENT);
-    for (start, end, outcome, covered_until) in [
-        ("08:00:00", "08:10:00", "pass", "08:10:00"),
-        ("08:01:00", "08:09:00", "pass", "08:10:00"),
-        ("07:59:00", "08:10:00", "incomplete", "07:59:00"),
-        ("08:00:00", "08:10:01", "incomplete", "08:10:00"),
-        ("08:11:00", "08:20:00", "incomplete", "08:11:00"),
-    ] {
-        let asked = (time(start), time(end));
-        let found = example(&events, "complete", Some(asked.clone()));
-        assert_eq!(found.outcome, outcome, "{start} to {end}: {found:#?}");
-        assert_eq!(found.reasons.contains("stream_cut"), outcome != "pass");
-        assert_eq!(found.period, asked);
-        assert_eq!(found.covered_until, time(covered_until), "{start} to {end}");
-    }
-}
-
-#[test]
-#[trace("FR-061-AC-6")]
-fn a_session_without_a_period_asked_for_reports_what_it_saw() {
-    let events = validator(EVENT);
-    for (name, start, end) in [
-        ("complete", "08:00:00", "08:10:00"),
-        ("cut-window", "08:00:00", "08:06:31"),
-        ("silent", "09:00:00", "09:00:00"),
-        ("no-close", "09:00:00", "09:00:00"),
-    ] {
-        let found = example(&events, name, None);
-        assert_eq!(found.period, (time(start), time(end)), "{name}");
-    }
+fn a_period_ends_no_earlier_than_it_starts() {
     // A first window that opens after every time in the stream.
-    let mut lines = lines(&events, "complete");
+    let opened = Time::parse("2026-03-02T08:06:00+01:00");
+    let mut lines = lines(&validator(EVENT), example("complete"));
     lines.truncate(3);
     if let Some(Line::Event(close)) = lines.last_mut() {
-        close.window.as_mut().expect("a close").opened = time("08:06:00");
+        close.window.as_mut().expect("a close").opened = opened.clone();
     }
-    let found = session(&lines, None, &ended(), |_| Verdict::Holds);
-    assert_eq!(found.period, (time("08:06:00"), time("08:06:00")));
+    let found = session(&lines, None, &Time::parse(ENDED), |_| Verdict::Holds);
+    assert_eq!(found.period, (opened.clone(), opened));
+}
+
+#[test]
+#[trace("FR-061-AC-6")]
+fn a_window_without_a_verdict_is_not_covered() {
+    let complete = example("complete");
+    let lines = lines(&validator(EVENT), complete);
+    for (undecided, covered_until) in [
+        (43, "2026-03-02T08:00:00+01:00"),
+        (46, "2026-03-02T08:05:00+01:00"),
+    ] {
+        let found = session(&lines, None, &Time::parse(ENDED), |window| {
+            if window.last().expect("the close").number == undecided {
+                Verdict::Undecided
+            } else {
+                Verdict::Holds
+            }
+        });
+        assert_eq!(found.outcome, "incomplete", "{undecided}");
+        assert_eq!(found.reasons, BTreeSet::from(["verdict_undecided"]));
+        assert_eq!(found.covered_until, Time::parse(covered_until));
+        let document = found.document(complete.source);
+        assert_accepted(&validator(RESULT), "an undecided window", &document);
+    }
 }
 
 #[test]
 #[trace("FR-061-AC-6", "FR-061-AC-9")]
 fn a_window_without_events_can_have_a_violation() {
-    let lines = lines(&validator(EVENT), "confirmed-empty");
-    let found = session(&lines, None, &ended(), |window| {
-        assert_eq!(window.len(), 1);
-        Verdict::Violated(window[0].number)
-    });
-    assert_eq!(found.outcome, "violation");
-    assert_eq!(found.events, (0, 0));
-    assert_eq!(found.violations, [(46, 46), (47, 47)]);
-    let document = found.document(SOURCE);
-    assert_accepted(&validator(RESULT), "an empty window", &document);
+    let empty = example("confirmed-empty");
+    let lines = lines(&validator(EVENT), empty);
+    // The monitor may name the close as the event, or name none.
+    for named in [true, false] {
+        let found = session(&lines, None, &Time::parse(ENDED), |window| {
+            assert_eq!(window.len(), 1);
+            Verdict::Violated {
+                event_sequence: named.then_some(window[0].number),
+            }
+        });
+        assert_eq!(found.outcome, "violation");
+        assert_eq!(found.events, (0, 0));
+        assert_eq!(found.violations, [(46, 46), (47, 47)]);
+        let document = found.document(empty.source);
+        assert_accepted(&validator(RESULT), "an empty window", &document);
+    }
 }
 
 /// A window as a source sees it.
@@ -831,7 +543,9 @@ fn read(
 fn losing_any_one_event_of_a_correct_source_never_reads_as_a_pass() {
     // Every window holds: no verdict hides a session that passes by mistake.
     let holds = |_: &Event| Verdict::Holds;
-    let violated = |close: &Event| Verdict::Violated(close.number);
+    let violated = |close: &Event| Verdict::Violated {
+        event_sequence: Some(close.number),
+    };
     let (mut streams, mut losses, mut excepted) = (0, 0, 0);
     for windows in sources() {
         let (events, period) = send(&windows);

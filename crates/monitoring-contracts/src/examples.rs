@@ -1,0 +1,811 @@
+//! The access rule of the module, and what a session over each example stream has
+//! to report. The verdicts are those that `fsl monitor` gave. Nothing here
+//! evaluates the rule.
+
+/// The access-logging rule, `monitors/access_logging.fsl`.
+pub const RULE: &str = include_str!("../../../spec_objects_security/monitors/access_logging.fsl");
+/// The monitor request for [`RULE`], `monitors/request.json`.
+pub const REQUEST: &str = include_str!("../../../spec_objects_security/monitors/request.json");
+/// The release of `fsl` that gave the verdicts in [`EXAMPLES`].
+pub const FSL_VERSION: &str = "0.3.1";
+
+/// A stream of numbered events, and what a session over it has to report.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Example {
+    /// Unique among the examples.
+    pub name: &'static str,
+    /// The source that the session reads. An event of another one is refused.
+    pub source: &'static str,
+    /// The text of the stream, one event on each line.
+    pub stream: &'static str,
+    /// The start and end of the period asked for.
+    pub asked: Option<(&'static str, &'static str)>,
+    /// One verdict for each window that the rule is run on, in the order of the
+    /// windows, and no other.
+    pub verdicts: &'static [WindowVerdict],
+    /// What the session has to report.
+    pub expected: Expected,
+}
+
+/// The verdict of the monitor on one window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WindowVerdict {
+    /// The number of the window close.
+    pub window_sequence: u64,
+    /// The verdict.
+    pub verdict: Verdict,
+}
+
+/// What the monitor says about one window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// The rule holds.
+    Holds,
+    /// The rule does not hold.
+    Violated {
+        /// The number of the event that the monitor names, if it names one.
+        event_sequence: Option<u64>,
+    },
+    /// The monitor ended without a verdict.
+    Undecided,
+}
+
+/// The members of a session result that follow from the events, the period and
+/// the verdicts. Times are RFC 3339; compare them as instants.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Expected {
+    /// As the result schema spells it.
+    pub outcome: &'static str,
+    /// As the result schema spells them. Compare them as a set.
+    pub reasons: &'static [&'static str],
+    /// `period.start` and `period.end`.
+    pub period: (&'static str, &'static str),
+    /// `covered_until`.
+    pub covered_until: &'static str,
+    /// `windows`.
+    pub windows: u64,
+    /// `events`.
+    pub events: Counts,
+    /// `subjects`.
+    pub subjects: Counts,
+    /// The first and last number of each gap, in order.
+    pub gaps: &'static [(u64, u64)],
+    /// The window and event number of each violation, in order.
+    pub violations: &'static [(u64, u64)],
+}
+
+/// What the window closes state, and what was received.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Counts {
+    /// The number that the source states.
+    pub expected: u64,
+    /// The number received.
+    pub seen: u64,
+}
+
+/// A time on the day of the examples.
+macro_rules! at {
+    ($of_day:literal) => {
+        concat!("2026-03-02T", $of_day, "+01:00")
+    };
+}
+
+macro_rules! stream {
+    ($name:literal) => {
+        include_str!(concat!(
+            "../../../tests/fixtures/monitoring/streams/",
+            $name,
+            ".jsonl"
+        ))
+    };
+}
+
+macro_rules! result {
+    ($name:literal) => {
+        include_str!(concat!(
+            "../../../tests/fixtures/monitoring/results/",
+            $name,
+            ".json"
+        ))
+    };
+}
+
+/// The time at which every example session ends.
+pub const ENDED: &str = at!("09:00:00");
+
+const fn holds(window_sequence: u64) -> WindowVerdict {
+    WindowVerdict {
+        window_sequence,
+        verdict: Verdict::Holds,
+    }
+}
+
+const fn violated(window_sequence: u64, event_sequence: u64) -> WindowVerdict {
+    WindowVerdict {
+        window_sequence,
+        verdict: Verdict::Violated {
+            event_sequence: Some(event_sequence),
+        },
+    }
+}
+
+/// Two windows with one audited access each. Every other example states what
+/// differs from it.
+const COMPLETE: Example = Example {
+    name: "complete",
+    source: "ward-records",
+    stream: stream!("complete"),
+    asked: None,
+    verdicts: &[holds(43), holds(46)],
+    expected: PASS,
+};
+
+const PASS: Expected = Expected {
+    outcome: "pass",
+    reasons: &[],
+    period: (at!("08:00:00"), at!("08:10:00")),
+    covered_until: at!("08:10:00"),
+    windows: 2,
+    events: Counts {
+        expected: 4,
+        seen: 4,
+    },
+    subjects: Counts {
+        expected: 2,
+        seen: 2,
+    },
+    gaps: &[],
+    violations: &[],
+};
+
+const INCOMPLETE: Expected = Expected {
+    outcome: "incomplete",
+    ..PASS
+};
+
+const VIOLATION: Expected = Expected {
+    outcome: "violation",
+    violations: &[(46, 44)],
+    ..PASS
+};
+
+/// Every example stream, and one of them again with periods asked for.
+pub const EXAMPLES: &[Example] = &[
+    COMPLETE,
+    Example {
+        name: "other-offset",
+        stream: stream!("other-offset"),
+        ..COMPLETE
+    },
+    Example {
+        name: "duplicate",
+        stream: stream!("duplicate"),
+        ..COMPLETE
+    },
+    Example {
+        name: "empty-window",
+        stream: stream!("empty-window"),
+        verdicts: &[holds(43), holds(46), holds(47)],
+        expected: Expected {
+            period: (at!("08:00:00"), at!("08:15:00")),
+            covered_until: at!("08:15:00"),
+            windows: 3,
+            ..PASS
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "confirmed-empty",
+        stream: stream!("confirmed-empty"),
+        verdicts: &[holds(46), holds(47)],
+        expected: Expected {
+            outcome: "nothing_observed",
+            reasons: &["no_subject_event"],
+            period: (at!("08:05:00"), at!("08:15:00")),
+            covered_until: at!("08:15:00"),
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..PASS
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "violation",
+        stream: stream!("violation"),
+        verdicts: &[holds(43), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated"],
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "silent",
+        stream: stream!("silent"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["no_window"],
+            period: (at!("09:00:00"), at!("09:00:00")),
+            covered_until: at!("09:00:00"),
+            windows: 0,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "lost-event",
+        stream: stream!("lost-event"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["sequence_gap"],
+            covered_until: at!("08:05:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            gaps: &[(45, 45)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "lost-first-event",
+        stream: stream!("lost-first-event"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            subjects: Counts {
+                expected: 2,
+                seen: 1,
+            },
+            gaps: &[(41, 41)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "lost-close",
+        stream: stream!("lost-close"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["sequence_gap", "window_mismatch"],
+            period: (at!("08:05:00"), at!("08:10:00")),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            gaps: &[(43, 43)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "cut-window",
+        stream: stream!("cut-window"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["stream_cut"],
+            period: (at!("08:00:00"), at!("08:06:31")),
+            covered_until: at!("08:05:00"),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "no-close",
+        stream: stream!("no-close"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["no_window", "stream_cut"],
+            period: (at!("09:00:00"), at!("09:00:00")),
+            covered_until: at!("09:00:00"),
+            windows: 0,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "refused-last-close",
+        stream: stream!("refused-last-close"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["event_refused", "stream_cut"],
+            period: (at!("08:00:00"), at!("08:06:31")),
+            covered_until: at!("08:05:00"),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "reordered-pair",
+        stream: stream!("reordered-pair"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["sequence_conflict", "sequence_gap"],
+            covered_until: at!("08:05:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            subjects: Counts {
+                expected: 2,
+                seen: 1,
+            },
+            gaps: &[(44, 44)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The dropped event is the audit that would satisfy 41.
+    Example {
+        name: "number-used-twice",
+        stream: stream!("number-used-twice"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["sequence_conflict"],
+            covered_until: at!("08:00:00"),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "damaged-line",
+        stream: stream!("damaged-line"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            gaps: &[(42, 42)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "refused-close",
+        stream: stream!("refused-close"),
+        verdicts: &[holds(46)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap", "window_mismatch"],
+            period: (at!("08:05:00"), at!("08:10:00")),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            gaps: &[(43, 43)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "other-source",
+        stream: stream!("other-source"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["event_refused", "sequence_gap"],
+            covered_until: at!("08:05:00"),
+            events: Counts {
+                expected: 4,
+                seen: 3,
+            },
+            subjects: Counts {
+                expected: 2,
+                seen: 1,
+            },
+            gaps: &[(44, 44)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "wrong-access-count",
+        stream: stream!("wrong-access-count"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            covered_until: at!("08:05:00"),
+            subjects: Counts {
+                expected: 3,
+                seen: 2,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The first event with the number stands, and its window was closed.
+    Example {
+        name: "conflict-after-close",
+        stream: stream!("conflict-after-close"),
+        expected: Expected {
+            reasons: &["sequence_conflict"],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "skipped-number",
+        stream: stream!("skipped-number"),
+        verdicts: &[holds(43), holds(47)],
+        expected: Expected {
+            reasons: &["sequence_gap", "window_mismatch"],
+            covered_until: at!("08:05:00"),
+            gaps: &[(44, 44)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // One close, with the number 1, that counts an event before it.
+    Example {
+        name: "impossible-count",
+        stream: stream!("impossible-count"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            period: (at!("08:00:00"), at!("08:05:00")),
+            covered_until: at!("08:00:00"),
+            windows: 1,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "close-before-opened",
+        stream: stream!("close-before-opened"),
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            period: (at!("08:00:00"), at!("08:04:00")),
+            covered_until: at!("08:05:00"),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "understated-count",
+        stream: stream!("understated-count"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            period: (at!("08:00:00"), at!("08:05:00")),
+            covered_until: at!("08:00:00"),
+            windows: 1,
+            events: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "oversized-count",
+        stream: stream!("oversized-count"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            period: (at!("08:00:00"), at!("08:05:00")),
+            covered_until: at!("08:00:00"),
+            windows: 1,
+            events: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            subjects: Counts {
+                expected: 0,
+                seen: 0,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "count-over-earlier-close",
+        stream: stream!("count-over-earlier-close"),
+        verdicts: &[holds(43)],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            covered_until: at!("08:05:00"),
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    // The access 41 has no audit, and no close counts it.
+    Example {
+        name: "restart-inside-window",
+        stream: stream!("restart-inside-window"),
+        verdicts: &[],
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            period: (at!("08:03:00"), at!("08:05:00")),
+            covered_until: at!("08:03:00"),
+            windows: 1,
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "restart-between-windows",
+        stream: stream!("restart-between-windows"),
+        expected: Expected {
+            reasons: &["window_mismatch"],
+            covered_until: at!("08:05:00"),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "restart-with-jump",
+        stream: stream!("restart-with-jump"),
+        verdicts: &[holds(43), holds(1046)],
+        expected: Expected {
+            reasons: &["sequence_gap", "window_mismatch"],
+            covered_until: at!("08:05:00"),
+            gaps: &[(44, 1043)],
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "violation-after-lost-close",
+        stream: stream!("violation-after-lost-close"),
+        verdicts: &[holds(40), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated", "sequence_gap", "window_mismatch"],
+            period: (at!("07:55:00"), at!("08:10:00")),
+            covered_until: at!("08:00:00"),
+            events: Counts {
+                expected: 2,
+                seen: 2,
+            },
+            subjects: Counts {
+                expected: 1,
+                seen: 1,
+            },
+            gaps: &[(43, 43)],
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "violation-after-restart",
+        stream: stream!("violation-after-restart"),
+        verdicts: &[holds(43), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated", "window_mismatch"],
+            covered_until: at!("08:05:00"),
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "complete-asked-exactly",
+        asked: Some((at!("08:00:00"), at!("08:10:00"))),
+        ..COMPLETE
+    },
+    Example {
+        name: "complete-asked-for-less",
+        asked: Some((at!("08:01:00"), at!("08:09:00"))),
+        expected: Expected {
+            period: (at!("08:01:00"), at!("08:09:00")),
+            ..PASS
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "complete-asked-from-earlier",
+        asked: Some((at!("07:59:00"), at!("08:10:00"))),
+        expected: Expected {
+            reasons: &["stream_cut"],
+            period: (at!("07:59:00"), at!("08:10:00")),
+            covered_until: at!("07:59:00"),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "complete-asked-to-later",
+        asked: Some((at!("08:00:00"), at!("08:10:01"))),
+        expected: Expected {
+            reasons: &["stream_cut"],
+            period: (at!("08:00:00"), at!("08:10:01")),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "complete-asked-after-it",
+        asked: Some((at!("08:11:00"), at!("08:20:00"))),
+        expected: Expected {
+            reasons: &["stream_cut"],
+            period: (at!("08:11:00"), at!("08:20:00")),
+            covered_until: at!("08:11:00"),
+            ..INCOMPLETE
+        },
+        ..COMPLETE
+    },
+];
+
+/// Results that the result schema accepts, by file name without `.json`.
+pub const RESULTS_VALID: &[(&str, &str)] = &[
+    ("incomplete", result!("valid/incomplete")),
+    (
+        "incomplete-no-window",
+        result!("valid/incomplete-no-window"),
+    ),
+    ("nothing-observed", result!("valid/nothing-observed")),
+    ("pass", result!("valid/pass")),
+    ("violation", result!("valid/violation")),
+    (
+        "violation-in-empty-window",
+        result!("valid/violation-in-empty-window"),
+    ),
+    (
+        "violation-of-another-rule",
+        result!("valid/violation-of-another-rule"),
+    ),
+    ("violation-with-gap", result!("valid/violation-with-gap")),
+];
+
+/// Results that the result schema refuses, by file name without `.json`.
+pub const RESULTS_REFUSED: &[(&str, &str)] = &[
+    (
+        "incomplete-with-gap-and-no-gap-reason",
+        result!("refused/incomplete-with-gap-and-no-gap-reason"),
+    ),
+    (
+        "incomplete-with-gap-reason-and-no-gap",
+        result!("refused/incomplete-with-gap-reason-and-no-gap"),
+    ),
+    (
+        "incomplete-with-no-window-and-another-reason",
+        result!("refused/incomplete-with-no-window-and-another-reason"),
+    ),
+    (
+        "incomplete-with-reason-of-nothing-observed",
+        result!("refused/incomplete-with-reason-of-nothing-observed"),
+    ),
+    (
+        "incomplete-with-reason-of-violation",
+        result!("refused/incomplete-with-reason-of-violation"),
+    ),
+    (
+        "incomplete-with-violation",
+        result!("refused/incomplete-with-violation"),
+    ),
+    (
+        "incomplete-with-window-and-no-window-reason",
+        result!("refused/incomplete-with-window-and-no-window-reason"),
+    ),
+    (
+        "incomplete-without-gap-range",
+        result!("refused/incomplete-without-gap-range"),
+    ),
+    (
+        "incomplete-without-reason",
+        result!("refused/incomplete-without-reason"),
+    ),
+    (
+        "nothing-observed-with-gap",
+        result!("refused/nothing-observed-with-gap"),
+    ),
+    (
+        "nothing-observed-with-subject-event",
+        result!("refused/nothing-observed-with-subject-event"),
+    ),
+    (
+        "nothing-observed-without-window",
+        result!("refused/nothing-observed-without-window"),
+    ),
+    ("pass-with-gap", result!("refused/pass-with-gap")),
+    ("pass-with-reason", result!("refused/pass-with-reason")),
+    (
+        "pass-with-violation",
+        result!("refused/pass-with-violation"),
+    ),
+    ("pass-without-event", result!("refused/pass-without-event")),
+    (
+        "pass-without-subject-event",
+        result!("refused/pass-without-subject-event"),
+    ),
+    (
+        "pass-without-window",
+        result!("refused/pass-without-window"),
+    ),
+    (
+        "violation-without-count",
+        result!("refused/violation-without-count"),
+    ),
+    (
+        "violation-without-position",
+        result!("refused/violation-without-position"),
+    ),
+    (
+        "violation-without-rule-violated",
+        result!("refused/violation-without-rule-violated"),
+    ),
+];

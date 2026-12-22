@@ -4,6 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use agent_ix_monitoring_contracts::Verdict;
 use serde_json::{Value, json};
 
 /// An RFC 3339 time, ordered as an instant and written as it was read.
@@ -124,14 +125,6 @@ pub enum Line {
     Event(Event),
     /// Damaged, against the event schema, or of another source.
     Refused,
-}
-
-/// The verdict of the monitor on one window.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Verdict {
-    Holds,
-    /// The number of the event at which the rule does not hold.
-    Violated(u64),
 }
 
 /// What FR-061 calls for over one stream.
@@ -265,8 +258,15 @@ pub fn session(
             if decided {
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
-                if let Verdict::Violated(event) = verdict(&of_window) {
-                    violations.push((close.number, event));
+                match verdict(&of_window) {
+                    Verdict::Holds => {}
+                    Verdict::Violated { event_sequence } => {
+                        violations.push((close.number, event_sequence.unwrap_or(close.number)));
+                    }
+                    Verdict::Undecided => {
+                        reasons.insert("verdict_undecided");
+                        decided = false;
+                    }
                 }
             }
         }
