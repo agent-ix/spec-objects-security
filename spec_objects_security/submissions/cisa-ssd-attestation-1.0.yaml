@@ -48,6 +48,7 @@ sections:
       - set: {authority: cisa, id: ssd-attestation, version: "1.0"}
         ids: ["3"]
     documents: [soup, release-record, approval-trail]
+    approvalRecords: [CAR-1]
     clientProvided:
       - id: component-provenance
         description: >-

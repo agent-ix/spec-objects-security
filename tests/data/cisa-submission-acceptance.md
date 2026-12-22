@@ -24,3 +24,7 @@ and generated JSON:
 Record the producer-item descriptions and both gap rows from the generated
 JSON and exported DOCX as acceptance evidence. Do not infer agency acceptance
 or rejection from these records.
+
+The shipped provenance section lists `CAR-1` as expected approval-trail
+scope. This is an expected record id, not an approval assertion; without a
+supplied trail, `DOS-APPR` and the package must report that record as missing.

@@ -635,6 +635,8 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     work_name: &str,
     documents_flow: &str,
     documents_block: &str,
+    expected_client_items: &[(&str, &str)],
+    expected_approval_record: Option<&str>,
 ) {
     let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
     let work = scratch(work_name);
@@ -670,6 +672,41 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         work.join("accepted/DOS-PKG.md").is_file(),
         "the shipped profile should produce its package index"
     );
+    let report: Value = serde_json::from_slice(&accepted.stdout)
+        .expect("Quoin submission generation report JSON");
+    let documents = report["documents"].as_array().expect("generated documents");
+    let package = documents
+        .iter()
+        .find(|document| document["id"] == "DOS-PKG")
+        .expect("submission package report");
+    let gaps = package["gaps"].as_array().expect("package gaps");
+    for (section, item) in expected_client_items {
+        let matching: Vec<_> = gaps
+            .iter()
+            .filter(|gap| {
+                gap["gap_kind"] == "client_item_unconfirmed"
+                    && gap["subject"] == *section
+                    && gap["detail"]
+                        .as_str()
+                        .is_some_and(|detail| detail.starts_with(item))
+            })
+            .collect();
+        assert_eq!(matching.len(), 1, "expected one unconfirmed {section}/{item} gap: {report}");
+    }
+    if let Some(record) = expected_approval_record {
+        assert!(
+            documents.iter().any(|document| {
+                document["id"] == "DOS-APPR"
+                    && document["gaps"].as_array().is_some_and(|gaps| {
+                        gaps.iter().any(|gap| {
+                            gap["gap_kind"] == "approval_trail_missing"
+                                && gap["subject"] == record
+                        })
+                    })
+            }),
+            "a declared expected record must stay a missing trail, not invented evidence: {report}"
+        );
+    }
 
     let changed = work.join("changed");
     require_success(
@@ -804,6 +841,8 @@ fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds(
         "ssdf-registry",
         "documents: [verification-report, trace-matrix]",
         "documents:\n      - verification-report\n      - trace-matrix\n      - unknown-dossier-kind",
+        &[("PS.2-PS.3", "release-sbom"), ("PS.2-PS.3", "component-provenance")],
+        Some("CAR-1"),
     );
 }
 
@@ -819,6 +858,8 @@ fn quoin_validates_the_actual_cisa_profile_and_rejects_unknown_block_list_kinds(
         "cisa-registry",
         "documents: [security-controls, incidents]",
         "documents:\n      - security-controls\n      - incidents\n      - unknown-dossier-kind",
+        &[("provenance", "component-provenance"), ("signature", "signed-attestation")],
+        Some("CAR-1"),
     );
 }
 
@@ -835,5 +876,7 @@ fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
         "csf-registry",
         "documents: [verification-report]",
         "documents:\n      - verification-report\n      - unknown-dossier-kind",
+        &[],
+        None,
     );
 }
