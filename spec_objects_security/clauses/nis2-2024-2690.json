@@ -4,7 +4,7 @@
   "id": "nis2-2024-2690",
   "title": "NIS2 cybersecurity risk management and incident reporting",
   "version": "2024-10-17",
-  "reportingObligationSchema": "quoin.reporting-packs/v1",
+  "reportingObligationSchema": "reporting-packs/v1",
   "rights": {
     "structure": "citation_only",
     "text": "original",

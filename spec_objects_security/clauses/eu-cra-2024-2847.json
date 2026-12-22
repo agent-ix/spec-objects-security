@@ -4,7 +4,7 @@
   "id": "cra-2024-2847",
   "title": "EU Cyber Resilience Act",
   "version": "2024-11-20",
-  "reportingObligationSchema": "quoin.reporting-packs/v1",
+  "reportingObligationSchema": "reporting-packs/v1",
   "rights": {
     "structure": "citation_only",
     "text": "original",
