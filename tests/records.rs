@@ -836,8 +836,8 @@ fn risk_and_threat_model_records_keep_only_authored_judgments() {
     );
 }
 
-/// Implements: FR-052-AC-1, FR-052-AC-2, FR-052-AC-3.
-#[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3")]
+/// Implements: FR-053-AC-1, FR-053-AC-2, FR-053-AC-3.
+#[trace("FR-053-AC-1", "FR-053-AC-2", "FR-053-AC-3")]
 #[test]
 fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
     let check_schema: Value = serde_json::from_slice(
@@ -880,8 +880,8 @@ fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
     assert!(soup_record.get("acceptance").is_none());
 }
 
-/// Implements: FR-052-AC-2.
-#[trace("FR-052-AC-2")]
+/// Implements: FR-053-AC-2.
+#[trace("FR-053-AC-2")]
 #[test]
 fn soup_integrity_check_history_accepts_empty_and_singleton_entries() {
     let valid = fixtures().join("valid");

@@ -57,4 +57,4 @@ description: "Index of artifacts in this directory."
 * [FR-050: A security asset may link to its governed inventory record](./FR-050-security-asset-inventory-record.md)
 * [FR-051: Source clause packs carry versioned reporting obligations](./FR-051-reporting-obligations-in-source-clause-packs.md)
 * [FR-052: The module ships IT audit and operational-resilience reader profiles](./FR-052-enterprise-reader-submission-profiles.md)
-* [FR-052: A SOUP record preserves component integrity check evidence](./FR-052-soup-integrity-check-history.md)
+* [FR-053: A SOUP record preserves component integrity check evidence](./FR-053-soup-integrity-check-history.md)
