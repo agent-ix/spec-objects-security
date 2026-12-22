@@ -174,11 +174,9 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
                 ids(row, "clientProvided"),
                 expected_client.iter().map(|v| (*v).to_owned()).collect()
             );
-            assert!(
-                expected_documents
-                    .iter()
-                    .all(|kind| KNOWN_DOCUMENTS.contains(kind))
-            );
+            assert!(expected_documents
+                .iter()
+                .all(|kind| KNOWN_DOCUMENTS.contains(kind)));
             assert!(
                 row.as_mapping()
                     .and_then(|map| map.get(&Yaml::value_from_str("clauses")))
@@ -366,31 +364,26 @@ fn export_docx(
     modules: &[String],
     name: &str,
     expected_rows: &[PackageRowExpectation<'_>],
+    expected_gaps: &[(&str, &str)],
 ) {
-    assert!(
-        Command::new("git")
-            .current_dir(repo)
-            .args(["add", out.to_str().unwrap()])
-            .status()
-            .expect("stage generated dossier")
-            .success()
-    );
-    assert!(
-        Command::new("git")
-            .current_dir(repo)
-            .args(["commit", "-qm", "generated submission dossier"])
-            .status()
-            .expect("commit generated dossier")
-            .success()
-    );
-    assert!(
-        Command::new("git")
-            .current_dir(repo)
-            .args(["tag", "v1.0.0"])
-            .status()
-            .expect("tag generated dossier")
-            .success()
-    );
+    assert!(Command::new("git")
+        .current_dir(repo)
+        .args(["add", out.to_str().unwrap()])
+        .status()
+        .expect("stage generated dossier")
+        .success());
+    assert!(Command::new("git")
+        .current_dir(repo)
+        .args(["commit", "-qm", "generated submission dossier"])
+        .status()
+        .expect("commit generated dossier")
+        .success());
+    assert!(Command::new("git")
+        .current_dir(repo)
+        .args(["tag", "v1.0.0"])
+        .status()
+        .expect("tag generated dossier")
+        .success());
     let path = repo.join(format!("{name}.docx"));
     let pandoc = PathBuf::from(std::env::var_os("PANDOC").expect("set PANDOC"));
     let ea = PathBuf::from(
@@ -412,7 +405,7 @@ fn export_docx(
         .args(modules);
     let result = command.output().expect("export DOCX");
     assert!(
-        result.status.code() == Some(1),
+        result.status.success(),
         "Dossier DOCX export for {name}: {}{}",
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
@@ -441,7 +434,7 @@ fn export_docx(
     );
     let ast: serde_json::Value =
         serde_json::from_slice(&rendered.stdout).expect("Pandoc JSON document AST");
-    assert_docx_package_rows(&ast, expected_rows, name);
+    assert_docx_package_rows(&ast, expected_rows, expected_gaps, name);
 }
 
 type PackageRowExpectation<'a> = (&'a str, &'a str, &'a [&'a str], &'a [&'a str]);
@@ -475,24 +468,60 @@ fn pandoc_text(value: &serde_json::Value) -> String {
     }
 }
 
-fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
-    if value["t"] == "Row" {
-        let cells = value["c"]
+fn append_pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
+    for row in value.as_array().into_iter().flatten() {
+        let cells = row
             .as_array()
             .and_then(|parts| parts.get(1))
             .and_then(serde_json::Value::as_array)
-            .expect("Pandoc Row cell list");
+            .expect("Pandoc positional Row cell list");
         rows.push(
             cells
                 .iter()
                 .map(|cell| {
-                    pandoc_text(&cell["c"][4])
+                    cell.as_array()
+                        .and_then(|parts| parts.get(4))
+                        .map(pandoc_text)
+                        .unwrap_or_default()
                         .split_whitespace()
                         .collect::<Vec<_>>()
                         .join(" ")
                 })
                 .collect(),
         );
+    }
+}
+
+fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
+    if value["t"] == "Table" {
+        let table = value["c"].as_array().expect("Pandoc Table contents");
+        let head_rows = table
+            .get(3)
+            .and_then(|head| head["c"].as_array())
+            .and_then(|parts| parts.get(1))
+            .expect("Pandoc TableHead rows");
+        append_pandoc_rows(head_rows, rows);
+        for body in table
+            .get(4)
+            .and_then(serde_json::Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let parts = body["c"].as_array().expect("Pandoc TableBody contents");
+            if let Some(head_rows) = parts.get(2) {
+                append_pandoc_rows(head_rows, rows);
+            }
+            if let Some(body_rows) = parts.get(3) {
+                append_pandoc_rows(body_rows, rows);
+            }
+        }
+        if let Some(foot_rows) = table
+            .get(5)
+            .and_then(|foot| foot["c"].as_array())
+            .and_then(|parts| parts.get(1))
+        {
+            append_pandoc_rows(foot_rows, rows);
+        }
         return;
     }
     match value {
@@ -508,6 +537,51 @@ fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
         }
         _ => {}
     }
+}
+
+fn pandoc_gap_items(ast: &serde_json::Value) -> BTreeSet<(String, String)> {
+    fn scan_blocks(blocks: &[serde_json::Value], result: &mut BTreeSet<(String, String)>) {
+        let mut in_gaps = false;
+        for block in blocks {
+            if block["t"] == "Header" {
+                in_gaps = pandoc_text(&block["c"]) == "Gaps";
+            } else if in_gaps && block["t"] == "BulletList" {
+                if let Some(items) = block["c"].as_array() {
+                    for item in items {
+                        let text = pandoc_text(item);
+                        if let Some((_, detail)) = text.split_once("client_item_unconfirmed ") {
+                            if let Some((section, rest)) = detail.split_once(':') {
+                                if let Some(item_id) = rest.split_whitespace().next() {
+                                    result.insert((section.trim().to_owned(), item_id.to_owned()));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    fn visit(value: &serde_json::Value, result: &mut BTreeSet<(String, String)>) {
+        match value {
+            serde_json::Value::Object(fields) => {
+                if let Some(blocks) = fields.get("blocks").and_then(serde_json::Value::as_array) {
+                    scan_blocks(blocks, result);
+                }
+                for child in fields.values() {
+                    visit(child, result);
+                }
+            }
+            serde_json::Value::Array(items) => {
+                for child in items {
+                    visit(child, result);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut result = BTreeSet::new();
+    visit(ast, &mut result);
+    result
 }
 
 fn item_ids(cell: &str) -> BTreeSet<String> {
@@ -538,6 +612,7 @@ fn document_ids(cell: &str) -> BTreeSet<String> {
 fn assert_docx_package_rows(
     ast: &serde_json::Value,
     expected: &[PackageRowExpectation<'_>],
+    expected_gaps: &[(&str, &str)],
     profile: &str,
 ) {
     let mut rows = Vec::new();
@@ -563,6 +638,12 @@ fn assert_docx_package_rows(
             "{profile} {section_id} named client evidence"
         );
     }
+    let actual_gaps = pandoc_gap_items(ast);
+    let expected_gaps: BTreeSet<_> = expected_gaps
+        .iter()
+        .map(|(section, item)| ((*section).to_owned(), (*item).to_owned()))
+        .collect();
+    assert_eq!(actual_gaps, expected_gaps, "{profile} DOCX evidence gaps");
 }
 
 fn assert_section(body: &str, id: &str, status: &str) {
@@ -581,17 +662,29 @@ fn assert_client_gaps(report: &serde_json::Value, expected: &[(&str, &str)]) {
         .find(|doc| doc["kind"] == "submission-package")
         .unwrap();
     let gaps = package["gaps"].as_array().unwrap();
-    for (subject, item_id) in expected {
-        assert!(
-            gaps.iter()
-                .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["subject"] == *subject
-                    && gap["detail"]
-                        .as_str()
-                        .is_some_and(|detail| detail.starts_with(item_id))),
-            "missing client item {item_id} in section {subject}: {gaps:?}"
-        );
-    }
+    let actual: BTreeSet<_> = gaps
+        .iter()
+        .filter(|gap| gap["gap_kind"] == "client_item_unconfirmed")
+        .map(|gap| {
+            let detail = gap["detail"].as_str().expect("client gap detail");
+            let item_id = detail
+                .split_whitespace()
+                .next()
+                .expect("client gap item id");
+            (
+                gap["subject"]
+                    .as_str()
+                    .expect("client gap section")
+                    .to_owned(),
+                item_id.to_owned(),
+            )
+        })
+        .collect();
+    let expected: BTreeSet<_> = expected
+        .iter()
+        .map(|(section, item)| ((*section).to_owned(), (*item).to_owned()))
+        .collect();
+    assert_eq!(actual, expected, "exact client evidence gaps");
 }
 
 fn stage_example(dest: &Path) {
@@ -600,43 +693,35 @@ fn stage_example(dest: &Path) {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/corporate-governance"),
         &dest.join("spec"),
     );
-    assert!(
-        Command::new("git")
-            .current_dir(dest)
-            .args(["init", "-q"])
-            .status()
-            .expect("init example repository")
-            .success()
-    );
+    assert!(Command::new("git")
+        .current_dir(dest)
+        .args(["init", "-q"])
+        .status()
+        .expect("init example repository")
+        .success());
     for (key, value) in [
         ("user.name", "PLAT-2377 Test"),
         ("user.email", "plat2377-test@example.invalid"),
     ] {
-        assert!(
-            Command::new("git")
-                .current_dir(dest)
-                .args(["config", key, value])
-                .status()
-                .expect("configure example identity")
-                .success()
-        );
+        assert!(Command::new("git")
+            .current_dir(dest)
+            .args(["config", key, value])
+            .status()
+            .expect("configure example identity")
+            .success());
     }
-    assert!(
-        Command::new("git")
-            .current_dir(dest)
-            .args(["add", "spec"])
-            .status()
-            .expect("stage example scope")
-            .success()
-    );
-    assert!(
-        Command::new("git")
-            .current_dir(dest)
-            .args(["commit", "-qm", "synthetic example scope"])
-            .status()
-            .expect("commit example scope")
-            .success()
-    );
+    assert!(Command::new("git")
+        .current_dir(dest)
+        .args(["add", "spec"])
+        .status()
+        .expect("stage example scope")
+        .success());
+    assert!(Command::new("git")
+        .current_dir(dest)
+        .args(["commit", "-qm", "synthetic example scope"])
+        .status()
+        .expect("commit example scope")
+        .success());
 }
 
 #[trace("FR-052-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
@@ -746,8 +831,8 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                         "secure-development",
                         "applies",
                         &[
-                            "DOS-ARCH", "DOS-RMM", "DOS-REL", "DOS-SOUP", "DOS-SRS", "DOS-SEC",
-                            "DOS-TM", "DOS-VMP", "DOS-VR",
+                            "DOS-ARCH", "DOS-REL", "DOS-SOUP", "DOS-SRS", "DOS-SEC", "DOS-TM",
+                            "DOS-VMP", "DOS-VR",
                         ][..],
                         &["secure-development-practices"][..],
                     ),
@@ -808,6 +893,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             root.join(name).join("out"),
             PathBuf::from(package_path),
             expected_rows,
+            expected_gaps,
         ));
     }
 
@@ -854,10 +940,33 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             (
                 vec![
                     ("class-ii", "class-ii-route"),
+                    ("product-description", "product-and-user-material"),
+                    ("risk-assessment", "cybersecurity-risk-assessment"),
+                    ("product-security", "safeguards-and-tests"),
+                    ("design", "design-and-integration-details"),
+                    ("components", "component-risk-and-release-review"),
                     ("components", "machine-readable-sbom"),
+                    ("vulnerability-handling", "vulnerability-handling-records"),
+                    ("security-updates", "update-delivery-and-retention"),
+                    ("support-period", "support-period-decision"),
+                    ("production", "production-and-monitoring"),
+                    ("testing", "security-test-and-review-records"),
+                    ("technical-file", "technical-file-management"),
+                    ("technical-file", "standards-and-solutions"),
+                    ("declaration", "signed-declaration"),
+                    ("conformity-assessment", "category-and-assessment"),
+                    ("vulnerability-reporting", "actively-exploited-vulnerability-notices"),
+                    ("incident-reporting", "severe-incident-notices"),
+                    ("reporting-coordination", "reporting-channel-and-user-notices"),
+                    ("open-source-route", "open-source-route-decision"),
                 ],
                 vec![
-                    ("class-i", "does not apply", &[][..], &[][..]),
+                    (
+                        "class-i",
+                        "does not apply",
+                        &[][..],
+                        &["class-i-route"][..],
+                    ),
                     ("class-ii", "applies", &[][..], &["class-ii-route"][..]),
                     (
                         "components",
@@ -871,7 +980,18 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             (
                 vec![
                     ("cloud-significance", "cloud-significance-evidence"),
+                    ("governance-and-scope", "entity-registration-and-governance"),
+                    ("product-and-system-risk", "risk-assessment-and-treatment"),
+                    ("product-and-system-risk", "all-hazards-protection"),
+                    ("software-inventory", "vulnerability-findings"),
+                    ("software-inventory", "change-records"),
                     ("software-inventory", "machine-readable-sbom"),
+                    ("supply-chain-security", "supplier-risk-programme"),
+                    ("incident-management", "incident-assessment-and-submission"),
+                    ("continuity-and-recovery", "continuity-and-crisis-plan"),
+                    ("implementing-incident-significance", "common-significance-assessment"),
+                    ("implementing-technical-measures", "implementing-regulation-assessment"),
+                    ("access-and-protection", "organisation-wide-security-practices"),
                 ],
                 vec![
                     (
@@ -880,7 +1000,12 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                         &[][..],
                         &["cloud-significance-evidence"][..],
                     ),
-                    ("dns-significance", "does not apply", &[][..], &[][..]),
+                    (
+                        "dns-significance",
+                        "does not apply",
+                        &[][..],
+                        &["dns-significance-evidence"][..],
+                    ),
                     (
                         "software-inventory",
                         "applies",
@@ -909,10 +1034,11 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             repo.join("out"),
             PathBuf::from(package_path),
             expected_rows,
+            expected_gaps,
         ));
     }
 
-    for (name, repo, out, input, expected_rows) in exports {
+    for (name, repo, out, input, expected_rows, expected_gaps) in exports {
         export_docx(
             &support::quire(),
             &repo,
@@ -921,6 +1047,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             &modules,
             &name,
             &expected_rows,
+            &expected_gaps,
         );
     }
 }
