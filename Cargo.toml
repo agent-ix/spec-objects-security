@@ -11,6 +11,9 @@ autobins = false
 autoexamples = false
 autobenches = false
 
+[features]
+ot-export = []
+
 [dev-dependencies]
 ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.3" }
 saphyr = { version = "=0.0.12", default-features = false }
@@ -43,3 +46,8 @@ path = "tests/severity.rs"
 [[test]]
 name = "submissions"
 path = "tests/submissions.rs"
+
+[[test]]
+name = "ot_export"
+path = "tests/ot_export.rs"
+required-features = ["ot-export"]

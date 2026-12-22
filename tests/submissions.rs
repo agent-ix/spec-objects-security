@@ -25,18 +25,17 @@ const CISA_PROFILE: &str = "submissions/cisa-ssd-attestation-1.0.yaml";
 const CISA_NAME: &str = "cisa-ssd-attestation-1.0";
 const SHIPPED_CISA_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/cisa-ssd-attestation-1.0.yaml");
-const OT_SOURCE_PROFILE: &str = "profiles/staged/nist-sp800-82r3-ot.yaml";
+const OT_SOURCE_PROFILE: &str = "profiles/nist-sp800-82r3-ot.yaml";
 const OT_SUBMISSION_PROFILE: &str = "submissions/nist-sp800-82r3-ot.yaml";
 const OT_NAME: &str = "nist-sp800-82r3-ot";
 const SHIPPED_OT_SOURCE_PROFILE: &str =
-    include_str!("../spec_objects_security/profiles/staged/nist-sp800-82r3-ot.yaml");
+    include_str!("../spec_objects_security/profiles/nist-sp800-82r3-ot.yaml");
 const SHIPPED_OT_SUBMISSION_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-sp800-82r3-ot.yaml");
 
-// Quoin FR-191's registry plus the Quoin FR-249/FR-250 registered generators.
-const REGISTERED_DOSSIER_DOCUMENT_KINDS: [&str; 9] = [
+// Dossier document kinds used by the OT submission profile.
+const REGISTERED_DOSSIER_DOCUMENT_KINDS: &[&str] = &[
     "anomalies",
-    "approval-trail",
     "release-record",
     "security-controls",
     "soup",
@@ -67,6 +66,17 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
             return Err(format!(
                 "section {id} has evidence fields in the wrong direction"
             ));
+        }
+        let asset_fields = mapping.get(&Yaml::value_from_str("requiredAssetFields"));
+        if family == "cm" {
+            if !asset_fields
+                .and_then(Yaml::as_sequence)
+                .is_some_and(|fields| fields.as_slice() == [Yaml::value_from_str("asset_kind")])
+            {
+                return Err("configuration management must require asset kinds".to_owned());
+            }
+        } else if asset_fields.is_some() {
+            return Err(format!("section {id} is outside the asset inventory scope"));
         }
         if software {
             let docs = section["documents"]
@@ -107,9 +117,7 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
                 ]
                 .into_iter()
                 .collect(),
-                "sr" => ["approval-trail", "release-record", "soup"]
-                    .into_iter()
-                    .collect(),
+                "sr" => ["release-record", "soup"].into_iter().collect(),
                 _ => return Err(format!("unknown software evidence family {family}")),
             };
             if kinds != expected {
@@ -296,13 +304,9 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         panic!("expected one OT source profile");
     };
     assert_eq!(source["name"].as_str(), Some(OT_NAME));
-    assert!(
-        root().join(MODULE).join(OT_SOURCE_PROFILE).is_file()
-            && !root()
-                .join(MODULE)
-                .join("profiles/nist-sp800-82r3-ot.yaml")
-                .exists(),
-        "staged source profiles stay outside Quoin's selectable profiles/<name>.yaml paths"
+    assert_eq!(
+        source["schemaVersion"].as_str(),
+        Some("source-profile-ot-v1")
     );
     assert!(
         source
@@ -546,6 +550,13 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
 #[trace("FR-042-AC-3")]
 #[test]
 fn ot_evidence_routes_reject_wrong_direction_and_duplicate_document_kinds() {
+    let missing_inventory_kind =
+        SHIPPED_OT_SUBMISSION_PROFILE.replace("    requiredAssetFields: [asset_kind]\n", "");
+    assert!(
+        check_ot_evidence_routes(&missing_inventory_kind)
+            .expect_err("the CM inventory must require asset kinds")
+            .contains("configuration management must require asset kinds")
+    );
     let wrong_direction = SHIPPED_OT_SUBMISSION_PROFILE.replacen(
         "documents: [security-controls, soup, release-record]",
         "documents: [security-controls, soup, release-record]\n    clientProvided:\n      - id: wrong-direction\n        description: unexpected client item",

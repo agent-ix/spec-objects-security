@@ -34,6 +34,12 @@ quoin plugin install package:@agent-ix/spec-objects-security
 quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-security
 ```
 
+The `nist-sp800-82r3-ot` profile selects the NIST SP 800-82 Rev. 3 OT overlay.
+Set the system's `context.baseline` to `low`, `moderate` or `high` and use
+Dossier with `source-profile-ot-v1` support to evaluate and export the submission. The
+[OT export procedure](tests/data/nist-sp800-82r3-ot-acceptance.md) lists the
+tools and the expected applicability and client evidence gaps.
+
 ## Object types provided
 
 This module adds the following object kinds (frontmatter `type:` value in parentheses). All kinds are tier-2 embedded ObjectTypes — they require `id`, `title` and `type` in frontmatter plus the kind-specific contract below.
