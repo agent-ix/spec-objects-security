@@ -63,3 +63,5 @@ description: "Index of artifacts in this directory."
 * [FR-055: An FSL rule checks access logs with the offline monitor](./FR-055-offline-access-logging-monitor.md)
 * [FR-057: An audit event binds a records access to its actor and item](./FR-057-audit-event-records-access.md)
 * [FR-058: Clause outputs declare evidence producer kinds](./FR-058-clause-output-evidence-producers.md)
+* [FR-059: Classify display and sink rules for runtime monitoring](./FR-059-display-and-sink-rules-as-runtime-monitors.md)
+* [FR-060: An audit event may bind properties that record a sink write](./FR-060-audit-event-records-sink.md)
