@@ -36,13 +36,6 @@ const ADAPTED: [&str; 9] = [
     "trust_boundary",
 ];
 
-/// The `scope_exclusion` skeleton fails Quire 0.57.0: the engine puts the
-/// frontmatter `id`, `title` and `type` into the record, and every sealed
-/// `ScopeExclusion` variant refuses them, so no `oneOf` branch matches. It is
-/// an explicit expected failure until the schema or the engine changes; this
-/// test fails once the skeleton validates, so it is then moved to the corpus.
-const KNOWN_FAILING: [&str; 1] = ["scope_exclusion"];
-
 fn skeleton_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/skeletons")
 }
@@ -129,26 +122,13 @@ fn every_exported_type_ships_a_skeleton_and_each_alternate_has_a_table_form() {
     }
 }
 
-/// Implements: FR-005-AC-1.
+#[trace("FR-005-AC-1")]
 #[test]
 fn every_skeleton_validates_alone_with_no_error() {
     let mut failures = Vec::new();
     for name in skeletons() {
-        let stem = name.trim_end_matches(".md").trim_end_matches(".sysml");
         let (success, errors) = errors_alone(&name);
-        if KNOWN_FAILING.contains(&stem) {
-            let expected = !success
-                && errors.len() == 1
-                && errors[0].contains("semantic.record-invalid")
-                && errors[0]
-                    .contains("is not valid under any of the schemas listed in the 'oneOf'");
-            if !expected {
-                failures.push(format!(
-                    "{name} no longer fails as recorded; move it into the corpus:\n  {}",
-                    errors.join("\n  ")
-                ));
-            }
-        } else if !success || !errors.is_empty() {
+        if !success || !errors.is_empty() {
             failures.push(format!("{name}:\n  {}", errors.join("\n  ")));
         }
     }
@@ -170,7 +150,7 @@ fn the_valid_corpus_holds_every_table_skeleton() {
         let Some(stem) = name.strip_suffix(".md") else {
             continue;
         };
-        if stem.ends_with(".sysml") || KNOWN_FAILING.contains(&stem) {
+        if stem.ends_with(".sysml") {
             continue;
         }
         let shipped = fs::read_to_string(skeleton_dir().join(&name)).expect("skeleton");

@@ -18,7 +18,7 @@ use support::{
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 29] = [
+const SKELETON_TYPES: [&str; 30] = [
     "anomaly",
     "asset",
     "attack_surface",
@@ -41,6 +41,7 @@ const SKELETON_TYPES: [&str; 29] = [
     "risk",
     "role",
     "scope",
+    "scope_exclusion",
     "secret",
     "session_config",
     "soup_record",
@@ -680,7 +681,7 @@ fn the_trust_level_is_the_authored_frontmatter_value() {
     );
 }
 
-/// Implements: FR-014-AC-3, FR-016-AC-8, FR-025-AC-9, FR-029-AC-3,
+/// Implements: FR-014-AC-3, FR-025-AC-9, FR-029-AC-3,
 /// NFR-003-AC-2.
 #[test]
 fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguards() {
@@ -702,6 +703,50 @@ fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguard
             "option_type": "protective",
             "safeguards": ["anonymize"],
             "verification_evidence_refs": ["ix://example-org/security-kb/evidence/EV-CTRL-ANON"],
+        })
+    );
+}
+
+#[test]
+#[trace("FR-016-AC-4", "FR-016-AC-7", "FR-016-AC-8")]
+fn scope_exclusion_keeps_document_identity_and_extracts_only_section_data() {
+    let corpus = fixtures().join("valid");
+    let document = spec("scope_exclusion.md");
+    let validation = validate(&corpus);
+    let findings = corpus_findings(&validation.lines, &corpus);
+    assert!(findings.is_empty(), "{}", findings.join("\n"));
+
+    let output = Command::new(quire())
+        .arg("parse")
+        .arg(corpus.join(&document))
+        .output()
+        .expect("run quire parse");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let parsed: Value = serde_json::from_slice(&output.stdout).expect("quire parse prints JSON");
+    assert_eq!(
+        parsed["frontmatter"],
+        json!({
+            "id": "SCOPEX-001",
+            "title": "ExampleClauseOutsideComponent",
+            "type": "scope_exclusion",
+            "object": "scope_exclusion",
+        })
+    );
+    assert_eq!(
+        record("scope_exclusion.md"),
+        json!({
+            "set": "example.invalid/std@1",
+            "clause": "EX-1",
+            "responsible": "ix://example-org/security-kb/COMP-001",
+            "rationale": "The deployment platform owns this clause for every service it hosts.",
+            "decision": "temporary_exception",
+            "decision_owner": "ix://example-org/security-kb/SEC-OWNER-001",
+            "approval_ref": "APPROVAL-001",
+            "expires_at": "2026-11-14T12:00:00Z",
         })
     );
 }

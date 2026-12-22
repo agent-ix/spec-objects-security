@@ -9,6 +9,7 @@ use std::process::Command;
 
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
+use serde_json::Value;
 use support::{copy_tree, fixtures, quire, root, scratch};
 
 /// `quire validate` of one corpus document against a copy of this module
@@ -45,7 +46,7 @@ fn the_shipped_manifest_loads() {
 }
 
 /// Implements: FR-003-AC-1.
-#[trace("FR-003-AC-1")]
+#[trace("FR-003-AC-1", "FR-016-AC-1")]
 #[test]
 fn the_export_list_matches_the_semantic_contract() {
     let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml"))
@@ -92,6 +93,73 @@ fn the_export_list_matches_the_semantic_contract() {
             "dpia",
         ]
     );
+}
+
+#[test]
+#[trace("FR-016-AC-6")]
+fn scope_exclusion_projects_only_its_section_locators() {
+    let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml"))
+        .expect("read manifest");
+    let documents = Yaml::load_from_str(&manifest).expect("parse manifest");
+    let archetype = documents[0]["object_types"]
+        .as_vec()
+        .expect("object types")
+        .iter()
+        .find(|object| object["name"].as_str() == Some("scope_exclusion"))
+        .expect("scope_exclusion object type");
+    let locators = &archetype["body_extraction"]["yield_pattern"]["match"];
+    let expected = [
+        ("set", "Set", true),
+        ("clause", "Clause", true),
+        ("responsible", "Responsible", true),
+        ("rationale", "Rationale", true),
+        ("decision", "Decision", true),
+        ("decision_owner", "Decision owner", true),
+        ("approval_ref", "Approval ref", true),
+        ("expires_at", "Expires at", false),
+    ];
+    assert_eq!(
+        locators.as_mapping().expect("match locators").len(),
+        expected.len()
+    );
+    for (key, heading, required) in expected {
+        let locator = &locators[key];
+        assert_eq!(locator["from"].as_str(), Some("section_body"), "{key}");
+        assert_eq!(locator["after_heading"].as_str(), Some(heading), "{key}");
+        assert_eq!(locator["required"].as_bool(), Some(required), "{key}");
+    }
+}
+
+#[test]
+#[trace("FR-016-AC-1")]
+fn scope_exclusion_schema_seals_its_eight_payload_keys_at_the_root() {
+    let schema: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/ScopeExclusion.json"
+    ))
+    .expect("parse scope exclusion schema");
+    let properties = schema["properties"].as_object().expect("schema properties");
+    let required = schema["required"].as_array().expect("schema required keys");
+    let mut required: Vec<_> = required
+        .iter()
+        .map(|key| key.as_str().expect("required property name"))
+        .collect();
+    required.sort_unstable();
+    assert_eq!(
+        required,
+        [
+            "approval_ref",
+            "clause",
+            "decision",
+            "decision_owner",
+            "rationale",
+            "responsible",
+            "set"
+        ]
+    );
+    assert_eq!(properties.len(), required.len() + 1);
+    assert!(required.iter().all(|key| properties.contains_key(*key)));
+    assert!(properties.contains_key("expires_at"));
+    assert_eq!(schema["additionalProperties"], false);
 }
 
 /// Implements: FR-003-AC-7.

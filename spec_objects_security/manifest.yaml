@@ -855,9 +855,6 @@ object_types:
   body_extraction:
     yield_pattern:
       match:
-        id: *id004
-        title: *id005
-        type: *id006
         set:
           from: section_body
           after_heading: Set
