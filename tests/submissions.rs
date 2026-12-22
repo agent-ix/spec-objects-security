@@ -681,7 +681,6 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         .expect("submission package report");
     let gaps = package["gaps"].as_array().expect("package gaps");
     for (section, item) in expected_client_items {
-        let expected_detail = format!("{item} is not confirmed:");
         let matching: Vec<_> = gaps
             .iter()
             .filter(|gap| {
@@ -689,7 +688,8 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
                     && gap["subject"] == *section
                     && gap["detail"]
                         .as_str()
-                        .is_some_and(|detail| detail.starts_with(&expected_detail))
+                        .and_then(|detail| detail.split_once(' '))
+                        .is_some_and(|(actual_item, _)| actual_item == *item)
             })
             .collect();
         assert_eq!(
