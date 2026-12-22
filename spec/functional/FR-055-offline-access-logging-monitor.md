@@ -58,7 +58,7 @@ monitor refused the sample values tried for an enum declared in the rule file.
 - `clauses[0].category`: `success`, `violation`, `pending` or `incomplete` (a
   monitor limit was reached);
 - `clauses[0].settlement.position`: on a violation, the zero-based index of the
-  access among the admitted observations, which leaves out refused lines;
+  access among the admitted observations; a refused line has no index;
 - `clauses[0].settlement.horizon`: on a violation, the stamp of the window close;
 - `records`: the number of lines read, including refused lines and the end line;
 - `refused`: the number of refused lines.
@@ -77,13 +77,14 @@ A run reports its first violation only.
 - The shipped `Watched` SHALL hold for `health` only.
 - The log writer SHALL write one access observation per category when an item
   has several.
-- The log writer and the reader's check SHALL each exclude, before the monitor
-  runs, any line that is neither an observation nor the end line.
+- The log writer SHALL write only observation lines and one final end line.
+- The reader's check SHALL refuse a log that holds any other line, a damaged line
+  included, without running the monitor and without removing or changing a line.
 - The log writer SHALL split a log that is too long for one run at a window
   close, and number the lines of each part from 0.
-- A reader SHALL count a run as a pass only when the exit status is 0, `refused`
-  is 0, the category is `success`, the log given to the monitor ends with the
-  end line, and `records` equals its number of lines.
+- A reader SHALL count a log as a pass only when the reader's check accepted it,
+  the exit status is 0, `refused` is 0, the category is `success`, the log ends
+  with the end line, and `records` equals its number of lines.
 
 The exit status alone does not show a pass: a pending run exits 0, and so does
 a run that refused a line and found no violation in the others. The monitor
@@ -97,10 +98,10 @@ write a file, and neither `refused` nor `records` shows it.
 One log covers a bounded period. The default `accounting.work_units` limit,
 1000000, stopped the example at observation 390 with a close after every audited
 access, at 186 with a close after every 50, at 165 with 100 audited accesses in
-one window, and at 116 with 120 accesses open together. A log of 182 observations with a close after
-every 45 audited accesses completed. The command option
-`--limit accounting.work_units=<n>` raises the limit; the request has no member
-for it.
+one window, and at 116 with 120 accesses open together. A log of 182
+observations with a close after every 45 audited accesses completed. The command
+option `--limit accounting.work_units=<n>` raises the limit; the request has no
+member for it.
 
 ### Example
 
@@ -167,7 +168,8 @@ Its settlement: `{"basis":"closed-scope","horizon":"1","position":"0","step":"2"
 
 The rule can be stated in FSL. The check ran the example with `fsl` 0.3.1 over
 the logs below. `A`, `U` and `C` are an access, an audit and a window close. Each
-log except case 13 ends with the end line.
+log except case 13 ends with the end line. The results are those of the monitor
+run on each log as it is, without the reader's check.
 
 | Case | Log | Category | Exit | Access, close | `refused` |
 |------|-----|----------|------|---------------|-----------|
@@ -187,14 +189,17 @@ log except case 13 ends with the end line.
 | 14 | case 1, then `A(health,u2,r2) C` and a second end line | `success` | 0 | none | 0 |
 | 15 | case 1 with `{"checkpoint":"rel.json"}` before the end line | `success` | 0 | none | 0 |
 | 16 | 100 audited accesses, `C` after every 50th | `incomplete` | 22 | none | 0 |
+| 17 | case 1, then `A(health,u2,r2)` cut in the middle of its line, then `C` | `success` | 0 | none | 1 |
+| 18 | `A(health,u1,r1) U(u1,r1) C A(health,u2,r2) C` | `violation` | 10 | 3, 4 | 0 |
 
 Case 6 is not a pass, because `refused` is 1. Its refused line has an event with
 `clause` null, category `refusal` and the line's zero-based number in `record`.
 In case 12 the access is on line 1 and has position 0.
 
-Cases 13 to 15 are not passes. Case 13 has no end line. In case 14 `records` is
-4 and the log has 7 lines. Case 15 wrote `rel.json`, with `records` equal to its
-5 lines.
+Cases 13 to 15 and 17 are not passes. Case 13 has no end line. In case 14
+`records` is 4 and the log has 7 lines. The reader's check refuses cases 15 and
+17. Without it, case 15 wrote `rel.json` with `records` equal to its 5 lines, and
+in case 17 `refused` is 1.
 
 Case 16 split at its first close gives `success` for both parts. With the 80th
 access unaudited, the whole log under a raised limit gives a violation at 159,
@@ -221,8 +226,10 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-10 | Case 12 gives `settlement.position` 0, `settlement.horizon` 2 and `refused` 1. | Test |
 | FR-055-AC-11 | Case 13 is not counted as a pass, because the last line of its log is not the end line. | Test |
 | FR-055-AC-12 | Case 14 gives `records` 4 for a log of 7 lines and is not counted as a pass. | Test |
-| FR-055-AC-13 | The reader's check excludes the `checkpoint` line of case 15 before the monitor runs, and no file is written. | Test |
+| FR-055-AC-13 | The reader's check refuses case 15, the monitor does not run and no file is written. | Test |
 | FR-055-AC-14 | Case 16 gives category `incomplete` and exit 22 and is not counted as a pass; each of its two parts, split at the first window close, gives category `success`. | Test |
+| FR-055-AC-15 | The reader's check refuses case 17 and leaves the log unchanged; the monitor run on that log gives `refused` 1. | Test |
+| FR-055-AC-16 | Case 18 (unaudited access in the second window) gives category `violation`, access position 3, close position 4 and exit 10. | Test |
 
 ## Dependencies
 
