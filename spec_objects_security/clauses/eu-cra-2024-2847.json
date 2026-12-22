@@ -22,15 +22,16 @@
     }
   },
   "outputCatalog": {
-    "risk-assessment": {"kind": "record", "description": "Manufacturer's cybersecurity risk assessment and reasoned applicability decisions"},
-    "product-security": {"kind": "record", "description": "Product safeguards, design rationale and evidence of their implementation"},
-    "component-inventory": {"kind": "record", "description": "Component inventory, machine-readable SBOM and relevant vulnerability records"},
-    "vulnerability-handling": {"kind": "record", "description": "Vulnerability management and disclosure process and its execution records"},
-    "release-evidence": {"kind": "record", "description": "Product version, security update, build and distribution evidence"},
-    "reporting-evidence": {"kind": "record", "description": "Manufacturer's reporting process, trigger decisions, notices and submission receipts when required"},
-    "technical-documentation": {"kind": "document", "description": "Technical documentation and its supporting manufacturer records"},
-    "conformity-assessment": {"kind": "record", "description": "Assessment route decision, results and certification where applicable"},
-    "signed-declaration": {"kind": "document", "description": "Completed declaration authorized and signed by a person"}
+    "risk-assessment": {"kind": "record", "description": "Manufacturer's cybersecurity risk assessment and reasoned applicability decisions", "producers": ["customer-artifact"]},
+    "product-security": {"kind": "record", "description": "Product safeguards, design rationale and evidence of their implementation", "producers": ["run", "scan", "customer-artifact"]},
+    "component-inventory": {"kind": "record", "description": "Component inventory, machine-readable SBOM and relevant vulnerability records", "producers": ["run", "scan", "customer-artifact"]},
+    "vulnerability-handling": {"kind": "record", "description": "Vulnerability management and disclosure process and its execution records", "producers": ["run", "scan", "customer-artifact"]},
+    "vulnerability-disclosure-policy": {"kind": "document", "description": "Manufacturer coordinated vulnerability disclosure policy", "producers": ["customer-artifact"]},
+    "release-evidence": {"kind": "record", "description": "Product version, security update, build and distribution evidence", "producers": ["run", "scan", "customer-artifact"]},
+    "reporting-evidence": {"kind": "record", "description": "Manufacturer's reporting process, trigger decisions, notices and submission receipts when required", "producers": ["customer-artifact"]},
+    "technical-documentation": {"kind": "document", "description": "Technical documentation and its supporting manufacturer records", "producers": ["customer-artifact"]},
+    "conformity-assessment": {"kind": "record", "description": "Assessment route decision, results and certification where applicable", "producers": ["customer-artifact"]},
+    "signed-declaration": {"kind": "document", "description": "Completed declaration authorized and signed by a person", "producers": ["customer-artifact"]}
   },
   "clauses": [
     {"id": "Annex-I.I.1", "force": "mandatory", "title": "Design security proportionate to product risk", "expectedOutputs": ["risk-assessment", "product-security"]},
@@ -51,7 +52,7 @@
     {"id": "Annex-I.II.2", "force": "mandatory", "title": "Fix flaws promptly and separate patches when feasible", "expectedOutputs": ["vulnerability-handling", "release-evidence"]},
     {"id": "Annex-I.II.3", "force": "mandatory", "title": "Exercise security checks regularly", "expectedOutputs": ["product-security"]},
     {"id": "Annex-I.II.4", "force": "mandatory", "title": "Publish fixed-flaw and remediation information", "expectedOutputs": ["vulnerability-handling"]},
-    {"id": "Annex-I.II.5", "force": "mandatory", "title": "Operate a coordinated disclosure policy", "expectedOutputs": ["vulnerability-handling"]},
+    {"id": "Annex-I.II.5", "force": "mandatory", "title": "Operate a coordinated disclosure policy", "expectedOutputs": ["vulnerability-disclosure-policy"]},
     {"id": "Annex-I.II.6", "force": "mandatory", "title": "Enable flaw reporting and component coordination", "expectedOutputs": ["vulnerability-handling"]},
     {"id": "Annex-I.II.7", "force": "mandatory", "title": "Deliver patches safely and promptly", "expectedOutputs": ["release-evidence"]},
     {"id": "Annex-I.II.8", "force": "mandatory", "title": "Prompt patch delivery with advice and cost rules", "expectedOutputs": ["release-evidence", "vulnerability-handling"]},

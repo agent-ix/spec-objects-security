@@ -28,7 +28,8 @@
   "outputCatalog": {
     "practice-implementation": {
       "kind": "record",
-      "description": "A record of how the task is carried out and the evidence that it is"
+      "description": "A record of how the task is carried out and the evidence that it is",
+      "producers": ["run", "customer-artifact"]
     }
   },
   "clauses": [

@@ -463,3 +463,379 @@ fn every_attestation_item_carries_its_group_and_no_form_text() {
         );
     }
 }
+
+#[trace("FR-058-AC-1")]
+#[test]
+fn every_security_output_catalog_declares_supported_evidence_producers() {
+    fn verify_catalog(file: &str, expected: &[(&str, &[&str])], clause_outputs: &[(&str, &str)]) {
+        let text = fs::read_to_string(clause_dir().join(file)).expect("clause set");
+        let set: Value = serde_json::from_str(&text).expect("json");
+        let catalog = set["outputCatalog"].as_object().expect("output catalog");
+        let actual_keys: Vec<&str> = catalog.keys().map(String::as_str).collect();
+        let mut expected_keys: Vec<&str> = expected.iter().map(|(name, _)| *name).collect();
+        expected_keys.sort_unstable();
+        assert_eq!(actual_keys, expected_keys, "{file} output keys are stable");
+        for (output_name, required) in expected {
+            let producers: Vec<&str> = catalog[*output_name]["producers"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{file} output {output_name} must declare producers"))
+                .iter()
+                .map(|producer| producer.as_str().expect("producer kind"))
+                .collect();
+            assert_eq!(&producers, required, "{file} output {output_name}");
+        }
+
+        let clauses = set["clauses"].as_array().expect("clauses");
+        assert!(!clauses.is_empty(), "{file} clauses are non-empty");
+        let actual_clause_ids: BTreeSet<&str> = clauses
+            .iter()
+            .map(|clause| clause["id"].as_str().expect("clause id"))
+            .collect();
+        for (clause_id, output_name) in clause_outputs {
+            assert!(
+                actual_clause_ids.contains(clause_id),
+                "{file} clause {clause_id} remains present"
+            );
+            let clause = clauses
+                .iter()
+                .find(|clause| clause["id"] == *clause_id)
+                .expect("named stable clause");
+            let expected_outputs = clause["expectedOutputs"]
+                .as_array()
+                .expect("expected outputs");
+            assert_eq!(
+                expected_outputs,
+                &[Value::String((*output_name).to_string())],
+                "{file} clause {clause_id} has only its expected output"
+            );
+        }
+        for clause in clauses {
+            let expected_outputs = clause["expectedOutputs"]
+                .as_array()
+                .expect("expected outputs");
+            assert!(
+                !expected_outputs.is_empty(),
+                "{file} clause {} expectedOutputs is non-empty",
+                clause["id"]
+            );
+            for output in expected_outputs {
+                let output_name = output.as_str().expect("output name");
+                assert!(
+                    catalog.contains_key(output_name),
+                    "{file} clause {} names missing output {output_name}",
+                    clause["id"]
+                );
+            }
+        }
+    }
+
+    verify_catalog(
+        "nist-ssdf-1.1.json",
+        &[("practice-implementation", &["run", "customer-artifact"])],
+        &[
+            ("PO.2.2", "practice-implementation"),
+            ("PW.8.2", "practice-implementation"),
+        ],
+    );
+    verify_catalog(
+        "cisa-ssd-attestation-1.0.json",
+        &[("attestation-evidence", &["run", "customer-artifact"])],
+        &[
+            ("1a", "attestation-evidence"),
+            ("4c", "attestation-evidence"),
+        ],
+    );
+    verify_catalog(
+        "nist-csf-2.0.json",
+        &[
+            (
+                "control-implementation",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("policy-documentation", &["customer-artifact"]),
+        ],
+        &[
+            ("GV.OC-01", "control-implementation"),
+            ("GV.PO-01", "policy-documentation"),
+            ("GV.PO-02", "policy-documentation"),
+        ],
+    );
+    verify_catalog(
+        "nist-sp800-53-5.2.0.json",
+        &[
+            (
+                "control-implementation",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("policy-documentation", &["customer-artifact"]),
+        ],
+        &[
+            ("AC-2", "control-implementation"),
+            ("PL-1", "policy-documentation"),
+            ("AT-1", "policy-documentation"),
+        ],
+    );
+    verify_catalog(
+        "eu-cra-2024-2847.json",
+        &[
+            ("risk-assessment", &["customer-artifact"]),
+            ("product-security", &["run", "scan", "customer-artifact"]),
+            ("component-inventory", &["run", "scan", "customer-artifact"]),
+            (
+                "vulnerability-handling",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("vulnerability-disclosure-policy", &["customer-artifact"]),
+            ("release-evidence", &["run", "scan", "customer-artifact"]),
+            ("reporting-evidence", &["customer-artifact"]),
+            ("technical-documentation", &["customer-artifact"]),
+            ("conformity-assessment", &["customer-artifact"]),
+            ("signed-declaration", &["customer-artifact"]),
+        ],
+        &[
+            ("Art13(3)", "risk-assessment"),
+            ("Art14(2)(a)", "reporting-evidence"),
+            ("Annex-I.II.5", "vulnerability-disclosure-policy"),
+        ],
+    );
+    verify_catalog(
+        "nis2-2024-2690.json",
+        &[
+            (
+                "risk-management-evidence",
+                &["run", "scan", "customer-artifact"],
+            ),
+            ("risk-policy", &["customer-artifact"]),
+            ("incident-report", &["customer-artifact"]),
+        ],
+        &[
+            ("21.2.a", "risk-policy"),
+            ("23.1", "incident-report"),
+            ("2690.Annex.1", "risk-policy"),
+        ],
+    );
+    verify_catalog(
+        "nerc-cip-software-2026.json",
+        &[
+            ("baseline-records", &["customer-artifact"]),
+            ("release-records", &["run", "scan", "customer-artifact"]),
+            ("patch-records", &["run", "scan", "customer-artifact"]),
+            ("supplier-evidence", &["customer-artifact"]),
+            ("incident-notices", &["customer-artifact"]),
+        ],
+        &[("CIP-013-2-R2", "supplier-evidence")],
+    );
+    verify_catalog(
+        "owasp-asvs-5.0.0.json",
+        &[("verification-record", &["run", "scan", "customer-artifact"])],
+        &[("V1.1.1", "verification-record")],
+    );
+}
+
+#[trace("FR-058-AC-2")]
+#[test]
+fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
+    let module = clause_only_module("clauses-producer-discharge");
+    let binding = evaluate(&module, ("eu", "cra-2024-2847", "2024-11-20"), None);
+    let work = scratch("producer-discharge");
+    let home = work.join("ix-home");
+    let repo = work.join("repo");
+    let set_module = work.join("security-module");
+    fs::create_dir_all(home.join("modules")).expect("IX home");
+    fs::create_dir_all(&repo).expect("repository");
+    fs::create_dir_all(set_module.join("clauses")).expect("module clause directory");
+    for (source, name) in [
+        ("eu-cra-2024-2847.json", "cra.json"),
+        ("nis2-2024-2690.json", "nis2.json"),
+        ("nist-csf-2.0.json", "csf.json"),
+        ("nist-sp800-53-5.2.0.json", "sp800-53.json"),
+    ] {
+        fs::copy(
+            clause_dir().join(source),
+            set_module.join("clauses").join(name),
+        )
+        .expect("copy clause set");
+    }
+    fs::write(
+        set_module.join("manifest.yaml"),
+        "name: test-security-producers\nversion: 0.1.0\nclause_sets:\n  - clauses/cra.json\n  - clauses/nis2.json\n  - clauses/csf.json\n  - clauses/sp800-53.json\n",
+    )
+    .expect("module manifest");
+    let quoin = root().join("tools/node_modules/.bin/quoin");
+    let installed = Command::new(&quoin)
+        .args(["module", "install"])
+        .arg(format!("path:{}", set_module.display()))
+        .env("IX_HOME", &home)
+        .output()
+        .expect("pinned Quoin 0.46.0 runs");
+    assert!(
+        installed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&installed.stderr)
+    );
+
+    let artifact = repo.join("artifact.json");
+    fs::write(
+        &artifact,
+        r#"{"artifactId":"CRA-Report-1","title":"Synthetic CRA report","location":"offline://cra/report-1","suppliedBy":"Synthetic product owner","suppliedAt":"2026-12-01T00:00:00Z"}"#,
+    )
+    .expect("artifact fixture");
+    let retained = Command::new(&quoin)
+        .args(["evidence", "record-customer-artifact", "--repo"])
+        .arg(&repo)
+        .arg("--artifact")
+        .arg(&artifact)
+        .env("IX_HOME", &home)
+        .output()
+        .expect("retain fixture");
+    assert!(
+        retained.status.success(),
+        "{}",
+        String::from_utf8_lossy(&retained.stderr)
+    );
+    let customer_artifacts = repo.join("spec/evidence/customer-artifacts");
+    let stored_artifact = fs::read_dir(&customer_artifacts)
+        .expect("Quoin customer-artifact store")
+        .map(|entry| entry.expect("customer artifact entry").path())
+        .find(|path| path.is_file())
+        .expect("Quoin retained the customer artifact");
+    let evidence_ref = format!(
+        "evidence://customer-artifacts/{}",
+        stored_artifact
+            .file_stem()
+            .expect("retained artifact filename")
+            .to_string_lossy()
+    );
+
+    let run_dir = repo.join("spec/evidence/runs/SUITE-1");
+    fs::create_dir_all(&run_dir).expect("run evidence directory");
+    fs::write(
+        run_dir.join("wrong-kind.json"),
+        serde_json::json!({
+            "schemaVersion": 1,
+            "suite": "SUITE-1",
+            "tool": "fixture-runner 1.0.0",
+            "evidenceKind": "Unit",
+            "timestamp": "2026-12-01T00:00:00Z",
+            "entries": [{"symbol": "fixture::checks::one", "outcome": "pass"}]
+        })
+        .to_string(),
+    )
+    .expect("valid wrong-kind run record");
+    let scan_dir = repo.join("spec/evidence/scans/SUITE-1");
+    fs::create_dir_all(&scan_dir).expect("scan evidence directory");
+    fs::write(scan_dir.join("policy-scan.json"), "{}").expect("valid scan record");
+    let binding_path = work.join("binding.json");
+    fs::write(
+        &binding_path,
+        serde_json::to_vec(&binding).expect("binding JSON"),
+    )
+    .expect("write binding");
+
+    for (name, reference, expected) in [
+        ("accepted", evidence_ref.as_str(), "direct"),
+        ("wrong-kind", "evidence://runs/SUITE-1/wrong-kind", "open"),
+    ] {
+        let facts = work.join(format!("{name}-facts.json"));
+        fs::write(
+            &facts,
+            serde_json::json!([{
+                "kind": "direct",
+                "clauseId": "Art14(2)(a)",
+                "evidenceRefs": [reference],
+                "attestation": {"attestedBy":"synthetic-owner", "authority":"quality-lead", "attestedAt":"2026-12-01T00:00:00Z", "expiresAt":"2027-01-01T00:00:00Z"}
+            }]).to_string(),
+        )
+        .expect("write discharge facts");
+        let output = Command::new(&quoin)
+            .args(["discharge", "--binding"])
+            .arg(&binding_path)
+            .args(["--repo"])
+            .arg(&repo)
+            .arg("--facts")
+            .arg(&facts)
+            .args(["--as-of", "2026-12-15T00:00:00Z", "--json"])
+            .env("IX_HOME", &home)
+            .output()
+            .expect("run Quoin discharge");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let result: Value = serde_json::from_slice(&output.stdout).expect("discharge JSON");
+        assert!(
+            result["binding"][expected]
+                .as_array()
+                .is_some_and(|items| !items.is_empty()),
+            "{name}: {result}"
+        );
+        if name == "wrong-kind" {
+            assert!(result.to_string().contains("kind-not-expected"), "{result}");
+        }
+    }
+
+    for (authority, set, version, clause_id, context) in [
+        ("eu", "cra-2024-2847", "2024-11-20", "Annex-I.II.5", None),
+        (
+            "eu",
+            "nis2-2024-2690",
+            "2024-10-17",
+            "21.2.a",
+            Some("entity-type=essential"),
+        ),
+        ("nist", "csf", "2.0", "GV.PO-01", None),
+        ("nist", "sp800-53", "5.2.0", "PL-1", Some("baseline=low")),
+    ] {
+        let policy_binding = evaluate(&module, (authority, set, version), context);
+        let policy_binding_path = work.join(format!("{clause_id}-binding.json"));
+        fs::write(
+            &policy_binding_path,
+            serde_json::to_vec(&policy_binding).expect("binding JSON"),
+        )
+        .expect("write binding");
+        let policy_facts = work.join(format!("{clause_id}-facts.json"));
+        fs::write(
+            &policy_facts,
+            serde_json::json!([{
+                "kind": "direct",
+                "clauseId": clause_id,
+                "evidenceRefs": ["evidence://scans/SUITE-1/policy-scan"],
+                "attestation": {"attestedBy":"synthetic-owner", "authority":"quality-lead", "attestedAt":"2026-12-01T00:00:00Z", "expiresAt":"2027-01-01T00:00:00Z"}
+            }]).to_string(),
+        )
+        .expect("write policy facts");
+        let output = Command::new(&quoin)
+            .args(["discharge", "--binding"])
+            .arg(&policy_binding_path)
+            .args(["--repo"])
+            .arg(&repo)
+            .arg("--facts")
+            .arg(&policy_facts)
+            .args(["--as-of", "2026-12-15T00:00:00Z", "--json"])
+            .env("IX_HOME", &home)
+            .output()
+            .expect("run Quoin policy discharge");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let result: Value = serde_json::from_slice(&output.stdout).expect("policy discharge JSON");
+        let clause = result["binding"]["open"]
+            .as_array()
+            .expect("open clauses")
+            .iter()
+            .find(|entry| entry["clauseId"] == clause_id)
+            .unwrap_or_else(|| {
+                panic!("{clause_id}: scan must not discharge authored policy: {result}")
+            });
+        assert!(
+            clause["reason"]
+                .as_str()
+                .expect("open reason")
+                .contains("kind-not-expected"),
+            "{clause_id}: {result}"
+        );
+    }
+}
