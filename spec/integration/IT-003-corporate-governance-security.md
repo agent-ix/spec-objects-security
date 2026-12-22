@@ -22,7 +22,7 @@ applies their declared relation vocabulary to the same corpus.
 ## Preconditions
 
 - A scratch directory for the six module roots and a copy of the test corpus.
-- Released Quire CLI 0.59.0 with quire-rs 0.73.0. `make modules` installs this CLI under `tools/node_modules/.bin/`.
+- Released Quire CLI 0.59.0 with quire-rs 0.73.1. `make modules` installs this CLI under `tools/node_modules/.bin/`.
 - `SECURITY_REV` is the full Git commit of the Security module under review. Stage these module directories from the named commits.
 
 | Repository | Module directory | Git revision |

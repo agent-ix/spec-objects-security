@@ -4,7 +4,8 @@
 //!
 //! The row checks validate the one document, so a passing control exits zero and
 //! the exit status of a refused case is its own. A link target resolves only in
-//! a bundle, so the link case validates the fixture corpus.
+//! a bundle, so the link case validates the fixture corpus. That run exits non-zero
+//! on the passing corpus too, so the case rests on its finding alone.
 
 mod support;
 
@@ -190,17 +191,15 @@ fn audit_event_records_access_refuses_a_link_to_a_role() {
         original.replace(target, "ix://example-org/security-kb/ROLE-001"),
     )
     .expect("write variant");
-    let outcome = validate(&corpus);
-    let findings = corpus_findings(&outcome.lines, &corpus);
+    let findings = corpus_findings(&validate(&corpus).lines, &corpus);
     let location = path.display().to_string();
     assert!(
-        !outcome.success
-            && findings.iter().any(|line| {
-                line.contains(&location)
-                    && line.contains("authored edge 'records_access_to'")
-                    && line.contains("target type 'role'")
-                    && line.contains(r#"forward target list ["asset"] [disallowed-edge-target]"#)
-            }),
+        findings.iter().any(|line| {
+            line.contains(&location)
+                && line.contains("authored edge 'records_access_to'")
+                && line.contains("target type 'role'")
+                && line.contains(r#"forward target list ["asset"] [disallowed-edge-target]"#)
+        }),
         "{findings:?}"
     );
     fs::remove_dir_all(corpus).expect("remove link variant");

@@ -393,6 +393,9 @@ fn each_case_of_the_table_gets_its_stated_result() {
         },
         violation(18, &[A, U, C, A2, C, E], "3", "4"),
         success(19, &[classified("Health"), C, E]),
+        // `internal` is no FR-023 category: the monitor reports no violation and
+        // the reader's check refuses the log, so it is not a pass.
+        success(20, &[classified("internal"), C, E]),
     ];
 
     let rule = shipped_rule();
