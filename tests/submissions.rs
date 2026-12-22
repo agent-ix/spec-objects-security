@@ -67,15 +67,15 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
                 "section {id} has evidence fields in the wrong direction"
             ));
         }
-        let asset_fields = &section["requiredAssetFields"];
+        let asset_fields = mapping.get(&Yaml::value_from_str("requiredAssetFields"));
         if family == "cm" {
             if !asset_fields
-                .as_sequence()
+                .and_then(Yaml::as_sequence)
                 .is_some_and(|fields| fields.as_slice() == [Yaml::value_from_str("asset_kind")])
             {
                 return Err("configuration management must require asset kinds".to_owned());
             }
-        } else if mapping.contains_key(&Yaml::value_from_str("requiredAssetFields")) {
+        } else if asset_fields.is_some() {
             return Err(format!("section {id} is outside the asset inventory scope"));
         }
         if software {
@@ -550,6 +550,13 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
 #[trace("FR-042-AC-3")]
 #[test]
 fn ot_evidence_routes_reject_wrong_direction_and_duplicate_document_kinds() {
+    let missing_inventory_kind =
+        SHIPPED_OT_SUBMISSION_PROFILE.replace("    requiredAssetFields: [asset_kind]\n", "");
+    assert!(
+        check_ot_evidence_routes(&missing_inventory_kind)
+            .expect_err("the CM inventory must require asset kinds")
+            .contains("configuration management must require asset kinds")
+    );
     let wrong_direction = SHIPPED_OT_SUBMISSION_PROFILE.replacen(
         "documents: [security-controls, soup, release-record]",
         "documents: [security-controls, soup, release-record]\n    clientProvided:\n      - id: wrong-direction\n        description: unexpected client item",
