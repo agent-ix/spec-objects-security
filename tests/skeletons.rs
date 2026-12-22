@@ -10,7 +10,8 @@
 //!   byte for byte, or, for the types in `ADAPTED`, with the same identity
 //!   and sections and only its clause fences moved to `filament` or the
 //!   relationships a strict corpus needs added. `audit_event` stays the event
-//!   with no access binding; `audit_event-access.md` carries the bound one.
+//!   with no binding; `audit_event-access.md` and `audit_event-sink.md` carry the
+//!   bound ones.
 //! - Each `<type>.sysml.md` validates under `--strict` in place of its table
 //!   form in the valid corpus.
 
@@ -25,7 +26,8 @@ use support::{copy_tree, corpus_findings, fixtures, module_args, quire, root, sc
 /// Skeletons the corpus adapts: `ocl` clause fences, which strict validation
 /// reports as unchecked, become `filament` fences, and `soup_record` and
 /// `threat_model` gain the relations their required-relation checks ask for.
-/// The `audit_event` copy keeps the declaration without the access binding.
+/// The `audit_event` copy keeps the declaration without the access and sink
+/// bindings.
 const ADAPTED: [&str; 10] = [
     "audit_event",
     "control",

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditEventRecordsSink.json",
+  "type": "object",
+  "properties": {
+    "sink_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
+    },
+    "categories_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": "list"
+    },
+    "role_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
+    },
+    "purpose_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
+    },
+    "provider_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
+    },
+    "region_field": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
+    }
+  },
+  "required": [
+    "sink_field",
+    "categories_field",
+    "role_field",
+    "purpose_field",
+    "provider_field",
+    "region_field"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Field bindings that name the Properties rows recording a sink write. Each\nvalue names one row of the declaration; the object declares no link between\na row and a `records_sink_to` target."
+}

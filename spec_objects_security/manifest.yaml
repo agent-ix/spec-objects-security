@@ -82,6 +82,7 @@ edge_types:
   considers: { description: "Threat model considers the threat at the target.", category: governance }
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
   records_access_to: { description: "An audit event identifies an asset whose records were accessed.", category: governance }
+  records_sink_to: { description: "An audit event identifies a data sink whose writes it records.", category: governance }
 archetypes: []
 grammars:
 - name: security-artifacts
@@ -497,6 +498,7 @@ object_types:
   allowed_links:
     references: [audit_event]
     records_access_to: [asset]
+    records_sink_to: [data_sink]
   data_schema:
     schema: schemas/AuditEvent.json
   body_extraction:
@@ -517,6 +519,10 @@ object_types:
         records_access:
           from: frontmatter_field
           path: [records_access]
+          required: false
+        records_sink:
+          from: frontmatter_field
+          path: [records_sink]
           required: false
         relationships:
           from: frontmatter_field

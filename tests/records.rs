@@ -373,6 +373,100 @@ fn audit_event_preserves_optional_records_access_bindings_and_asset_links() {
 }
 
 #[test]
+#[trace("FR-060-AC-1", "FR-060-AC-4", "FR-060-AC-5")]
+fn audit_event_preserves_optional_records_sink_bindings_and_sink_links() {
+    let sink = record("audit_event-sink.md");
+    assert_eq!(
+        sink["records_sink"],
+        json!({
+            "sink_field": "sink_reference",
+            "categories_field": "data_categories",
+            "role_field": "actor_role",
+            "purpose_field": "purpose",
+            "provider_field": "provider",
+            "region_field": "region"
+        })
+    );
+    assert_eq!(
+        sink["relationships"],
+        json!([
+            { "type": "records_sink_to", "target": "ix://example-org/security-kb/SINK-LOG" },
+            { "type": "records_sink_to", "target": "ix://example-org/security-kb/SINK-LLM-COVERED" }
+        ])
+    );
+    for document in ["audit_event.md", "audit_event-access.md"] {
+        assert!(record(document).get("records_sink").is_none(), "{document}");
+    }
+}
+
+#[test]
+#[trace("FR-060-AC-1")]
+fn audit_event_records_sink_takes_zero_or_one_sink_link() {
+    let corpus = scratch("audit-event-sink-links");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("audit_event-sink.md"));
+    let original = fs::read_to_string(&path).expect("audit event fixture");
+    let first = "  - type: records_sink_to\n    target: ix://example-org/security-kb/SINK-LOG\n";
+    let second =
+        "  - type: records_sink_to\n    target: ix://example-org/security-kb/SINK-LLM-COVERED\n";
+    let block = format!("relationships:\n{first}{second}");
+    assert!(original.contains(&block), "{original}");
+    for (authored, expected) in [
+        (String::new(), None),
+        (
+            format!("relationships:\n{first}"),
+            Some(json!([
+                { "type": "records_sink_to", "target": "ix://example-org/security-kb/SINK-LOG" }
+            ])),
+        ),
+    ] {
+        fs::write(&path, original.replace(&block, &authored)).expect("write variant");
+        let validation = validate(&corpus);
+        let findings = corpus_findings(&validation.lines, &corpus);
+        assert!(findings.is_empty(), "{}", findings.join("\n"));
+        let extracted = extract_document(&corpus, &spec("audit_event-sink.md"));
+        let record = &extracted["semantic"]["record"];
+        assert_eq!(record["records_sink"]["region_field"], "region");
+        assert_eq!(record.get("relationships"), expected.as_ref());
+    }
+    fs::remove_dir_all(corpus).expect("remove link variants");
+}
+
+#[test]
+fn audit_event_records_sink_refuses_each_omitted_key_by_name() {
+    let corpus = scratch("audit-event-sink-omissions");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("audit_event-sink.md"));
+    let location = path.display().to_string();
+    let original = fs::read_to_string(&path).expect("audit event fixture");
+    for (key, row) in [
+        ("sink_field", "sink_reference"),
+        ("categories_field", "data_categories"),
+        ("role_field", "actor_role"),
+        ("purpose_field", "purpose"),
+        ("provider_field", "provider"),
+        ("region_field", "region"),
+    ] {
+        let line = format!("  {key}: {row}\n");
+        assert!(original.contains(&line), "{original}");
+        fs::write(&path, original.replace(&line, "")).expect("write variant");
+        let outcome = validate(&corpus);
+        let findings = corpus_findings(&outcome.lines, &corpus);
+        let required = format!(r#""{key}" is a required property"#);
+        assert!(
+            !outcome.success
+                && findings.iter().any(|finding| {
+                    finding.contains(&location)
+                        && finding.contains("semantic.record-invalid")
+                        && finding.contains(&required)
+                }),
+            "{key}: {findings:?}"
+        );
+    }
+    fs::remove_dir_all(corpus).expect("remove omission variants");
+}
+
+#[test]
 #[trace("FR-057-AC-1")]
 fn audit_event_records_access_takes_zero_or_several_asset_links() {
     let corpus = scratch("audit-event-access-links");

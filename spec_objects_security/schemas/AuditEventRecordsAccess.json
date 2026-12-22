@@ -5,15 +5,18 @@
   "properties": {
     "actor_field": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
     },
     "item_field": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
     },
     "action_field": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json",
-      "pattern": "\\S"
+      "pattern": "\\S",
+      "x-quire-property-field-reference": true
     }
   },
   "required": [

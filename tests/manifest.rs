@@ -318,3 +318,31 @@ fn an_unknown_semantic_key_is_refused_by_name() {
     assert!(text.contains("semantic.unknown-key"), "{text}");
     assert!(text.contains("unknown key(s) foo"), "{text}");
 }
+
+#[test]
+fn audit_event_field_bindings_carry_the_property_reference_marker() {
+    let access: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/AuditEventRecordsAccess.json"
+    ))
+    .expect("parse records access schema");
+    let sink: Value = serde_json::from_str(include_str!(
+        "../spec_objects_security/schemas/AuditEventRecordsSink.json"
+    ))
+    .expect("parse records sink schema");
+    for (schema, key, marker) in [
+        (&access, "actor_field", json!(true)),
+        (&access, "item_field", json!(true)),
+        (&access, "action_field", json!(true)),
+        (&sink, "sink_field", json!(true)),
+        (&sink, "categories_field", json!("list")),
+        (&sink, "role_field", json!(true)),
+        (&sink, "purpose_field", json!(true)),
+        (&sink, "provider_field", json!(true)),
+        (&sink, "region_field", json!(true)),
+    ] {
+        assert_eq!(
+            schema["properties"][key]["x-quire-property-field-reference"], marker,
+            "{key}"
+        );
+    }
+}

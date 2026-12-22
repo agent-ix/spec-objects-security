@@ -212,9 +212,48 @@ model ControlFrontmatter {
 
 /** Field bindings used to extract records-access audit events. */
 model AuditEventRecordsAccess {
-  @pattern("\\S") actor_field: NonBlankText;
-  @pattern("\\S") item_field: NonBlankText;
-  @pattern("\\S") action_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  actor_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  item_field: NonBlankText;
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  action_field: NonBlankText;
+}
+
+/**
+ * Field bindings that name the Properties rows recording a sink write. Each
+ * value names one row of the declaration; the object declares no link between
+ * a row and a `records_sink_to` target.
+ */
+model AuditEventRecordsSink {
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  sink_field: NonBlankText;
+
+  @extension("x-quire-property-field-reference", "list")
+  @pattern("\\S")
+  categories_field: NonBlankText;
+
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  role_field: NonBlankText;
+
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  purpose_field: NonBlankText;
+
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  provider_field: NonBlankText;
+
+  @extension("x-quire-property-field-reference", true)
+  @pattern("\\S")
+  region_field: NonBlankText;
+
+  ...Record<never>;
 }
 
 /** Frontmatter keys authored on an audit-event declaration. */
@@ -222,6 +261,7 @@ model AuditEventFrontmatter {
   @pattern("\\S")
   retention?: NonBlankText;
   records_access?: AuditEventRecordsAccess;
+  records_sink?: AuditEventRecordsSink;
 }
 
 /** Frontmatter keys authored on a data-classification document. */
@@ -1369,6 +1409,7 @@ model AuditEvent {
   @pattern("\\S")
   retention?: NonBlankText;
   records_access?: AuditEventRecordsAccess;
+  records_sink?: AuditEventRecordsSink;
   relationships?: unknown[];
   ...Record<never>;
 }
