@@ -218,8 +218,11 @@ fn assert_evidence_routing(index: &str, level: &str) {
         }
     }
     for section in ["pe", "pm"] {
+        let gap = format!(
+            "client_item_unconfirmed {section}: control-implementation is not confirmed: no client confirmation was recorded"
+        );
         assert!(
-            index.contains(&format!("client_item_unconfirmed {section}: control-implementation is provided by the client")),
+            index.contains(&gap),
             "{level}: report missing {section} client gap"
         );
     }
