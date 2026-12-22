@@ -50,12 +50,10 @@ projection. The frontmatter carries the document's `id`, `title`, `type` and `ob
 - The sealed `scope_exclusion` schema SHALL additionally permit the optional `expires_at` property; no property outside these eight keys is admitted.
 - The module SHALL seal `ScopeExclusion.json` at its root so Quire can admit shared document metadata in its private validation view while the published schema and the extracted declaration stay limited to the eight payload keys (`agent-ix/quire-rs` FR-069-AC-50).
 - `responsible` SHALL be a `SemanticId` naming the component, service or document that is responsible for the clause.
-- The `responsible` value SHALL name the bare id of an artifact in the same bundle, for example `COMP-001`, which is the form Quire resolves with a bundle package.
-- A `responsible` written as a cross-repository id such as `ix://agent-ix/example-platform/COMP-001` is refused by Quire as not a bundle artifact id when a bundle package is supplied, so this module does not admit it; a party outside the repository is named by an artifact in this bundle that stands for it.
+- The `## Responsible` and `## Decision owner` sections SHALL each contain the bare id of a bundle artifact. The manifest's section locators check this syntax during document validation. A party outside the repository can be represented by a local artifact.
 - `rationale` SHALL be a non-empty string.
 - `decision` SHALL be exactly one of `delegated`, `accepted_risk` or `temporary_exception`.
 - `decision_owner` SHALL be a non-empty `SemanticId` naming the person or authority accountable for the decision.
-- The `decision_owner` value SHALL name the bare id of an artifact in the same bundle that represents that person or authority.
 - `decision_owner` SHALL remain distinct from `responsible`.
 - `approval_ref` SHALL be a non-empty string identifying the approval record.
 - `approval_ref` SHALL NOT itself be treated as proof of approval.
@@ -81,8 +79,8 @@ projection. The frontmatter carries the document's `id`, `title`, `type` and `ob
 | FR-016-AC-4 | The `scope_exclusion` skeleton validates with no `semantic.record-invalid` and has no placeholder token. Removing any required section makes validation fail naming the corresponding key. | Test |
 | FR-016-AC-5 | The empty record `{}` fails `ScopeExclusion.json`. | Test |
 | FR-016-AC-6 | The manifest data projection consists of seven required `section_body` locators for the required headings and one optional `section_body` locator for `## Expires at`. | Test |
-| FR-016-AC-7 | With a bundle package supplied, a fixture whose `## Responsible` is the bare id of a bundle artifact validates, and one whose `## Responsible` is `ix://agent-ix/example-platform/COMP-001` fails with `not a bundle artifact id`. | Test |
-| FR-016-AC-8 | With bundle artifacts `COMP-001` and `SEC-OWNER-001`, the `scope_exclusion` skeleton validates and extracts exactly `set`, `clause`, `responsible`, `rationale`, `decision`, `decision_owner`, `approval_ref` and `expires_at` with their authored values. The extracted document metadata retains its frontmatter identity. | Test |
+| FR-016-AC-7 | With a bundle package supplied, bare bundle ids in `## Responsible` and `## Decision owner` validate. A qualified identity in either heading fails with a pattern finding naming the corresponding key, even when the identity resolves in the bundle. An id for an artifact outside the bundle fails resolution. | Test |
+| FR-016-AC-8 | With bundle artifacts `COMP-001` and `SEC-OWNER-001`, the `scope_exclusion` skeleton validates. `quire extract --semantic` returns exactly `set`, `clause`, `responsible`, `rationale`, `decision`, `decision_owner`, `approval_ref` and `expires_at` in the semantic record, with the authored values and the two references resolved to their bundle identities. `quire parse` returns the authored `id`, `title`, `type` and `object` in `frontmatter`. | Test |
 | FR-016-AC-9 | An expiry `2026-11-14T12:00:00Z` validates, while empty expiry, `tomorrow`, and `2026-11-14T12:00:00` fail validation; an explicit numeric UTC offset is also accepted. | Test |
 
 ## Dependencies
