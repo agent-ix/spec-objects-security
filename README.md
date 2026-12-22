@@ -114,35 +114,6 @@ The policy, control, risk, and audit-finding types retain their security meaning
 See [corporate governance authoring](docs/corporate-governance.md) for the
 supported links, reuse limits, and a synthetic example corpus.
 
-## Verification status
-
-The entries below identify the source edition and date and the verification
-status for each shipped clause set and profile.
-
-| Set/profile | Source edition and date | Checker status | Date |
-| --- | --- | --- | --- |
-| Clause set `cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nis2-2024-2690` | Directive (EU) 2022/2555, published 2022-12-27; Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `cip-software` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nerc-cip-software-2026` | NERC CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; source snapshot 2026-12-21 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `csf` | NIST Cybersecurity Framework 2.0, published 2024-02-26 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nist-csf-2.0` | NIST Cybersecurity Framework 2.0, published 2024-02-26 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `sp800-53` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `ssdf` | NIST SP 800-218 SSDF Version 1.1, published 2022-02 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nist-ssdf-1.1` | NIST SP 800-218 SSDF Version 1.1, published 2022-02 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `asvs` | OWASP ASVS 5.0.0, published 2025-05-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Clause set `ssd-attestation` | Secure Software Development Attestation Form Version 1.0, released 2024-03-11, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `cisa-ssd-attestation-1.0` | Secure Software Development Attestation Form Version 1.0, released 2024-03-11, OMB Control No. 1670-0052; expires 2027-03-31 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, published 2023-09-28; overlay over NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Source profile `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, published 2025-05-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Source profile `eu-device-gdpr-ai-act` | Regulation (EU) 2017/745, consolidated 2026-07-19; MDCG 2019-16 rev. 1, July 2020; Regulation (EU) 2016/679, dated 2016-04-27 and published 2016-05-04; Regulation (EU) 2024/1689, consolidated 2026-07-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Source profile `us-device-cybersecurity-hipaa` | FD&C Act § 524B, added by law dated 2022-12-29; profile pin 2026-10-15; FDA cybersecurity guidance, issued 2026-02-03; 45 CFR Part 164 Subpart C, eCFR as of 2026-11-12 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204, enacted 2002-07-30 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria with revised Points of Focus (2022); ISO/IEC 27001:2022, published 2022-10-25 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-| Profile `dora-ict-change-management` | Regulation (EU) 2022/2554, dated 2022-12-14 and published 2022-12-27 | not independently verified; authored and reviewed by AI agents | 2026-12-22 |
-
 ## Contract assets
 
 - `typespec/main.tsp` is the only definition of the types: each declaration
@@ -193,6 +164,9 @@ independent comparison with that source.
 | `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, February 2024 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
 | `nist-ssdf-1.1` | NIST SP 800-218, SSDF Version 1.1, February 2022 |
+| `sox-itgc-audit-period` | Sarbanes-Oxley Act of 2002, Public Law 107-204, enacted 2002-07-30 |
+| `soc2-iso27001-audit-period` | AICPA 2017 Trust Services Criteria with revised Points of Focus (2022); ISO/IEC 27001:2022, published 2022-10-25 |
+| `dora-ict-change-management` | Regulation (EU) 2022/2554, dated 2022-12-14 and published 2022-12-27 |
 
 ### Source profiles
 
