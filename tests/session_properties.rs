@@ -554,9 +554,11 @@ fn is_as_written(event: &Event, found: &support::session::Event, kinds: &BTreeSe
         (None, None) => true,
         (Some(window), Some(found)) => {
             let count = |kind: &u8| window.of_kind.get(kind).copied().unwrap_or(0);
+            let subjects: BTreeMap<u8, u64> =
+                kinds.iter().map(|kind| (*kind, count(kind))).collect();
             found.opened == time(window.opened)
                 && found.events == window.events
-                && found.subjects == kinds.iter().map(|kind| (*kind, count(kind))).collect()
+                && found.subjects == subjects
         }
         _ => false,
     };
@@ -646,8 +648,9 @@ fn smallest(mut case: Case, fails: impl Fn(&Case) -> bool) -> Case {
 #[track_caller]
 fn assert_same(seed: u64, schemas: &Schemas, strict: bool) -> (Of, Session) {
     let case = random_case(seed);
-    let Err(why) = check(&case, schemas, strict) else {
-        return (case.of, check(&case, schemas, strict).expect("the same"));
+    let why = match check(&case, schemas, strict) {
+        Ok(session) => return (case.of, session),
+        Err(why) => why,
     };
     let case = smallest(case, |case| check(case, schemas, strict).is_err());
     let why = check(&case, schemas, strict).err().unwrap_or(why);

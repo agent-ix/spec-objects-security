@@ -2,12 +2,13 @@
 
 #![allow(dead_code)]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use agent_ix_flow_monitor::KINDS;
 use agent_ix_monitoring_contracts::Verdict;
 
 use crate::session_model::{self as model, Body, Counts};
-use crate::support::session::{Asked, Contract, Kind, Line, Session, Time, session};
+use crate::support::session::{Asked, Contract, Kind, Line, Session, Time, Window, session};
 
 /// The kind of an event that is neither a close nor a subject event.
 const OTHER: u8 = u8::MAX;
@@ -60,6 +61,17 @@ fn kinds(contract: &Contract) -> BTreeSet<u8> {
     }
 }
 
+/// Every count of a close by kind, also of kinds that the rule is not about.
+fn stated(window: &Window) -> BTreeMap<u8, u64> {
+    let mut counts = window.subjects.clone();
+    for (kind, name) in (1..).zip(KINDS) {
+        if let Some(count) = window.writes[name].as_u64() {
+            counts.insert(kind, count);
+        }
+    }
+    counts
+}
+
 /// The session that the reference reader gives, when the model gives the same.
 ///
 /// `verdict` answers for the numbers of a window, its close last. With `strict`, the two
@@ -88,7 +100,7 @@ pub fn same_session(
                 (Some(window), _) => Body::Close {
                     opened: clock.of(&window.opened),
                     events: window.events,
-                    stated: window.subjects.clone(),
+                    stated: stated(window),
                 },
                 (None, Kind::Subject(kind)) => Body::Observed {
                     kind,

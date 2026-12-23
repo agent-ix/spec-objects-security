@@ -341,7 +341,10 @@ fn compare(
         samples.push(write_sample(0, &none));
         let log = log(&samples);
         let run = run(
-            [(RULE_FILE, &files.rule), (REQUEST_FILE, &files.request)],
+            [
+                (RULE_FILE, files.rule.as_str()),
+                (REQUEST_FILE, files.request.as_str()),
+            ],
             &log,
         );
         let denied = writes
