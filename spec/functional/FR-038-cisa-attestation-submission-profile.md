@@ -35,7 +35,7 @@ assessment from a FedRAMP-certified or agency-approved 3PAO; the agency decides 
 - The profile SHALL NOT state that any item is met.
 - The profile SHALL list the completed, producer-supplied form as client evidence. Missing signature/3PAO-option
   evidence and missing component provenance SHALL appear as gaps in the exported package.
-- The profile names `security-controls`, `approval-trail` and `incidents`, so it needs quoin with FR-249 to FR-251.
+- The profile names `security-controls`, `approval-trail` and `incidents`, so it needs a package consumer with those generators (FR-066).
 
 ## Acceptance Criteria
 

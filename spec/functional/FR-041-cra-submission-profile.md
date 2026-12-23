@@ -55,7 +55,7 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-3 | The npm archive includes all four shipped CRA files with their source contents. | Test |
 | FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
 
-The [consumer acceptance procedure](../../tests/data/cra-submission-acceptance.md) says
+The page [submission package tests](../../tests/data/submission-acceptance.md) says
 how to run the test and records the last run.
 
 ## Dependencies

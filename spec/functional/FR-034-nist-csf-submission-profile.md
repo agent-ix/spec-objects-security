@@ -24,7 +24,7 @@ incident response and recovery) are items the client supplies.
 - The profile SHALL name every clause of `nist/csf@2.0` in exactly one section, and no clause the set does not declare.
 - Each section SHALL name only document kinds quoin registers, or client-provided items in this module's own words.
 - The profile SHALL NOT state that any outcome is achieved or that a section is satisfied.
-- The profile names `security-controls`, so it needs quoin with FR-249.
+- The profile names `security-controls`, so it needs a package consumer with that generator (FR-066).
 - The npm package SHALL include `submissions/nist-csf-2.0.yaml`.
 - When a repository selects `nist/csf@2.0` through a source profile and uses the resulting applicability report with
   `nist-csf-2.0`, the exported package SHALL show which sections apply and list gaps in the evidence for those sections.
@@ -38,7 +38,7 @@ incident response and recovery) are items the client supplies.
 | FR-034-AC-3 | The npm archive contains `package/submissions/nist-csf-2.0.yaml` with the shipped profile contents. | Test |
 | FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to the package consumer, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Test |
 
-The [consumer acceptance procedure](../../tests/data/csf-submission-acceptance.md) says how to run the test and records the last run.
+The page [submission package tests](../../tests/data/submission-acceptance.md) says how to run the test and records the last run.
 
 ## Dependencies
 

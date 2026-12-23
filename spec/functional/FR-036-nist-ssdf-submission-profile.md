@@ -31,7 +31,7 @@ root cause analysis) are items the client supplies.
 - The release-integrity section SHALL list the release SBOM and component provenance as separate client-provided
   evidence items so their absence is reported as missing evidence.
 - The profile SHALL NOT state that any task is carried out or that a section is satisfied.
-- The profile names `security-controls` and `approval-trail`, so it needs quoin with FR-249 and FR-250.
+- The profile names `security-controls` and `approval-trail`, so it needs a package consumer with those generators (FR-066).
 
 ## Acceptance Criteria
 

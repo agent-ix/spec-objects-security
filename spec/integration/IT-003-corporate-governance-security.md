@@ -44,8 +44,8 @@ applies their declared relation vocabulary to the same corpus.
    - IT-003-SC-01: the arguments name seven module roots, Governance and
      Business among them.
 2. Run `quire validate --okf` on a copy of `examples/corporate-governance/`.
-   - IT-003-SC-02: it exits zero and reports no link of the six synthetic
-     documents. Quire reports that it does not check the two `ocl` clauses.
+   - IT-003-SC-02: it exits zero and reports nothing about the six synthetic
+     documents.
 3. Run `quire extract` for each of `policy.md`, `control.md`, `risk.md` and
    `audit_finding.md`.
    - IT-003-SC-03: each extraction contains its authored record and edges:

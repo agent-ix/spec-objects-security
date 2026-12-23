@@ -33,9 +33,9 @@ pass a check of the files alone.
 - If one of these programs is missing, then `make consumer-acceptance` SHALL stop with an error that
   names its variable, before it runs a test.
 - A test SHALL refuse a package consumer older than 0.2.0, and name the version that it found.
-- The commands in the README sections "Install this module via npm" and "How this module is used"
-  SHALL run as they are written, in the order of the README, in an empty home and an empty
-  project. They install the module and check a first record.
+- The README SHALL give commands that run as they are written, in the order of the README, in an
+  empty home and an empty project. This applies to its sections "Install this module via npm" and
+  "How this module is used". The commands install the module and check a first record.
 - The test of these commands SHALL read them from the README. It replaces only the name of the
   published package, by the package that `npm pack` makes from this checkout.
 
@@ -47,7 +47,7 @@ pass a check of the files alone.
 | FR-066-AC-2 | `make consumer-acceptance` calls `cargo test` for the ignored tests. For each of `PACKAGE_CONSUMER`, `PANDOC` and `ENGINEERING_ASSURANCE` that names no program it exits nonzero, names that variable and starts no test. | Test |
 | FR-066-AC-3 | The version check accepts 0.2.0, 0.2.0 with commits after it, and later versions. It refuses 0.1.9 and a text without a version. | Test |
 | FR-066-AC-4 | In an empty home, each README command exits zero and none is reported as deprecated. Afterwards Quoin lists the module, and the README's `quire validate` accepts the first record and refuses it without its STRIDE category. | Test |
-| FR-066-AC-5 | A README with an unknown command, with a module directory that holds no manifest, or with a deprecated command fails the check of FR-066-AC-4, and the failure names that command. | Test |
+| FR-066-AC-5 | A README with an unknown command, with a module directory that holds no manifest, or with a deprecated command fails the check of FR-066-AC-4, and the failure names that command. The same check fails for a package without its skeletons, and for a module version that Quoin refuses. | Test |
 
 The network is needed for FR-066-AC-4: at its first use of the catalog, Quoin installs its default
 modules. The global install of the Quire CLI from npm is not run.
