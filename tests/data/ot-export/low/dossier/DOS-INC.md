@@ -8,6 +8,7 @@ generated_by: quoin dossier
 producer_identity:
   name: quoin
   version: "0.54.0"
+as_of: "2026-01-01T00:00:00Z"
 ---
 
 # Incidents, notices and recovery
