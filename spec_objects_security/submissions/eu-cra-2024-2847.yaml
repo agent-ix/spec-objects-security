@@ -18,7 +18,8 @@ description: >-
   placed on the market before 11 December 2027 is subject to the requirements
   only if it is substantially modified from that date (Article 69(2)). Article
   14 applies to all products in scope, also to those placed on the market
-  before that date (Article 69(3)).
+  before that date (Article 69(3)). Articles 13(4), 31(3) and 32(5a) are as
+  amended by Regulation (EU) 2025/327, which applies from 26 March 2027.
 sections:
   - id: product-description
     title: Product identity and user information (applies from 11 December 2027)
@@ -276,6 +277,17 @@ sections:
         description: >-
           Evidence of certification under Article 8(1) when required,
           otherwise the applicable Article 32(3) assessment route.
+  - id: ehr-route
+    title: EHR system assessment route (applies from 11 December 2027)
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art32(5a)]
+    clientProvided:
+      - id: ehr-system-assessment
+        description: >-
+          Whether the product is classified as an EHR system under Regulation
+          (EU) 2025/327. If it is, the conformity assessment under the
+          procedure of Chapter III of that Regulation; if it is not, say so.
   - id: open-source-route
     title: Important free and open-source product route option (applies from 11 December 2027)
     clauses:

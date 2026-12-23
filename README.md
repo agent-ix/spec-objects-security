@@ -253,6 +253,14 @@ The transition for products already on the market:
 - Article 14 applies to all products in scope, also to those placed on the market
   before that date (Article 69(3)).
 
+Articles 13(4), 31(3) and 32(5a) are as amended by Regulation (EU) 2025/327,
+which applies from 26 March 2027. The changes concern products that are also
+under other Union acts, among them EHR systems (electronic health records). Their
+duties under this Regulation still apply from 11 December 2027. That Regulation
+gives later dates to some of its own provisions on EHR systems (Article 105);
+the pack does not apply them. The clause set records the amendment in
+`source.amendments`.
+
 You decide whether the Regulation applies to a product (Article 2), when it was
 placed on the market and whether a change is substantial. The clause set holds
 the dates in `source.applicationDates` and the transition in
@@ -274,7 +282,7 @@ provision in the source. "After 0.30.0" is the first release later than 0.30.0.
 
 | Release | Set key | Clauses |
 | --- | --- | --- |
-| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(4)`, `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
 | after 0.30.0 | `eu/nis2-2024-2690@2024-10-17` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
 
 A set that got a new version is not listed. Facts recorded under its old version do not
