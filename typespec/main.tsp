@@ -1535,7 +1535,7 @@ model ScopeExclusion {
   @pattern("^[!-~]{1,64}$") clause: string;
   responsible: SemanticId;
   @pattern("\\S") rationale: string;
-  @pattern("^(delegated|accepted_risk|temporary_exception)$") decision: string;
+  @pattern("^(delegated|accepted_risk|temporary_exception|not_applicable)$") decision: string;
   decision_owner: SemanticId;
   @pattern("\\S") approval_ref: string;
   @pattern("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$")
@@ -1552,6 +1552,13 @@ model ScopeExclusionDelegated extends ScopeExclusion {
 /** An accepted risk disposition without an expiry. */
 model ScopeExclusionAcceptedRisk extends ScopeExclusion {
   decision: "accepted_risk";
+  expires_at?: never;
+  ...Record<never>;
+}
+
+/** The clause does not apply to the component, so there is no expiry. */
+model ScopeExclusionNotApplicable extends ScopeExclusion {
+  decision: "not_applicable";
   expires_at?: never;
   ...Record<never>;
 }

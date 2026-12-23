@@ -20,7 +20,7 @@
     },
     "decision": {
       "type": "string",
-      "pattern": "^(delegated|accepted_risk|temporary_exception)$"
+      "pattern": "^(delegated|accepted_risk|temporary_exception|not_applicable)$"
     },
     "decision_owner": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
