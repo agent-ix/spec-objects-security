@@ -19,16 +19,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use agent_ix_flow_monitor::KINDS;
-use agent_ix_monitoring_contracts::{ENDED, EXAMPLES, Example, REQUEST, SINK_EXAMPLES, Verdict};
+use agent_ix_monitoring_contracts::{
+    ENDED, EXAMPLES, Example, REQUEST, RULE, SINK_EXAMPLES, Verdict,
+};
 use compare::same_session;
 use ix_trace_rs::trace;
 use jsonschema::Validator;
 use random::Random;
 use serde_json::{Value, json};
 use support::monitoring::{EVENT, SINK_EVENT, lines, sink_contract, validator};
-use support::session::{Contract, Kind, Line, Session, Time};
+use support::session::{Contract, Kind, Line, Recorded, Session, Time};
 
-const RESULT: &str = "MonitoringSessionResultV1";
+const RESULT: &str = "MonitoringSessionResultV2";
 const SOURCE: &str = "ward-records";
 /// The largest number that the schema of a sequence number accepts.
 const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
@@ -621,13 +623,28 @@ fn check(case: &Case, schemas: &Schemas, strict: bool) -> Result<Session, String
             strict,
             |window| verdict(case, window),
         )?;
-        let document = found.document(SOURCE, REQUEST);
+        let document = document(case.of, &case.contract(), &found);
         match schemas.result.validate(&document) {
             Ok(()) => Ok(found),
             Err(error) => Err(format!("the result is refused: {error}: {document}")),
         }
     }))
     .unwrap_or_else(|_| Err("panicked".to_owned()))
+}
+
+/// The result document of a session over the events of `of`, under an exported rule
+/// for that event.
+fn document(of: Of, contract: &Contract, session: &Session) -> Value {
+    let (rule, request) = match of {
+        Of::Access => (RULE, REQUEST),
+        Of::Sink => (SINK_EXAMPLES[0].rule, SINK_EXAMPLES[0].request),
+    };
+    session.document(Recorded {
+        source: SOURCE,
+        contract,
+        rule,
+        request,
+    })
 }
 
 /// The case without each line that the failure does not need.
@@ -697,7 +714,7 @@ impl Reached {
 fn a_random_stream_gives_the_session_that_the_model_gives() {
     let schemas = Schemas::new();
     let mut reached = Reached::default();
-    for seed in 0..5_000 {
+    for seed in 0..6_000 {
         let (of, session) = assert_same(seed, &schemas, false);
         reached.add(of, &session);
     }
@@ -838,7 +855,7 @@ fn more_than_a_hundred_gaps_and_violations_are_counted_and_not_all_listed() {
         }
     })
     .expect("the model gives the same");
-    let document = session.document(SOURCE, REQUEST);
+    let document = document(case.of, &case.contract(), &session);
     schemas.result.validate(&document).expect("a valid result");
     for (member, list) in [("gaps", "ranges"), ("violations", "positions")] {
         assert_eq!(document[member]["count"], 130, "{member}");

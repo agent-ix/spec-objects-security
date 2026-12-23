@@ -34,7 +34,7 @@ const SINGLE: [&str; 10] = [
 /// The keywords whose value is a list of schemas.
 const LISTED: [&str; 4] = ["allOf", "anyOf", "oneOf", "prefixItems"];
 /// The keywords that hold no schema.
-const PLAIN: [&str; 24] = [
+const PLAIN: [&str; 26] = [
     "$id",
     "$ref",
     "$schema",
@@ -49,10 +49,12 @@ const PLAIN: [&str; 24] = [
     "maxContains",
     "maxItems",
     "maxLength",
+    "maxProperties",
     "maximum",
     "minContains",
     "minItems",
     "minLength",
+    "minProperties",
     "minimum",
     "pattern",
     "required",

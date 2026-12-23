@@ -58,6 +58,7 @@ fn kinds(contract: &Contract) -> BTreeSet<u8> {
     match contract {
         Contract::Access => BTreeSet::from([model::ACCESS]),
         Contract::Sink(kinds) => kinds.iter().copied().collect(),
+        Contract::Reading => unreachable!("the model of FR-061 is of accesses and writes"),
     }
 }
 
@@ -157,6 +158,7 @@ pub fn same_session(
             match verdict(run) {
                 Verdict::Holds => model::Verdict::Holds,
                 Verdict::Undecided => model::Verdict::Undecided,
+                Verdict::Refused => model::Verdict::Refused,
                 Verdict::Violated { event_sequence } => model::Verdict::Violated(
                     event_sequence.and_then(|at| numbers.iter().position(|it| *it == at)),
                 ),

@@ -45,7 +45,7 @@ fn without(record: &Value, key: &str) -> Value {
 fn base(model: &str) -> Value {
     let identified = |rows: &[&str]| {
         let rows = rows.iter().map(|name| field(name, "String"));
-        json!({ "fields": [identity()].into_iter().chain(rows).collect::<Vec<_>>() })
+        json!({ "fields": ([identity()].into_iter().chain(rows).collect::<Vec<_>>()) })
     };
     match model {
         "AuthFlow" => json!({ "operations": [operation(&[field("code", "String")])] }),

@@ -50,6 +50,8 @@ pub enum Verdict {
     /// monitor names among the events of the window; none stands for the close.
     Violated(Option<usize>),
     Undecided,
+    /// The monitor refused a line of the window and found no violation in it.
+    Refused,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -254,6 +256,9 @@ pub fn session<O: PartialEq>(
                 }
                 Verdict::Undecided => {
                     reasons.insert("verdict_undecided");
+                }
+                Verdict::Refused => {
+                    reasons.insert("monitor_failed");
                 }
             }
         }

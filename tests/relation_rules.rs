@@ -4,7 +4,7 @@
 
 mod support;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -144,8 +144,16 @@ impl Corpus {
         serde_json::from_slice(&output.stdout).expect("a JSON report")
     }
 
+    /// The flow report. A denial of error severity makes Quire exit with a failure.
     fn flow(&self) -> Value {
-        self.json(&["relations", "--flow", "--json"])
+        let output = self.run(&["relations", "--flow", "--json"], &[]);
+        let report: Value = serde_json::from_slice(&output.stdout)
+            .unwrap_or_else(|why| panic!("{why}: {}", said(&output)));
+        let errors = denials(&report)
+            .iter()
+            .any(|denial| denial["severity"] == "error");
+        assert_eq!(!output.status.success(), errors, "{}", said(&output));
+        report
     }
 
     /// The findings of `quire validate --okf` that carry one check.
@@ -724,7 +732,8 @@ fn a_threat_and_a_threat_model_link_to_their_own_kinds_only() {
         "data_sink",
         "trust_boundary",
     ];
-    let threatens = &object_type(&manifest(), "threat")["allowed_links"]["threatens"];
+    let manifest = manifest();
+    let threatens = &object_type(&manifest, "threat")["allowed_links"]["threatens"];
     assert_eq!(threatens, &json!(kinds));
 
     let corpus = Corpus::with("links", &[]);
@@ -829,11 +838,11 @@ fn an_accepted_risk_needs_no_treatment_and_any_other_does() {
 #[trace("NFR-005-AC-3")]
 fn no_rule_reads_a_likelihood_and_no_report_holds_a_score() {
     let case = Corpus::with("no-decision", &["risk-without-decision"]);
-    let output = case.run(&["validate", "--okf"], &[]);
+    let output = case.run(&["validate", "--okf", "--strict"], &[]);
     assert!(!output.status.success());
     let stated = said(&output);
     assert!(
-        stated.contains("\"decision\" is a required property"),
+        stated.contains("required 'decision' (frontmatter_field(decision)) is missing"),
         "{stated}"
     );
 
@@ -1275,4 +1284,255 @@ fn a_served_quality_requirement_needs_a_statement_too() {
         covered("NFR-002")
     );
     assert_eq!(corpus.findings(NFR_CHECK), [""; 0]);
+}
+
+/// The record of one document in the facts of a flow report.
+fn fact<'a>(report: &'a Value, archetype: &str, id: &str) -> &'a Value {
+    let facts = report["facts"][archetype].as_array();
+    facts
+        .unwrap_or_else(|| panic!("no facts of {archetype}"))
+        .iter()
+        .find(|fact| fact["id"] == id)
+        .unwrap_or_else(|| panic!("no fact of {id}"))
+}
+
+fn edge_targets<'a>(fact: &'a Value, edge: &str) -> Vec<&'a str> {
+    let edges = fact["edges"].as_array().expect("edges").iter();
+    edges
+        .filter(|it| it["edge"] == edge)
+        .map(|it| it["target"]["id"].as_str().expect("a target"))
+        .collect()
+}
+
+/// A program that records the processing reads these values from the report, so
+/// a value that no rule asks for would be lost to it. The expected values are the
+/// ones that the documents state.
+#[test]
+#[trace("FR-028-AC-9")]
+fn the_flow_report_holds_each_authored_value_of_an_activity_and_a_sink() {
+    let corpus = Corpus::with("facts", &[]);
+    let processor = "---\nid: PA-PROC\ntitle: ProcessorActivity\ntype: processing_activity\n\
+        object: processing_activity\nrole: processor\n\
+        processor: \"Example Hosting; dpo@example.invalid\"\n\
+        controller:\n  - \"Example Clinic; privacy@example.invalid\"\n\
+        joint_controllers:\n  - \"Example Lab; privacy@example.invalid\"\n\
+        representative: \"Example Representative; eu@example.invalid\"\n\
+        dpo_contact: \"officer@example.invalid\"\nhome_regions: [eu, US]\n\
+        relationships:\n  - target: SINK-LOG\n    type: scopes\n---\n\
+        # [PA-PROC] Processor activity\n\nAuthored by a person.\n";
+    corpus.write("processing_processor.md", processor);
+    let report = corpus.flow();
+
+    let controller = fact(&report, "processing_activity", "PA-001");
+    let fields = &controller["fields"];
+    assert_eq!(fields["role"], "controller");
+    assert_eq!(
+        fields["controller"],
+        "Example Services Ltd; privacy@example.invalid"
+    );
+    assert_eq!(
+        fields["purposes"],
+        json!(["Respond to customer support requests"])
+    );
+    assert_eq!(fields["data_subject_categories"], json!(["Customers"]));
+    assert_eq!(
+        fields["retention"],
+        "Support records are retained for the documented support period."
+    );
+    assert_eq!(fields["home_regions"], json!(["eu"]));
+    assert_eq!(edge_targets(controller, "scopes"), ["CONN-001"]);
+
+    let processor = fact(&report, "processing_activity", "PA-PROC");
+    let fields = &processor["fields"];
+    assert_eq!(fields["role"], "processor");
+    assert_eq!(fields["processor"], "Example Hosting; dpo@example.invalid");
+    assert_eq!(
+        fields["controller"],
+        json!(["Example Clinic; privacy@example.invalid"])
+    );
+    assert_eq!(
+        fields["joint_controllers"],
+        json!(["Example Lab; privacy@example.invalid"])
+    );
+    assert_eq!(
+        fields["representative"],
+        "Example Representative; eu@example.invalid"
+    );
+    assert_eq!(fields["dpo_contact"], "officer@example.invalid");
+    assert_eq!(fields["home_regions"], json!(["eu", "US"]));
+    assert_eq!(edge_targets(processor, "scopes"), ["SINK-LOG"]);
+    for absent in ["purposes", "data_subject_categories", "retention"] {
+        assert!(fields.get(absent).is_none(), "{absent}: {fields}");
+    }
+
+    let sink = &fact(&report, "data_sink", "SINK-LLM-COVERED")["fields"];
+    assert_eq!(sink["processor"], "part_api");
+    assert_eq!(sink["audience_roles"], json!(["support_agent"]));
+    assert_eq!(sink["region"], json!(["eu"]));
+    assert_eq!(sink["purpose"], json!(["answer-support-requests"]));
+    let part = fact(&report, "part", "part_api");
+    assert_eq!(edge_targets(part, "delivers_to"), ["SINK-LLM-COVERED"]);
+    let class = fact(&report, "data_classification", "CLASS-001");
+    assert_eq!(class["fields"]["title"], "DataRestricted");
+
+    for denial in denials(&report) {
+        let check = denial["check"].as_str().expect("a check");
+        assert!(!check.starts_with("dossier-"), "{denial}");
+    }
+}
+
+/// A minimal document with these frontmatter lines.
+fn document(id: &str, kind: &str, lines: &str) -> String {
+    format!(
+        "---\nid: {id}\ntitle: T{id}\ntype: {kind}\nobject: {kind}\n{lines}---\n\
+         # [{id}] T{id}\n\nAuthored by a person.\n"
+    )
+}
+
+fn links(links: &[(&str, &str)]) -> String {
+    let rows = links
+        .iter()
+        .map(|(verb, target)| format!("  - target: {target}\n    type: {verb}\n"));
+    format!("relationships:\n{}", rows.collect::<String>())
+}
+
+/// A rule that ignores one of its conditions denies a subject that differs from a
+/// denied one in that condition only. Every combination of the values that the
+/// rules read is one subject here, and the subjects that each check has to name are
+/// written from the table of starter rules in FR-025.
+#[test]
+#[trace(
+    "FR-025-AC-1",
+    "FR-025-AC-2",
+    "FR-025-AC-3",
+    "FR-025-AC-4",
+    "FR-025-AC-13"
+)]
+fn each_condition_of_a_starter_rule_decides_on_its_own() {
+    let corpus = Corpus::of(
+        "conditions",
+        &[
+            "classifications/valid-health-without-personal.md",
+            "classifications/RC-PERSONAL.md",
+            "classifications/valid-financial-only.md",
+            "trust_boundary.md",
+            "unassessed/BOUND-UNASSESSED.md",
+        ],
+    );
+    corpus.write(
+        "BOUND-TRUSTED.md",
+        &document("BOUND-TRUSTED", "trust_boundary", "trust_level: trusted\n"),
+    );
+    let classes = [
+        ("RC-003", "health"),
+        ("RC-PERSONAL", "personal"),
+        ("RC-002", "financial"),
+    ];
+    let mut expected: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    let mut deny = |check: &'static str, subject: &str| {
+        expected
+            .entry(check)
+            .or_default()
+            .insert(subject.to_string());
+    };
+    let guard = |id: &str, safeguard: &str, target: &str| {
+        if safeguard != "none" {
+            corpus.control(&format!("CTRL-{id}"), safeguard, "protects", target);
+        }
+    };
+    let mut number = 0;
+
+    for kind in ["llm_prompt", "tool_call", "log", "ui_screen", "database"] {
+        for (class, category) in classes {
+            for agreement in ["covered", "not_covered", "unknown", "not_applicable"] {
+                for safeguard in [
+                    "none",
+                    "anonymize",
+                    "pseudonymize",
+                    "validate-before-display",
+                ] {
+                    number += 1;
+                    let id = format!("SINK-{number}");
+                    let fields = format!("kind: {kind}\nprocessor_agreement: {agreement}\n");
+                    let body = fields + &links(&[("carries", class)]);
+                    corpus.write(&format!("{id}.md"), &document(&id, "data_sink", &body));
+                    guard(&id, safeguard, &id);
+                    let health = category == "health";
+                    let open = agreement == "not_covered" || agreement == "unknown";
+                    if category != "financial" && open && safeguard != "anonymize" {
+                        deny("regulated-data-to-uncovered-processor", &id);
+                    }
+                    let hidden = safeguard == "anonymize" || safeguard == "pseudonymize";
+                    if (kind == "llm_prompt" || kind == "tool_call") && health && open && !hidden {
+                        deny("health-in-llm-prompt-or-tool-call", &id);
+                    }
+                    if kind == "log" && health && safeguard != "pseudonymize" {
+                        deny("health-in-log", &id);
+                    }
+                    if kind == "ui_screen" && health && safeguard != "validate-before-display" {
+                        deny("health-display-unvalidated", &id);
+                    }
+                }
+            }
+        }
+    }
+
+    // The same rules when the data reaches the sink over a connection only.
+    for (kind, check) in [
+        ("llm_prompt", "health-in-llm-prompt-or-tool-call"),
+        ("log", "health-in-log"),
+        ("ui_screen", "health-display-unvalidated"),
+    ] {
+        let id = format!("SINK-FED-{kind}");
+        let body = format!("kind: {kind}\nprocessor_agreement: not_covered\n");
+        corpus.write(&format!("{id}.md"), &document(&id, "data_sink", &body));
+        let feed = links(&[("carries", "RC-003"), ("delivers_to", &id)]);
+        let connection = format!("CONN-FEED-{kind}");
+        corpus.write(
+            &format!("{connection}.md"),
+            &document(&connection, "connection", &feed),
+        );
+        deny(check, &id);
+        deny("regulated-data-to-uncovered-processor", &id);
+    }
+
+    for (boundary, level) in [
+        ("BOUND-001", "untrusted"),
+        ("BOUND-UNASSESSED", "unknown"),
+        ("BOUND-TRUSTED", "trusted"),
+    ] {
+        for (class, category) in classes {
+            for safeguard in ["none", "encrypt-in-transit", "encrypt-at-rest"] {
+                number += 1;
+                let id = format!("CONN-{number}");
+                let body = links(&[("carries", class), ("crosses", boundary)]);
+                corpus.write(&format!("{id}.md"), &document(&id, "connection", &body));
+                guard(&id, safeguard, &id);
+                if level != "trusted" && safeguard != "encrypt-in-transit" {
+                    match category {
+                        "health" => deny("health-across-untrusted-boundary", &id),
+                        "personal" => deny("personal-across-untrusted-boundary", &id),
+                        _ => {}
+                    }
+                }
+            }
+        }
+    }
+
+    for (id, tenant) in [("ASSET-TENANT", "tenant: acme\n"), ("ASSET-BARE", "")] {
+        corpus.write(&format!("{id}.md"), &document(id, "asset", tenant));
+    }
+    for (id, asset) in [("PERM-TENANT", "ASSET-TENANT"), ("PERM-BARE", "ASSET-BARE")] {
+        let body = links(&[("acts_on", asset)]);
+        corpus.write(&format!("{id}.md"), &document(id, "permission", &body));
+    }
+    corpus.write("PERM-NONE.md", &document("PERM-NONE", "permission", ""));
+    deny("permission-resource-without-tenant", "PERM-BARE");
+
+    let report = corpus.flow();
+    for (check, subjects) in &expected {
+        let found: BTreeSet<String> = denied(&report, check).into_iter().collect();
+        assert_eq!(&found, subjects, "{check}");
+    }
+    assert_eq!(expected.len(), 7, "{expected:?}");
 }

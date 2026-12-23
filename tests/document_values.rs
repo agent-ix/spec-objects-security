@@ -112,6 +112,8 @@ impl Corpus {
             });
         }
         let mut findings = corpus_findings(&validate(&root).lines, &root);
+        // A copy declares the same type names as the document it was copied from.
+        findings.retain(|line| !line.contains("semantic.ambiguous-type"));
         for ((label, _, expected), document) in cases.iter().zip(&mut documents) {
             let path = root.join(&document.path).display().to_string();
             let (own, others) = findings.into_iter().partition(|line| line.contains(&path));
@@ -296,7 +298,12 @@ fn a_risk_is_decided_by_a_person_or_not_decided() {
                 &["decided_by"],
             ),
             ("no decision", drop_key(&good, "decision"), &["decision"]),
-            ("undecided", drop_key(&undecided, "decided_by"), &[]),
+            (
+                "undecided",
+                drop_key(&undecided, "decided_by"),
+                // FR-027: a risk that nobody decided needs a treatment.
+                &["[untreated-risk]"],
+            ),
             ("undecided by a person", undecided.clone(), &["decided_by"]),
             (
                 "maybe",

@@ -225,6 +225,10 @@ fn the_access_rule_demands_what_the_requirement_says() {
                 samples.push(close.clone());
             }
         }
+        // A monitor that observed nothing decides nothing: FR-055, a pending run is no pass.
+        if samples.is_empty() {
+            expected = ("pending", None);
+        }
         let log = log(&samples);
         let run = run(files, &log);
         let why = format!("seed {seed}: {log:#?}");
@@ -463,7 +467,7 @@ fn each_generated_rule_demands_what_its_declared_rule_says() {
         let mut random = Random::new(seed);
         let rule = declared(&parsed, name);
         let files = generated(report(), name);
-        let reached = compare(&mut random, name, &files, (&rule, &sinks), 60);
+        let reached = compare(&mut random, name, &files, (&rule, &sinks), 200);
         reached.assert_each(3, name);
     }
 }

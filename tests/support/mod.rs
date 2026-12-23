@@ -22,6 +22,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub const ALLOWED: [&str; 2] = [
     "[archetype-matches-nothing]",
@@ -224,7 +225,14 @@ pub fn copy_tree(from: &Path, to: &Path) {
 }
 
 pub fn scratch(name: &str) -> PathBuf {
-    let dir = env::temp_dir().join(format!("{}-{name}-{}", own_name(), std::process::id()));
+    // Two tests of one process may ask for the same name.
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = env::temp_dir().join(format!(
+        "{}-{name}-{}-{}",
+        own_name(),
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("scratch dir");
     dir
