@@ -60,7 +60,7 @@ of this repository, so that no pack keeps a copy.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-066-AC-1 | For an invented pack repository, the package name, module directory, fixture directory and clause-set list come from the given root, and the module arguments name the installed `spec-*` modules in name order and then the pack's own module. | Test |
+| FR-066-AC-1 | For an invented pack repository, the package name, module directory, fixture directory and clause-set list come from the given root, and the module arguments name the installed `spec-*` modules in name order, with the module of the pack last. | Test |
 | FR-066-AC-2 | `check_module` accepts a consistent invented module and gives its clause sets. | Test |
 | FR-066-AC-3 | For an invented module with each disagreement listed under Behavior, `check_module` reports that disagreement, and reports two together when two are present. | Test |
 | FR-066-AC-4 | A crosswalk target in an installed invented dependency module resolves. A target in a set that no module holds, and a target of a clause that its set lacks, are each reported as such. | Test |
