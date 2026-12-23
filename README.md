@@ -210,6 +210,26 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
 | `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
 
+### Clauses with a corrected title
+
+The titles in a clause set are summaries by this module. When a title said less than
+its provision, or something else, a later release corrects it. The version of the set
+names the edition of the source, so it stays the same, and evidence recorded for the
+clause still counts. No report warns you that this evidence can be too narrow.
+
+If you recorded evidence for one of these clauses before the release in the first
+column, look at the evidence again. Compare it with the new title and with the
+provision in the source. "After 0.30.0" is the first release later than 0.30.0.
+
+| Release | Set key | Clauses |
+| --- | --- | --- |
+| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| after 0.30.0 | `eu/nis2-2024-2690@2024-10-17` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
+
+A set that got a new version is not listed. Facts recorded under its old version do not
+count for the new one, so its evidence has to be recorded again.
+[FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
+
 ### Submission profiles
 
 | Profile | Declared source edition and date |
