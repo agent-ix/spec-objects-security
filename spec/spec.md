@@ -33,6 +33,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
 - Three JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), and a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
 - A Rust crate that generates a run-time monitor rule from a declared flow rule about data sinks ([FR-064](./functional/FR-064-monitor-rule-from-flow-rule.md)).
+- A Rust crate that gives clause packs their shared test support ([FR-066](./functional/FR-066-clause-pack-test-support-crate.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The semantic-module contract (issue #13): a TypeSpec source importing
@@ -119,7 +120,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### System Description
 
-`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: its manifest is activated against filament-core-service, after which the declared archetypes, object types, grammars, and artifact types become discoverable through the platform's object graph and available to downstream editors and agent CLI generators.
+`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring (FR-062 and FR-064) and one for the tests of clause packs (FR-066), which other repositories use from a revision of it. The module is consumed as a Filament Module: its manifest is activated against filament-core-service, after which the declared archetypes, object types, grammars, and artifact types become discoverable through the platform's object graph and available to downstream editors and agent CLI generators.
 
 ### Intended Users
 

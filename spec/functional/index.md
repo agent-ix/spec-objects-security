@@ -69,3 +69,4 @@ description: "Index of artifacts in this directory."
 * [FR-062: A Rust crate exports the run-time monitoring contracts](./FR-062-monitoring-contracts-crate.md)
 * [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
 * [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)
+* [FR-066: A Rust crate gives clause packs their test support](./FR-066-clause-pack-test-support-crate.md)
