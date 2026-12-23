@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingDeterminationHoursWithinAwarenessV1.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "determination_hours_within_awareness"
+    },
+    "hours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "awareHours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    }
+  },
+  "required": [
+    "kind",
+    "hours",
+    "awareHours"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Hours after the determination, and not later than `awareHours` after\nawareness. When the determination is itself later than that limit, only\n`hours` applies."
+}

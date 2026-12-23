@@ -6,7 +6,19 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAwareHoursV1.json"
     },
     {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAwareDaysV1.json"
+    },
+    {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingDeterminationHoursV1.json"
+    },
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingDeterminationHoursWithinAwarenessV1.json"
+    },
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAfterReportHoursV1.json"
+    },
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAfterReportMonthsV1.json"
     },
     {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingFixDaysV1.json"

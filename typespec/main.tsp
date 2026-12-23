@@ -1542,9 +1542,51 @@ model ReportingAwareHoursV1 {
   ...Record<never>;
 }
 
+model ReportingAwareDaysV1 {
+  kind: "aware_days";
+  @minValue(1) days: int32;
+  ...Record<never>;
+}
+
 model ReportingDeterminationHoursV1 {
   kind: "determination_hours";
   @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/**
+ * Hours after the determination, and not later than `awareHours` after
+ * awareness. When the determination is itself later than that limit, only
+ * `hours` applies.
+ */
+model ReportingDeterminationHoursWithinAwarenessV1 {
+  kind: "determination_hours_within_awareness";
+  @minValue(1) hours: int32;
+  @minValue(1) awareHours: int32;
+  ...Record<never>;
+}
+
+/** Which report of a stage starts a deadline when the stage was reported more than once. */
+enum ReportingOccurrenceV1 {
+  first,
+  latest,
+}
+
+/** Hours after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportHoursV1 {
+  kind: "after_report_hours";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/** Months after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportMonthsV1 {
+  kind: "after_report_months";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) months: int32;
   ...Record<never>;
 }
 
@@ -1594,7 +1636,11 @@ model ReportingCipAttemptNextDayV1 {
 
 union ReportingDeadlineV1 {
   awareHours: ReportingAwareHoursV1,
+  awareDays: ReportingAwareDaysV1,
   determinationHours: ReportingDeterminationHoursV1,
+  determinationHoursWithinAwareness: ReportingDeterminationHoursWithinAwarenessV1,
+  afterReportHours: ReportingAfterReportHoursV1,
+  afterReportMonths: ReportingAfterReportMonthsV1,
   fixDays: ReportingFixDaysV1,
   informationDays: ReportingInformationDaysV1,
   trustAwareHours: ReportingTrustAwareHoursV1,

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingOccurrenceV1.json",
+  "type": "string",
+  "enum": [
+    "first",
+    "latest"
+  ],
+  "description": "Which report of a stage starts a deadline when the stage was reported more than once."
+}
