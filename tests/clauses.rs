@@ -744,7 +744,7 @@ fn discharge_accepts_declared_kind_and_refuses_wrong_kind() {
     .expect("write binding");
 
     for (name, reference, expected) in [
-        ("accepted", evidence_ref.as_str(), "direct"),
+        ("accepted", evidence_ref.as_str(), "attested"),
         ("wrong-kind", "evidence://runs/SUITE-1/wrong-kind", "open"),
     ] {
         let facts = work.join(format!("{name}-facts.json"));
@@ -781,6 +781,12 @@ fn discharge_accepts_declared_kind_and_refuses_wrong_kind() {
                 .is_some_and(|items| !items.is_empty()),
             "{name}: {result}"
         );
+        if name == "accepted" {
+            assert!(
+                result.to_string().contains("its content is not judged"),
+                "{result}"
+            );
+        }
         if name == "wrong-kind" {
             assert!(result.to_string().contains("kind-not-expected"), "{result}");
         }

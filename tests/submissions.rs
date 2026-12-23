@@ -638,6 +638,37 @@ fn require_success(output: Output, action: &str) -> Output {
     output
 }
 
+/// Commits an approval record with `id` in `repository` and returns its digest
+/// as a trail states it.
+fn commit_record(repository: &Path, id: &str) -> String {
+    let record = repository.join("spec").join(format!("{id}.md"));
+    fs::write(
+        &record,
+        format!("---\nid: {id}\ntitle: Release record\ntype: Record\n---\n# Release record\n"),
+    )
+    .expect("write the approval record");
+    let git = |arguments: &[&str]| {
+        let output = require_success(
+            Command::new("git")
+                .current_dir(repository)
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .args(["-c", "user.name=Example"])
+                .args(["-c", "user.email=example@example.invalid"])
+                .args(arguments)
+                .output()
+                .expect("run git"),
+            "git for the approval record",
+        );
+        String::from_utf8(output.stdout).expect("git output")
+    };
+    git(&["init", "--quiet"]);
+    git(&["add", "spec"]);
+    git(&["commit", "--quiet", "--message", "Add the approval record"]);
+    let blob = git(&["rev-parse", &format!("HEAD:spec/{id}.md")]);
+    format!("git-blob:{}", blob.trim())
+}
+
 #[expect(clippy::too_many_arguments, reason = "one row of a case table")]
 fn consumer_accepts_profile_and_rejects_unknown_block_list_kind(
     name: &str,
@@ -765,6 +796,7 @@ fn consumer_accepts_profile_and_rejects_unknown_block_list_kind(
         *modules.last_mut().expect("security module argument") =
             override_module.display().to_string();
         let trail = work.join("record-override.json");
+        let digest = commit_record(&work, "REG-CHANGE-42");
         fs::write(
             &trail,
             serde_json::json!({
@@ -772,7 +804,7 @@ fn consumer_accepts_profile_and_rejects_unknown_block_list_kind(
                 "ea_version": "0.14.0",
                 "generated_at": "2026-12-21T00:00:00Z",
                 "record_id": "REG-CHANGE-42",
-                "record_digest": "sha256:abc",
+                "record_digest": digest,
                 "trust": {"allowed_signers_sha256": "sha256:def"},
                 "ordering": "claimed_at_ascending",
                 "entries": [{
