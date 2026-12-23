@@ -44,8 +44,15 @@ and evaluates the clauses as before. A consumer reads it from the installed file
 - Each member of `omissions` SHALL name every omitted id in `ids`, give a short form
   for a reader in `what`, and give one `reason` that holds for all its ids. When
   clauses of the pack hold the content of the omitted ids, `heldBy` SHALL name them.
-- An omitted requirement that binds the party the pack is for SHALL say so in its
-  `reason`.
+- When the source limits a requirement to some systems, products, entities or events
+  and the clauses do not apply that limit, `selection` SHALL name the limit. It SHALL
+  say who is exempt from the whole source and where that party's own duties are, if
+  the source says so.
+- The `reason` of an omitted requirement that binds the party the pack is for SHALL
+  say so, together with the systems, products or entities to which the source limits
+  the requirement.
+- A clause title SHALL state a duty no wider and no narrower than its source. A limit
+  that the title leaves out SHALL be in `applicability` or in `selection`.
 - An id of the source SHALL be a clause of the pack or be omitted once, never both
   and never neither. A complete pack has empty `omissions`.
 - `comparison.status` SHALL be one of three values:
@@ -87,6 +94,7 @@ version that was replaced.
 | FR-065-AC-3 | The schema accepts each of the three statuses with its members. It refuses `not_compared` with an edition, a date or a count, `compared_by_maintainer` without one of its members or with `record`, `compared_independently` without `record`, a blank text, an omission without ids or reason, and an unknown member. | Test |
 | FR-065-AC-4 | No clause set of the manifest states `compared_independently`. | Test |
 | FR-065-AC-5 | For each clause set, the outcomes that `quire clauses evaluate` gives are the same with and without `scope`. | Test |
+| FR-065-AC-6 | The scopes of the NERC CIP, CRA and NIS2 sets name each limit of their source that the clauses do not apply, and each reason that says a requirement binds the reader gives the limit of that requirement. | Test and inspection |
 
 ## Dependencies
 
