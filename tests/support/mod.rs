@@ -14,6 +14,7 @@ pub mod flow;
 pub mod fsl;
 pub mod monitoring;
 pub mod session;
+pub mod shipped;
 
 use std::env;
 use std::fs;

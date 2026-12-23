@@ -73,6 +73,18 @@ name = "fuzz_regressions"
 path = "tests/fuzz_regressions.rs"
 
 [[test]]
+name = "shipped_content"
+path = "tests/shipped_content.rs"
+
+[[test]]
+name = "profiles"
+path = "tests/profiles.rs"
+
+[[test]]
+name = "packaging"
+path = "tests/packaging.rs"
+
+[[test]]
 name = "monitoring_contracts"
 path = "tests/monitoring_contracts.rs"
 
