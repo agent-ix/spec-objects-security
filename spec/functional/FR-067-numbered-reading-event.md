@@ -87,8 +87,9 @@ these applies:
 
 - The cause is a statement of the source. A consumer SHALL show it as such and SHALL
   NOT take a better outcome from it.
-- A fault about a reading SHALL follow the window close of that reading. Faults that
-  are about no single reading SHALL be the last events.
+- A fault about a reading SHALL directly follow the window close of that reading,
+  with nothing but other such faults between, and the source SHALL send it without
+  delay. Faults that are about no single reading SHALL be the last events.
 - A source SHALL send every cause that applies.
 
 ### How a session treats readings
@@ -104,6 +105,23 @@ these differences:
   fault directly before a range does not show that the window began earlier.
 - A window whose range holds a fault SHALL NOT be run. The fault does not count as an
   event seen in that window.
+- When a period was asked for, a session SHALL also take the faults that directly
+  follow the window close that ends it. It takes lines until the next event that is
+  no fault, the end of the input, or the end of a wait that the tool states; that
+  next event is no part of the session. When its number is not the one after the
+  last number received, the session SHALL give `sequence_gap` for the numbers
+  between, because a fault can have been among them.
+- `covered_until` SHALL NOT be the `time` of a window close when the event with the
+  next number is a fault, or is missing although a later event is known.
+- A window with a reading that the monitor refuses, because it lacks a value of the
+  rule, has a value that the rule does not know, or has one outside the range that
+  the rule declares, SHALL give `monitor_failed`, and the session SHALL NOT be a
+  `pass`. A violation that the monitor finds in that window stays one. The
+  `refused` count of the monitor shows such a reading; its exit status does not
+  ([FR-055](./FR-055-offline-access-logging-monitor.md)).
+- In a result, the counts of `events` and of `subjects` are equal, and
+  `lines.count` SHALL be at least `windows`, `events.seen` and the number of causes
+  in `faults` together.
 
 A source that measured the same reading twice sends the fault `repeated`. An exact
 copy of an event is one event that was delivered twice, and FR-061 drops it.
@@ -129,7 +147,7 @@ about:
 - Lines about readings and lines about categories for one clause SHALL be an error,
   whatever clause it is.
 - The reading function of FR-064 SHALL say whether the lines of a clause are about
-  readings, so that a tool can refuse a rule for the other events before it reads the
+  readings. A tool for the other events SHALL refuse such a rule before it reads the
   first one. Another function SHALL give the two forms of the line for a clause, so
   that a tool can show them.
 
@@ -139,6 +157,7 @@ about:
   late or was measured wrongly.
 - A recording of which no event is handed over.
 - A cut after a window close without a fault, when no period was asked for.
+- A fault that arrives after the wait of a session with a period.
 - Events before the first one of a session, when no session came before it. A source
   that knows that its first readings were lost sends a window close without events
   first and leaves out their numbers after it.
@@ -149,11 +168,11 @@ about:
 |----|----------|--------------|
 | FR-067-AC-1 | The schema accepts the three example events. It refuses a text value, a reading without a value, a value named `Kind`, a kind of 3, an unknown cause, a `window` on a reading or a fault, a `fault` on a reading or a window close, a value on a fault, a window close without `window` or without a value or with another value than 0 and `false`, and an unknown member. It accepts the integers at both ends of the range and refuses the next one beyond each, a leading zero and `-0`. | Test |
 | FR-067-AC-2 | An access event and a sink event break this schema, and each event of this schema breaks theirs. | Test |
-| FR-067-AC-3 | For a clean stream, one with a violation, one without a reading and one with a lost reading, the reference reader gives `pass`, `violation`, `nothing_observed` and `incomplete` with `sequence_gap`, and `fsl monitor` gives the recorded verdict on each window that is run. | Test |
-| FR-067-AC-4 | For each cause, a clean stream with that fault between two windows gives `incomplete` with `window_mismatch`, and one with it at the end gives `incomplete` with `stream_cut`. A window close without events and then a fault gives `stream_cut` and no `no_window`. A last fault followed by a window close without events gives `window_mismatch` and no `stream_cut`. A clean stream with a fault at any place gives no `pass`, and the result has its cause. | Test |
+| FR-067-AC-3 | For a clean stream, one with a violation, one without a reading and one with a lost reading, the reference reader gives `pass`, `violation`, `nothing_observed` and `incomplete` with `sequence_gap`; for one with a reading that lacks a value of the rule it gives `incomplete` with `monitor_failed`; and `fsl monitor` gives the recorded verdict on each window that is run. | Test |
+| FR-067-AC-4 | For each cause, a clean stream with that fault between two windows gives `incomplete` with `window_mismatch`, and one with it at the end gives `incomplete` with `stream_cut`. A window close without events and then a fault gives `stream_cut` and no `no_window`. A last fault followed by a window close without events gives `window_mismatch` and no `stream_cut`. A clean stream with a fault at any place gives no `pass`, and the result has its cause. With a period that ends at the window close before a fault, the result is `incomplete` with `stream_cut` and has the cause; with that fault lost, it is `incomplete` with `sequence_gap`. `covered_until` does not reach a window close that a fault follows. | Test |
 | FR-067-AC-5 | A violation in the window directly after a fault is found. The outcome is `violation`, with `window_mismatch` beside it. A window whose range holds a fault is not run. | Test |
 | FR-067-AC-6 | The function that reads `watches` lines gives the readings at the limit and above as watched, and one below it as not watched. A line about readings never gives an access or a write as watched, and a line about categories never a reading. With `any reading` each is watched. It refuses an unknown condition, a number with a fraction, and lines of both kinds for one clause, with the number of the line. It says which kind the lines are, and reads back both forms that the crate gives to show. | Test |
-| FR-067-AC-7 | The contracts crate exports the schema, its id and every example stream of this requirement with its rule, request, verdicts and expected session. | Test |
+| FR-067-AC-7 | The contracts crate exports the schema, its id and every example stream of this requirement with its rule, request, verdicts and expected session. Each exported valid result over readings has the counts stated above. | Test |
 
 ## Dependencies
 
