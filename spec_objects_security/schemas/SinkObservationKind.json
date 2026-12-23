@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationKind.json",
+  "type": "object",
+  "properties": {
+    "integer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "0"
+        },
+        {
+          "type": "string",
+          "const": "1"
+        },
+        {
+          "type": "string",
+          "const": "2"
+        },
+        {
+          "type": "string",
+          "const": "3"
+        },
+        {
+          "type": "string",
+          "const": "4"
+        },
+        {
+          "type": "string",
+          "const": "5"
+        },
+        {
+          "type": "string",
+          "const": "6"
+        },
+        {
+          "type": "string",
+          "const": "7"
+        },
+        {
+          "type": "string",
+          "const": "8"
+        }
+      ]
+    }
+  },
+  "required": [
+    "integer"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An integer as `fsl monitor` reads it. 0 is a window close. The others are the\nkinds of `data_sink`, in the order of architecture FR-015: 1 ui_screen, 2 log,\n3 export_file, 4 analytics_event, 5 llm_prompt, 6 tool_call,\n7 outbound_message, 8 datastore."
+}

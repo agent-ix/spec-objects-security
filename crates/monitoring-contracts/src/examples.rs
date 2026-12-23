@@ -1,18 +1,18 @@
-//! The access rule of the module, and what a session over each example stream has
-//! to report. The verdicts are those that `fsl monitor` gave. Nothing here
-//! evaluates the rule.
+//! The rules of the example streams, and what a session over each stream has to
+//! report. The verdicts are those that `fsl monitor` gave. Nothing here evaluates
+//! a rule.
 
 /// The access-logging rule, `monitors/access_logging.fsl`.
 pub const RULE: &str = include_str!("../../../spec_objects_security/monitors/access_logging.fsl");
 /// The monitor request for [`RULE`], `monitors/request.json`.
 pub const REQUEST: &str = include_str!("../../../spec_objects_security/monitors/request.json");
-/// The release of `fsl` that gave the verdicts in [`EXAMPLES`].
+/// The release of `fsl` that gave the verdicts in [`EXAMPLES`] and [`SINK_EXAMPLES`].
 pub const FSL_VERSION: &str = "0.3.1";
 
 /// A stream of numbered events, and what a session over it has to report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Example {
-    /// Unique among the examples.
+    /// Unique among the examples of both events.
     pub name: &'static str,
     /// The source that the session reads. An event of another one is refused.
     pub source: &'static str,
@@ -89,6 +89,9 @@ macro_rules! at {
         concat!("2026-03-02T", $of_day, "+01:00")
     };
 }
+
+mod sinks;
+pub use sinks::{SINK_EXAMPLES, SinkExample};
 
 macro_rules! stream {
     ($name:literal) => {
@@ -169,7 +172,8 @@ const VIOLATION: Expected = Expected {
     ..PASS
 };
 
-/// Every example stream, and some of them again with a period asked for.
+/// Every example stream of access events, and some of them again with a period asked
+/// for.
 pub const EXAMPLES: &[Example] = &[
     COMPLETE,
     Example {

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NumberedSinkEventV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "numbered-sink-event/v1"
+    },
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json"
+    },
+    "sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    },
+    "time": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "When the source recorded the event, by its own clock."
+    },
+    "observation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationSample.json"
+    },
+    "window": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkWindowCountsV1.json"
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "sequence",
+    "time",
+    "observation"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One write to a data sink with its source, sequence number and time. A window\nclose, and only a window close, carries the source's counts, and holds no\nvalue of a write.",
+  "else": {
+    "properties": {
+      "window": {
+        "not": {}
+      },
+      "observation": {
+        "properties": {
+          "sample": {
+            "properties": {
+              "sink": {
+                "properties": {
+                  "text": {
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "window"
+    ],
+    "properties": {
+      "observation": {
+        "properties": {
+          "sample": {
+            "properties": {
+              "sink": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "categories": {
+                "properties": {
+                  "set": {
+                    "maxItems": 0
+                  }
+                }
+              },
+              "actor_role": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "purpose": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "provider": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              },
+              "region": {
+                "properties": {
+                  "text": {
+                    "const": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "observation"
+    ],
+    "properties": {
+      "observation": {
+        "required": [
+          "sample"
+        ],
+        "properties": {
+          "sample": {
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "required": [
+                  "integer"
+                ],
+                "properties": {
+                  "integer": {
+                    "const": "0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

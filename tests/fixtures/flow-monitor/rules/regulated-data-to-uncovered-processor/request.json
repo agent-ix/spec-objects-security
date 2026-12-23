@@ -1,0 +1,18 @@
+{
+  "format": "native-monitor/1",
+  "request": {
+    "models": [],
+    "program": {
+      "source": {
+        "file": "rule.fsl",
+        "authority": "agent-ix",
+        "identity": "regulated-data-to-uncovered-processor",
+        "document": "RegulatedDataToUncoveredProcessor",
+        "formal_revision": 1
+      }
+    },
+    "clocks": { "observations": { "kind": "timed", "unit": "position" } },
+    "clauses": [{ "name": "RegulatedDataToUncoveredProcessor_kinds_12345678" }],
+    "trace": { "kind": "timed" }
+  }
+}

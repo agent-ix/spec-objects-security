@@ -1,4 +1,4 @@
-//! FR-061: the shipped schemas of the numbered monitor event and of the
+//! FR-061 and FR-063: the shipped schemas of the two numbered events and of the
 //! monitoring session result, applied to the fixtures in
 //! `tests/fixtures/monitoring/`. The schemas of semantic-core come from the
 //! package that `make install` installs.
@@ -8,13 +8,20 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-use agent_ix_monitoring_contracts::{Counts, ENDED, EXAMPLES, Example, Verdict};
+use agent_ix_flow_monitor::KINDS;
+use agent_ix_monitoring_contracts::{
+    Counts, ENDED, EXAMPLES, Example, REQUEST, SINK_EXAMPLES, Verdict,
+};
 use ix_trace_rs::trace;
 use jsonschema::Validator;
 use serde_json::{Value, json};
-use support::monitoring::{BASE, EVENT, example, lines, monitoring, read_json, schemas, validator};
+use support::flow::{RULES, committed};
+use support::monitoring::{
+    BASE, EVENT, SINK_EVENT, example, lines, monitoring, read_json, schemas, sink_contract,
+    sink_example, validator,
+};
 use support::root;
-use support::session::{Asked, Event, Kind, Line, Session, Time, Window, session};
+use support::session::{Asked, Contract, Event, Kind, Line, Session, Time, Window, session};
 
 const RESULT: &str = "MonitoringSessionResultV1";
 
@@ -255,37 +262,6 @@ fn an_event_carries_the_observation_of_the_access_log_unchanged() {
 }
 
 #[test]
-#[trace("FR-061-AC-4")]
-fn the_observation_schema_has_the_members_of_the_rule_record() {
-    let rule = fs::read_to_string(root().join("spec_objects_security/monitors/access_logging.fsl"))
-        .expect("shipped rule");
-    let (_, record) = rule
-        .split_once("record AccessObservation {")
-        .expect("the record of the rule");
-    let (record, _) = record.split_once('}').expect("end of the record");
-    let members: BTreeSet<&str> = record
-        .lines()
-        .filter_map(|line| Some(line.split_once(':')?.0.trim()))
-        .collect();
-    let schemas = schemas();
-    let schema = &schemas[&format!("{BASE}AccessObservation.json")];
-    let properties: BTreeSet<&str> = schema["properties"]
-        .as_object()
-        .expect("properties")
-        .keys()
-        .map(String::as_str)
-        .collect();
-    let required: BTreeSet<&str> = schema["required"]
-        .as_array()
-        .expect("required")
-        .iter()
-        .filter_map(Value::as_str)
-        .collect();
-    assert_eq!(properties, members);
-    assert_eq!(required, members);
-}
-
-#[test]
 #[trace("FR-061-AC-5")]
 fn a_time_sequence_or_source_outside_its_form_is_refused() {
     let events = validator(EVENT);
@@ -330,13 +306,13 @@ fn asked(start: Time, end: Time) -> Asked {
 
 /// A session over one example, with its recorded verdicts. It needs each of them,
 /// in their order, and no other.
-fn replay(events: &Validator, example: &Example) -> Session {
+fn replay(events: &Validator, example: &Example, contract: &Contract) -> Session {
     let name = example.name;
     let asked = example
         .asked
         .map(|(start, end)| asked(Time::parse(start), Time::parse(end)));
     let mut recorded = example.verdicts.iter();
-    let lines = lines(events, example);
+    let lines = lines(events, example, contract);
     let found = session(&lines, asked, &Time::parse(ENDED), |window| {
         let close = window.last().expect("the close").number;
         let next = recorded.next();
@@ -349,28 +325,429 @@ fn replay(events: &Validator, example: &Example) -> Session {
     found
 }
 
+/// The session over one example is the expected one, and its result is accepted.
+fn assert_session(events: &Validator, example: &Example, contract: &Contract, request: &str) {
+    let (name, expected) = (example.name, &example.expected);
+    let counts = |(expected, seen)| Counts { expected, seen };
+    let found = replay(events, example, contract);
+    assert_eq!(found.outcome, expected.outcome, "{name}: {found:#?}");
+    let reasons: BTreeSet<&str> = expected.reasons.iter().copied().collect();
+    assert_eq!(found.reasons, reasons, "{name}: {found:#?}");
+    let (start, end) = expected.period;
+    let period = (Time::parse(start), Time::parse(end));
+    assert_eq!(found.period, period, "{name}");
+    let covered_until = Time::parse(expected.covered_until);
+    assert_eq!(found.covered_until, covered_until, "{name}");
+    assert_eq!(found.windows as u64, expected.windows, "{name}");
+    assert_eq!(counts(found.events), expected.events, "{name}");
+    assert_eq!(counts(found.subjects), expected.subjects, "{name}");
+    assert_eq!(found.gaps, expected.gaps, "{name}");
+    assert_eq!(found.violations, expected.violations, "{name}");
+    let document = found.document(example.source, request);
+    assert_accepted(&validator(RESULT), name, &document);
+}
+
 #[test]
 #[trace("FR-061-AC-6", "FR-061-AC-15", "FR-061-AC-16")]
 fn each_example_gives_the_expected_session() {
-    let (events, results) = (validator(EVENT), validator(RESULT));
-    let counts = |(expected, seen)| Counts { expected, seen };
+    let events = validator(EVENT);
     for example in EXAMPLES {
-        let (name, expected) = (example.name, &example.expected);
-        let found = replay(&events, example);
-        assert_eq!(found.outcome, expected.outcome, "{name}: {found:#?}");
-        let reasons: BTreeSet<&str> = expected.reasons.iter().copied().collect();
-        assert_eq!(found.reasons, reasons, "{name}: {found:#?}");
-        let (start, end) = expected.period;
-        let period = (Time::parse(start), Time::parse(end));
-        assert_eq!(found.period, period, "{name}");
-        let covered_until = Time::parse(expected.covered_until);
-        assert_eq!(found.covered_until, covered_until, "{name}");
-        assert_eq!(found.windows as u64, expected.windows, "{name}");
-        assert_eq!(counts(found.events), expected.events, "{name}");
-        assert_eq!(counts(found.subjects), expected.subjects, "{name}");
-        assert_eq!(found.gaps, expected.gaps, "{name}");
-        assert_eq!(found.violations, expected.violations, "{name}");
-        assert_accepted(&results, name, &found.document(example.source));
+        assert_session(&events, example, &Contract::Access, REQUEST);
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-17")]
+fn each_example_of_sink_events_gives_the_expected_session() {
+    let events = validator(SINK_EVENT);
+    for sink in SINK_EXAMPLES {
+        let contract = sink_contract(sink.request);
+        assert_session(&events, &sink.example, &contract, sink.request);
+    }
+    // What each stream that the requirement names has to give.
+    let outcome = |name: &str| sink_example(name).example.expected;
+    assert_eq!(outcome("covered-write").outcome, "pass");
+    let uncovered = outcome("uncovered-write");
+    assert_eq!(uncovered.outcome, "violation");
+    assert_eq!(uncovered.violations, [(15, 14)]);
+    assert_eq!(outcome("other-kinds").outcome, "nothing_observed");
+    for name in ["unknown-kind", "no-categories", "no-provider"] {
+        let refused = sink_example(name).example;
+        assert_eq!(refused.expected.outcome, "incomplete", "{name}");
+        assert!(refused.expected.reasons.contains(&"event_refused"));
+        // The window of the refused event 14 has the close 15.
+        assert!(refused.verdicts.iter().all(|it| it.window_sequence != 15));
+    }
+    assert_eq!(outcome("write-without-close").outcome, "incomplete");
+}
+
+#[test]
+#[trace("FR-061-AC-18")]
+fn only_the_counts_of_the_kinds_of_the_rule_are_compared() {
+    let events = validator(SINK_EVENT);
+    let covered = sink_example("covered-write");
+    let contract = sink_contract(covered.request);
+    assert!(matches!(&contract, Contract::Sink(kinds) if *kinds == [5, 6]));
+    let run = |stream: &[Value]| {
+        let lines: Vec<Line> = stream
+            .iter()
+            .map(|event| {
+                assert_accepted(&events, "a close with another count", event);
+                let text = event.to_string();
+                Line::read(
+                    text.as_bytes(),
+                    covered.example.source,
+                    &contract,
+                    |event| events.is_valid(event),
+                )
+            })
+            .collect();
+        session(&lines, None, &Time::parse(ENDED), |_| Verdict::Holds)
+    };
+    let stream: Vec<Value> = covered
+        .example
+        .stream
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    let correct = run(&stream);
+    assert_eq!(correct.outcome, "pass");
+    assert_eq!(correct.run, [13, 15]);
+    let (mut of_rule, mut of_others) = (0, 0);
+    for close in [2, 4] {
+        for (number, kind) in (1..).zip(KINDS) {
+            let stated = stream[close]["window"]["writes"][kind].as_u64();
+            let stated = stated.expect("a count");
+            for wrong in [stated.checked_sub(1), Some(stated + 1)] {
+                let Some(wrong) = wrong else { continue };
+                let mut stream = stream.clone();
+                stream[close] = with(&stream[close], "/window/writes", kind, json!(wrong));
+                let found = run(&stream);
+                if [5, 6].contains(&number) {
+                    of_rule += 1;
+                    assert_eq!(found.outcome, "incomplete", "{kind} {wrong}");
+                    assert_eq!(found.reasons, BTreeSet::from(["window_mismatch"]));
+                    let other_close = if close == 2 { 15 } else { 13 };
+                    assert_eq!(found.run, [other_close], "{kind} {wrong}");
+                } else {
+                    of_others += 1;
+                    assert_eq!(found, correct, "{kind} {wrong}");
+                }
+            }
+        }
+    }
+    // One write less of one kind of the rule, and one more of the other.
+    let mut swapped = stream;
+    for (kind, stated) in [("llm_prompt", 0), ("tool_call", 1)] {
+        swapped[2] = with(&swapped[2], "/window/writes", kind, json!(stated));
+    }
+    let found = run(&swapped);
+    assert_eq!(found.outcome, "incomplete");
+    assert_eq!(found.reasons, BTreeSet::from(["window_mismatch"]));
+    assert_eq!(found.run, [15]);
+    assert_eq!(found.subjects, (2, 2));
+    assert_eq!(
+        sink_example("swapped-kinds").example.expected.outcome,
+        "incomplete"
+    );
+    // Too many of both kinds at both closes, and too few of the one that each had.
+    assert_eq!((of_rule, of_others), (6, 13));
+}
+
+#[test]
+#[trace("FR-061-AC-19")]
+fn a_session_reads_the_events_of_one_contract() {
+    let covered = sink_example("covered-write");
+    let sinks = sink_contract(covered.request);
+    for (events, contract, example) in [
+        (validator(SINK_EVENT), sinks, example("complete")),
+        (validator(EVENT), Contract::Access, &covered.example),
+    ] {
+        let lines = lines(&events, example, &contract);
+        assert!(lines.iter().all(|line| matches!(line, Line::Refused)));
+        let found = session(&lines, None, &Time::parse(ENDED), |_| {
+            panic!("no window can be run")
+        });
+        assert_eq!(found.outcome, "incomplete");
+        assert_eq!(
+            found.reasons,
+            BTreeSet::from(["event_refused", "no_window"])
+        );
+    }
+    let request: Value = serde_json::from_str(REQUEST).expect("a request");
+    let clause = request["request"]["clauses"][0]["name"].as_str();
+    for clause in [
+        clause.expect("a clause"),
+        "HealthInLog",
+        "HealthInLog_kinds_",
+    ] {
+        assert!(Contract::of_sink_clause(clause).is_none(), "{clause}");
+    }
+}
+
+/// The write to a prompt, the write to a screen and the first window close.
+fn sink_window() -> [Value; 3] {
+    let stream = sink_example("covered-write").example.stream;
+    let events: Vec<Value> = stream
+        .lines()
+        .take(3)
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    events.try_into().expect("three events")
+}
+
+const SINK_MEMBERS: [&str; 7] = [
+    "kind",
+    "sink",
+    "categories",
+    "actor_role",
+    "purpose",
+    "provider",
+    "region",
+];
+
+#[test]
+#[trace("FR-063-AC-1")]
+fn a_sink_event_without_a_required_member_is_refused_by_name() {
+    let events = validator(SINK_EVENT);
+    let [write, _, close] = sink_window();
+    for event in [write, close] {
+        assert_accepted(&events, "every member", &event);
+        let of_event = ["schema", "source", "sequence", "time", "observation"];
+        let of_sample = SINK_MEMBERS.map(|member| ("/observation/sample", member));
+        for (object, member) in of_event
+            .map(|member| ("", member))
+            .into_iter()
+            .chain(of_sample)
+        {
+            assert_refused(
+                &events,
+                member,
+                &without(&event, object, member),
+                object,
+                &format!("\"{member}\" is a required property"),
+            );
+        }
+    }
+}
+
+#[test]
+#[trace("FR-063-AC-2")]
+fn a_sink_window_close_without_a_count_is_refused_by_name() {
+    let events = validator(SINK_EVENT);
+    let [_, _, close] = sink_window();
+    let of_close = [
+        ("", "window"),
+        ("/window", "opened"),
+        ("/window", "events"),
+        ("/window", "writes"),
+    ];
+    let of_kinds = KINDS.map(|kind| ("/window/writes", kind));
+    for (object, member) in of_close.into_iter().chain(of_kinds) {
+        assert_refused(
+            &events,
+            member,
+            &without(&close, object, member),
+            object,
+            &format!("\"{member}\" is a required property"),
+        );
+    }
+    assert_accepted(&events, "a confirmed count of zero", &empty_close());
+}
+
+/// The first window close, of a window without writes.
+fn empty_close() -> Value {
+    let [_, _, close] = sink_window();
+    let none: serde_json::Map<String, Value> = KINDS
+        .iter()
+        .map(|kind| ((*kind).to_owned(), json!(0)))
+        .collect();
+    let close = with(&close, "/window", "events", json!(0));
+    with(&close, "/window", "writes", Value::Object(none))
+}
+
+#[test]
+#[trace("FR-063-AC-3")]
+fn only_a_sink_window_close_has_a_window_and_it_holds_no_value() {
+    let events = validator(SINK_EVENT);
+    let [write, _, close] = sink_window();
+    assert_refused(
+        &events,
+        "a window on a write",
+        &with(&write, "", "window", close["window"].clone()),
+        "/window",
+        "not allowed",
+    );
+    assert_refused(
+        &events,
+        "a write to no sink",
+        &with(&write, "/observation/sample/sink", "text", json!("")),
+        "/observation/sample/sink/text",
+        "shorter than 1",
+    );
+    for member in ["sink", "actor_role", "purpose", "provider", "region"] {
+        let object = format!("/observation/sample/{member}");
+        assert_refused(
+            &events,
+            member,
+            &with(&close, &object, "text", json!("a")),
+            &format!("{object}/text"),
+            "\"\" was expected",
+        );
+    }
+    let categories = "/observation/sample/categories";
+    assert_refused(
+        &events,
+        "categories",
+        &with(&close, categories, "set", json!([{"integer": "0"}])),
+        &format!("{categories}/set"),
+        "more than 0 items",
+    );
+    for kind in KINDS {
+        assert_refused(
+            &events,
+            kind,
+            &with(&empty_close(), "/window/writes", kind, json!(1)),
+            &format!("/window/writes/{kind}"),
+            "0 was expected",
+        );
+    }
+}
+
+#[test]
+#[trace("FR-063-AC-4")]
+fn a_sink_event_has_a_listed_kind_and_listed_categories() {
+    let events = validator(SINK_EVENT);
+    let [write, _, close] = sink_window();
+    let kind = |kind: &str| with(&write, "/observation/sample/kind", "integer", json!(kind));
+    let categories = |entries: &[&str]| {
+        let entries: Vec<Value> = entries.iter().map(|it| json!({"integer": it})).collect();
+        with(
+            &write,
+            "/observation/sample/categories",
+            "set",
+            json!(entries),
+        )
+    };
+    for number in 1..=8 {
+        assert_accepted(&events, "a kind", &kind(&number.to_string()));
+    }
+    for entries in [
+        &["0"][..],
+        &["1"],
+        &["2"],
+        &["3"],
+        &["0", "1", "2", "3"],
+        &[],
+    ] {
+        assert_accepted(&events, "categories", &categories(entries));
+    }
+    for name in ["9", "llm_prompt"] {
+        let at = "/observation/sample/kind/integer";
+        assert_refused(&events, name, &kind(name), at, "not valid under any");
+    }
+    for name in ["4", "health"] {
+        let at = "/observation/sample/categories/set/0/integer";
+        assert_refused(
+            &events,
+            name,
+            &categories(&[name]),
+            at,
+            "not valid under any",
+        );
+    }
+    assert_refused(
+        &events,
+        "a repeated category",
+        &categories(&["0", "0"]),
+        "/observation/sample/categories/set",
+        "non-unique",
+    );
+    for event in [write, close] {
+        for (object, _) in objects(&event) {
+            assert_refused(
+                &events,
+                &object,
+                &with(&event, &object, "person", json!("x1")),
+                &object,
+                "'person' was unexpected",
+            );
+        }
+    }
+}
+
+#[test]
+#[trace("FR-063-AC-6")]
+fn neither_event_schema_accepts_the_other_event() {
+    let (accesses, sinks) = (validator(EVENT), validator(SINK_EVENT));
+    for access in first_window() {
+        assert_accepted(&accesses, "an access event", &access);
+        assert_refused(
+            &sinks,
+            "an access event",
+            &access,
+            "/schema",
+            "was expected",
+        );
+    }
+    for sink in sink_window() {
+        assert_accepted(&sinks, "a sink event", &sink);
+        assert_refused(&accesses, "a sink event", &sink, "/schema", "was expected");
+    }
+}
+
+/// The members of a record in a rule file.
+fn members_of_record<'a>(rule: &'a str, record: &str) -> BTreeSet<&'a str> {
+    let (_, members) = rule
+        .split_once(&format!("record {record} {{"))
+        .expect("the record of the rule");
+    let (members, _) = members.split_once('}').expect("end of the record");
+    members
+        .lines()
+        .filter_map(|line| Some(line.split_once(':')?.0.trim()))
+        .collect()
+}
+
+/// The schema of an observation has these members, all of them required.
+#[track_caller]
+fn assert_members(observation: &str, members: &BTreeSet<&str>) {
+    let schemas = schemas();
+    let schema = &schemas[&format!("{BASE}{observation}.json")];
+    let properties: BTreeSet<&str> = schema["properties"]
+        .as_object()
+        .expect("properties")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let required: BTreeSet<&str> = schema["required"]
+        .as_array()
+        .expect("required")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(properties, *members);
+    assert_eq!(required, *members);
+}
+
+#[test]
+#[trace("FR-061-AC-4")]
+fn the_observation_schema_has_the_members_of_the_rule_record() {
+    let rule = fs::read_to_string(root().join("spec_objects_security/monitors/access_logging.fsl"))
+        .expect("shipped rule");
+    assert_members(
+        "AccessObservation",
+        &members_of_record(&rule, "AccessObservation"),
+    );
+}
+
+#[test]
+#[trace("FR-063-AC-7")]
+fn the_sink_observation_schema_has_the_members_of_each_generated_record() {
+    for name in RULES {
+        let rule = committed(name).rule;
+        let members = members_of_record(&rule, "SinkObservation");
+        assert_eq!(members, BTreeSet::from(SINK_MEMBERS), "{name}");
+        assert_members("SinkObservation", &members);
     }
 }
 
@@ -379,7 +756,7 @@ fn each_example_gives_the_expected_session() {
 fn a_period_ends_no_earlier_than_it_starts() {
     // A first window that opens after every time in the stream.
     let opened = Time::parse("2026-03-02T08:06:00+01:00");
-    let mut lines = lines(&validator(EVENT), example("complete"));
+    let mut lines = lines(&validator(EVENT), example("complete"), &Contract::Access);
     lines.truncate(3);
     if let Some(Line::Event(close)) = lines.last_mut() {
         close.window.as_mut().expect("a close").opened = opened.clone();
@@ -392,7 +769,7 @@ fn a_period_ends_no_earlier_than_it_starts() {
 #[trace("FR-061-AC-6")]
 fn a_window_without_a_verdict_is_not_covered() {
     let complete = example("complete");
-    let lines = lines(&validator(EVENT), complete);
+    let lines = lines(&validator(EVENT), complete, &Contract::Access);
     for (undecided, covered_until) in [
         (43, "2026-03-02T08:00:00+01:00"),
         (46, "2026-03-02T08:05:00+01:00"),
@@ -407,7 +784,7 @@ fn a_window_without_a_verdict_is_not_covered() {
         assert_eq!(found.outcome, "incomplete", "{undecided}");
         assert_eq!(found.reasons, BTreeSet::from(["verdict_undecided"]));
         assert_eq!(found.covered_until, Time::parse(covered_until));
-        let document = found.document(complete.source);
+        let document = found.document(complete.source, REQUEST);
         assert_accepted(&validator(RESULT), "an undecided window", &document);
     }
 }
@@ -416,7 +793,7 @@ fn a_window_without_a_verdict_is_not_covered() {
 #[trace("FR-061-AC-6", "FR-061-AC-9")]
 fn a_window_without_events_can_have_a_violation() {
     let empty = example("confirmed-empty");
-    let lines = lines(&validator(EVENT), empty);
+    let lines = lines(&validator(EVENT), empty, &Contract::Access);
     // The monitor may name the close as the event, or name none.
     for named in [true, false] {
         let found = session(&lines, None, &Time::parse(ENDED), |window| {
@@ -428,7 +805,7 @@ fn a_window_without_events_can_have_a_violation() {
         assert_eq!(found.outcome, "violation");
         assert_eq!(found.events, (0, 0));
         assert_eq!(found.violations, [(46, 46), (47, 47)]);
-        let document = found.document(empty.source);
+        let document = found.document(empty.source, REQUEST);
         assert_accepted(&validator(RESULT), "an empty window", &document);
     }
 }
@@ -454,14 +831,14 @@ fn holds_until_43(lines: &[Line], end: &str) -> Session {
 #[trace("FR-061-AC-15")]
 fn a_session_ends_at_the_first_window_close_that_reaches_the_period_end() {
     let events = validator(EVENT);
-    let complete = lines(&events, example("complete"));
+    let complete = lines(&events, example("complete"), &Contract::Access);
     let (first, second) = complete.split_at(3);
     let alone = holds_until_43(first, "08:05:00");
     assert_eq!(alone.outcome, "pass");
 
     // After the close: a violation, a gap, a line of another source.
     for name in ["violation", "lost-event", "other-source"] {
-        let lines = lines(&events, example(name));
+        let lines = lines(&events, example(name), &Contract::Access);
         assert_eq!(holds_until_43(&lines, "08:05:00"), alone, "{name}");
         let later = holds_until_43(&lines, "08:05:01");
         assert_ne!(later.outcome, "pass", "{name}: {later:#?}");
@@ -503,7 +880,7 @@ fn a_period_that_ends_before_it_starts_is_refused() {
     // The text of the end is lower, but not its instant.
     asked(time("08:00:00+01:00"), time("07:10:00Z"));
 
-    let lines = lines(&validator(EVENT), example("complete"));
+    let lines = lines(&validator(EVENT), example("complete"), &Contract::Access);
     let instant = time("08:05:00+01:00");
     let period = asked(instant.clone(), instant.clone());
     let found = session(&lines, Some(period), &Time::parse(ENDED), |_| {
@@ -520,7 +897,11 @@ fn a_period_that_ends_before_it_starts_is_refused() {
 fn a_line_that_is_not_one_json_object_in_utf_8_is_refused() {
     let events = validator(EVENT);
     let complete = example("complete");
-    let read = |text: &[u8]| Line::read(text, complete.source, |event| events.is_valid(event));
+    let read = |text: &[u8]| {
+        Line::read(text, complete.source, &Contract::Access, |event| {
+            events.is_valid(event)
+        })
+    };
     let texts: Vec<&str> = complete.stream.lines().collect();
     let [first, second] = [texts[0], texts[1]];
     let actor = |text: &str| first.replace(r#""text":"u1""#, &format!(r#""text":"{text}""#));
@@ -552,9 +933,12 @@ fn a_line_that_readers_could_read_differently_is_refused() {
     let complete = example("complete");
     let texts: Vec<&str> = complete.stream.lines().collect();
     let read = |text: &str| {
-        Line::read(text.as_bytes(), complete.source, |event| {
-            events.is_valid(event)
-        })
+        Line::read(
+            text.as_bytes(),
+            complete.source,
+            &Contract::Access,
+            |event| events.is_valid(event),
+        )
     };
     let edit = |line: usize, from: &str, to: &str| {
         assert_eq!(texts[line].matches(from).count(), 1, "{from}");
@@ -610,7 +994,8 @@ struct Sent {
 /// restarts. A source that stopped inside a window did not record for a time.
 /// A stop before the first event of a window is only time without a record.
 fn sources() -> Vec<Vec<Sent>> {
-    use Kind::{Access as A, Audit as U};
+    const A: Kind = Kind::Subject(0);
+    const U: Kind = Kind::Other;
     const EVENTS: [&[Kind]; 7] = [&[], &[A], &[U], &[A, A], &[A, U], &[U, A], &[U, U]];
     let mut all: Vec<Vec<Sent>> = Vec::new();
     let mut open: Vec<Vec<Sent>> = vec![Vec::new()];
@@ -667,7 +1052,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
         let close = (!window.abandoned).then_some(Kind::Close);
         for kind in window.events.iter().copied().chain(close) {
             clock += 1;
-            let accesses = window.events.iter().filter(|kind| **kind == Kind::Access);
+            let subjects = window.events.iter().filter(|kind| **kind != Kind::Other);
             events.push(Event {
                 number: events.len() as u64 + 1,
                 time: minute(clock),
@@ -676,7 +1061,8 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
                 window: (kind == Kind::Close).then(|| Window {
                     opened: opened.clone(),
                     events: window.events.len() as u64,
-                    accesses: accesses.count() as u64,
+                    subjects: BTreeMap::from([(0, subjects.count() as u64)]),
+                    writes: Value::Null,
                 }),
             });
         }
@@ -731,7 +1117,7 @@ fn losing_any_one_event_of_a_correct_source_never_reads_as_a_pass() {
         let restarted = windows
             .iter()
             .any(|window| window.unrecorded || window.abandoned);
-        let observed = events.iter().any(|event| event.kind == Kind::Access);
+        let observed = events.iter().any(|event| event.kind == Kind::Subject(0));
         let expected = match (!closed || restarted, observed) {
             (true, _) => "incomplete",
             (_, true) => "pass",

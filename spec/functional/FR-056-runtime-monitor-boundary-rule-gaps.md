@@ -9,105 +9,77 @@ relationships:
     type: depends_on
   - target: "ix://agent-ix/quire-rs/FR-096"
     type: depends_on
+  - target: "ix://agent-ix/spec-objects-security/FR-063"
+    type: depends_on
 ---
 # FR-056: Classify boundary rules before runtime monitor lowering
 
 ## Description
 
-The module SHALL identify which of the six boundary rules declared by
-[FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) can be lowered
-to runtime monitor clauses by the current PLAT-1541 interface. The current
-PLAT-1541 interface is [FR-821](ix://agent-ix/filament-spec-language/FR-821):
-it analyzes `quire.flow-report/v1` rules and facts through `native-analyze/1`
-and returns `filament-outcome/1` analysis results. It does not define or
-produce a runtime monitor clause or request. FR-644's `native-monitor/1` is a
-separate interface, not a flow-rule lowering route. Until an owner defines and
-implements a flow-rule-to-monitor contract, the module SHALL classify all six
-rules as not monitored at runtime by PLAT-1541.
+The module SHALL state which of the six boundary rules declared by
+[FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) can be monitored
+on a running system, and why the others cannot. Four can: the rules about data
+sinks. Two cannot: the rules about a connection that crosses a trust boundary.
 
-This requirement records the capability gap and its rule-level reasons. M1's
-audit-event access binding and offline monitor contract now exist in
-[FR-057](./FR-057-audit-event-records-access.md) and
-[FR-055](./FR-055-offline-access-logging-monitor.md). It does not add a new
-runtime observation record type, schema, monitor clause, or verdict behavior.
-The missing M2 sink binding is specified separately; a runtime monitor input
-must not be treated as accepted until that binding and its projection are
-implemented.
+The route is [FR-064](./FR-064-monitor-rule-from-flow-rule.md), which generates a
+monitor rule from a declared rule, over the observation of
+[FR-063](./FR-063-numbered-sink-event.md). The analysis of FSL
+[FR-821](ix://agent-ix/filament-spec-language/FR-821) is not that route: it reads
+`quire.flow-report/v1` through `native-analyze/1` and returns `filament-outcome/1`
+analysis results. It produces no monitor clause and no monitor request.
 
 ## Inputs
 
 - The six `traceability.flow_rules` declarations in the module manifest,
   specified by [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md).
-- The static flow-analysis input and output contracts in
-  [FR-096](ix://agent-ix/quire-rs/FR-096) and
-  [FR-821](ix://agent-ix/filament-spec-language/FR-821).
-- The current runtime monitor request and event contracts in FSL FR-644, as
-  evidence of a separate interface rather than a PLAT-1541 output.
-- The M1 audit-event binding and offline monitor contract in
-  [FR-057](./FR-057-audit-event-records-access.md) and
-  [FR-055](./FR-055-offline-access-logging-monitor.md).
+- The flow report of [FR-096](ix://agent-ix/quire-rs/FR-096), which holds the
+  rules and the facts of the model.
+- The monitor request of FSL FR-644.
+- The observations that a running system can supply: access in
+  [FR-055](./FR-055-offline-access-logging-monitor.md) and
+  [FR-057](./FR-057-audit-event-records-access.md), and sink writes in
+  [FR-063](./FR-063-numbered-sink-event.md).
 
 ## Outputs
 
-- A rule-by-rule capability classification stating the current lowering route,
-  required predicates, missing runtime inputs, and the owning prerequisite for
-  each gap.
-- A recorded dependency on a flow-rule-to-monitor lowering contract and on the
-  per-rule runtime-observation projection contract.
+- For each rule: its predicates, whether it can be monitored at run time, and
+  where each predicate gets its value or which fact is missing.
 
 ## Behavior
 
 - The module SHALL classify each FR-025 starter rule using its exact manifest
   name and predicate set:
 
-  | Rule | Static predicates | Current runtime-monitor gap |
+  | Rule | Static predicates | Can be monitored at run time |
   |------|------------------|------------------------------|
-  | `health-across-untrusted-boundary` | The subject connection has an outgoing `carries` edge to a `data_classification` whose `regulated_categories` includes `health`, and an outgoing `crosses` edge to a `trust_boundary` whose `trust_level` is `untrusted` or `unknown`. An incoming `protects` edge from a control whose `safeguards` includes `encrypt-in-transit` is an exception. | `FlowRuleSummary` has no `runtime_observation` member mapping this rule's predicate paths to runtime fields. FR-096 `facts` are static corpus snapshots; M1 `AccessObservation` has no connection, crossing-boundary, trust-level, or protecting-control fields. FR-821 does not lower the rule to a runtime monitor. |
-  | `personal-across-untrusted-boundary` | Same `carries`, `crosses`, trust-level and exception paths as the health rule, with `regulated_categories` including `personal`. | No `runtime_observation` projection maps the `carries` and `crosses` paths to observations. Static `facts` are not run events, and M1 `AccessObservation` lacks boundary and control fields. FR-821 does not emit a monitor clause. |
-  | `regulated-data-to-uncovered-processor` | The subject `data_sink` reaches a classification with `regulated_categories` including `health` or `personal` by either incoming `delivers_to` to a `connection` followed by outgoing `carries` to `data_classification`, or direct outgoing `carries` to `data_classification`. Its own `processor_agreement` is `not_covered` or `unknown`. An incoming `protects` edge from a control with `anonymize` is an exception; `processor_agreement: covered` is also an exception, though it cannot satisfy the match. | No `runtime_observation` projection maps either data path, agreement predicate, or anonymizing-control exception to event fields. FR-096 `facts` are static corpus snapshots, not run observations. FR-821 does not emit a monitor clause. |
-  | `health-in-llm-prompt-or-tool-call` | The sink's own `kind` is `llm_prompt` or `tool_call`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`; its own agreement is `not_covered` or `unknown`. An incoming protecting control with `anonymize` or `pseudonymize` is an exception; `processor_agreement: covered` is also an exception and cannot satisfy the match. | No `runtime_observation` projection maps the kind, either data path, agreement predicate, or control exceptions to observations. Static `facts` are corpus snapshots, not run events. FR-821 does not emit a monitor clause. |
-  | `health-in-log` | The sink's own `kind` is `log`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`. An incoming protecting control with `pseudonymize` is an exception. | No `runtime_observation` projection maps the kind, either data path, or protecting-control exception to event fields. Static `facts` are corpus snapshots, not run events. FR-821 does not emit a monitor clause. |
-  | `health-display-unvalidated` | The sink's own `kind` is `ui_screen`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`. An incoming protecting control with `validate-before-display` is an exception. | No `runtime_observation` projection maps the kind, either data path, or protecting-control exception to event fields. Static `facts` are corpus snapshots, not run events. FR-821 does not emit a monitor clause. |
+  | `health-across-untrusted-boundary` | The subject connection has an outgoing `carries` edge to a `data_classification` whose `regulated_categories` includes `health`, and an outgoing `crosses` edge to a `trust_boundary` whose `trust_level` is `untrusted` or `unknown`. An incoming `protects` edge from a control whose `safeguards` includes `encrypt-in-transit` is an exception. | No. The subject is a connection. Neither the access observation of FR-055 nor the sink observation of FR-063 says which connection the data used, which boundary it crossed or how far that boundary was trusted. No `audit_event` binding records a transfer over a connection. |
+  | `personal-across-untrusted-boundary` | Same `carries`, `crosses`, trust-level and exception paths as the health rule, with `regulated_categories` including `personal`. | No, for the same missing facts: the connection used, the boundary crossed and its trust level. |
+  | `regulated-data-to-uncovered-processor` | The subject `data_sink` reaches a classification with `regulated_categories` including `health` or `personal` by either incoming `delivers_to` to a `connection` followed by outgoing `carries` to `data_classification`, or direct outgoing `carries` to `data_classification`. Its own `processor_agreement` is `not_covered` or `unknown`. An incoming `protects` edge from a control with `anonymize` is an exception; `processor_agreement: covered` is also an exception, though it cannot satisfy the match. | Yes, by FR-064. The event supplies the categories, the sink and the provider; the model supplies the agreement for that sink and provider, and the controls that protect the sink. |
+  | `health-in-llm-prompt-or-tool-call` | The sink's own `kind` is `llm_prompt` or `tool_call`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`; its own agreement is `not_covered` or `unknown`. An incoming protecting control with `anonymize` or `pseudonymize` is an exception; `processor_agreement: covered` is also an exception and cannot satisfy the match. | Yes, by FR-064. The event supplies the kind, the categories, the sink and the provider; the model supplies the kind of the sink, the agreement for that sink and provider, and the controls that protect the sink. |
+  | `health-in-log` | The sink's own `kind` is `log`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`. An incoming protecting control with `pseudonymize` is an exception. | Yes, by FR-064. The event supplies the kind, the categories and the sink; the model supplies the kind of the sink and the controls that protect it. |
+  | `health-display-unvalidated` | The sink's own `kind` is `ui_screen`; by either the two-edge `delivers_to`/`carries` path or direct `carries` path it reaches a classification whose categories include `health`. An incoming protecting control with `validate-before-display` is an exception. | Yes, by FR-064. The event supplies the kind, the categories and the sink; the model supplies the kind of the sink and the controls that protect it. |
 
 - The module SHALL NOT claim that FR-821 emits monitor clauses merely because
   it generates native temporal analysis claims. FR-821's output is an
   `analyze` result; FR-644's `native-monitor/1` route is a separate interface.
-- The proposed per-rule projection, referred to here as
-  `runtime_observation`, SHALL map each rule predicate and full static path to
-  the runtime observation field or fields carrying that fact. This name is a
-  proposal only: current FR-096 `FlowRuleSummary` has no such member, and its
-  `facts` member contains authored corpus snapshots, not observations from a
-  running system. FR-821 consumes the strict `quire.flow-report/v1` contract;
-  the member SHALL NOT be added to that v1 shape. It requires a new versioned
-  report contract and coordinated producer/consumer compatibility between the
-  FR-096 report owner and PLAT-1541/FR-821 consumer owner. The
-  existing owner record is PLAT-1541 comment
-  [8b2df526](https://linear.app/agent-ix/issue/PLAT-1541/lower-boundary-crossing-rules-to-native-qsl-analysis#comment-8b2df526).
-- The projection SHALL preserve the source predicate and path identity for
-  each mapping. It SHALL NOT imply that a static corpus field or edge is a
-  runtime observation unless the projection names the observation field that
-  supplies that value for the monitor run.
-- The module SHALL distinguish the proposed purpose-based display example from
+- A rule SHALL count as monitored at run time only when both of these hold:
+  - each predicate, with its full path, is mapped either to a field of an admitted
+    observation, or to a fact of the model that is looked up by fields of the
+    observation. FR-064 holds the only such mapping;
+  - the generated clause is admitted by `fsl` and means the same as the declared
+    rule, with all its paths and exceptions.
+- The mapping SHALL keep the predicate and the path of each condition. A fact of
+  the model SHALL NOT be presented as something that was observed: the mapping
+  says for each value which of the two it is.
+- The mapping SHALL NOT be added to `quire.flow-report/v1`, whose strict shape
+  FR-821 reads. It belongs to the observation, which this module owns.
+- The module SHALL distinguish the purpose-based display example from
   the six FR-025 rules. FR-025 declares `health-display-unvalidated`, not a
   rule that evaluates a role's purpose; FR-025 records the missing
-  role-to-purpose-to-category mapping as a gap.
-- Until the PLAT-1541 lowering gap is resolved, the module's rule capability
-  classification SHALL report all six rules as not monitorable through that
-  lowering. The classification SHALL report a rule as runtime-checkable only
-  when a complete projection exists and the admitted lowered monitor clause is semantically
-  equivalent to the source predicate, including all paths, exceptions and
-  closed-scope behavior. A projection without a corresponding admitted,
-  equivalent clause does not make a rule runtime-checkable.
-- The module SHALL NOT define or publish a new runtime observation record type
-  or generated schema before the `runtime_observation` projection and M2 sink
-  binding contracts are agreed. The existing M1 `AccessObservation` carries
-  access, audit and window-close values only; this requirement does not extend
-  it with sink fields. The `AccessObservation` schema of
-  [FR-061](./FR-061-monitor-events-and-session-result.md) is the one exception:
-  it is generated before those contracts are agreed, because it states that same
-  M1 record and adds no field. No runtime fixture may be stated as accepted or as
-  producing a monitor verdict until the projection, sink binding, and admitted
-  monitor request are specified.
+  role-to-purpose-to-category mapping as a gap. A project can declare a rule about
+  the purpose of a sink itself.
+- The module SHALL define no observation for the two rules that cannot be
+  monitored, until a source can say which connection the data used.
 
 ## Acceptance Criteria
 
@@ -115,30 +87,22 @@ implemented.
 |----|----------|--------------|
 | FR-056-AC-1 | The classification names exactly the six FR-025 starter rules and records each authored graph path, field predicate, `any_of` value, and `unless_any` exception from the manifest. | Inspection |
 | FR-056-AC-2 | The classification identifies FR-821's input as `quire.flow-report/v1`, its route as source-driven `native-analyze/1`, and its output as `filament-outcome/1`; it states FR-821 has no monitor-clause output contract and FR-644 is a separate interface. | Inspection |
-| FR-056-AC-3 | For each of the six rules, the classification names every missing observation fact required by its authored predicates and marks the current PLAT-1541 route not monitorable. | Analysis |
-| FR-056-AC-4 | The proposed purpose-based display fixture is identified as outside the six FR-025 rules; the rule set is not represented as containing a per-role purpose rule. | Inspection |
-| FR-056-AC-5 | The classification links the existing M1 bindings in FR-055 and FR-057, does not add a new runtime observation type or generated schema, and keeps runtime fixtures unaccepted until the projection and sink-binding contracts exist. | Inspection |
-| FR-056-AC-6 | When the producer and observation contract are selected, each rule's matching closed-scope input yields a settled violation from the generated clause. With the same facts and observations, changing only its manifest predicate to a non-matching value yields a settled non-violation: `health-across-untrusted-boundary` changes categories `[health]` to `[personal]` with a health-only classification; `personal-across-untrusted-boundary` changes `[personal]` to `[health]` with a personal-only classification; `regulated-data-to-uncovered-processor` changes `[health, personal]` to `[financial]` with a health-only classification; `health-in-llm-prompt-or-tool-call` changes kinds `[llm_prompt, tool_call]` to `[ui_screen]` with an `llm_prompt` sink; `health-in-log` and `health-display-unvalidated` change categories `[health]` to `[personal]` with a health-only classification. Refusal or pending does not satisfy either outcome. | Test |
-| FR-056-AC-7 | With the same rule and input from FR-056-AC-6, restoring the original manifest predicate yields a settled violation again. The test exercises the declared rule through the implemented lowering rather than a handwritten rule copy. | Test |
+| FR-056-AC-3 | The generator of FR-064 gives a rule for each of the four rules about sinks, and refuses each of the two rules about a trust boundary, naming its subject. | Test |
+| FR-056-AC-4 | The purpose-based display fixture is identified as outside the six FR-025 rules; the rule set is not represented as containing a per-role purpose rule. | Inspection |
+| FR-056-AC-5 | The two observations that a rule is run on are those of FR-055 and FR-063, and no schema of this module states an observation of a connection or a trust boundary. | Inspection |
+| FR-056-AC-6 | For each of the four rules about sinks, a matching write with a window close yields a settled violation, as FR-059 defines it, from the generated clause. With the same model and observations, changing only its manifest predicate to a non-matching value yields a settled non-violation: `regulated-data-to-uncovered-processor` changes `[health, personal]` to `[financial]` with a health-only write; `health-in-llm-prompt-or-tool-call` changes kinds `[llm_prompt, tool_call]` to `[ui_screen]` with a write to an `llm_prompt` sink; `health-in-log` and `health-display-unvalidated` change categories `[health]` to `[personal]` with a health-only write. Refusal or pending does not satisfy either outcome. | Test |
+| FR-056-AC-7 | With the same rule and input from FR-056-AC-6, restoring the original manifest predicate yields a settled violation again. The test exercises the declared rule through the generator rather than a handwritten rule copy. | Test |
 
 ## Dependencies
 
 - **Upstream:** [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md)
   defines the six rules; [FR-055](./FR-055-offline-access-logging-monitor.md)
-  and [FR-057](./FR-057-audit-event-records-access.md) define the M1 access
-  binding and offline monitor contract; FSL FR-644 defines the existing runtime
-  monitor interface; quire-rs [FR-096](ix://agent-ix/quire-rs/FR-096) defines
-  the current flow-report schema, and FSL
-  [FR-821](ix://agent-ix/filament-spec-language/FR-821) consumes it in the
-  current PLAT-1541 route.
-- **Blocked capability:** PLAT-1541/FR-821 owns the current flow-analysis
-  lowering. The monitor-output gap is recorded on PLAT-1541 in comment
-  [8b2df526](https://linear.app/agent-ix/issue/PLAT-1541/lower-boundary-crossing-rules-to-native-qsl-analysis#comment-8b2df526).
-  PLAT-1560 remains blocked on this capability until its owning lane links a
-  follow-up contract or implementation that lowers a declared flow rule to an
-  admitted runtime monitor. No successor ticket is inferred or fabricated.
-  The positive and mutation checks in FR-056-AC-6 and AC-7 remain unimplemented
-  until `runtime_observation` maps each selected rule predicate/path to fields
-  on an admitted runtime observation.
-- **Downstream:** PLAT-1562 implements the M2 sink binding specified by
-  [FR-060](./FR-060-audit-event-records-sink.md).
+  and [FR-057](./FR-057-audit-event-records-access.md) define the access
+  binding and offline monitor contract;
+  [FR-063](./FR-063-numbered-sink-event.md) defines the sink observation; FSL
+  FR-644 defines the monitor interface; quire-rs
+  [FR-096](ix://agent-ix/quire-rs/FR-096) defines the flow report, and FSL
+  [FR-821](ix://agent-ix/filament-spec-language/FR-821) analyzes it statically.
+- **Downstream:** [FR-064](./FR-064-monitor-rule-from-flow-rule.md) generates the
+  rules; [FR-059](./FR-059-display-and-sink-rules-as-runtime-monitors.md) says
+  what a run of them has to show.

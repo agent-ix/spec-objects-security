@@ -1,0 +1,18 @@
+{
+  "format": "native-monitor/1",
+  "request": {
+    "models": [],
+    "program": {
+      "source": {
+        "file": "rule.fsl",
+        "authority": "agent-ix",
+        "identity": "health-display-for-treatment-only",
+        "document": "HealthDisplayForTreatmentOnly",
+        "formal_revision": 1
+      }
+    },
+    "clocks": { "observations": { "kind": "timed", "unit": "position" } },
+    "clauses": [{ "name": "HealthDisplayForTreatmentOnly_kinds_1" }],
+    "trace": { "kind": "timed" }
+  }
+}

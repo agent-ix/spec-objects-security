@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkWindowCountsV1.json",
+  "type": "object",
+  "properties": {
+    "opened": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "The time from which the source counted."
+    },
+    "events": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "writes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkWriteCountsV1.json"
+    }
+  },
+  "required": [
+    "opened",
+    "events",
+    "writes"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What the source sent in the window that a close ends. `events` leaves out the\nclose itself. Source rule: the counts in `writes` add up to `events`.",
+  "then": {
+    "properties": {
+      "writes": {
+        "properties": {
+          "ui_screen": {
+            "const": 0
+          },
+          "log": {
+            "const": 0
+          },
+          "export_file": {
+            "const": 0
+          },
+          "analytics_event": {
+            "const": 0
+          },
+          "llm_prompt": {
+            "const": 0
+          },
+          "tool_call": {
+            "const": 0
+          },
+          "outbound_message": {
+            "const": 0
+          },
+          "datastore": {
+            "const": 0
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "events": {
+        "const": 0
+      }
+    }
+  }
+}

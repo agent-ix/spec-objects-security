@@ -1,0 +1,18 @@
+{
+  "format": "native-monitor/1",
+  "request": {
+    "models": [],
+    "program": {
+      "source": {
+        "file": "rule.fsl",
+        "authority": "agent-ix",
+        "identity": "health-in-log",
+        "document": "HealthInLog",
+        "formal_revision": 1
+      }
+    },
+    "clocks": { "observations": { "kind": "timed", "unit": "position" } },
+    "clauses": [{ "name": "HealthInLog_kinds_2" }],
+    "trace": { "kind": "timed" }
+  }
+}

@@ -1755,6 +1755,142 @@ model NumberedMonitorEventV1 {
   ...Record<never>;
 }
 
+/**
+ * An integer as `fsl monitor` reads it. 0 is a window close. The others are the
+ * kinds of `data_sink`, in the order of architecture FR-015: 1 ui_screen, 2 log,
+ * 3 export_file, 4 analytics_event, 5 llm_prompt, 6 tool_call,
+ * 7 outbound_message, 8 datastore.
+ */
+model SinkObservationKind {
+  integer: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
+  ...Record<never>;
+}
+
+/**
+ * An integer as `fsl monitor` reads it. The categories of FR-023 in their order:
+ * 0 health, 1 personal, 2 financial, 3 physical_operation.
+ */
+model SinkObservationCategory {
+  integer: "0" | "1" | "2" | "3";
+  ...Record<never>;
+}
+
+/** A set as `fsl monitor` reads it. Empty when the data has no regulated category. */
+model SinkObservationCategories {
+  @uniqueItems set: SinkObservationCategory[];
+  ...Record<never>;
+}
+
+/**
+ * One write to a data sink, in the JSON form in which `fsl monitor` reads the
+ * `SinkObservation` record of a rule that FR-064 generates. An empty text says
+ * that the source does not know the value.
+ */
+model SinkObservation {
+  kind: SinkObservationKind;
+  /** The id of the `data_sink` in the model. */
+  sink: AccessObservationText;
+  categories: SinkObservationCategories;
+  /** The role for which the system wrote, never a person. */
+  actor_role: AccessObservationText;
+  purpose: AccessObservationText;
+  /**
+   * The id that the model uses as `processor` for the party that receives the
+   * data. `none` when no processor receives it.
+   */
+  provider: AccessObservationText;
+  /** The region that receives the data. */
+  region: AccessObservationText;
+  ...Record<never>;
+}
+
+/** The `observation` member of a line of a log of sink writes. */
+model SinkObservationSample {
+  sample: SinkObservation;
+  ...Record<never>;
+}
+
+/** The number of writes to sinks of each kind, in the order of the kinds. */
+model SinkWriteCountsV1 {
+  ui_screen: MonitorCount;
+  log: MonitorCount;
+  export_file: MonitorCount;
+  analytics_event: MonitorCount;
+  llm_prompt: MonitorCount;
+  tool_call: MonitorCount;
+  outbound_message: MonitorCount;
+  datastore: MonitorCount;
+  ...Record<never>;
+}
+
+const noWrites = #{ `const`: 0 };
+
+/**
+ * What the source sent in the window that a close ends. `events` leaves out the
+ * close itself. Source rule: the counts in `writes` add up to `events`.
+ */
+@extension("if", #{ properties: #{ events: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ writes: #{ properties: #{
+  ui_screen: noWrites,
+  log: noWrites,
+  export_file: noWrites,
+  analytics_event: noWrites,
+  llm_prompt: noWrites,
+  tool_call: noWrites,
+  outbound_message: noWrites,
+  datastore: noWrites
+} } } })
+model SinkWindowCountsV1 {
+  /** The time from which the source counted. */
+  opened: Rfc3339Instant;
+  events: MonitorCount;
+  writes: SinkWriteCountsV1;
+  ...Record<never>;
+}
+
+/**
+ * One write to a data sink with its source, sequence number and time. A window
+ * close, and only a window close, carries the source's counts, and holds no
+ * value of a write.
+ */
+@extension("if", #{
+  required: #["observation"],
+  properties: #{ observation: #{
+    required: #["sample"],
+    properties: #{ sample: #{
+      required: #["kind"],
+      properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "0" } } } }
+    } }
+  } }
+})
+@extension("then", #{
+  required: #["window"],
+  properties: #{ observation: #{ properties: #{ sample: #{ properties: #{
+    sink: emptyObservationText,
+    categories: #{ properties: #{ set: #{ maxItems: 0 } } },
+    actor_role: emptyObservationText,
+    purpose: emptyObservationText,
+    provider: emptyObservationText,
+    region: emptyObservationText
+  } } } } }
+})
+@extension("else", #{ properties: #{
+  window: #{ not: #{} },
+  observation: #{ properties: #{ sample: #{ properties: #{
+    sink: #{ properties: #{ text: #{ minLength: 1 } } }
+  } } } }
+} })
+model NumberedSinkEventV1 {
+  schema: "numbered-sink-event/v1";
+  source: MonitoringSourceName;
+  sequence: MonitorSequence;
+  /** When the source recorded the event, by its own clock. */
+  time: Rfc3339Instant;
+  observation: SinkObservationSample;
+  window?: SinkWindowCountsV1;
+  ...Record<never>;
+}
+
 /** What a monitoring session shows about its rule and period. */
 enum MonitoringOutcomeV1 {
   pass,

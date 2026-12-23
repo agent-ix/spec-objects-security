@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservation.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationKind.json"
+    },
+    "sink": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json",
+      "description": "The id of the `data_sink` in the model."
+    },
+    "categories": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SinkObservationCategories.json"
+    },
+    "actor_role": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json",
+      "description": "The role for which the system wrote, never a person."
+    },
+    "purpose": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json"
+    },
+    "provider": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json",
+      "description": "The id that the model uses as `processor` for the party that receives the\ndata. `none` when no processor receives it."
+    },
+    "region": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AccessObservationText.json",
+      "description": "The region that receives the data."
+    }
+  },
+  "required": [
+    "kind",
+    "sink",
+    "categories",
+    "actor_role",
+    "purpose",
+    "provider",
+    "region"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One write to a data sink, in the JSON form in which `fsl monitor` reads the\n`SinkObservation` record of a rule that FR-064 generates. An empty text says\nthat the source does not know the value."
+}

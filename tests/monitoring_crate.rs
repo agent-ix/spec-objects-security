@@ -6,13 +6,15 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
+use agent_ix_flow_monitor::MonitorRule;
 use agent_ix_monitoring_contracts::{
     EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, REQUEST, RESULT_SCHEMA_ID,
-    RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS,
+    RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS, SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
-use support::monitoring::{BASE, EVENT, monitoring, schemas};
+use support::flow::{RULES, committed};
+use support::monitoring::{BASE, EVENT, SINK_EVENT, monitoring, schemas};
 use support::root;
 
 /// Every `$ref` in a schema.
@@ -63,6 +65,7 @@ fn exported(entries: &[(&str, &str)]) -> BTreeMap<String, String> {
 #[trace("FR-062-AC-1")]
 fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
     assert_eq!(EVENT_SCHEMA_ID, format!("{BASE}{EVENT}.json"));
+    assert_eq!(SINK_EVENT_SCHEMA_ID, format!("{BASE}{SINK_EVENT}.json"));
     assert_eq!(
         RESULT_SCHEMA_ID,
         format!("{BASE}MonitoringSessionResultV1.json")
@@ -78,12 +81,12 @@ fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
 
 #[test]
 #[trace("FR-062-AC-2")]
-fn the_schemas_are_those_the_two_contracts_reach() {
+fn the_schemas_are_those_the_three_contracts_reach() {
     let held: BTreeMap<&str, Value> = SCHEMAS
         .iter()
         .map(|(id, text)| (*id, serde_json::from_str(text).expect("a JSON schema")))
         .collect();
-    let mut open = vec![EVENT_SCHEMA_ID, RESULT_SCHEMA_ID];
+    let mut open = vec![EVENT_SCHEMA_ID, SINK_EVENT_SCHEMA_ID, RESULT_SCHEMA_ID];
     let (mut reached, mut external) = (BTreeSet::new(), BTreeSet::new());
     while let Some(id) = open.pop() {
         let Some(schema) = held.get(id) else {
@@ -112,8 +115,14 @@ fn every_example_file_is_exported_under_its_name() {
     assert_eq!(exported(RESULTS_VALID), files("results/valid"));
     assert_eq!(exported(RESULTS_REFUSED), files("results/refused"));
 
-    let names: BTreeSet<&str> = EXAMPLES.iter().map(|example| example.name).collect();
-    assert_eq!(names.len(), EXAMPLES.len(), "a name is there twice");
+    let of_sinks = SINK_EXAMPLES.iter().map(|sink| &sink.example);
+    let names: BTreeSet<&str> = EXAMPLES
+        .iter()
+        .chain(of_sinks.clone())
+        .map(|example| example.name)
+        .collect();
+    let count = EXAMPLES.len() + SINK_EXAMPLES.len();
+    assert_eq!(names.len(), count, "a name is there twice");
     let (asked, plain): (Vec<&Example>, Vec<&Example>) =
         EXAMPLES.iter().partition(|example| example.asked.is_some());
     let plain: Vec<(&str, &str)> = plain.iter().map(|it| (it.name, it.stream)).collect();
@@ -125,6 +134,16 @@ fn every_example_file_is_exported_under_its_name() {
             "{}",
             example.name
         );
+    }
+
+    assert!(of_sinks.clone().all(|example| example.asked.is_none()));
+    let of_sinks: Vec<(&str, &str)> = of_sinks.map(|it| (it.name, it.stream)).collect();
+    assert_eq!(exported(&of_sinks), files("sink-streams"));
+    let generated = RULES.map(committed);
+    for sink in SINK_EXAMPLES {
+        let is_pair =
+            |files: &MonitorRule| files.rule == sink.rule && files.request == sink.request;
+        assert!(generated.iter().any(is_pair), "{}", sink.example.name);
     }
 
     let monitors = root().join("spec_objects_security/monitors");
