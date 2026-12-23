@@ -9,7 +9,9 @@ description: >-
   The 110 security requirements (practices) of CMMC Level 2 in 32 CFR Part 170,
   which are those of NIST SP 800-171 Rev. 2. The requirements mapping matrix shows
   each practice as covered by linked evidence, open, or not applicable with a
-  reason. The word compliant in the matrix means only that evidence is linked.
+  reason. No test run and no scan closes a practice by itself: the supplier cites
+  them in a recorded customer artifact. The word compliant in the matrix means
+  only that evidence is linked.
   Sections named Development evidence hold the practices that records of
   software development can support, and only for the software they describe.
   Sections named Other evidence hold the practices that need evidence from

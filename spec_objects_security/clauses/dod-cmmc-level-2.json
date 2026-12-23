@@ -132,10 +132,8 @@
     },
     "implementation-evidence": {
       "kind": "record",
-      "description": "How the software or its development and delivery carries out the practice, and the evidence that it does",
+      "description": "Customer-supplied record of how the software or its development and delivery carries out the practice, citing the test runs, scans and other evidence that show it",
       "producers": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -169,9 +167,8 @@
     },
     "network-protection-records": {
       "kind": "record",
-      "description": "Network configuration, scans and records that show how connections and boundaries are protected",
+      "description": "Customer-supplied records of how connections and boundaries are protected, citing the network configuration and scans they rest on",
       "producers": [
-        "scan",
         "customer-artifact"
       ]
     },
@@ -198,9 +195,8 @@
     },
     "system-monitoring-records": {
       "kind": "record",
-      "description": "Malicious code scans, monitoring output and records of how systems are watched",
+      "description": "Customer-supplied records of how systems are watched, citing the malicious code scans and monitoring output they rest on",
       "producers": [
-        "scan",
         "customer-artifact"
       ]
     },

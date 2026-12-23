@@ -18,8 +18,8 @@ The report separates the practices by the evidence they need:
   asks for the same evidence about the other systems in the assessment scope.
 - Sections named "Other evidence" hold 62 practices that need evidence from elsewhere in
   the organization, such as training, media, personnel, physical protection and the system
-  security plan. No test run covers them. The incident response section also shows the
-  incidents on record, or says that there is none.
+  security plan. The incident response section also shows the incidents on record, or says
+  that there is none.
 
 ## Make the report
 
@@ -51,6 +51,9 @@ context:
 The assessor asks why a practice does not apply. Give the reason for each one in the item
 `not-applicable-reasons`.
 
+No test run and no scan closes a practice by itself, in either kind of section. Cite them in
+a customer artifact and record that artifact as the evidence.
+
 Record evidence for a practice, then generate the report with Quoin 0.46.0:
 
 ```bash
@@ -68,8 +71,9 @@ evidence is linked. It is no statement that the practice is met.
 
 A practice in a "Development evidence" section expects two outputs:
 `implementation-evidence` for the software and `other-systems-evidence` for the rest of the
-scope. Quoin 0.46.0 shows the practice as `compliant` when one of them has evidence. Check
-that both have it.
+scope. Both are supplied as customer artifacts. Quoin 0.46.0 shows the practice as
+`compliant` when one record is linked, so make the record cover the software and the rest of
+the scope.
 
 ## Relation to NIST SP 800-53
 
