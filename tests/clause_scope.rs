@@ -203,6 +203,69 @@ fn every_declared_pack_states_a_valid_scope_and_no_independent_comparison() {
     }
 }
 
+/// The controls that hold the content of each withdrawn id of SP 800-53, from
+/// the links of the OSCAL catalog. A family stands for its controls.
+fn successors(clauses: &BTreeSet<String>) -> BTreeMap<String, BTreeSet<String>> {
+    let file = root().join("tests/data/clause-source-successors/nist-sp800-53-5.2.0.txt");
+    let text = fs::read_to_string(&file)
+        .unwrap_or_else(|error| panic!("successors {}: {error}", file.display()));
+    let mut successors = BTreeMap::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let mut fields = line.split(' ');
+        let withdrawn = fields.next().expect("withdrawn id").to_owned();
+        let mut holders = BTreeSet::new();
+        for target in fields {
+            if target.contains('-') {
+                holders.insert(target.to_owned());
+            } else {
+                let family = format!("{target}-");
+                let controls = clauses
+                    .iter()
+                    .filter(|id| id.starts_with(&family) && !id.contains('('));
+                holders.extend(controls.cloned());
+            }
+        }
+        let earlier = successors.insert(withdrawn, holders);
+        assert!(earlier.is_none(), "{line}: listed twice");
+    }
+    successors
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn withdrawn_controls_name_the_controls_that_hold_their_content() {
+    let set = pack("clauses/nist-sp800-53-5.2.0.json");
+    let strings = |list: &Value| -> BTreeSet<String> {
+        let list = list.as_array().map_or(&[][..], Vec::as_slice);
+        list.iter()
+            .map(|id| id.as_str().expect("id").to_owned())
+            .collect()
+    };
+    let clauses = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("clause id").to_owned())
+        .collect();
+    let mut stated = BTreeMap::new();
+    for omission in set["scope"]["omissions"].as_array().expect("omissions") {
+        let holders = strings(&omission["heldBy"]);
+        let reason = omission["reason"].as_str().expect("reason");
+        assert_eq!(
+            holders.is_empty(),
+            reason.contains("names no replacement"),
+            "{reason}"
+        );
+        for id in strings(&omission["ids"]) {
+            stated.insert(id, holders.clone());
+        }
+    }
+    let expected = successors(&clauses);
+    assert_eq!(expected.len(), 182);
+    assert_eq!(expected["SA-12"].len(), 12, "the controls of the family SR");
+    assert_eq!(stated, expected);
+}
+
 fn title(set: &Value, id: &str) -> String {
     let clauses = set["clauses"].as_array().expect("clauses");
     let clause = clauses
@@ -243,6 +306,37 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
                 "whether the Regulation applies to the product",
                 "risk assessment decides which points of Annex I Part I(2) apply",
             ][..],
+        ),
+        ("CRA Article 4", reason(&cra, "Art4"), &["visible sign"]),
+        (
+            "CRA Article 11",
+            reason(&cra, "Art11"),
+            &["Regulation (EU) 2023/988", "binds a manufacturer"],
+        ),
+        (
+            "CRA Article 13(11)",
+            reason(&cra, "Art13(11)"),
+            &["must clearly inform users"],
+        ),
+        (
+            "CRA Article 17(2)",
+            reason(&cra, "Art17"),
+            &["may require the manufacturer to inform the public"],
+        ),
+        (
+            "CRA Article 47",
+            reason(&cra, "Art47"),
+            &["requires the manufacturer to take corrective measures"],
+        ),
+        (
+            "CRA Article 52",
+            reason(&cra, "Art52"),
+            &["Regulation (EU) 2019/1020", "cooperate"],
+        ),
+        (
+            "CRA Article 56",
+            reason(&cra, "Art56"),
+            &["ENISA", "withdraw or recall"],
         ),
         (
             "CRA Article 23",
@@ -336,6 +430,7 @@ fn scope_schema_keeps_the_three_comparison_states_apart() {
         &by_maintainer,
         &json!({"status": "compared_independently", "record": "Example record 1"}),
     );
+    let none_in_a_name = changed(&independently, &json!({"record": "Nonesuch archive 1"}));
     let omission = json!({"what": "Clause 2", "ids": ["2"], "reason": "Outside the selection."});
     let scope = |omission: &Value, comparison: &Value| {
         json!({
@@ -345,7 +440,12 @@ fn scope_schema_keeps_the_three_comparison_states_apart() {
             "comparison": comparison
         })
     };
-    for comparison in [&not_compared, &by_maintainer, &independently] {
+    for comparison in [
+        &not_compared,
+        &by_maintainer,
+        &independently,
+        &none_in_a_name,
+    ] {
         assert!(
             schema.is_valid(&scope(&omission, comparison)),
             "{comparison}"
@@ -367,6 +467,9 @@ fn scope_schema_keeps_the_three_comparison_states_apart() {
         refused.push(changed(&independently, &json!({ member: null })));
     }
     refused.push(changed(&independently, &json!({"record": null})));
+    for record in ["", " ", "none", "None", " NONE. "] {
+        refused.push(changed(&independently, &json!({ "record": record })));
+    }
     for comparison in &refused {
         assert!(
             !schema.is_valid(&scope(&omission, comparison)),
