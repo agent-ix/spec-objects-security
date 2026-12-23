@@ -90,7 +90,7 @@ With the feature `examples`:
 | FR-062-AC-4 | For each example of the three lists, `fsl monitor` gives the recorded verdicts, on the same windows and in the same order. | Test |
 | FR-062-AC-5 | The crate has no dependency, no build script and no code that evaluates a rule, and `examples` is no default feature. A change of what it exports comes with a new version. | Inspection |
 | FR-062-AC-6 | In one example each, the audit differs from the sound one in the actor, in the item, in the action, and in nothing else, and the access is not audited. The unaudited accesses of one more example differ from the watched one only in the category, and have every category of FR-023 except `health`, and none. | Test |
-| FR-062-AC-7 | For each condition of the access rule, and of the two generated rules that the sink examples use, `fsl monitor` gives another verdict on a named example when the condition is removed or widened. | Test |
+| FR-062-AC-7 | For each condition of the access rule, and of the two generated rules that the sink examples use, `fsl monitor` gives another verdict on a named example when the condition is removed or widened. The condition that only an access starts the obligation is left out: an audit record satisfies its own obligation, and no other line has a category, so it changes no verdict on an accepted log. | Test |
 
 ## Dependencies
 
