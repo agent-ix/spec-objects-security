@@ -17,6 +17,7 @@ use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
 #[test]
 #[trace(
+    "FR-025-AC-16",
     "FR-050-AC-2",
     "FR-050-AC-4",
     "FR-053-AC-2",
@@ -211,6 +212,8 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-005-AC-5",
     "FR-016-AC-7",
     "FR-023-AC-2",
+    "FR-023-AC-14",
+    "FR-025-AC-16",
     "FR-050-AC-2",
     "FR-053-AC-2",
     "FR-054-AC-3",

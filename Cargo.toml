@@ -40,6 +40,10 @@ name = "records"
 path = "tests/records.rs"
 
 [[test]]
+name = "regulated_categories"
+path = "tests/regulated_categories.rs"
+
+[[test]]
 name = "access_logging_monitor"
 path = "tests/access_logging_monitor.rs"
 required-features = ["monitor-integration"]

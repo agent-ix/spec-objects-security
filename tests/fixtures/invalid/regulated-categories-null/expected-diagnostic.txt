@@ -1,0 +1,2 @@
+semantic.record-invalid
+at regulatedCategories: null is not of type "array"

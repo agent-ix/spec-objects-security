@@ -23,29 +23,57 @@ pub fn flow_monitor(path: &str) -> PathBuf {
     fixtures().join("flow-monitor").join(path)
 }
 
-/// The flow report of a model, with this module read from `security`.
+/// The flow report of a model, with this module read from `security` and the fixture
+/// module beside it.
 fn relations(security: &Path, model: &Path) -> String {
+    let (passes, report) = flow_report(
+        security,
+        &[flow_monitor("module/example_purpose_rules")],
+        &[("example-org/ward".to_owned(), model.to_path_buf())],
+        false,
+    );
+    assert!(passes);
+    report
+}
+
+/// Whether `quire relations --flow` passes for `repos`, each an `org/repo` with its
+/// directory, and the report. This module is read from `security`, and the `more`
+/// modules after it.
+pub fn flow_report(
+    security: &Path,
+    more: &[PathBuf],
+    repos: &[(String, PathBuf)],
+    strict: bool,
+) -> (bool, String) {
     let mut modules = module_args();
     modules.pop();
-    let output = Command::new(quire())
+    let mut command = Command::new(quire());
+    command
         .args(["relations", "--flow", "--json"])
+        .args(strict.then_some("--strict"))
         .args(modules)
-        .arg(security)
-        .arg("--module")
-        .arg(flow_monitor("module/example_purpose_rules"))
-        .arg("--repo")
-        .arg(format!("example-org/ward={}", model.display()))
+        .arg(security);
+    for module in more {
+        command.arg("--module").arg(module);
+    }
+    for (repo, directory) in repos {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", directory.display()));
+    }
+    let output = command
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
     assert!(
-        output.status.success(),
+        output.status.success() || strict,
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    String::from_utf8(output.stdout).expect("a report in UTF-8")
+    let report = String::from_utf8(output.stdout).expect("a report in UTF-8");
+    (output.status.success(), report)
 }
 
-fn security() -> PathBuf {
+pub fn security() -> PathBuf {
     root().join(own_name().replace('-', "_"))
 }
 

@@ -30,6 +30,11 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "noRegulatedCategories": {
+      "type": "boolean",
+      "const": true,
+      "description": "A person states that no regulated category applies."
+    },
     "characteristics": {
       "type": "array",
       "items": {
@@ -71,6 +76,14 @@
             }
           }
         }
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "regulatedCategories",
+          "noRegulatedCategories"
+        ]
       }
     }
   ]

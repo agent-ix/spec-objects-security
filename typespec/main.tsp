@@ -269,11 +269,16 @@ model AuditEventFrontmatter {
 }
 
 /** Frontmatter keys authored on a data-classification document. */
+@extension("not", #{ required: #["regulated_categories", "no_regulated_categories"] })
 model DataClassificationFrontmatter {
   title: string;
   @minItems(1)
   @uniqueItems
   regulated_categories?: RegulatedDataCategory[];
+
+  /** A person states that no regulated category applies. */
+  no_regulated_categories?: true;
+
   @minItems(1)
   @uniqueItems
   characteristics?: ClassificationCharacteristic[];
@@ -1079,7 +1084,8 @@ model AuditFinding {
   "allOf",
   #[
     #{ properties: #{ fields: #{ contains: #{ `$ref`: "LevelField.json" } } } },
-    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } }
+    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } },
+    #{ not: #{ required: #["regulatedCategories", "noRegulatedCategories"] } }
   ]
 )
 model DataClassification {
@@ -1093,6 +1099,9 @@ model DataClassification {
   @minItems(1)
   @uniqueItems
   regulatedCategories?: RegulatedDataCategory[];
+
+  /** A person states that no regulated category applies. */
+  noRegulatedCategories?: true;
 
   @minItems(1)
   @uniqueItems

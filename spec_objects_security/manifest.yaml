@@ -426,6 +426,12 @@ object_types:
           from: frontmatter_field
           path: [regulated_categories]
           required: false
+        # FR-023: a person's statement that no category applies. Without either key
+        # the categories are not stated, which FR-025 reports.
+        noRegulatedCategories:
+          from: frontmatter_field
+          path: [no_regulated_categories]
+          required: false
         characteristics:
           from: frontmatter_field
           path: [characteristics]
@@ -1146,6 +1152,22 @@ traceability:
       absent: true
     check: permission-resource-without-tenant
     rationale: A typed permission needs a tenant-bearing resource.
+  # FR-025: every rule below about regulated data is silent for a classification
+  # that does not state its categories, so that is reported by itself.
+  - name: classification-categories-not-stated
+    subject: [data_classification]
+    match:
+    - path: [{edge: carries, direction: incoming, to: [connection, data_sink]}]
+      field: id
+      present: true
+    - path: []
+      field: regulated_categories
+      absent: true
+    - path: []
+      field: no_regulated_categories
+      absent: true
+    check: classification-categories-not-stated
+    rationale: Categories not stated. The rules about regulated data cannot check data of this class. A person states regulated_categories, or no_regulated_categories when none applies.
   - name: health-across-untrusted-boundary
     subject: [connection]
     match:
