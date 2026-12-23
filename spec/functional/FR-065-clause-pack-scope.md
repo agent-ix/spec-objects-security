@@ -50,7 +50,11 @@ and evaluates the clauses as before. A consumer reads it from the installed file
   the source says so.
 - The `reason` of an omitted requirement that binds the party the pack is for SHALL
   say so, together with the systems, products or entities to which the source limits
-  the requirement.
+  the requirement. A duty that depends on an order, on a request or on a choice of the
+  reader counts as a duty. A `reason` SHALL NOT say that a group of ids sets no duty
+  while one of them sets one.
+- For ids that the source withdrew or moved, `heldBy` SHALL name the clauses to which
+  the source moved the content. When the source names none, the `reason` SHALL say so.
 - A clause title SHALL state a duty no wider and no narrower than its source. A limit
   that the title leaves out SHALL be in `applicability` or in `selection`.
 - An id of the source SHALL be a clause of the pack or be omitted once, never both
@@ -65,7 +69,8 @@ and evaluates the clauses as before. A consumer reads it from the installed file
 
 - The schema SHALL refuse members of one status under another. A pack that was not
   compared can therefore state no edition, date or count, and a pack without a
-  record cannot state an independent comparison.
+  record cannot state an independent comparison. The schema SHALL refuse a blank
+  `record` and one that says only `none`. It cannot judge other text.
 - `sourceIds` SHALL be the number of ids in the source: the clauses of the pack and
   the omitted ids.
 - `comparedBy` SHALL say what compared, a person or an AI agent. `method` SHALL say
@@ -90,11 +95,11 @@ version that was replaced.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-065-AC-1 | Each clause set of the manifest has a `scope` that meets `ClausePackScopeV1`. | Test |
-| FR-065-AC-2 | For each clause set, its clause ids and its omitted ids have no id in common and together equal the list of the ids of the source in `tests/data/clause-source-ids/`. `sourceIds` equals the length of that list. Each `heldBy` names clauses of the pack. A pack with a clause removed fails this comparison. | Test |
-| FR-065-AC-3 | The schema accepts each of the three statuses with its members. It refuses `not_compared` with an edition, a date or a count, `compared_by_maintainer` without one of its members or with `record`, `compared_independently` without `record`, a blank text, an omission without ids or reason, and an unknown member. | Test |
+| FR-065-AC-2 | For each clause set, its clause ids and its omitted ids have no id in common and together equal the list of the ids of the source in `tests/data/clause-source-ids/`. `sourceIds` equals the length of that list. Each `heldBy` names clauses of the pack. A pack with a clause removed fails this comparison. For each withdrawn id of `nist/sp800-53@5.2.0`, `heldBy` equals the controls that the OSCAL catalog names, listed in `tests/data/clause-source-successors/`; for CP-10(3) and SC-19 the catalog names none, and their `reason` says so. | Test |
+| FR-065-AC-3 | The schema accepts each of the three statuses with its members. It refuses `not_compared` with an edition, a date or a count, `compared_by_maintainer` without one of its members or with `record`, `compared_independently` without `record` or with the `record` `none`, a blank text, an omission without ids or reason, and an unknown member. | Test |
 | FR-065-AC-4 | No clause set of the manifest states `compared_independently`. | Test |
 | FR-065-AC-5 | For each clause set, the outcomes that `quire clauses evaluate` gives are the same with and without `scope`. | Test |
-| FR-065-AC-6 | The scopes of the NERC CIP, CRA and NIS2 sets name each limit of their source that the clauses do not apply, and each reason that says a requirement binds the reader gives the limit of that requirement. | Test and inspection |
+| FR-065-AC-6 | The scopes of the NERC CIP, CRA and NIS2 sets name each limit of their source that the clauses do not apply, and each reason that says a requirement binds the reader gives the limit of that requirement. The reasons name the duties of CRA Articles 4, 11, 13(25), 17(2), 47, 52 and 56 and of NIS2 Article 23(7), which stand among provisions for authorities. | Test and inspection |
 
 ## Dependencies
 

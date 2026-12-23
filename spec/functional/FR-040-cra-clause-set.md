@@ -45,10 +45,12 @@ clock are outside this edition's applicability calculation.
   titles and no reproduced legislative text. It SHALL include every numbered or lettered
   requirement of Annex I Parts I and II, Annex V and Annex VII, Article 13(1)–(9) and (12)–(23),
   Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5).
-- Every other provision SHALL be in the omissions of the set's `scope`. Article 13(10) and (11)
-  are omitted because they permit and do not require. Article 13(24) and (25), Article 14(9) and
-  (10), Article 28(5), Article 31(5) and Article 32(6) are omitted because they address the
-  Commission or authorities.
+- Every other provision SHALL be in the omissions of the set's `scope`. Article 13(10)
+  is omitted because it permits and does not require. Article 13(11) is omitted because public
+  archives of old versions are voluntary. A manufacturer that keeps one must clearly inform its
+  users about the risks of unsupported software, and the scope SHALL say so. Article 13(24) and
+  (25), Article 14(9) and (10), Article 28(5), Article 31(5) and Article 32(6) are omitted
+  because they address the Commission or authorities.
 - Article 14(5) SHALL be a mandatory clause: a manufacturer applies its two tests of severity to
   decide whether Article 14(3) requires a notification.
 - The set SHALL declare the `cra-product-class` dimension with values `ordinary`,

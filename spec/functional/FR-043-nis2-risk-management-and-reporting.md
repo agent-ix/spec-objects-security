@@ -39,7 +39,8 @@ The set is a selection. It holds Article 20, Article 21(1)–(4), Article 23(1)�
 Articles 3–14 of the Implementing Regulation and the 13 numbered headings of its
 Annex. Its `scope` ([FR-065](./FR-065-clause-pack-scope.md)) SHALL name the rest:
 Article 21(5) and Article 23(5)–(11), which address the Commission, CSIRTs and
-authorities; the other articles and the annexes of the Directive; Articles 1, 2, 15
+authorities, with the statement that under Article 23(7) an authority may require
+the entity to inform the public; the other articles and the annexes of the Directive; Articles 1, 2, 15
 and 16 of the Implementing Regulation; and every numbered point under the 13
 headings, which the set holds only through its heading. Article 20(2) requires
 training for the members of management bodies and encourages it for employees; the
