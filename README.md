@@ -43,6 +43,11 @@ Dossier with `source-profile-ot-v1` support to evaluate and export the submissio
 [OT export procedure](tests/data/nist-sp800-82r3-ot-acceptance.md) lists the
 tools and the expected applicability and client evidence gaps.
 
+The `dod-cmmc-level-2` profiles report the 110 practices of CMMC Level 2. Each practice is
+shown as covered by linked evidence, open, or not applicable with a reason. See
+[CMMC Level 2 report](docs/cmmc-level-2.md) for the commands, the practices that need
+evidence from outside software development, and the relation to NIST SP 800-53.
+
 ## Object types provided
 
 This module adds the following object kinds (frontmatter `type:` value in parentheses). All kinds are tier-2 embedded ObjectTypes — they require `id`, `title` and `type` in frontmatter plus the kind-specific contract below.
@@ -143,8 +148,8 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact
   per exported type, plus a `<type>.sysml.md` alternate Properties form for
   `asset`, `secret` and `threat`.
-- `spec_objects_security/clauses/` holds the NIST SP 800-53 and OWASP ASVS
-  clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
+- `spec_objects_security/clauses/` holds the clause sets listed under
+  [Clause sets](#clause-sets) (identifiers and titles only) and `spec_objects_security/profiles/`
   the default source profiles. Both ship in the npm package.
 - `spec_objects_security/monitors/` holds the access-logging rule in FSL and
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
@@ -221,6 +226,7 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | Set key | Declared source edition and date |
 | --- | --- |
 | `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form), released 2024-03-11; OMB Control No. 1670-0052, expiration 2027-03-31 |
+| `dod/cmmc-level-2@2024-12-16` | [32 CFR Part 170](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170), § 170.14(c)(3), effective 2024-12-16, which takes the requirements of [NIST SP 800-171 Rev. 2](https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final), February 2020, updated 2021-01-28 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
 | `nerc/cip-software@2026-12-22` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-22 |
@@ -247,6 +253,14 @@ The transition for products already on the market:
 - Article 14 applies to all products in scope, also to those placed on the market
   before that date (Article 69(3)).
 
+Articles 13(4), 31(3) and 32(5a) are as amended by Regulation (EU) 2025/327,
+which applies from 26 March 2027. The changes concern products that are also
+under other Union acts, among them EHR systems (electronic health records). Their
+duties under this Regulation still apply from 11 December 2027. That Regulation
+gives later dates to some of its own provisions on EHR systems (Article 105);
+the pack does not apply them. The clause set records the amendment in
+`source.amendments`.
+
 You decide whether the Regulation applies to a product (Article 2), when it was
 placed on the market and whether a change is substantial. The clause set holds
 the dates in `source.applicationDates` and the transition in
@@ -268,7 +282,7 @@ provision in the source. "After 0.30.0" is the first release later than 0.30.0.
 
 | Release | Set key | Clauses |
 | --- | --- | --- |
-| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(4)`, `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
 | after 0.30.0 | `eu/nis2-2024-2690@2024-10-17` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
 
 A set that got a new version is not listed. Facts recorded under its old version do not
@@ -296,6 +310,7 @@ this pack in the same way. Update both together.
 | Profile | Declared source edition and date |
 | --- | --- |
 | `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0, released 2024-03-11; OMB expiration 2027-03-31 |
+| `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
@@ -310,6 +325,7 @@ this pack in the same way. Update both together.
 
 | Profile | Declared source edition and date |
 | --- | --- |
+| `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1 (July 2020); GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
 | `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |

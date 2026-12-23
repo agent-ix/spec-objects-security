@@ -11,7 +11,7 @@ use serde_json::Value;
 const INCIDENTS: &str = "incidents";
 
 /// The sections of the FR-066 table.
-const SECTIONS: [(&str, &[&str]); 5] = [
+const SECTIONS: [(&str, &[&str]); 6] = [
     (
         "nis2-2024-2690",
         &[
@@ -36,6 +36,7 @@ const SECTIONS: [(&str, &[&str]); 5] = [
         ],
     ),
     ("nist-sp800-82r3-ot", &["ir"]),
+    ("dod-cmmc-level-2", &["incident-response"]),
 ];
 
 /// Clauses that name an incident and are not about handling or reporting one.
@@ -131,6 +132,7 @@ fn no_shipped_profile_has_an_incident_section_without_the_incidents_document() {
         "nis2-2024-2690.json",
         "eu-cra-2024-2847.json",
         "nerc-cip-software-2026.json",
+        "dod-cmmc-level-2.json",
     ]
     .iter()
     .flat_map(|file| incident_clauses(file))
