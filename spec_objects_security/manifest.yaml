@@ -721,6 +721,10 @@ object_types:
           from: frontmatter_field
           path: [verification_evidence_refs]
           required: false
+        verification_interval_days:
+          from: frontmatter_field
+          path: [verification_interval_days]
+          required: false
         # FR-005: the typed `## Properties` table the
         # semantic layer reads. Optional, so existing artifacts stay valid.
         properties:
