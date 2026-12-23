@@ -29,22 +29,29 @@ unchanged.
   `reportingObligationSchema: "reporting-packs/v1"`.
 - A clause MAY carry a nonempty `reportingObligations` array. Each record
   SHALL name a nonempty `regime` key, exact nonempty `stage` key, tagged
-  `deadline`, nonempty `recipient`, and nonempty `contents` array of original
-  summaries. Optional nonempty `conditions`, `citations` and `note` SHALL
+  `deadline`, nonempty `recipient`, nonempty `recipientKinds`, and nonempty
+  `contents` array of original summaries. Optional nonempty `conditions`, `citations` and `note` SHALL
   preserve authored facts without adding reproduced legal text. Notes SHALL
   retain legal qualifications such as `without undue delay`, applicable-only
   contents, recipients that succeed a named organization, and legal exceptions
   without asking the clock to decide them. All listed conditions apply
   together.
+- `recipientKinds` SHALL name, without repetition, the kinds of notice that can
+  answer the obligation: `authority`, `regulator`, `customer`, `supplier` or
+  `other`, as the `Kind` column of an incident notice writes them (FR-007 of
+  `spec-objects-operational`). `internal` is not in the list: a report that a
+  law asks for goes to somebody outside the organization. A consumer SHALL NOT
+  count a notice of another kind as the report, whatever its stage. The kind
+  does not prove who received the notice: `recipient` stays the text that a
+  person compares.
 - The enclosing clause set's `authority`, `id` and `version`, together with
   the containing clause's `id`, SHALL be the stable source reference. NERC
   records SHALL also name the specific R4 part in `citations`.
 - A deadline SHALL use one of the closed `ReportingDeadlineV1` forms:
   `aware_hours`, `aware_days`, `determination_hours`,
   `determination_hours_within_awareness`, `fix_days`, `information_days`,
-  `trust_aware_hours`, `after_notification_month`, `after_report_hours`,
-  `after_report_months`, `handled_month`, `on_request`, `no_deadline` or
-  `cip_attempt_next_day`. Parameterized forms use positive integer hours,
+  `trust_aware_hours`, `after_report_hours`, `after_report_months`,
+  `handled_month`, `on_request`, `no_deadline` or `cip_attempt_next_day`. Parameterized forms use positive integer hours,
   days or months.
 - `determination_hours_within_awareness` SHALL carry `hours` and
   `awareHours`. The report is due `hours` after the determination and not
@@ -56,13 +63,17 @@ unchanged.
   report was sent, so a report sent late moves the next deadline. A stage
   MAY name itself with `latest` when a report recurs; the last report sent
   then starts the period of the next one.
+- The month of CRA Article 14(4)(c) and of NIS2 Article 23(4)(d) and (e) SHALL
+  be `after_report_months` from the first report of the regime's notification
+  stage. Only a notification that was sent starts it: neither the early
+  warning nor a time without a report does.
 - When a source sets a period without naming the event that starts it, or
   requires a report without a period, the source record's note SHALL say so.
   A period without a named start SHALL NOT use a start event that the note
   presents as the source's own.
 - An older consumer of `reporting-packs/v1` refuses a record with a form it
-  does not know. A pack that uses a new form SHALL therefore state in its
-  README which form needs an updated consumer.
+  or a member it does not know. A pack that uses a new form or member SHALL
+  therefore state in its README what needs an updated consumer.
 - Regime and stage values SHALL remain data keys, not new Rust enum members.
   Adding a source record that uses an existing deadline and condition form
   SHALL require no consumer code change.
@@ -114,6 +125,8 @@ unchanged.
 | FR-051-AC-5 | Each reporting record has one nonempty source-clause identity, nonempty recipients and nonblank contents, and no duplicate `(regime, stage)` pair exists in the module's current reporting records. | Test |
 | FR-051-AC-6 | Clause outcomes for the extended CRA, NIS2 and CIP-008 packs match outcomes for markerless copies with the reporting extension removed; a markerless source pack loads and evaluates. | Test |
 | FR-051-AC-7 | The schemas of `aware_days`, `determination_hours_within_awareness`, `after_report_hours` and `after_report_months` accept a complete record and refuse a missing parameter, a zero, an unknown `occurrence` and an extra member. | Test |
+| FR-051-AC-8 | `ReportingObligationV1` requires `recipientKinds` and refuses an empty list, a repeated kind, `internal` and an unknown kind. Each CRA, NIS2 and CIP-008 record that names a CSIRT, ENISA, an authority or E-ISAC lists exactly `authority` and `regulator`; the notice to CRA users lists exactly `customer`. | Test |
+| FR-051-AC-9 | The CRA final report on a severe incident and the NIS2 final and progress reports count one month from the first report of their regime's notification stage, and no record uses `after_notification_month`. | Test |
 
 ## Dependencies
 
