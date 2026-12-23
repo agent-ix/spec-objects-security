@@ -1,5 +1,5 @@
 ---
-id: FR-068
+id: FR-070
 title: "The module is tested with the programs that use it"
 type: FR
 relationships:
@@ -10,7 +10,7 @@ relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-034"
     type: "references"
 ---
-# FR-068: The module is tested with the programs that use it
+# FR-070: The module is tested with the programs that use it
 
 ## Description
 
@@ -43,13 +43,13 @@ pass a check of the files alone.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-068-AC-1 | `make test` calls `cargo test` with the feature `monitor-integration` and the named `fsl`. With an `FSL_BIN` that names no program it exits nonzero, names `FSL_BIN` and starts no test. | Test |
-| FR-068-AC-2 | `make consumer-acceptance` calls `cargo test` for the ignored tests. For each of `PACKAGE_CONSUMER`, `PANDOC` and `ENGINEERING_ASSURANCE` that names no program it exits nonzero, names that variable and starts no test. | Test |
-| FR-068-AC-3 | The version check accepts 0.2.0, 0.2.0 with commits after it, and later versions. It refuses 0.1.9 and a text without a version. | Test |
-| FR-068-AC-4 | In an empty home, each README command exits zero and none is reported as deprecated. Afterwards Quoin lists the module, and the README's `quire validate` accepts the first record and refuses it without its STRIDE category. | Test |
-| FR-068-AC-5 | A README with an unknown command, with a module directory that holds no manifest, or with a deprecated command fails the check of FR-068-AC-4, and the failure names that command. The same check fails for a package without its skeletons, and for a module version that Quoin refuses. | Test |
+| FR-070-AC-1 | `make test` calls `cargo test` with the feature `monitor-integration` and the named `fsl`. With an `FSL_BIN` that names no program it exits nonzero, names `FSL_BIN` and starts no test. | Test |
+| FR-070-AC-2 | `make consumer-acceptance` calls `cargo test` for the ignored tests. For each of `PACKAGE_CONSUMER`, `PANDOC` and `ENGINEERING_ASSURANCE` that names no program it exits nonzero, names that variable and starts no test. | Test |
+| FR-070-AC-3 | The version check accepts 0.2.0, 0.2.0 with commits after it, and later versions. It refuses 0.1.9 and a text without a version. | Test |
+| FR-070-AC-4 | In an empty home, each README command exits zero and none is reported as deprecated. Afterwards Quoin lists the module, and the README's `quire validate` accepts the first record and refuses it without its STRIDE category. | Test |
+| FR-070-AC-5 | A README with an unknown command, with a module directory that holds no manifest, or with a deprecated command fails the check of FR-070-AC-4, and the failure names that command. The same check fails for a package without its skeletons, and for a module version that Quoin refuses. | Test |
 
-The network is needed for FR-068-AC-4: at its first use of the catalog, Quoin installs its default
+The network is needed for FR-070-AC-4: at its first use of the catalog, Quoin installs its default
 modules. The global install of the Quire CLI from npm is not run.
 
 ## Dependencies

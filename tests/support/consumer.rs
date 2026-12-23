@@ -1,5 +1,5 @@
 //! Runs the package consumer: the program that evaluates the source profile of
-//! a repository and writes and exports a submission package (FR-068).
+//! a repository and writes and exports a submission package (FR-070).
 //!
 //! `PACKAGE_CONSUMER` names it. `PANDOC` and `ENGINEERING_ASSURANCE` name the
 //! programs of the DOCX export. `make consumer-acceptance` checks the three.

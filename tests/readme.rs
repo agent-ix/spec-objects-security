@@ -133,7 +133,7 @@ impl User {
     }
 }
 
-#[trace("FR-068-AC-4")]
+#[trace("FR-070-AC-4")]
 #[test]
 fn a_new_user_can_follow_the_readme() {
     let readme = readme();
@@ -187,7 +187,7 @@ fn failure(name: &str, readme: &str, change: impl FnOnce(&Path)) -> String {
     error
 }
 
-#[trace("FR-068-AC-5")]
+#[trace("FR-070-AC-5")]
 #[test]
 fn a_wrong_command_in_the_readme_is_found() {
     let readme = readme();
@@ -215,7 +215,7 @@ fn a_wrong_command_in_the_readme_is_found() {
     }
 }
 
-#[trace("FR-068-AC-5")]
+#[trace("FR-070-AC-5")]
 #[test]
 fn a_package_that_a_new_user_cannot_use_is_found() {
     let edit = |checkout: &Path, file: &str, from: &str, to: &str| {

@@ -13,7 +13,7 @@ CARGO ?= cargo
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
-# The programs that `make modules` does not install (FR-068).
+# The programs that `make modules` does not install (FR-070).
 FSL_BIN ?= $(shell command -v fsl)
 PANDOC ?= $(shell command -v pandoc)
 ENGINEERING_ASSURANCE ?= $(shell command -v engineering-assurance)

@@ -2,7 +2,7 @@
 
 These tests make the submission packages of this module with the package consumer: the
 program that evaluates the source profile of a repository, writes the documents of a
-submission package and exports them (FR-068). `make test` does not run them.
+submission package and exports them (FR-070). `make test` does not run them.
 
 ## Run the tests
 
