@@ -47,7 +47,7 @@ finding came from, has no unassessed member, and an absent `origin` means not st
 - The `soup_record` schema SHALL admit an `end_of_support` of `unknown` together with a `support_status` of `supported`.
 - The module SHALL emit no default for `serves`, `known_anomalies`, `support_status` or `end_of_support`.
 - The module SHALL accept `serves` entries that name requirements declared in another repository.
-- The module SHALL apply the credential-shape scan of [FR-005](./FR-005-executable-skeletons.md) to the `known_anomalies` statements.
+- No check of this module reads a `known_anomalies` statement for a credential. FR-005-AC-9 of [FR-005](./FR-005-executable-skeletons.md) covers only the shipped skeletons and fixtures, by inspection.
 
 ## Constraints
 
@@ -64,7 +64,7 @@ finding came from, has no unassessed member, and an absent `origin` means not st
 | FR-010-AC-3 | A fixture with `end_of_support: unknown` validates, a fixture with a calendar date validates, and a fixture with any other string fails. | Test |
 | FR-010-AC-4 | The emitted `soup_record` schema carries no `default` keyword at any depth. | Test |
 | FR-010-AC-7 | An anomaly carrying each of `internal-test`, `field`, `complaint` and `soup-advisory` as `origin` validates; an anomaly with no `origin` validates and emits no `origin` key; an anomaly with any other `origin` fails; the `Anomaly` schema declares no `default` and no severity or acceptability key. | Test |
-| FR-010-AC-6 | A fixture whose anomaly statement contains a credential-shaped string is refused by the FR-005 scan. | Test |
+| FR-010-AC-6 | Retired (2026-12-22): the credential scan this criterion named left with the Python tooling of this module (PR #88). No check refuses an anomaly statement that holds a credential. | Withdrawn |
 
 ## Dependencies
 
