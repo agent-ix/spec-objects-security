@@ -119,7 +119,7 @@ fn nerc_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/nerc-cip-software-2026.json");
 }
 
-#[trace("FR-065-AC-2", "FR-069-AC-1")]
+#[trace("FR-065-AC-2", "FR-071-AC-1")]
 #[test]
 fn nerc_access_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/nerc-cip-access-logging-2026.json");
@@ -165,6 +165,12 @@ fn asvs_pack_accounts_for_every_id_of_its_source() {
 #[test]
 fn attestation_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/cisa-ssd-attestation-1.0.json");
+}
+
+#[trace("FR-065-AC-2", "FR-069-AC-1")]
+#[test]
+fn cmmc_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/dod-cmmc-level-2.json");
 }
 
 /// The tests above name nine packs. A tenth needs its own test and list.
@@ -412,7 +418,7 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
         (
             "CRA Article 31(3)",
             title(&cra, "Art31(3)"),
-            &["Article 12", "other Union acts"],
+            &["Article 12", "32(5a)", "other Union acts"],
         ),
         (
             "CRA Article 31(4)",

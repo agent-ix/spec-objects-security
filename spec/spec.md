@@ -38,7 +38,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - The scope of each clause set: what it holds of its source, what it leaves out and whether that was compared ([FR-065](./functional/FR-065-clause-pack-scope.md)).
 - Submission profiles whose sections on incidents show the recorded incidents ([FR-066](./functional/FR-066-submission-profiles-show-incidents.md)).
 - Checks of the module with the programs that use it ([FR-070](./functional/FR-070-checks-with-the-programs-that-use-the-module.md)).
-- NERC CIP clause sets that ask for the impact rating of a system ([FR-049](./functional/FR-049-nerc-cip-software-evidence.md), [FR-069](./functional/FR-069-nerc-cip-access-logging-set.md)).
+- NERC CIP clause sets that ask for the impact rating of a system ([FR-049](./functional/FR-049-nerc-cip-software-evidence.md), [FR-071](./functional/FR-071-nerc-cip-access-logging-set.md)).
 - The semantic-module contract (issue #13): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_security/schemas/`, the manifest `semantic`

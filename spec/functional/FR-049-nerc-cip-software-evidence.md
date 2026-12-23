@@ -64,7 +64,7 @@ without making compliance or incident-reporting decisions.
   routable connectivity of a system. It SHALL also say that a utility with neither
   high nor medium impact systems is exempt from the four standards, that the duties
   for low impact systems are in CIP-003, that the set
-  `nerc/cip-access-logging` ([FR-069](./FR-069-nerc-cip-access-logging-set.md))
+  `nerc/cip-access-logging` ([FR-071](./FR-071-nerc-cip-access-logging-set.md))
   holds the access duties of CIP-003-9 for low impact systems, and that such a
   utility must also name a CIP Senior Manager and document any delegation
   (CIP-003-9 R3 and R4).

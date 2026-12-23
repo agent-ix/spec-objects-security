@@ -15,6 +15,17 @@
     "title": "Regulation (EU) 2024/2847, OJ L, 20 November 2024",
     "identifier": "CELEX:32024R2847",
     "officialUrl": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+    "amendments": [
+      {
+        "act": "Regulation (EU) 2025/327",
+        "identifier": "CELEX:32025R0327",
+        "officialUrl": "https://eur-lex.europa.eu/eli/reg/2025/327/oj",
+        "article": "Article 104",
+        "appliesFrom": "2027-03-26",
+        "source": "Article 105, second subparagraph",
+        "clauses": ["Art13(4)", "Art31(3)", "Art32(5a)"]
+      }
+    ],
     "applicationDates": [
       {
         "date": "2026-09-11",
@@ -94,6 +105,7 @@
           "Art32(3)",
           "Art32(4)",
           "Art32(5)",
+          "Art32(5a)",
           "Annex-V.1",
           "Annex-V.2",
           "Annex-V.3",
@@ -161,11 +173,11 @@
     ],
     "comparison": {
       "status": "compared_by_maintainer",
-      "edition": "Regulation (EU) 2024/2847, OJ L, 20 November 2024, English text",
-      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. The title of each clause (Annexes I, V and VII, Articles 13, 14, 28, 31 and 32) was compared with the text of its provision. The application dates and the transition were compared with the English text of Articles 69 and 71; on 2026-12-23 the Publications Office lists no corrigendum or amendment that changes them. Other corrigenda and amendments were not compared with the clause titles.",
-      "date": "2026-12-22",
+      "edition": "Regulation (EU) 2024/2847, OJ L, 20 November 2024, English text, with Article 104 of Regulation (EU) 2025/327",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. The title of each clause (Annexes I, V and VII, Articles 13, 14, 28, 31 and 32) was compared with the text of its provision. The application dates and the transition were compared with the English text of Articles 69 and 71; on 2026-12-23 the Publications Office lists no corrigendum or amendment that changes them. Articles 13(4), 31(3) and 32(5a) were compared with the English text of Article 104 of Regulation (EU) 2025/327, and its date of application with Article 105. Corrigenda were not compared with the clause titles.",
+      "date": "2026-12-23",
       "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
-      "sourceIds": 169
+      "sourceIds": 170
     }
   },
   "classificationDimensions": {
@@ -212,7 +224,7 @@
     {"id": "Art13(1)", "force": "mandatory", "title": "Market only products built to meet Annex I Part I", "expectedOutputs": ["product-security"]},
     {"id": "Art13(2)", "force": "mandatory", "title": "Use cybersecurity risk analysis through the lifecycle", "expectedOutputs": ["risk-assessment"]},
     {"id": "Art13(3)", "force": "mandatory", "title": "Maintain risk and essential-requirement analysis", "expectedOutputs": ["risk-assessment"]},
-    {"id": "Art13(4)", "force": "mandatory", "title": "File risk analysis and justified exclusions", "expectedOutputs": ["risk-assessment", "technical-documentation"]},
+    {"id": "Art13(4)", "force": "mandatory", "title": "File risk analysis and exclusions; 12, 32(5a) may merge", "expectedOutputs": ["risk-assessment", "technical-documentation"]},
     {"id": "Art13(5)", "force": "mandatory", "title": "Review third-party component risks", "expectedOutputs": ["component-inventory"]},
     {"id": "Art13(6)", "force": "mandatory", "title": "Report component flaws upstream, fix them and share fixes", "expectedOutputs": ["vulnerability-handling"]},
     {"id": "Art13(7)", "force": "mandatory", "title": "Record security findings and refresh analysis", "expectedOutputs": ["risk-assessment", "vulnerability-handling"]},
@@ -254,13 +266,14 @@
     {"id": "Art28(4)", "force": "mandatory", "title": "Manufacturer assumes conformity responsibility", "expectedOutputs": ["signed-declaration"]},
     {"id": "Art31(1)", "force": "mandatory", "title": "Document the means of compliance, at least Annex VII items", "expectedOutputs": ["technical-documentation"]},
     {"id": "Art31(2)", "force": "mandatory", "title": "Draw up file before market; update at least during support", "expectedOutputs": ["technical-documentation"]},
-    {"id": "Art31(3)", "force": "mandatory", "title": "One file with other Union acts that need one (Article 12)", "expectedOutputs": ["technical-documentation"]},
+    {"id": "Art31(3)", "force": "mandatory", "title": "One file with other Union acts (Article 12, 32(5a))", "expectedOutputs": ["technical-documentation"]},
     {"id": "Art31(4)", "force": "mandatory", "title": "File, correspondence: State language or one the body accepts", "expectedOutputs": ["technical-documentation"]},
     {"id": "Art32(1)", "force": "mandatory", "title": "Assess product and processes by an allowed procedure", "expectedOutputs": ["conformity-assessment"]},
     {"id": "Art32(2)", "force": "mandatory", "title": "Class I route when specified coverage is lacking", "applicability": {"op": "eq", "dimension": "cra-product-class", "value": "important-class-i"}, "expectedOutputs": ["conformity-assessment"]},
     {"id": "Art32(3)", "force": "mandatory", "title": "Class II assessment or eligible certification", "applicability": {"op": "eq", "dimension": "cra-product-class", "value": "important-class-ii"}, "expectedOutputs": ["conformity-assessment"]},
     {"id": "Art32(4)", "force": "mandatory", "title": "Critical product: certification, else a Class II route", "applicability": {"op": "eq", "dimension": "cra-product-class", "value": "critical"}, "expectedOutputs": ["conformity-assessment"]},
     {"id": "Art32(5)", "force": "permitted", "title": "Open-source route subject to public documentation", "applicability": {"op": "in", "dimension": "cra-product-class", "values": ["important-class-i", "important-class-ii"]}, "expectedOutputs": ["conformity-assessment"]},
+    {"id": "Art32(5a)", "force": "mandatory", "title": "EHR system: assess under Regulation (EU) 2025/327", "expectedOutputs": ["conformity-assessment"]},
     {"id": "Annex-V.1", "force": "mandatory", "title": "Unique identification of the declared product", "expectedOutputs": ["signed-declaration"]},
     {"id": "Annex-V.2", "force": "mandatory", "title": "Manufacturer or representative details", "expectedOutputs": ["signed-declaration"]},
     {"id": "Annex-V.3", "force": "mandatory", "title": "Statement accepting sole responsibility", "expectedOutputs": ["signed-declaration"]},

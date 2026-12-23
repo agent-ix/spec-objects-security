@@ -13,8 +13,9 @@ object: scope_exclusion
      - "## Responsible" (H2, required): the bare id of the bundle artifact for
        the component, service or document responsible for the clause.
      - "## Rationale" (H2, required): why the clause is outside this component.
-     - "## Decision" (H2, required): delegated, accepted_risk or
-       temporary_exception.
+     - "## Decision" (H2, required): delegated, accepted_risk,
+       temporary_exception or not_applicable (the clause does not apply,
+       for example an excluded control of a statement of applicability).
      - "## Decision owner" and "## Approval ref" (H2, required): the bare id
        of the decision owner artifact and an opaque approval reference.
      - "## Expires at" (H2, required only for temporary_exception): an RFC 3339

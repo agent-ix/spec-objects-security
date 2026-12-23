@@ -1,4 +1,4 @@
-//! The NERC CIP access and logging clause set (FR-069). The expected clauses
+//! The NERC CIP access and logging clause set (FR-071). The expected clauses
 //! come from the applicable systems of each part of the four standards.
 
 mod support;
@@ -204,7 +204,7 @@ fn with_outcome<'a>(
         .collect()
 }
 
-#[trace("FR-069-AC-1")]
+#[trace("FR-071-AC-1")]
 #[test]
 fn the_set_holds_each_part_of_the_selection() {
     let set = set();
@@ -221,7 +221,7 @@ fn the_set_holds_each_part_of_the_selection() {
     }
 }
 
-#[trace("FR-069-AC-2")]
+#[trace("FR-071-AC-2")]
 #[test]
 fn each_value_binds_the_parts_that_apply_to_it() {
     let module = module("nerc-access-values");
@@ -269,7 +269,7 @@ fn each_value_binds_the_parts_that_apply_to_it() {
     );
 }
 
-#[trace("FR-069-AC-3")]
+#[trace("FR-071-AC-3")]
 #[test]
 fn without_a_rating_nothing_binds_and_nothing_is_dropped() {
     let module = module("nerc-access-rating");
@@ -295,7 +295,7 @@ fn without_a_rating_nothing_binds_and_nothing_is_dropped() {
     assert_eq!(with_outcome(&supplier, "not_binding"), every_id());
 }
 
-#[trace("FR-069-AC-4")]
+#[trace("FR-071-AC-4")]
 #[test]
 fn the_set_names_its_sources_and_that_nobody_verified_it() {
     let set = set();
@@ -340,7 +340,7 @@ fn the_set_names_its_sources_and_that_nobody_verified_it() {
     }
 }
 
-#[trace("FR-069-AC-5")]
+#[trace("FR-071-AC-5")]
 #[test]
 fn a_title_keeps_the_reach_of_its_requirement() {
     let set = set();

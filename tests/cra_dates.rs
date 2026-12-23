@@ -276,6 +276,80 @@ fn the_submission_profile_shows_the_dates() {
     }
 }
 
+const AMENDED: [&str; 3] = ["Art13(4)", "Art31(3)", "Art32(5a)"];
+
+fn check_amendment(set: &Value) -> Result<(), String> {
+    let actual = &set["source"]["amendments"];
+    let expected = json!([{
+        "act": "Regulation (EU) 2025/327",
+        "identifier": "CELEX:32025R0327",
+        "officialUrl": "https://eur-lex.europa.eu/eli/reg/2025/327/oj",
+        "article": "Article 104",
+        "appliesFrom": "2027-03-26",
+        "source": "Article 105, second subparagraph",
+        "clauses": AMENDED,
+    }]);
+    if actual == &expected {
+        Ok(())
+    } else {
+        Err(format!("amendments: {actual}"))
+    }
+}
+
+#[trace("FR-068-AC-5")]
+#[test]
+fn the_cra_set_holds_the_changes_of_regulation_2025_327() {
+    let set = set();
+    assert_eq!(check_amendment(&set), Ok(()));
+    for member in [
+        "act",
+        "identifier",
+        "officialUrl",
+        "article",
+        "appliesFrom",
+        "source",
+        "clauses",
+    ] {
+        let mut changed = set.clone();
+        changed["source"]["amendments"][0][member] = json!("");
+        assert!(check_amendment(&changed).is_err(), "{member}");
+    }
+    for (id, phrases) in [
+        ("Art13(4)", ["12", "32(5a)"]),
+        ("Art31(3)", ["12", "32(5a)"]),
+        ("Art32(5a)", ["EHR", "2025/327"]),
+    ] {
+        let clause = set["clauses"]
+            .as_array()
+            .expect("clauses")
+            .iter()
+            .find(|clause| clause["id"] == id)
+            .unwrap_or_else(|| panic!("no clause {id}"));
+        let title = clause["title"].as_str().expect("title");
+        for phrase in phrases {
+            assert!(title.contains(phrase), "{id}: {title}");
+        }
+    }
+}
+
+#[trace("FR-068-AC-6")]
+#[test]
+fn the_profile_and_the_readme_name_the_amendment() {
+    let documents = Yaml::load_from_str(&read(SUBMISSION)).expect("profile YAML");
+    let description = flat(documents[0]["description"].as_str().expect("description"));
+    assert!(
+        description.contains("Articles 13(4), 31(3) and 32(5a) are as amended by Regulation (EU) 2025/327, which applies from 26 March 2027."),
+        "{description}"
+    );
+    let readme = flat(&read("README.md"));
+    for phrase in [
+        "Articles 13(4), 31(3) and 32(5a) are as amended by Regulation (EU) 2025/327, which applies from 26 March 2027.",
+        "That Regulation gives later dates to some of its own provisions on EHR systems (Article 105); the pack does not apply them.",
+    ] {
+        assert!(readme.contains(phrase), "README: {phrase}");
+    }
+}
+
 #[trace("FR-068-AC-4")]
 #[test]
 fn the_readme_shows_the_dates() {

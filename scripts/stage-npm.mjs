@@ -7,6 +7,8 @@
 // it). The inner dir remains the single source of truth; the staged copies are
 // gitignored. Runs automatically via the `prepack` script before `npm pack` /
 // `npm publish`. Node built-ins only, zero dependencies.
+// Every message goes to stderr: stdout belongs to npm, and `npm pack --json`
+// must print nothing but its JSON.
 import {
   existsSync,
   readdirSync,

@@ -1,5 +1,5 @@
 ---
-id: FR-069
+id: FR-071
 title: "The module ships a NERC CIP access and logging clause set"
 type: FR
 relationships:
@@ -8,7 +8,7 @@ relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-065"
     type: depends_on
 ---
-# FR-069: The module ships a NERC CIP access and logging clause set
+# FR-071: The module ships a NERC CIP access and logging clause set
 
 ## Description
 
@@ -60,11 +60,11 @@ no text and no title of a standard. It is not independently verified.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-069-AC-1 | The set holds exactly the clause ids listed for it in the test data, and its omitted ids and clause ids together equal the ids of every requirement of the four standards. | Test |
-| FR-069-AC-2 | `quire clauses evaluate` gives, for each pair of an impact rating and the three yes-or-no values listed in the test, exactly the binding clauses that the test lists from the applicable systems of the standards. | Test |
-| FR-069-AC-3 | For a `utility` without any value, every clause is unresolved and each reason names `impact-rating`; with `impact-rating: none`, and for a `supplier`, every clause is not binding. | Test |
-| FR-069-AC-4 | The scope names each standard with its version and address, states `compared_by_maintainer`, says that the versions were mandatory and subject to enforcement and become inactive on 2028-06-30, and says that the set is not independently verified. | Test and inspection |
-| FR-069-AC-5 | The titles of CIP-003-9-R1.2, CIP-005-7-R3.1 and R3.2, CIP-004-7-R5.4 and CIP-007-6-R5.6 each name the topics, systems, deadline or limit that the Behavior gives for them. | Test |
+| FR-071-AC-1 | The set holds exactly the clause ids listed for it in the test data, and its omitted ids and clause ids together equal the ids of every requirement of the four standards. | Test |
+| FR-071-AC-2 | `quire clauses evaluate` gives, for each pair of an impact rating and the three yes-or-no values listed in the test, exactly the binding clauses that the test lists from the applicable systems of the standards. | Test |
+| FR-071-AC-3 | For a `utility` without any value, every clause is unresolved and each reason names `impact-rating`; with `impact-rating: none`, and for a `supplier`, every clause is not binding. | Test |
+| FR-071-AC-4 | The scope names each standard with its version and address, states `compared_by_maintainer`, says that the versions were mandatory and subject to enforcement and become inactive on 2028-06-30, and says that the set is not independently verified. | Test and inspection |
+| FR-071-AC-5 | The titles of CIP-003-9-R1.2, CIP-005-7-R3.1 and R3.2, CIP-004-7-R5.4 and CIP-007-6-R5.6 each name the topics, systems, deadline or limit that the Behavior gives for them. | Test |
 
 ## Dependencies
 
