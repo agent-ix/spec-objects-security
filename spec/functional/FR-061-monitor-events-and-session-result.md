@@ -103,8 +103,10 @@ A subject event is an event of a kind a rule is about:
 | `numbered-monitor-event/v1` | An access, whatever its category | The sum of `window.accesses` |
 | `numbered-sink-event/v1` | A write of a kind that the clause name of the rule states ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)), whatever its category | The sum of the counts in `window.writes` for these kinds |
 
-The kind is the one in the event. The result names no other concept of a rule, so
-that another rule can use it.
+The kind is the one in the event. `subjects` holds totals. For sink events the
+comparison of a window with its close is made for each kind by itself, as Windows
+and gaps says. The result names no other concept of a rule, so that another rule can
+use it.
 
 The reasons are a closed list:
 
@@ -209,7 +211,9 @@ The reasons are a closed list:
 - Each of these is a `window_mismatch`:
   - a window close without a range;
   - a window of which every event was received, but not the number of subject
-    events that its close states;
+    events that its close states. For sink events, this holds for each kind of the
+    rule by itself: one prompt less and one tool call more than stated is a
+    mismatch, although the totals are equal;
   - a window whose range does not begin with the number after the close received
     before it, or whose `opened` is not the `time` of that close;
   - a window close whose `time` is before its `opened`;
@@ -217,8 +221,7 @@ The reasons are a closed list:
     of the last window close received.
 - Of the counts in `window.writes`, only those for the kinds of the rule are
   compared with the events. A close that is wrong about another kind gives no
-  `window_mismatch`. It cannot lead to a `pass`, because the rule is not about
-  that kind.
+  `window_mismatch`. It changes no outcome, because the rule is not about that kind.
 - An event after the last window close is in an unfinished window (`stream_cut`).
   So every event received is in one window, in the unfinished one, or gives a
   `window_mismatch`.
@@ -233,7 +236,7 @@ about what lies between windows.
 - A consumer SHALL run the rule on a window when all of these hold:
   - it has a range, and every number of the range was received;
   - the number of subject events that the close states equals the number of them
-    received in the range;
+    received in the range, for sink events for each kind of the rule by itself;
   - the number before the range is not that of a received event that is no window
     close, which would show that the window began earlier than its close states;
   - no `sequence_conflict` with a number of the range came before the close.
@@ -266,7 +269,12 @@ about what lies between windows.
   window seldom closes at the exact time asked for.
 - `windows` SHALL count every window close received. `events` and `subjects`
   SHALL count the windows that have a range: `expected` the numbers their closes
-  state, `seen` the events received in the ranges.
+  state, `seen` the events received in the ranges. For sink events, both numbers
+  of `subjects` are totals over the kinds of the rule. They can be equal in a session
+  in which a window states other numbers for the single kinds than were received.
+  The outcome is then still `incomplete` with `window_mismatch`, or `violation` with
+  that reason beside it. The result has no member that says which kind differs. A
+  tool SHOULD say it beside the result.
 - The outcome SHALL be the first of these that applies:
   1. `violation`: the rule does not hold in a window it was run on, whatever the
      rest shows. Every `incomplete` reason that also applies is listed too. The
@@ -376,7 +384,7 @@ result.
 | FR-061-AC-15 | With a period asked for, the reference reader ends the session at the first window close not before `period.end`. A stream with a violation, a gap or a damaged line only after that close gives the same result as the stream without what follows it. A stream whose last close is before `period.end` gives `stream_cut`. A period that ends before it starts is refused, and one that ends at the instant at which it starts is not. | Test |
 | FR-061-AC-16 | A line with a repeated member, a `time` on 30 February or with the second 60, a `sequence` written as `41.0` or a count written as `-0` is `event_refused`, although a JSON Schema validator accepts such times and numbers. An empty line, a line cut short, one with two objects, one with an unpaired surrogate and one that is not valid UTF-8 are each `event_refused` too. | Test |
 | FR-061-AC-17 | The reference reader of FR-061-AC-6, run on example streams of sink events, gives the expected session. The streams and outcomes are: a covered write, `pass`; an uncovered write, `violation` at its event; only writes of kinds that the rule is not about, `nothing_observed`; an event with an unknown kind, one without `categories` and one without `provider`, `incomplete` with `event_refused`; and a covered write without a window close after it, `incomplete`. No window with a refused event is run. | Test |
-| FR-061-AC-18 | A window close that states one write too many or too few of a kind that the rule is about gives `window_mismatch`, and the window is not run. With the same difference in another kind the result is that of the correct stream. | Test |
+| FR-061-AC-18 | A window close that states one write too many or too few of a kind that the rule is about gives `window_mismatch`, and the window is not run. So does one that states a write of one such kind under another one, although the totals are equal; `subjects` then has `expected` equal to `seen`, and the outcome is `incomplete`. With the same difference in another kind the result is that of the correct stream. | Test |
 | FR-061-AC-19 | A stream of access events in a session over sink events gives `incomplete` with every event refused, and so does the reverse. A sink session with a clause name without kinds is refused before it begins. | Test |
 
 ## Dependencies

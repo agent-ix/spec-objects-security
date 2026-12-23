@@ -194,6 +194,19 @@ pub const SINK_EXAMPLES: &[SinkExample] = &[
         },
         ..COVERED.example
     }),
+    // The close 13 states the prompt 11 as a tool call. The totals are equal.
+    under_the_prompt_rule(Example {
+        name: "swapped-kinds",
+        stream: stream!("swapped-kinds"),
+        verdicts: &[holds(15)],
+        expected: Expected {
+            outcome: "incomplete",
+            reasons: &["window_mismatch"],
+            covered_until: at!("08:00:00"),
+            ..PASS
+        },
+        ..COVERED.example
+    }),
     // The close 13 states two screens. The rule is not about screens.
     under_the_prompt_rule(Example {
         name: "other-count-off",

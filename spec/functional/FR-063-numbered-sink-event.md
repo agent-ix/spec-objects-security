@@ -102,8 +102,8 @@ source, so nothing here notices:
 - a wrong kind, unless the rule reads the kind and the model gives the sink one
   that the rule is about ([FR-064](./FR-064-monitor-rule-from-flow-rule.md));
 - an empty `categories` from a source that did not look;
-- `writes` counts whose sum is not `events`, as long as the counts for the kinds
-  of the rule are right.
+- `writes` counts whose sum is not `events`, as long as the count for each kind of
+  the rule is right.
 
 A stream names roles and sinks, and shows who gets which category of data. It
 needs the same protection as the log of

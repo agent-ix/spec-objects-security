@@ -436,6 +436,20 @@ fn only_the_counts_of_the_kinds_of_the_rule_are_compared() {
             }
         }
     }
+    // One write less of one kind of the rule, and one more of the other.
+    let mut swapped = stream;
+    for (kind, stated) in [("llm_prompt", 0), ("tool_call", 1)] {
+        swapped[2] = with(&swapped[2], "/window/writes", kind, json!(stated));
+    }
+    let found = run(&swapped);
+    assert_eq!(found.outcome, "incomplete");
+    assert_eq!(found.reasons, BTreeSet::from(["window_mismatch"]));
+    assert_eq!(found.run, [15]);
+    assert_eq!(found.subjects, (2, 2));
+    assert_eq!(
+        sink_example("swapped-kinds").example.expected.outcome,
+        "incomplete"
+    );
     // Too many of both kinds at both closes, and too few of the one that each had.
     assert_eq!((of_rule, of_others), (6, 13));
 }
@@ -980,7 +994,8 @@ struct Sent {
 /// restarts. A source that stopped inside a window did not record for a time.
 /// A stop before the first event of a window is only time without a record.
 fn sources() -> Vec<Vec<Sent>> {
-    use Kind::{Other as U, Subject as A};
+    const A: Kind = Kind::Subject(0);
+    const U: Kind = Kind::Other;
     const EVENTS: [&[Kind]; 7] = [&[], &[A], &[U], &[A, A], &[A, U], &[U, A], &[U, U]];
     let mut all: Vec<Vec<Sent>> = Vec::new();
     let mut open: Vec<Vec<Sent>> = vec![Vec::new()];
@@ -1037,7 +1052,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
         let close = (!window.abandoned).then_some(Kind::Close);
         for kind in window.events.iter().copied().chain(close) {
             clock += 1;
-            let subjects = window.events.iter().filter(|kind| **kind == Kind::Subject);
+            let subjects = window.events.iter().filter(|kind| **kind != Kind::Other);
             events.push(Event {
                 number: events.len() as u64 + 1,
                 time: minute(clock),
@@ -1046,7 +1061,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
                 window: (kind == Kind::Close).then(|| Window {
                     opened: opened.clone(),
                     events: window.events.len() as u64,
-                    subjects: subjects.count() as u64,
+                    subjects: BTreeMap::from([(0, subjects.count() as u64)]),
                     writes: Value::Null,
                 }),
             });
@@ -1102,7 +1117,7 @@ fn losing_any_one_event_of_a_correct_source_never_reads_as_a_pass() {
         let restarted = windows
             .iter()
             .any(|window| window.unrecorded || window.abandoned);
-        let observed = events.iter().any(|event| event.kind == Kind::Subject);
+        let observed = events.iter().any(|event| event.kind == Kind::Subject(0));
         let expected = match (!closed || restarted, observed) {
             (true, _) => "incomplete",
             (_, true) => "pass",

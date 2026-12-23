@@ -104,32 +104,37 @@ impl Contract {
 
     fn kind(&self, integer: &str) -> Kind {
         match self {
-            Self::Access if integer == "0" => Kind::Subject,
+            Self::Access if integer == "0" => Kind::Subject(0),
             Self::Access if integer == "2" => Kind::Close,
             Self::Sink(_) if integer == "0" => Kind::Close,
-            Self::Sink(kinds) if kinds.iter().any(|kind| kind.to_string() == integer) => {
-                Kind::Subject
-            }
-            Self::Access | Self::Sink(_) => Kind::Other,
+            Self::Sink(kinds) => kinds
+                .iter()
+                .find(|kind| kind.to_string() == integer)
+                .map_or(Kind::Other, |kind| Kind::Subject(*kind)),
+            Self::Access => Kind::Other,
         }
     }
 
-    /// The subject events that a close states.
-    fn stated(&self, window: &Value) -> u64 {
+    /// The subject events of each kind that a close states.
+    fn stated(&self, window: &Value) -> BTreeMap<u8, u64> {
         let count = |value: &Value| value.as_u64().expect("a count");
         match self {
-            Self::Access => count(&window["accesses"]),
+            Self::Access => BTreeMap::from([(0, count(&window["accesses"]))]),
             Self::Sink(kinds) => kinds
                 .iter()
-                .map(|kind| count(&window["writes"][KINDS[usize::from(*kind) - 1]]))
-                .sum(),
+                .map(|kind| {
+                    let stated = &window["writes"][KINDS[usize::from(*kind) - 1]];
+                    (*kind, count(stated))
+                })
+                .collect(),
         }
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    Subject,
+    /// A subject event, with its kind in the event.
+    Subject(u8),
     Other,
     Close,
 }
@@ -138,7 +143,8 @@ pub enum Kind {
 pub struct Window {
     pub opened: Time,
     pub events: u64,
-    pub subjects: u64,
+    /// The subject events of each kind of the rule.
+    pub subjects: BTreeMap<u8, u64>,
     /// The counts of a sink event by kind. Two closes that differ in one conflict.
     pub writes: Value,
 }
@@ -374,13 +380,20 @@ pub fn session(
                 .map(|(_, event)| *event)
                 .collect();
             let seen = range.len() as u64;
-            let of_rule = range
-                .iter()
-                .filter(|event| event.kind == Kind::Subject)
-                .count() as u64;
+            let mut of_rule: BTreeMap<u8, u64> =
+                window.subjects.keys().map(|kind| (*kind, 0)).collect();
+            for event in &range {
+                if let Kind::Subject(kind) = event.kind {
+                    *of_rule.entry(kind).or_default() += 1;
+                }
+            }
+            let total = |subjects: &BTreeMap<u8, u64>| subjects.values().sum::<u64>();
             in_ranges += range.len();
             events = (events.0 + window.events, events.1 + seen);
-            subjects = (subjects.0 + window.subjects, subjects.1 + of_rule);
+            subjects = (
+                subjects.0 + total(&window.subjects),
+                subjects.1 + total(&of_rule),
+            );
             let whole = seen == window.events;
             sound &= !whole || of_rule == window.subjects;
             let began_earlier = received
