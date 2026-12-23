@@ -1419,20 +1419,45 @@ model AuditEvent {
 }
 
 /**
- * A recorded integrity check over a component revision. `change_ref` identifies
- * the change under review and `source_ref` identifies the published source of
- * the expected digest. The record states both digests and the check result;
- * readers require `outcome` to be `matched` exactly when the two digest values
- * are equal. This model records evidence only and makes no trust or acceptance
- * decision.
+ * The supplier's signature that a check verified. `signer` is the name that the
+ * key or the person who recorded the check states; the record does not prove
+ * that the key belongs to that name. `signature_digest` is the SHA-256 digest of
+ * the signature file.
  */
+model SupplierSignature {
+  @pattern("\\S") signer: string;
+  @pattern("^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$") key_fingerprint: string;
+  @pattern("^[a-f0-9]{64}$") signature_digest: string;
+  ...Record<never>;
+}
+
+/**
+ * A recorded integrity check over a component revision. `change_ref` identifies
+ * the change under review, `source_ref` the place where the supplier publishes
+ * the expected digest or the key, and `observed_digest` the checked file. A
+ * `published_sha256` entry states both digests; readers require `outcome` to be
+ * `matched` exactly when they are equal. A signature entry names the signer and
+ * the key, and exists only for a signature that was verified. This model records
+ * evidence only and makes no trust or acceptance decision.
+ */
+@extension("if", #{ properties: #{ method: #{ `const`: "published_sha256" } } })
+@extension("then", #{ required: #["expected_digest"], not: #{ required: #["signature"] } })
+@extension("else", #{
+  required: #["signature"],
+  not: #{ required: #["expected_digest"] },
+  properties: #{ outcome: #{ `const`: "matched" } },
+  `if`: #{ properties: #{ method: #{ `const`: "ssh_signature" } } },
+  `then`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^SHA256:" } } } } },
+  `else`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^[0-9A-F]+$" } } } } }
+})
 model IntegrityCheck {
   @pattern("\\S") change_ref: string;
-  method: "published_sha256";
+  method: "published_sha256" | "openpgp_signature" | "ssh_signature";
   @pattern("\\S") source_ref: string;
-  @pattern("^[a-f0-9]{64}$") expected_digest: string;
+  @pattern("^[a-f0-9]{64}$") expected_digest?: string;
   @pattern("^[a-f0-9]{64}$") observed_digest: string;
   outcome: "matched" | "mismatched";
+  signature?: SupplierSignature;
   ...Record<never>;
 }
 
@@ -1472,7 +1497,7 @@ model SoupRecord {
   @pattern("^(unknown|[0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29)$") end_of_support?: string;
   @pattern("\\S") disposition_clause?: string;
   vex_statements?: VexStatement[];
-  /** Historical published digest checks; absence and an empty list mean no check is recorded. */
+  /** Historical checks of a published digest or a supplier's signature; absence and an empty list mean no check is recorded. */
   integrity_checks?: IntegrityCheck[];
   ...Record<never>;
 }

@@ -1,1 +1,1 @@
-at integrity_checks[0]:
+at integrity_checks[0].signature:
