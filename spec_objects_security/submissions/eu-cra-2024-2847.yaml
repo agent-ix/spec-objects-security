@@ -151,7 +151,7 @@ sections:
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(1), Art14(2)(a), Art14(2)(b), Art14(2)(c)]
-    documents: [vulnerability-management-plan, anomalies]
+    documents: [vulnerability-management-plan, anomalies, incidents]
     clientProvided:
       - id: actively-exploited-vulnerability-notices
         description: >-
@@ -169,6 +169,7 @@ sections:
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c), Art14(5)]
+    documents: [incidents]
     clientProvided:
       - id: severe-incident-notices
         description: >-
@@ -183,6 +184,7 @@ sections:
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(6), Art14(7), Art14(8)]
+    documents: [incidents]
     clientProvided:
       - id: reporting-channel-and-user-notices
         description: >-

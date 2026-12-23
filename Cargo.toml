@@ -79,6 +79,10 @@ name = "manifest"
 path = "tests/manifest.rs"
 
 [[test]]
+name = "schema_keywords"
+path = "tests/schema_keywords.rs"
+
+[[test]]
 name = "severity"
 path = "tests/severity.rs"
 

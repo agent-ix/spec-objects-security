@@ -63,6 +63,8 @@ pub struct Expected {
     pub period: (&'static str, &'static str),
     /// `covered_until`.
     pub covered_until: &'static str,
+    /// `span.first_sequence`; none when there is no `span`.
+    pub first_sequence: Option<u64>,
     /// `windows`.
     pub windows: u64,
     /// `events`.
@@ -153,6 +155,7 @@ const PASS: Expected = Expected {
     reasons: &[],
     period: (at!("08:00:00"), at!("08:10:00")),
     covered_until: at!("08:10:00"),
+    first_sequence: Some(41),
     windows: 2,
     events: Counts {
         expected: 4,
@@ -209,6 +212,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("confirmed-empty"),
         verdicts: &[holds(46), holds(47)],
         expected: Expected {
+            first_sequence: Some(46),
             outcome: "nothing_observed",
             reasons: &["no_subject_event"],
             period: (at!("08:05:00"), at!("08:15:00")),
@@ -240,6 +244,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("silent"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -297,6 +302,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("lost-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["sequence_gap", "window_mismatch"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -339,6 +345,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("no-close"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window", "stream_cut"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -511,6 +518,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["event_refused", "sequence_gap", "window_mismatch"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -543,6 +551,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-only-close"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["event_refused", "no_window"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -565,6 +574,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-first-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["event_refused"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -665,6 +675,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("impossible-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(1),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -697,6 +708,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("understated-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(42),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -718,6 +730,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("oversized-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(1),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -759,6 +772,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("restart-inside-window"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(42),
             reasons: &["window_mismatch"],
             period: (at!("08:03:00"), at!("08:05:00")),
             covered_until: at!("08:03:00"),
@@ -802,6 +816,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("violation-after-lost-close"),
         verdicts: &[holds(40), violated(46, 44)],
         expected: Expected {
+            first_sequence: Some(40),
             reasons: &["rule_violated", "sequence_gap", "window_mismatch"],
             period: (at!("07:55:00"), at!("08:10:00")),
             covered_until: at!("08:00:00"),
@@ -835,6 +850,7 @@ pub const EXAMPLES: &[Example] = &[
         asked: Some((at!("08:00:00"), at!("08:10:00"))),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window"],
             covered_until: at!("08:00:00"),
             windows: 0,

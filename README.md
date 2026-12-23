@@ -125,8 +125,19 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/schemas/` holds the JSON Schemas the official
   `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
   them by hand; `make schemas-check` fails when they drift from the source.
+  Three of their rules, each "at most one link", use `maxContains`, because JSON
+  Schema has no other way to say it: `Permission.json` at
+  `/allOf/1/then/properties/relationships/maxContains` (`acts_on`), and
+  `ClassReclassificationFrontmatter.json` at
+  `/allOf/0/properties/relationships/allOf/0/anyOf/1/maxContains`
+  (`reclassifies_from`) and
+  `/allOf/0/properties/relationships/allOf/1/anyOf/1/maxContains`
+  (`reclassifies_to`). A validator must support `maxContains` (JSON Schema draft
+  2019-09 or later) before its answer can be relied on. One that does not know the
+  keyword refuses no valid record there, but accepts an invalid record with two
+  such links.
 - `spec_objects_security/manifest.yaml` is written by hand: the semantic
-  block, the twenty-eight exported object types, the vulnerability-management
+  block, the thirty-one exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact
@@ -238,6 +249,22 @@ A set that got a new version is not listed. Facts recorded under its old version
 count for the new one, so its evidence has to be recorded again.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
 
+### Reporting deadlines
+
+The CRA, NIS2 and NERC CIP sets carry the rules from which a reporting clock
+computes when a report is due: CRA Article 14, NIS2 Article 23(4) and CIP-008-6 R4.
+Status: `not independently verified; authored and reviewed by AI agents`. The rules do
+not decide whether an incident is reportable. The month of the CRA and NIS2 final
+reports counts from the notification that was sent, not from the early warning.
+[FR-051](spec/functional/FR-051-reporting-obligations-in-source-clause-packs.md)
+defines the format.
+
+**You need an updated reporting clock.** Each rule has a new required member,
+`recipientKinds`, and the form `after_report_months` replaces
+`after_notification_month`. An older clock that reads all installed packs refuses
+them together and shows no deadline of any law. A new clock refuses an older release of
+this pack in the same way. Update both together.
+
 ### Submission profiles
 
 | Profile | Declared source edition and date |
@@ -262,7 +289,7 @@ count for the new one, so its evidence has to be recorded again.
 | `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
 
 ## Development

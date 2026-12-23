@@ -431,6 +431,8 @@ fn assert_session(
     assert_eq!(found.period, period, "{name}");
     let covered_until = Time::parse(expected.covered_until);
     assert_eq!(found.covered_until, covered_until, "{name}");
+    let first_sequence = found.span.as_ref().map(|((first, _), _)| *first);
+    assert_eq!(first_sequence, expected.first_sequence, "{name}");
     assert_eq!(found.windows as u64, expected.windows, "{name}");
     assert_eq!(counts(found.events), expected.events, "{name}");
     assert_eq!(counts(found.subjects), expected.subjects, "{name}");

@@ -7,7 +7,7 @@ document_kind: "verification-report"
 generated_by: quoin dossier
 producer_identity:
   name: quoin
-  version: "0.46.0"
+  version: "0.54.0"
 ---
 
 # Verification report
@@ -21,6 +21,24 @@ producer_identity:
 | suspect | 0 |
 | undischarged | 0 |
 | no run evidence | 0 |
+
+## Verification by test level
+
+### unit testing
+
+None.
+
+### integration testing
+
+None.
+
+### system testing
+
+None.
+
+### Unclassified test level
+
+None.
 
 no coverage_matrix criteria: the module declares no `obligations:` source, so there is no criterion to report evidence for
 
