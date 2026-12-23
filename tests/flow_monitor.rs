@@ -20,9 +20,19 @@ use support::flow::{
 use support::monitoring::{BASE, schemas};
 use support::root;
 
-/// The directories in the repository with a `.fsl` file that has the record of a
-/// sink write.
-fn directories_of_generated_rules() -> BTreeSet<PathBuf> {
+/// Whether a file is a rule about data sinks or a request for one.
+fn is_of_a_sink_rule(path: &Path) -> bool {
+    let marks: &[&str] = match path.extension().and_then(|it| it.to_str()) {
+        Some("fsl") => &["SinkObservation"],
+        Some("json") => &["native-monitor/1", "_kinds_"],
+        _ => return false,
+    };
+    let text = fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    marks.iter().all(|mark| text.contains(mark))
+}
+
+/// Every file in the repository that is a rule about data sinks or a request for one.
+fn files_of_sink_rules() -> BTreeSet<PathBuf> {
     // What is installed or built, and other worktrees.
     const FOREIGN: [&str; 4] = [".git", ".worktrees", "node_modules", "target"];
     let mut found = BTreeSet::new();
@@ -33,14 +43,12 @@ fn directories_of_generated_rules() -> BTreeSet<PathBuf> {
             let is_foreign = path
                 .file_name()
                 .is_some_and(|name| FOREIGN.iter().any(|foreign| name == *foreign));
-            if path.is_dir() && !path.is_symlink() && !is_foreign {
-                open.push(path);
-            } else if path.extension().is_some_and(|it| it == "fsl")
-                && fs::read_to_string(&path)
-                    .expect("a rule file")
-                    .contains("SinkObservation")
-            {
-                found.insert(directory.clone());
+            if path.is_dir() {
+                if !path.is_symlink() && !is_foreign {
+                    open.push(path);
+                }
+            } else if is_of_a_sink_rule(&path) {
+                found.insert(path);
             }
         }
     }
@@ -50,8 +58,11 @@ fn directories_of_generated_rules() -> BTreeSet<PathBuf> {
 #[test]
 #[trace("FR-064-AC-1")]
 fn every_generated_file_in_the_repository_is_what_the_generator_gives_now() {
-    let rules = RULES.map(|rule| flow_monitor("rules").join(rule));
-    assert_eq!(directories_of_generated_rules(), BTreeSet::from(rules));
+    let expected = RULES.iter().flat_map(|rule| {
+        let directory = flow_monitor("rules").join(rule);
+        [RULE_FILE, REQUEST_FILE].map(|file| directory.join(file))
+    });
+    assert_eq!(files_of_sink_rules(), expected.collect());
     for rule in RULES {
         let now = generated(report(), rule);
         if now != committed(rule) {
