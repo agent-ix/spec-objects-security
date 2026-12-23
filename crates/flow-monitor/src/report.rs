@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use ix_trace_rs::implements;
 use serde::Deserialize;
 use serde::de::IgnoredAny;
 use serde_json::Value;
@@ -87,7 +88,8 @@ struct Target {
 }
 
 impl Report {
-    /// A report whose sinks and controls each have an id of their own.
+    /// A report whose sinks and controls each have an id of their own and spell their
+    /// values as the vocabularies do.
     pub fn read(text: &str) -> Result<Self, Error> {
         let report: Self = serde_json::from_str(text)
             .map_err(|cause| Error::new(ErrorCode::Report, format!("no {SCHEMA}: {cause}")))?;
@@ -110,7 +112,30 @@ impl Report {
                 }
             }
         }
+        for (archetype, field) in [
+            ("data_sink", "kind"),
+            ("data_sink", "processor_agreement"),
+            ("control", "safeguards"),
+        ] {
+            report.check_spelling(archetype, field)?;
+        }
         Ok(report)
+    }
+
+    /// Refuses a document with a value that the vocabulary of the field does not
+    /// have. It does so also when the rule reads no such field: Quire ignores the
+    /// case of a value, and an exact comparison does not.
+    #[implements("FR-064-AC-6")]
+    fn check_spelling(&self, archetype: &str, field: &str) -> Result<(), Error> {
+        for document in self.documents(archetype) {
+            for value in document.texts(field)? {
+                let known = self.vocabulary(archetype, field)?;
+                if !known.iter().any(|known| known == value) {
+                    return Err(document.fault(format!("states the unknown {field} {value:?}")));
+                }
+            }
+        }
+        Ok(())
     }
 
     /// The one rule of this name.

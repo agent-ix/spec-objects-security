@@ -78,11 +78,10 @@ impl Facts {
             let kind = sink
                 .text("kind")?
                 .ok_or_else(|| sink.fault("states no kind"))?;
-            let (number, _) = numbers(&KINDS, 1, &[kind])
-                .next()
-                .ok_or_else(|| sink.fault(format!("states the unknown kind {kind:?}")))?;
-            if named.contains(&kind) {
-                insert(&mut groups, format!("kind = {number}"), sink);
+            for (number, name) in numbers(&KINDS, 1, named) {
+                if name == kind {
+                    insert(&mut groups, format!("kind = {number}"), sink);
+                }
             }
         }
         self.text
@@ -106,10 +105,6 @@ impl Facts {
             let state = sink
                 .text("processor_agreement")?
                 .ok_or_else(|| sink.fault("states no processor_agreement"))?;
-            if !known.iter().any(|known| known == state) {
-                let fault = format!("states the unknown processor_agreement {state:?}");
-                return Err(sink.fault(fault));
-            }
             let processor = match sink.text("processor")? {
                 Some(name) if name.eq_ignore_ascii_case(NO_PROCESSOR) => {
                     let fault = format!("names the processor {name:?}, which means no processor");
@@ -158,14 +153,6 @@ impl Facts {
         sinks: &[Document],
         named: &[&str],
     ) -> Result<(), Error> {
-        let known = report.vocabulary("control", "safeguards")?;
-        for control in report.documents("control") {
-            for name in control.texts("safeguards")? {
-                if !known.iter().any(|known| known == name) {
-                    return Err(control.fault(format!("states the unknown safeguard {name:?}")));
-                }
-            }
-        }
         let mut groups = Groups::new();
         for sink in sinks {
             for control in report.controls(sink)? {

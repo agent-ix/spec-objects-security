@@ -129,9 +129,13 @@ It SHALL refuse each of these and name the document or value:
 - an id that occurs twice in the facts of `data_sink`, or twice in those of
   `control`, in one repository or in two. One could lend its agreement or its
   safeguards to the other;
-- a sink without a value that the rule needs, a `protects` edge from a control
-  that has no facts, and a kind, agreement or safeguard, in the rule or in a
-  document, that is not spelled as in the `vocabularies` of the report;
+- a sink without a value that the rule needs, and a `protects` edge from a control
+  that has no facts;
+- a kind, agreement or safeguard, in the rule or in a document, that is not spelled
+  as in the `vocabularies` of the report. For a document this holds also when the
+  rule does not read the value;
+- a rule without a condition in `match`, and a condition with an empty list of
+  values;
 - for a rule about agreements: a sink whose processor is `none`, in any case, and
   one that states `covered` and names no processor;
 - a rule about agreements, when no rule in the report reads `processor`. The
@@ -192,7 +196,7 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-3 | The table is complete: a rule with each condition in each place is generated or refused as the table says. The cases include `match` on `purpose`, on `safeguards` and on an agreement list without `unknown`; `unless_any` on `kind`, on `regulated_categories` and on an agreement list with `unknown`; two `kind` conditions; `present`; `absent`; one data path alone; an unlisted field, path and subject. Each refusal names the condition. | Test |
 | FR-064-AC-4 | In `fsl monitor`, each of these is a `violation` under the prompt rule for a write with `health`: an empty provider at a sink that states `covered` and at one that states `not_applicable`; a provider and a sink that the model does not state; `none` at a sink with a processor; a provider that is `covered` at one sink, at a sink that names another; `prov-Y` where the model has `prov-y`; and a write to a prompt sink of the model that the event calls a log. | Test |
 | FR-064-AC-5 | In `fsl monitor`, each of these is no violation under the same rule: the covered provider of the sink; `none` at a sink that names no processor and states `not_applicable`; a write without a category or with `financial` only; and an uncovered provider at a sink with a `pseudonymize` control. | Test |
-| FR-064-AC-6 | Each cause under What the generator refuses gives an error that names the document or value and gives no output. A repeated id is refused for a sink and for a control, in one repository and across two. | Test |
+| FR-064-AC-6 | Each cause under What the generator refuses gives an error that names the document or value and gives no output. A repeated id is refused for a sink and for a control, in one repository and across two. A kind, agreement or safeguard of a document in another spelling is refused for each of the five rules, also for one that does not read it. | Test |
 | FR-064-AC-7 | An id, processor, purpose or rule name with a quote, a line break, a backslash, a space or a letter outside ASCII is refused. `ix://acme/p` is accepted as a processor, and `fsl monitor` finds it covered. | Test |
 | FR-064-AC-8 | Two runs over the same report give the same bytes, and so does a run over a report whose lists of facts are in another order. | Test |
 | FR-064-AC-9 | The reading function gives 5 and 6 for `HealthInLlmPromptOrToolCall_kinds_56`, all eight for a rule without a `kind` condition, and the last ending when a name has two. It gives none for a name without the ending, and for the endings nothing, `0`, `9`, `65`, `55`, `5_6` and `56x`. | Test |

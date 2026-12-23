@@ -199,7 +199,7 @@ fn the_mapping_table_decides_where_a_condition_can_stand() {
 }
 
 #[test]
-#[trace("FR-064-AC-3")]
+#[trace("FR-064-AC-3", "FR-064-AC-6")]
 fn a_condition_that_the_table_does_not_list_is_refused_by_name() {
     let other = |condition: Value, field: &str, value: Value| {
         let mut condition = condition;
@@ -264,7 +264,7 @@ fn a_condition_that_the_table_does_not_list_is_refused_by_name() {
 }
 
 #[test]
-#[trace("FR-064-AC-3")]
+#[trace("FR-064-AC-3", "FR-064-AC-6")]
 fn a_rule_has_one_kind_condition_at_most_and_the_sink_as_its_subject() {
     let two = with_rule(PROMPT, |rule| {
         rule["match"] = json!([
@@ -452,6 +452,33 @@ fn a_document_without_a_value_that_the_rule_needs_is_refused_by_name() {
     let gone = edited(|report| list(report, "control").retain(|it| it["id"] != "CTRL-ANON"));
     let names = ["SINK-STATISTICS", "CTRL-ANON"];
     assert_refused(&gone, PROMPT, ErrorCode::Document, &names);
+}
+
+#[test]
+#[trace("FR-064-AC-6")]
+fn a_value_in_another_spelling_is_refused_for_every_rule() {
+    // Also for a rule that does not read the field.
+    for (archetype, id, name, value) in [
+        ("data_sink", "SINK-LOCAL", "kind", "LLM_PROMPT"),
+        (
+            "data_sink",
+            "SINK-LOCAL",
+            "processor_agreement",
+            "Not_applicable",
+        ),
+        ("control", "CTRL-ANON", "safeguards", "Anonymize"),
+    ] {
+        let report = field(archetype, id, name, Some(value));
+        for rule in RULES {
+            assert_refused(&report, rule, ErrorCode::Document, &[id, name, value]);
+        }
+    }
+    let one_of_two = edited(|report| {
+        facts(report, "control", "CTRL-ANON")["fields"]["safeguards"] =
+            json!(["anonymize", "Pseudonymize"]);
+    });
+    let names = ["CTRL-ANON", "Pseudonymize"];
+    assert_refused(&one_of_two, PURPOSE, ErrorCode::Document, &names);
 }
 
 #[test]
