@@ -298,8 +298,7 @@ from the directory that the failed comparison names.
 `FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
 hand; no workflow runs it. Run it after a change of a rule file, of the generator or
 of a recorded verdict, because the other tests cannot see that a recorded verdict is
-stale. `monitoring_crate` checks that the crate exports each file, and that a
-changed access-logging rule has a new revision.
+stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory

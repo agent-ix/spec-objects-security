@@ -937,6 +937,16 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
     ("violation-with-gap", result!("valid/violation-with-gap")),
 ];
 
+/// Results of version 1 that its schema accepts, by file name without `.json`: one for
+/// each outcome, and one without a window. For a program that reads a stored one.
+pub const RESULTS_V1: &[(&str, &str)] = &[
+    ("incomplete", result!("v1/incomplete")),
+    ("incomplete-no-window", result!("v1/incomplete-no-window")),
+    ("nothing-observed", result!("v1/nothing-observed")),
+    ("pass", result!("v1/pass")),
+    ("violation", result!("v1/violation")),
+];
+
 /// Results that the result schema refuses, by file name without `.json`.
 pub const RESULTS_REFUSED: &[(&str, &str)] = &[
     (

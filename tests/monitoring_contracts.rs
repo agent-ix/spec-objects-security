@@ -86,6 +86,21 @@ fn first_version(result: &Value) -> Value {
     result
 }
 
+/// Refuse the document as version 2, and as version 1 without what version 2 adds. The
+/// rules between the outcome and the counts are the same in both, and each schema has a
+/// copy of them.
+#[track_caller]
+fn assert_refused_by_both(
+    [first, second]: &[Validator; 2],
+    name: &str,
+    document: &Value,
+    path: &str,
+) {
+    assert_refused(second, name, document, path, "");
+    let case = format!("{name}, version 1");
+    assert_refused(first, &case, &first_version(document), path, "");
+}
+
 /// What FR-061 calls on a reader to check, for the members of version 2.
 #[track_caller]
 fn assert_reader_rules(name: &str, document: &Value) {
@@ -1548,7 +1563,7 @@ fn a_result_of_each_outcome_is_accepted() {
 #[test]
 #[trace("FR-061-AC-10")]
 fn a_result_that_contradicts_itself_is_refused() {
-    let results = validator(RESULT);
+    let versions = [RESULT_V1, RESULT].map(validator);
     // Each file is a valid result with one change. The path is where the schema
     // must see the contradiction.
     let cases = [
@@ -1583,14 +1598,14 @@ fn a_result_that_contradicts_itself_is_refused() {
     assert_eq!(files, cases.map(|(name, _)| name));
     for (name, path) in cases {
         let document = read_json(&monitoring(&format!("results/refused/{name}.json")));
-        assert_refused(&results, name, &document, path, "");
+        assert_refused_by_both(&versions, name, &document, path);
     }
 }
 
 #[test]
 #[trace("FR-061-AC-10")]
 fn a_result_with_a_number_or_reason_of_another_outcome_is_refused() {
-    let results = validator(RESULT);
+    let versions = [RESULT_V1, RESULT].map(validator);
     // Each case is a valid result with one member replaced.
     let gap = json!([{"first": 45, "last": 45}]);
     let position = json!([{"window_sequence": 43, "event_sequence": 41}]);
@@ -1619,7 +1634,7 @@ fn a_result_with_a_number_or_reason_of_another_outcome_is_refused() {
     for (name, path, value) in cases {
         let mut document = result(name);
         *document.pointer_mut(path).expect("a member") = value;
-        assert_refused(&results, &format!("{name} {path}"), &document, path, "");
+        assert_refused_by_both(&versions, &format!("{name} {path}"), &document, path);
     }
 }
 
@@ -1694,10 +1709,12 @@ fn a_result_of_version_1_stays_readable_and_is_not_read_as_version_2() {
         "pass",
         "nothing-observed",
         "violation",
+        "incomplete",
         "incomplete-no-window",
     ] {
         let new = result(name);
-        let old = first_version(&new);
+        let old = read_json(&monitoring(&format!("results/v1/{name}.json")));
+        assert_eq!(old, first_version(&new), "{name}");
         assert_eq!(old.as_object().map(serde_json::Map::len), Some(13));
         assert_accepted(&first, name, &old);
         assert!(!second.is_valid(&old), "{name}");

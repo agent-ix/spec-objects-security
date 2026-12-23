@@ -13,7 +13,7 @@
 mod examples;
 #[cfg(feature = "examples")]
 pub use examples::{
-    Counts, ENDED, EXAMPLES, Example, Expected, FSL_VERSION, REQUEST, RESULTS_REFUSED,
+    Counts, ENDED, EXAMPLES, Example, Expected, FSL_VERSION, REQUEST, RESULTS_REFUSED, RESULTS_V1,
     RESULTS_VALID, RULE, SINK_EXAMPLES, SinkExample, Verdict, WindowVerdict,
 };
 

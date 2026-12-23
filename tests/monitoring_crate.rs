@@ -9,8 +9,8 @@ use std::fs;
 use agent_ix_flow_monitor::MonitorRule;
 use agent_ix_monitoring_contracts::{
     EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, REQUEST, RESULT_SCHEMA_ID,
-    RESULT_V1_SCHEMA_ID, RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS, SINK_EVENT_SCHEMA_ID,
-    SINK_EXAMPLES,
+    RESULT_V1_SCHEMA_ID, RESULTS_REFUSED, RESULTS_V1, RESULTS_VALID, RULE, SCHEMAS,
+    SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
@@ -119,6 +119,7 @@ fn the_schemas_are_those_the_contracts_reach() {
 fn every_example_file_is_exported_under_its_name() {
     assert_eq!(exported(RESULTS_VALID), files("results/valid"));
     assert_eq!(exported(RESULTS_REFUSED), files("results/refused"));
+    assert_eq!(exported(RESULTS_V1), files("results/v1"));
 
     let of_sinks = SINK_EXAMPLES.iter().map(|sink| &sink.example);
     let names: BTreeSet<&str> = EXAMPLES
