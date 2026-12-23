@@ -105,8 +105,8 @@ write a file, and neither `refused` nor `records` shows it.
 
 One log covers a bounded period. In a log where each access has its own actor
 and its own item, the default `accounting.work_units` limit,
-1000000, stopped the example at observation 390 with a close after every audited
-access, at 186 with a close after every 50, at 165 with 100 audited accesses in
+1000000, stopped the example at observation 380 with a close after every audited
+access, at 185 with a close after every 50, at 164 with 100 audited accesses in
 one window, and at 116 with 120 accesses open together. A log of 182
 observations with a close after every 45 audited accesses completed. The command
 option `--limit accounting.work_units=<n>` raises the limit; the request has no
