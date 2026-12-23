@@ -212,6 +212,9 @@ model ControlFrontmatter {
   @minItems(1)
   @uniqueItems
   verification_evidence_refs?: SemanticId[];
+  /** The longest time, in days, before the control is verified again. */
+  @minValue(1)
+  verification_interval_days?: int32;
 }
 
 /** Field bindings used to extract records-access audit events. */
@@ -515,17 +518,15 @@ model VulnerabilityManagementPlanFrontmatter {
   ...Record<never>;
 }
 
-/** The extracted, authored sections of a vulnerability-management plan. */
+/**
+ * The semantic record of a vulnerability-management plan: its identity. The six
+ * authored sections are prose and are not record keys; the extraction record
+ * holds their text.
+ */
 model VulnerabilityManagementPlan {
   id: NonBlankText;
   title: NonBlankText;
   type: "vulnerability_management_plan";
-  @minLength(1) scope: string;
-  @minLength(1) intake_and_acknowledgement: string;
-  @minLength(1) assessment: string;
-  @minLength(1) coordination_and_disclosure: string;
-  @minLength(1) corrective_action_and_release: string;
-  @minLength(1) communication: string;
   ...Record<never>;
 }
 
@@ -1323,6 +1324,9 @@ model Control {
   @minItems(1)
   @uniqueItems
   verification_evidence_refs?: SemanticId[];
+  /** The longest time, in days, before the control is verified again. */
+  @minValue(1)
+  verification_interval_days?: int32;
   mitigates?: SemanticId[];
   mappings?: ControlMapping[];
   ...Record<never>;
@@ -1439,20 +1443,55 @@ model AuditEvent {
 }
 
 /**
- * A recorded integrity check over a component revision. `change_ref` identifies
- * the change under review and `source_ref` identifies the published source of
- * the expected digest. The record states both digests and the check result;
- * readers require `outcome` to be `matched` exactly when the two digest values
- * are equal. This model records evidence only and makes no trust or acceptance
- * decision.
+ * The supplier's signature that a check verified. `signer` is the name that the
+ * key or the person who recorded the check states; the record does not prove
+ * that the key belongs to that name. `signature_digest` is the SHA-256 digest of
+ * the signature file. `digest_algorithm` is the digest the signature is made
+ * over, and `signed_at` the time the signature itself states, if it states one.
  */
+model SupplierSignature {
+  @pattern("\\S") signer: string;
+  @pattern("^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$") key_fingerprint: string;
+  @pattern("^[a-f0-9]{64}$") signature_digest: string;
+  digest_algorithm: "sha224" | "sha256" | "sha384" | "sha512";
+  @pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$")
+  signed_at?: string;
+  ...Record<never>;
+}
+
+/**
+ * A recorded integrity check over a component revision. `change_ref` identifies
+ * the change under review, `source_ref` the place where the supplier publishes
+ * the expected digest or the key, and `observed_digest` the checked file. A
+ * `published_sha256` entry states both digests; readers require `outcome` to be
+ * `matched` exactly when they are equal. A signature entry names the signer and
+ * the key, and exists only for a signature that was verified. This model records
+ * evidence only and makes no trust or acceptance decision.
+ */
+@extension("if", #{ properties: #{ method: #{ `const`: "published_sha256" } } })
+@extension("then", #{ required: #["expected_digest"], not: #{ required: #["signature"] } })
+@extension("else", #{
+  required: #["signature"],
+  not: #{ required: #["expected_digest"] },
+  properties: #{ outcome: #{ `const`: "matched" } },
+  `if`: #{ properties: #{ method: #{ `const`: "ssh_signature" } } },
+  `then`: #{ properties: #{ signature: #{
+    properties: #{
+      key_fingerprint: #{ pattern: "^SHA256:" },
+      digest_algorithm: #{ `enum`: #["sha256", "sha512"] }
+    },
+    not: #{ required: #["signed_at"] }
+  } } },
+  `else`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^[0-9A-F]+$" } } } } }
+})
 model IntegrityCheck {
   @pattern("\\S") change_ref: string;
-  method: "published_sha256";
+  method: "published_sha256" | "openpgp_signature" | "ssh_signature";
   @pattern("\\S") source_ref: string;
-  @pattern("^[a-f0-9]{64}$") expected_digest: string;
+  @pattern("^[a-f0-9]{64}$") expected_digest?: string;
   @pattern("^[a-f0-9]{64}$") observed_digest: string;
   outcome: "matched" | "mismatched";
+  signature?: SupplierSignature;
   ...Record<never>;
 }
 
@@ -1492,7 +1531,7 @@ model SoupRecord {
   @pattern("^(unknown|[0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29)$") end_of_support?: string;
   @pattern("\\S") disposition_clause?: string;
   vex_statements?: VexStatement[];
-  /** Historical published digest checks; absence and an empty list mean no check is recorded. */
+  /** Historical checks of a published digest or a supplier's signature; absence and an empty list mean no check is recorded. */
   integrity_checks?: IntegrityCheck[];
   ...Record<never>;
 }
@@ -1513,7 +1552,7 @@ model ScopeExclusion {
   @pattern("^[!-~]{1,64}$") clause: string;
   responsible: SemanticId;
   @pattern("\\S") rationale: string;
-  @pattern("^(delegated|accepted_risk|temporary_exception)$") decision: string;
+  @pattern("^(delegated|accepted_risk|temporary_exception|not_applicable)$") decision: string;
   decision_owner: SemanticId;
   @pattern("\\S") approval_ref: string;
   @pattern("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$")
@@ -1530,6 +1569,13 @@ model ScopeExclusionDelegated extends ScopeExclusion {
 /** An accepted risk disposition without an expiry. */
 model ScopeExclusionAcceptedRisk extends ScopeExclusion {
   decision: "accepted_risk";
+  expires_at?: never;
+  ...Record<never>;
+}
+
+/** The clause does not apply to the component, so there is no expiry. */
+model ScopeExclusionNotApplicable extends ScopeExclusion {
+  decision: "not_applicable";
   expires_at?: never;
   ...Record<never>;
 }
@@ -1562,9 +1608,51 @@ model ReportingAwareHoursV1 {
   ...Record<never>;
 }
 
+model ReportingAwareDaysV1 {
+  kind: "aware_days";
+  @minValue(1) days: int32;
+  ...Record<never>;
+}
+
 model ReportingDeterminationHoursV1 {
   kind: "determination_hours";
   @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/**
+ * Hours after the determination, and not later than `awareHours` after
+ * awareness. When the determination is itself later than that limit, only
+ * `hours` applies.
+ */
+model ReportingDeterminationHoursWithinAwarenessV1 {
+  kind: "determination_hours_within_awareness";
+  @minValue(1) hours: int32;
+  @minValue(1) awareHours: int32;
+  ...Record<never>;
+}
+
+/** Which report of a stage starts a deadline when the stage was reported more than once. */
+enum ReportingOccurrenceV1 {
+  first,
+  latest,
+}
+
+/** Hours after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportHoursV1 {
+  kind: "after_report_hours";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/** Months after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportMonthsV1 {
+  kind: "after_report_months";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) months: int32;
   ...Record<never>;
 }
 
@@ -1584,11 +1672,6 @@ model ReportingTrustAwareHoursV1 {
   kind: "trust_aware_hours";
   @minValue(1) ordinaryHours: int32;
   @minValue(1) trustHours: int32;
-  ...Record<never>;
-}
-
-model ReportingAfterNotificationMonthV1 {
-  kind: "after_notification_month";
   ...Record<never>;
 }
 
@@ -1614,15 +1697,31 @@ model ReportingCipAttemptNextDayV1 {
 
 union ReportingDeadlineV1 {
   awareHours: ReportingAwareHoursV1,
+  awareDays: ReportingAwareDaysV1,
   determinationHours: ReportingDeterminationHoursV1,
+  determinationHoursWithinAwareness: ReportingDeterminationHoursWithinAwarenessV1,
+  afterReportHours: ReportingAfterReportHoursV1,
+  afterReportMonths: ReportingAfterReportMonthsV1,
   fixDays: ReportingFixDaysV1,
   informationDays: ReportingInformationDaysV1,
   trustAwareHours: ReportingTrustAwareHoursV1,
-  afterNotificationMonth: ReportingAfterNotificationMonthV1,
   handledMonth: ReportingHandledMonthV1,
   onRequest: ReportingOnRequestV1,
   noDeadline: ReportingNoDeadlineV1,
   cipAttemptNextDay: ReportingCipAttemptNextDayV1,
+}
+
+/**
+ * A kind of incident notice that can answer a reporting obligation, with the
+ * words of the `Kind` column of an incident notice. An `internal` notice never
+ * answers one.
+ */
+enum ReportingRecipientKindV1 {
+  authority,
+  regulator,
+  customer,
+  supplier,
+  other,
 }
 
 /**
@@ -1635,6 +1734,7 @@ model ReportingObligationV1 {
   @pattern("\\S") stage: string;
   deadline: ReportingDeadlineV1;
   @pattern("\\S") recipient: string;
+  @minItems(1) @uniqueItems recipientKinds: ReportingRecipientKindV1[];
   @minItems(1) contents: NonBlankText[];
   @minItems(1) citations?: NonBlankText[];
   @minItems(1) conditions?: ReportingConditionV1[];
@@ -1996,6 +2096,143 @@ model NumberedSinkEventV1 {
   ...Record<never>;
 }
 
+/** An integer as `fsl monitor` reads it. 0 is a window close, 1 a reading, 2 a fault. */
+model ReadingKind {
+  integer: "0" | "1" | "2";
+  ...Record<never>;
+}
+
+/**
+ * An integer from -9007199254740991 to 9007199254740991 as decimal text, without a
+ * leading zero and not as `-0`.
+ */
+@maxLength(17)
+@pattern("^(?:0|-?(?:[1-9][0-9]{0,14}|[1-8][0-9]{15}|900[0-6][0-9]{12}|90070[0-9]{11}|90071[0-8][0-9]{10}|900719[0-8][0-9]{9}|9007199[01][0-9]{8}|90071992[0-4][0-9]{7}|900719925[0-3][0-9]{6}|9007199254[0-6][0-9]{5}|90071992547[0-3][0-9]{4}|9007199254740[0-8][0-9]{2}|90071992547409[0-8][0-9]|900719925474099[01]))$")
+scalar ReadingIntegerText extends string;
+
+/** An integer as `fsl monitor` reads it. */
+model ReadingInteger {
+  integer: ReadingIntegerText;
+  ...Record<never>;
+}
+
+/** True or false as `fsl monitor` reads it. */
+model ReadingBoolean {
+  boolean: boolean;
+  ...Record<never>;
+}
+
+/** A value of a reading. It is never a text, so it can hold no person. */
+union ReadingValue {
+  integer: ReadingInteger,
+  boolean: ReadingBoolean,
+}
+
+/**
+ * The values that a source took at one moment, by name, in the JSON form in which
+ * `fsl monitor` reads a record. The rule names the values.
+ */
+@extension("propertyNames", #{ pattern: "^[a-z][a-z0-9_]{0,63}$" })
+model ReadingObservation {
+  kind: ReadingKind;
+  ...Record<ReadingValue>;
+}
+
+/** The `observation` member of a line of a log of readings. */
+model ReadingObservationSample {
+  sample: ReadingObservation;
+  ...Record<never>;
+}
+
+/**
+ * What the source sent in the window that a close ends. `events` leaves out the close
+ * itself. Source rule: `readings` equals `events`, because a fault is in no window.
+ */
+@extension("if", #{ properties: #{ events: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ readings: #{ `const`: 0 } } })
+model ReadingWindowCountsV1 {
+  /** The time from which the source counted. */
+  opened: Rfc3339Instant;
+  events: MonitorCount;
+  readings: MonitorCount;
+  ...Record<never>;
+}
+
+/** What the source states about its readings beside their values. */
+model ReadingFaultV1 {
+  cause: MonitoringFaultV1;
+  ...Record<never>;
+}
+
+const readingCloseRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "0" } } } }
+      } }
+    } }
+  },
+  `then`: #{
+    required: #["window"],
+    properties: #{ observation: #{ properties: #{ sample: #{
+      minProperties: 2,
+      additionalProperties: #{ properties: #{ integer: #{ `const`: "0" }, boolean: #{ `const`: false } } }
+    } } } }
+  },
+  `else`: #{ properties: #{ window: #{ not: #{} } } }
+};
+const readingRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "1" } } } }
+      } }
+    } }
+  },
+  `then`: #{ properties: #{ observation: #{ properties: #{ sample: #{ minProperties: 2 } } } } }
+};
+const readingFaultRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "2" } } } }
+      } }
+    } }
+  },
+  `then`: #{
+    required: #["fault"],
+    properties: #{ observation: #{ properties: #{ sample: #{ maxProperties: 1 } } } }
+  },
+  `else`: #{ properties: #{ fault: #{ not: #{} } } }
+};
+
+/**
+ * One reading of a source with its source, sequence number and time. A window close,
+ * and only a window close, carries the source's counts, with 0 and false as its
+ * values. A fault, and only a fault, carries a cause, and has no value.
+ */
+@extension("allOf", #[readingCloseRule, readingRule, readingFaultRule])
+model NumberedReadingEventV1 {
+  schema: "numbered-reading-event/v1";
+  source: MonitoringSourceName;
+  sequence: MonitorSequence;
+  /** When the source recorded the event, by its own clock. */
+  time: Rfc3339Instant;
+  observation: ReadingObservationSample;
+  window?: ReadingWindowCountsV1;
+  fault?: ReadingFaultV1;
+  ...Record<never>;
+}
+
 /** What a monitoring session shows about its rule and period. */
 enum MonitoringOutcomeV1 {
   pass,
@@ -2096,6 +2333,55 @@ const someCounts = #{ properties: #{ expected: #{ minimum: 1 }, seen: #{ minimum
 const noCount = #{ properties: #{ count: #{ `const`: 0 } } };
 const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
 
+const passRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "pass" } } },
+  `then`: #{ properties: #{
+    reasons: #{ maxItems: 0 },
+    windows: #{ minimum: 1 },
+    events: someCounts,
+    subjects: someCounts,
+    gaps: noCount
+  } }
+};
+const nothingObservedRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "nothing_observed" } } },
+  `then`: #{ properties: #{
+    reasons: #{ minItems: 1, items: #{ `const`: "no_subject_event" } },
+    windows: #{ minimum: 1 },
+    subjects: zeroCounts,
+    gaps: noCount
+  } }
+};
+const violationRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "violation" } } },
+  `then`: #{ properties: #{
+    reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
+    windows: #{ minimum: 1 },
+    violations: someCount
+  } },
+  `else`: #{ properties: #{ violations: noCount } }
+};
+const incompleteRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "incomplete" } } },
+  `then`: #{ properties: #{
+    reasons: #{ minItems: 1, items: #{ not: #{ `enum`: #["rule_violated", "no_subject_event"] } } }
+  } }
+};
+const gapRule = #{
+  `if`: #{ properties: #{ gaps: #{ properties: #{ count: #{ `const`: 0 } } } } },
+  `then`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "sequence_gap" } } } } },
+  `else`: #{ properties: #{ reasons: #{ contains: #{ `const`: "sequence_gap" } } } }
+};
+const windowRule = #{
+  `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
+  `then`: #{ properties: #{
+    reasons: #{ contains: #{ `const`: "no_window" } },
+    events: zeroCounts,
+    subjects: zeroCounts
+  } },
+  `else`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "no_window" } } } } }
+};
+
 /**
  * What one run of a monitor over one source's events covered, and its outcome.
  * It names no concept of a particular rule: a subject event is an event of the
@@ -2107,56 +2393,7 @@ const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
  * `covered_until` is not before `period.end`; `covered_until` is never before
  * `period.start`; each list holds the smaller of its `count` and 100 entries.
  */
-@extension("allOf", #[
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "pass" } } },
-    `then`: #{ properties: #{
-      reasons: #{ maxItems: 0 },
-      windows: #{ minimum: 1 },
-      events: someCounts,
-      subjects: someCounts,
-      gaps: noCount
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "nothing_observed" } } },
-    `then`: #{ properties: #{
-      reasons: #{ minItems: 1, items: #{ `const`: "no_subject_event" } },
-      windows: #{ minimum: 1 },
-      subjects: zeroCounts,
-      gaps: noCount
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "violation" } } },
-    `then`: #{ properties: #{
-      reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
-      windows: #{ minimum: 1 },
-      violations: someCount
-    } },
-    `else`: #{ properties: #{ violations: noCount } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "incomplete" } } },
-    `then`: #{ properties: #{
-      reasons: #{ minItems: 1, items: #{ not: #{ `enum`: #["rule_violated", "no_subject_event"] } } }
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ gaps: #{ properties: #{ count: #{ `const`: 0 } } } } },
-    `then`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "sequence_gap" } } } } },
-    `else`: #{ properties: #{ reasons: #{ contains: #{ `const`: "sequence_gap" } } } }
-  },
-  #{
-    `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
-    `then`: #{ properties: #{
-      reasons: #{ contains: #{ `const`: "no_window" } },
-      events: zeroCounts,
-      subjects: zeroCounts
-    } },
-    `else`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "no_window" } } } } }
-  }
-])
+@extension("allOf", #[passRule, nothingObservedRule, violationRule, incompleteRule, gapRule, windowRule])
 model MonitoringSessionResultV1 {
   schema: "monitoring-session-result/v1";
   source: MonitoringSourceName;
@@ -2171,6 +2408,135 @@ model MonitoringSessionResultV1 {
   violations: MonitoringViolationsV1;
   rule: MonitoringRuleV1;
   fsl_version: FslVersion;
+  outcome: MonitoringOutcomeV1;
+  @uniqueItems reasons: MonitoringReasonV1[];
+  ...Record<never>;
+}
+
+/** The contract of the events that a session read. */
+enum MonitoringRecordV1 {
+  accesses: "numbered-monitor-event/v1",
+  sink_writes: "numbered-sink-event/v1",
+  readings: "numbered-reading-event/v1",
+}
+
+/** Why a source of readings could not state them all. FR-067 gives the meaning of each. */
+enum MonitoringFaultV1 {
+  cancelled,
+  killed,
+  late,
+  limit,
+  monitor_stopped,
+  no_end,
+  out_of_order,
+  refused,
+  repeated,
+  unclear,
+}
+
+/**
+ * From the first number of a session to its last window close.
+ * Reader rule: `last_sequence` is not below `first_sequence`.
+ */
+model MonitoringSpanV1 {
+  first_sequence: MonitorSequence;
+  /** The number of the last window close received. */
+  last_sequence: MonitorSequence;
+  /** `opened` of the first window close received. */
+  opened: Rfc3339Instant;
+  /** `time` of the last window close received. */
+  closed: Rfc3339Instant;
+  ...Record<never>;
+}
+
+/**
+ * The subject events that the rule had to check.
+ * Reader rule: `first` is not after `last`.
+ */
+@extension("if", #{ properties: #{ count: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ first: #{ not: #{} }, last: #{ not: #{} } } })
+@extension("else", #{ required: #["first", "last"] })
+model MonitoringWatchedV1 {
+  count: MonitorCount;
+  /** Those without a category, so that nobody can tell whether the rule is about them. */
+  unclassified: MonitorCount;
+  /** The earliest `time` of a watched event. */
+  first?: Rfc3339Instant;
+  /** The latest `time` of a watched event. */
+  last?: Rfc3339Instant;
+  ...Record<never>;
+}
+
+/** The lines that a session took. FR-061 says how to make the digest. */
+model MonitoringLinesV1 {
+  count: MonitorCount;
+  digest: Sha256Digest;
+  ...Record<never>;
+}
+
+const noFault = #{ properties: #{ faults: #{ maxItems: 0 } } };
+const faultFreeOutcomeRule = #{
+  `if`: #{ properties: #{ outcome: #{ `enum`: #["pass", "nothing_observed"] } } },
+  `then`: noFault
+};
+const recordRule = #{
+  `if`: #{ properties: #{ record: #{ `const`: "numbered-reading-event/v1" } } },
+  `then`: #{ properties: #{ watched: #{ properties: #{ unclassified: #{ `const`: 0 } } } } },
+  `else`: noFault
+};
+const spanRule = #{
+  `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
+  `then`: #{ properties: #{ span: #{ not: #{} } } },
+  `else`: #{ required: #["span"] }
+};
+const endedRule = #{
+  `if`: #{ properties: #{ ended: #{ `const`: false } } },
+  `then`: #{ properties: #{ outcome: #{ `const`: "violation" } } }
+};
+
+/**
+ * What one run of a monitor over one source's events covered, and its outcome.
+ * It names no concept of a particular rule: a subject event is an event of the
+ * kind the rule is about. It holds counts, positions and times, never the content
+ * of an event.
+ *
+ * Reader rules, which JSON Schema cannot state: those of version 1; `faults` and
+ * `replaces_rule` are in alphabetical order; neither number of `watched` is above
+ * `subjects.seen`; `lines.count` is not below `windows` and `events.seen` together;
+ * on `pass` and `nothing_observed` the numbers of `span` are as many as `windows` and
+ * `events.seen` together, and its times reach over `period`; each position of a
+ * violation lies in `span`.
+ */
+@extension("allOf", #[
+  passRule, nothingObservedRule, violationRule, incompleteRule, gapRule, windowRule,
+  faultFreeOutcomeRule, recordRule, spanRule, endedRule
+])
+model MonitoringSessionResultV2 {
+  schema: "monitoring-session-result/v2";
+  /** The one criterion that the session was recorded for. */
+  criterion: MonitoringRuleName;
+  record: MonitoringRecordV1;
+  source: MonitoringSourceName;
+  period: MonitoringPeriodV1;
+  /** Complete from `period.start` to here; equal to it when nothing is covered. */
+  covered_until: Rfc3339Instant;
+  /** There exactly when a window close was received. */
+  span?: MonitoringSpanV1;
+  /** The number of window closes received. */
+  windows: MonitorCount;
+  events: MonitoringCountsV1;
+  subjects: MonitoringCountsV1;
+  watched: MonitoringWatchedV1;
+  gaps: MonitoringGapsV1;
+  violations: MonitoringViolationsV1;
+  @uniqueItems faults: MonitoringFaultV1[];
+  lines: MonitoringLinesV1;
+  rule: MonitoringRuleV1;
+  /** The digests of earlier rule files and requests that this rule replaces. */
+  @uniqueItems replaces_rule: Sha256Digest[];
+  fsl_version: FslVersion;
+  /** False in the record of a session that has not ended. */
+  ended: boolean;
   outcome: MonitoringOutcomeV1;
   @uniqueItems reasons: MonitoringReasonV1[];
   ...Record<never>;

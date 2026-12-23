@@ -6,13 +6,14 @@
 pub const RULE: &str = include_str!("../../../spec_objects_security/monitors/access_logging.fsl");
 /// The monitor request for [`RULE`], `monitors/request.json`.
 pub const REQUEST: &str = include_str!("../../../spec_objects_security/monitors/request.json");
-/// The release of `fsl` that gave the verdicts in [`EXAMPLES`] and [`SINK_EXAMPLES`].
+/// The release of `fsl` that gave the verdicts in [`EXAMPLES`], [`SINK_EXAMPLES`] and
+/// [`READING_EXAMPLES`].
 pub const FSL_VERSION: &str = "0.3.1";
 
 /// A stream of numbered events, and what a session over it has to report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Example {
-    /// Unique among the examples of both events.
+    /// Unique among the examples of all three events.
     pub name: &'static str,
     /// The source that the session reads. An event of another one is refused.
     pub source: &'static str,
@@ -48,6 +49,8 @@ pub enum Verdict {
     },
     /// The monitor ended without a verdict.
     Undecided,
+    /// The monitor refused a line of the window and found no violation in it.
+    Refused,
 }
 
 /// The members of a session result that follow from the events, the period and
@@ -62,6 +65,8 @@ pub struct Expected {
     pub period: (&'static str, &'static str),
     /// `covered_until`.
     pub covered_until: &'static str,
+    /// `span.first_sequence`; none when there is no `span`.
+    pub first_sequence: Option<u64>,
     /// `windows`.
     pub windows: u64,
     /// `events`.
@@ -72,6 +77,8 @@ pub struct Expected {
     pub gaps: &'static [(u64, u64)],
     /// The window and event number of each violation, in order.
     pub violations: &'static [(u64, u64)],
+    /// `faults`. Empty for another event than a reading event.
+    pub faults: &'static [&'static str],
 }
 
 /// What the window closes state, and what was received.
@@ -90,7 +97,9 @@ macro_rules! at {
     };
 }
 
+mod readings;
 mod sinks;
+pub use readings::{READING_EXAMPLES, READING_REQUEST, READING_RULE};
 pub use sinks::{SINK_EXAMPLES, SinkExample};
 
 macro_rules! stream {
@@ -123,6 +132,13 @@ const fn holds(window_sequence: u64) -> WindowVerdict {
     }
 }
 
+const fn refused(window_sequence: u64) -> WindowVerdict {
+    WindowVerdict {
+        window_sequence,
+        verdict: Verdict::Refused,
+    }
+}
+
 const fn violated(window_sequence: u64, event_sequence: u64) -> WindowVerdict {
     WindowVerdict {
         window_sequence,
@@ -148,6 +164,7 @@ const PASS: Expected = Expected {
     reasons: &[],
     period: (at!("08:00:00"), at!("08:10:00")),
     covered_until: at!("08:10:00"),
+    first_sequence: Some(41),
     windows: 2,
     events: Counts {
         expected: 4,
@@ -159,6 +176,7 @@ const PASS: Expected = Expected {
     },
     gaps: &[],
     violations: &[],
+    faults: &[],
 };
 
 const INCOMPLETE: Expected = Expected {
@@ -203,6 +221,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("confirmed-empty"),
         verdicts: &[holds(46), holds(47)],
         expected: Expected {
+            first_sequence: Some(46),
             outcome: "nothing_observed",
             reasons: &["no_subject_event"],
             period: (at!("08:05:00"), at!("08:15:00")),
@@ -308,6 +327,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("silent"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -365,6 +385,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("lost-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["sequence_gap", "window_mismatch"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -407,6 +428,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("no-close"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window", "stream_cut"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -579,6 +601,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["event_refused", "sequence_gap", "window_mismatch"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -611,6 +634,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-only-close"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["event_refused", "no_window"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
@@ -633,6 +657,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("refused-first-close"),
         verdicts: &[holds(46)],
         expected: Expected {
+            first_sequence: Some(44),
             reasons: &["event_refused"],
             period: (at!("08:05:00"), at!("08:10:00")),
             windows: 1,
@@ -733,6 +758,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("impossible-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(1),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -765,6 +791,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("understated-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(42),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -786,6 +813,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("oversized-count"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(1),
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
@@ -827,6 +855,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("restart-inside-window"),
         verdicts: &[],
         expected: Expected {
+            first_sequence: Some(42),
             reasons: &["window_mismatch"],
             period: (at!("08:03:00"), at!("08:05:00")),
             covered_until: at!("08:03:00"),
@@ -870,6 +899,7 @@ pub const EXAMPLES: &[Example] = &[
         stream: stream!("violation-after-lost-close"),
         verdicts: &[holds(40), violated(46, 44)],
         expected: Expected {
+            first_sequence: Some(40),
             reasons: &["rule_violated", "sequence_gap", "window_mismatch"],
             period: (at!("07:55:00"), at!("08:10:00")),
             covered_until: at!("08:00:00"),
@@ -903,6 +933,7 @@ pub const EXAMPLES: &[Example] = &[
         asked: Some((at!("08:00:00"), at!("08:10:00"))),
         verdicts: &[],
         expected: Expected {
+            first_sequence: None,
             reasons: &["no_window"],
             covered_until: at!("08:00:00"),
             windows: 0,
@@ -995,6 +1026,7 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "incomplete-no-window",
         result!("valid/incomplete-no-window"),
     ),
+    ("incomplete-readings", result!("valid/incomplete-readings")),
     ("nothing-observed", result!("valid/nothing-observed")),
     ("pass", result!("valid/pass")),
     ("violation", result!("valid/violation")),
@@ -1002,11 +1034,22 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "violation-in-empty-window",
         result!("valid/violation-in-empty-window"),
     ),
+    ("violation-not-ended", result!("valid/violation-not-ended")),
     (
         "violation-of-another-rule",
         result!("valid/violation-of-another-rule"),
     ),
     ("violation-with-gap", result!("valid/violation-with-gap")),
+];
+
+/// Results of version 1 that its schema accepts, by file name without `.json`: one for
+/// each outcome, and one without a window. For a program that reads a stored one.
+pub const RESULTS_V1: &[(&str, &str)] = &[
+    ("incomplete", result!("v1/incomplete")),
+    ("incomplete-no-window", result!("v1/incomplete-no-window")),
+    ("nothing-observed", result!("v1/nothing-observed")),
+    ("pass", result!("v1/pass")),
+    ("violation", result!("v1/violation")),
 ];
 
 /// Results that the result schema refuses, by file name without `.json`.

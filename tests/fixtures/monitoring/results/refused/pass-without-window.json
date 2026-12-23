@@ -1,5 +1,7 @@
 {
-  "schema": "monitoring-session-result/v1",
+  "schema": "monitoring-session-result/v2",
+  "criterion": "FR-7-AC-1",
+  "record": "numbered-monitor-event/v1",
   "source": "ward-records",
   "period": {
     "start": "2026-03-02T08:00:00+01:00",
@@ -15,6 +17,12 @@
     "expected": 2,
     "seen": 2
   },
+  "watched": {
+    "count": 2,
+    "unclassified": 0,
+    "first": "2026-03-02T08:01:12.250+01:00",
+    "last": "2026-03-02T08:06:30+01:00"
+  },
   "gaps": {
     "count": 0,
     "ranges": []
@@ -23,6 +31,11 @@
     "count": 0,
     "positions": []
   },
+  "faults": [],
+  "lines": {
+    "count": 4,
+    "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
   "rule": {
     "authority": "agent-ix",
     "identity": "access-logging",
@@ -30,7 +43,9 @@
     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "request_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
   },
+  "replaces_rule": [],
   "fsl_version": "0.3.1",
+  "ended": true,
   "outcome": "pass",
   "reasons": []
 }

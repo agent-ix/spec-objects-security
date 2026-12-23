@@ -349,3 +349,25 @@ fn quire_accepts_one_link_and_refuses_two_at_each_listed_place() {
         );
     }
 }
+
+#[test]
+#[trace("FR-016-AC-10")]
+fn the_not_applicable_schema_takes_no_expiry_and_no_other_decision() {
+    let record = json!({
+        "set": "example.invalid/std@1",
+        "clause": "EX-1",
+        "responsible": "ix://example-org/security-kb/COMP-001",
+        "rationale": "The service has no premises of its own.",
+        "decision": "not_applicable",
+        "decision_owner": "ix://example-org/security-kb/SEC-OWNER-001",
+        "approval_ref": "APPROVAL-001",
+    });
+    let schema = validator("ScopeExclusionNotApplicable", true);
+    assert!(schema.is_valid(&record));
+    let mut expiring = record.clone();
+    expiring["expires_at"] = json!("2026-11-14T12:00:00Z");
+    assert!(!schema.is_valid(&expiring));
+    let mut delegated = record.clone();
+    delegated["decision"] = json!("delegated");
+    assert!(!schema.is_valid(&delegated));
+}

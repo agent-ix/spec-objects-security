@@ -40,6 +40,7 @@ function Denied using v(o: SinkObservation): Boolean pure {
   and not (Safeguard(o.sink, "validate-before-display"))
 }
 
+// watches HealthDisplayUnvalidated_kinds_1: categories health
 temporal HealthDisplayUnvalidated_kinds_1 using t over (o: SinkObservation) clock "observations"
   on each (a: SinkObservation) when (not (a.kind = 0)) {
   holds(not Denied(o))

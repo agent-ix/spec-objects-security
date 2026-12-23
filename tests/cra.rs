@@ -123,6 +123,7 @@ fn cra_set_holds_exactly_the_selected_provisions() {
     for (article, last) in [(28, 4), (31, 4), (32, 5)] {
         required.extend((1..=last).map(|number| format!("Art{article}({number})")));
     }
+    required.push("Art32(5a)".to_owned());
     for paragraph in [2, 4] {
         required.extend(('a'..='c').map(|letter| format!("Art14({paragraph})({letter})")));
     }
@@ -331,6 +332,7 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
                 "class-i" => Some("Art32(2)"),
                 "class-ii" => Some("Art32(3)"),
                 "critical" => Some("Art32(4)"),
+                "ehr-route" => Some("Art32(5a)"),
                 "open-source-route" => Some("Art32(5)"),
                 _ => None,
             };
@@ -347,6 +349,7 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
             "release-record",
             "threat-model",
             "anomalies",
+            "incidents",
             "architecture",
             "verification-report",
             "soup",

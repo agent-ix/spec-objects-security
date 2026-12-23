@@ -68,6 +68,7 @@ function Denied using v(o: SinkObservation): Boolean pure {
   and not (Agreement(o.sink, o.provider, "covered"))
 }
 
+// watches HealthInLlmPromptOrToolCall_kinds_56: categories health
 temporal HealthInLlmPromptOrToolCall_kinds_56 using t over (o: SinkObservation) clock "observations"
   on each (a: SinkObservation) when (not (a.kind = 0)) {
   holds(not Denied(o))

@@ -30,18 +30,27 @@ npm install @agent-ix/spec-objects-security
 ```
 
 ```bash
+# start a record from its skeleton
+mkdir -p spec
+cp node_modules/@agent-ix/spec-objects-security/skeletons/threat.md spec/THREAT-001.md
+
 # quoin — resolve the module from npm by name
-quoin plugin install package:@agent-ix/spec-objects-security
+quoin module install package:@agent-ix/spec-objects-security
 
 # or point any tool at the installed package root
-quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-security
+quire validate "spec/**/*.md" --module node_modules/@agent-ix/spec-objects-security
 ```
 
 The `nist-sp800-82r3-ot` profile selects the NIST SP 800-82 Rev. 3 OT overlay.
 Set the system's `context.baseline` to `low`, `moderate` or `high` and use
-Dossier with `source-profile-ot-v1` support to evaluate and export the submission. The
+a package consumer with `source-profile-ot-v1` support to evaluate and export the submission. The
 [OT export procedure](tests/data/nist-sp800-82r3-ot-acceptance.md) lists the
 tools and the expected applicability and client evidence gaps.
+
+The `dod-cmmc-level-2` profiles report the 110 practices of CMMC Level 2. Each practice is
+shown as covered by linked evidence, open, or not applicable with a reason. See
+[CMMC Level 2 report](docs/cmmc-level-2.md) for the commands, the practices that need
+evidence from outside software development, and the relation to NIST SP 800-53.
 
 ## Object types provided
 
@@ -119,13 +128,13 @@ or `no_regulated_categories: true` where a person has decided that none applies.
 
 ### With quoin (recommended)
 
-[`quoin`](https://github.com/agent-ix/quoin) is the spec-domain authoring CLI. Install the module as a plugin, then author and validate:
+[`quoin`](https://github.com/agent-ix/quoin) is the spec-domain authoring CLI. Install the module, here from a checkout beside your project, then author and validate:
 
 ```bash
-quoin plugin install path:../spec-objects-security
-quoin catalog list                      # list the kinds this module adds
-quoin write . --types threat,control    # scaffold artifacts of these kinds
-quoin review                            # validate authored files
+quoin module install path:../spec-objects-security/spec_objects_security
+quoin catalog list                      # list the kinds, with those this module adds
+quoin write . --types threat,control    # print the instructions to author these kinds
+quire validate "spec/**/*.md"           # validate the authored files
 ```
 
 ### With quire-cli directly
@@ -133,9 +142,10 @@ quoin review                            # validate authored files
 Point `quire` at this module (the package directory holds `manifest.yaml` and `skeletons/`):
 
 ```bash
-quire schema threat --module ./spec_objects_security                 # a kind's extraction contract
-quire validate spec/**/*.md --module ./spec_objects_security         # structural validation
-quire extract <DOC> --module ./spec_objects_security                 # extract structured data
+MODULE=node_modules/@agent-ix/spec-objects-security
+quire schema threat --module $MODULE              # a kind's extraction contract
+quire validate "spec/**/*.md" --module $MODULE    # structural validation
+quire extract spec/THREAT-001.md --module $MODULE # extract structured data
 ```
 
 See the [quire-cli usage docs](https://github.com/agent-ix/quire-cli#usage-instructions) for all commands.
@@ -172,25 +182,31 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact
   per exported type, plus a `<type>.sysml.md` alternate Properties form for
   `asset`, `secret` and `threat`.
-- `spec_objects_security/clauses/` holds the NIST SP 800-53 and OWASP ASVS
-  clause sets (identifiers and titles only) and `spec_objects_security/profiles/`
+- `spec_objects_security/clauses/` holds the clause sets listed under
+  [Clause sets](#clause-sets) (identifiers and titles only) and `spec_objects_security/profiles/`
   the default source profiles. Both ship in the npm package.
 - `spec_objects_security/monitors/` holds the access-logging rule in FSL and
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+  If you change the categories in `Watched`, change the `watches` line of the file with
+  them. A tool reads from that line whether the rule had anything to check.
 
 ### Run-time monitoring contracts
 
-Three of the schemas are JSON contracts for programs, not Markdown object types.
+Five of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
 [FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
-about a write to a data sink.
+about a write to a data sink, and
+[FR-067](spec/functional/FR-067-numbered-reading-event.md) what it states about a
+reading, such as the temperature of a cold store.
 
 | Schema | `schema` member | Content |
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
-| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/NumberedReadingEventV1.json` | `numbered-reading-event/v1` | One reading: named integers and true or false values that a source took at one moment. A window close also has the source's count of its readings. A fault says why the source could not state all of them. |
+| `schemas/MonitoringSessionResultV2.json` | `monitoring-session-result/v2` | What one monitoring session covered and for which criterion: period, event numbers, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | The first version, without the criterion and the event numbers. It stays so that a stored result can be read. |
 
 A lost event or a window without a count never gives a `pass`. A stream that ends
 early gives none either when it ends inside a window or when the session was
@@ -204,7 +220,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.1" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.1" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -220,7 +236,9 @@ and controls of the model into the rule, so the module ships no finished one:
 generate the rule again when the model changes. Of the starter rules, the four about
 sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
-what the generator refuses and what a pass does not prove.
+what the generator refuses and what a pass does not prove. The crate also reads the
+`watches` lines of any rule file. A rule about readings states there which readings it
+is about ([FR-067](spec/functional/FR-067-numbered-reading-event.md)).
 
 ## Verification status
 
@@ -242,13 +260,49 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | Set key | Declared source edition and date |
 | --- | --- |
 | `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form), released 2024-03-11; OMB Control No. 1670-0052, expiration 2027-03-31 |
+| `dod/cmmc-level-2@2024-12-16` | [32 CFR Part 170](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170), § 170.14(c)(3), effective 2024-12-16, which takes the requirements of [NIST SP 800-171 Rev. 2](https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final), February 2020, updated 2021-01-28 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
-| `nerc/cip-software@2026-12-22` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-22 |
+| `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 (R4 and R5 of it); module snapshot dated 2026-12-23; versions in force then, inactive after 2028-06-30; not independently verified |
+| `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
 | `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
+
+### When the CRA duties apply
+
+An evaluation of `eu/cra-2024-2847@2024-11-20` does not apply dates. So
+`binding` from an evaluation and `applies` in a package do not say that a date
+has been reached. From Regulation (EU) 2024/2847, published text:
+
+- Article 14, the reporting of actively exploited vulnerabilities and severe
+  incidents (`Art14(1)` to `Art14(8)`), applies from 11 September 2026.
+- Every other clause of the set applies from 11 December 2027 (Article 71).
+
+The transition for products already on the market:
+
+- A product placed on the market before 11 December 2027 is subject to the
+  requirements only if it is substantially modified from that date
+  (Article 69(2)).
+- Article 14 applies to all products in scope, also to those placed on the market
+  before that date (Article 69(3)).
+
+Articles 13(4), 31(3) and 32(5a) are as amended by Regulation (EU) 2025/327,
+which applies from 26 March 2027. The changes concern products that are also
+under other Union acts, among them EHR systems (electronic health records). Their
+duties under this Regulation still apply from 11 December 2027. That Regulation
+gives later dates to some of its own provisions on EHR systems (Article 105);
+the pack does not apply them. The clause set records the amendment in
+`source.amendments`.
+
+You decide whether the Regulation applies to a product (Article 2), when it was
+placed on the market and whether a change is substantial. The clause set holds
+the dates in `source.applicationDates` and the transition in
+`source.applicationExceptions`
+([FR-068](spec/functional/FR-068-cra-application-dates.md)). The submission
+profile `eu-cra-2024-2847` names the date in each section title and in its
+description, which the generated package prints.
 
 ### Clauses with a corrected title
 
@@ -263,20 +317,37 @@ provision in the source. "After 0.30.0" is the first release later than 0.30.0.
 
 | Release | Set key | Clauses |
 | --- | --- | --- |
-| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(4)`, `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
 | after 0.30.0 | `eu/nis2-2024-2690@2024-10-17` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
 
 A set that got a new version is not listed. Facts recorded under its old version do not
 count for the new one, so its evidence has to be recorded again.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
 
+### Reporting deadlines
+
+The CRA, NIS2 and NERC CIP sets carry the rules from which a reporting clock
+computes when a report is due: CRA Article 14, NIS2 Article 23(4) and CIP-008-6 R4.
+Status: `not independently verified; authored and reviewed by AI agents`. The rules do
+not decide whether an incident is reportable. The month of the CRA and NIS2 final
+reports counts from the notification that was sent, not from the early warning.
+[FR-051](spec/functional/FR-051-reporting-obligations-in-source-clause-packs.md)
+defines the format.
+
+**You need an updated reporting clock.** Each rule has a new required member,
+`recipientKinds`, and the form `after_report_months` replaces
+`after_notification_month`. An older clock that reads all installed packs refuses
+them together and shows no deadline of any law. A new clock refuses an older release of
+this pack in the same way. Update both together.
+
 ### Submission profiles
 
 | Profile | Declared source edition and date |
 | --- | --- |
 | `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0, released 2024-03-11; OMB expiration 2027-03-31 |
+| `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, published 2024-02-26 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
@@ -289,13 +360,45 @@ count for the new one, so its evidence has to be recorded again.
 
 | Profile | Declared source edition and date |
 | --- | --- |
+| `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1 (July 2020); GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
+
+The NERC CIP profile asks for facts that only the utility can give. Without the
+CIP-002 impact rating of the system, every clause is unresolved:
+
+```yaml
+profile: nerc-cip-software-2026
+context:
+  responsible-entity: utility
+  impact-rating: low                    # high, medium, low or none
+  external-routable-connectivity: "no"  # asked for medium and high impact
+  control-center: "no"
+  dial-up-connectivity: "no"
+```
+
+With `low` or `none` the clauses for high and medium impact systems do not bind.
+The duties for low impact systems are in CIP-003.
+
+The US device profile names clause sets of the
+[US health-law pack](https://github.com/agent-ix/spec-clauses-us-health), so
+install that pack too. The profile sets no context. Without an answer, a clause
+that needs one is unresolved. State in your selection:
+
+```yaml
+profile: us-device-cybersecurity-hipaa
+context:
+  cyber_device: "yes"                            # yes or no
+  additional_cybersecurity_regulation: none_issued  # issued or none_issued
+  hipaa_role: business_associate                 # or covered_entity
+  clearinghouse_in_larger_organization: "no"     # yes or no
+  business_associate_arrangement: contract       # or other_arrangement
+```
 
 ## Development
 
@@ -305,8 +408,9 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
-make modules        # the pinned upstream modules (npm) and Quire CLI (cargo install)
-make test           # cargo test: strict Quire validation of tests/fixtures
+make modules        # the pinned upstream modules and Quoin (npm) and Quire CLI (cargo install)
+make test           # cargo test; needs fsl on the PATH or in FSL_BIN, and the network
+make consumer-acceptance  # the ignored tests; needs PACKAGE_CONSUMER, Pandoc, Engineering Assurance and mmdr
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```
@@ -330,7 +434,7 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.
-`monitoring_contracts` applies the three monitoring schemas to the streams and
+`monitoring_contracts` applies the monitoring schemas to the streams and
 results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
 schemas that `make install` installs, and the recorded verdicts of the crate.
@@ -338,19 +442,29 @@ schemas that `make install` installs, and the recorded verdicts of the crate.
 `tests/fixtures/flow-monitor/`, compares it with the files in `rules/` there, and
 checks what the generator refuses. When the files are to change, copy the new ones
 from the directory that the failed comparison names.
-`make monitor-integration` compares the recorded verdicts with the `fsl` named by
-`FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
-hand; no workflow runs it. Run it after a change of a rule file, of the generator or
-of a recorded verdict, because the other tests cannot see that a recorded verdict is
-stale. It also changes each condition of those rules and expects another verdict on an
-example. `monitoring_crate` checks that the crate exports each file.
+`make test` also compares the recorded verdicts with the `fsl` named by `FSL_BIN`, or
+the one on the `PATH`, for the rule about readings too, and runs the generated rules
+with it. `make monitor-integration` runs only these suites. Run it after a change of a
+rule file, of the generator or of a recorded verdict, because the tests without `fsl`
+cannot see that a recorded verdict is
+stale. The suites with `fsl` also change each condition of those rules and expect
+another verdict on an example. `monitoring_crate` checks that the crate exports each
+file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
 relation checks are warnings under `--strict` and can be promoted or switched
 off with `--severity`. `policy_questions` checks the `physical_operation`
-category on a turbine. Its ignored test runs the Quoin named by `QUOIN`
-(v0.48.0 or later) and expects a question about that turbine.
+category on a turbine, and that Quoin asks a question about that turbine.
+`quoin_install` installs the module with Quoin in an empty home. `governance` checks the
+corporate governance example with the Governance module. `readme` runs the commands of
+"Install this module via npm" and "How this module is used" for a new user. `QUOIN` and
+`QUIRE` can name other programs than the pinned ones.
+
+The ignored tests make submission packages with the package consumer.
+[Submission package tests](tests/data/submission-acceptance.md) says how to run them and
+records the last complete run.
+
 The Cargo package is test-only: it is never published
 and is not in the npm package.
 

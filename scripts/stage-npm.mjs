@@ -7,6 +7,8 @@
 // it). The inner dir remains the single source of truth; the staged copies are
 // gitignored. Runs automatically via the `prepack` script before `npm pack` /
 // `npm publish`. Node built-ins only, zero dependencies.
+// Every message goes to stderr: stdout belongs to npm, and `npm pack --json`
+// must print nothing but its JSON.
 import {
   existsSync,
   readdirSync,
@@ -45,7 +47,7 @@ if (process.argv.includes("--clean")) {
     const target = join(root, item);
     if (existsSync(target)) {
       rmSync(target, { recursive: true, force: true });
-      console.log(`stage-npm: removed staged ${item}`);
+      console.error(`stage-npm: removed staged ${item}`);
     }
   }
   process.exit(0);
@@ -57,7 +59,7 @@ for (const item of PAYLOAD) {
   const to = join(root, item);
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true });
-  console.log(`stage-npm: ${inner}/${item} -> ${item}`);
+  console.error(`stage-npm: ${inner}/${item} -> ${item}`);
 }
 
 // Version sync: when packing from a CI tag (vX.Y.Z), stamp package.json so the
@@ -71,6 +73,6 @@ if (m) {
   if (pkg.version !== m[1]) {
     pkg.version = m[1];
     writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-    console.log(`stage-npm: version -> ${m[1]}`);
+    console.error(`stage-npm: version -> ${m[1]}`);
   }
 }

@@ -103,6 +103,10 @@ pub fn verdict(run: &Run, window: &[&Event], passes: bool) -> Verdict {
         return Verdict::Holds;
     }
     let clause = run.clause();
+    if clause["category"] == "success" {
+        assert_ne!(run.summary["refused"], 0, "{clause}");
+        return Verdict::Refused;
+    }
     if clause["category"] == "incomplete" {
         return Verdict::Undecided;
     }

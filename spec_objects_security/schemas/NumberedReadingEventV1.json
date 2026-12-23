@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NumberedReadingEventV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "numbered-reading-event/v1"
+    },
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSourceName.json"
+    },
+    "sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    },
+    "time": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "When the source recorded the event, by its own clock."
+    },
+    "observation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingObservationSample.json"
+    },
+    "window": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingWindowCountsV1.json"
+    },
+    "fault": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingFaultV1.json"
+    }
+  },
+  "required": [
+    "schema",
+    "source",
+    "sequence",
+    "time",
+    "observation"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One reading of a source with its source, sequence number and time. A window close,\nand only a window close, carries the source's counts, with 0 and false as its\nvalues. A fault, and only a fault, carries a cause, and has no value.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "observation"
+        ],
+        "properties": {
+          "observation": {
+            "required": [
+              "sample"
+            ],
+            "properties": {
+              "sample": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "required": [
+                      "integer"
+                    ],
+                    "properties": {
+                      "integer": {
+                        "const": "0"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "window"
+        ],
+        "properties": {
+          "observation": {
+            "properties": {
+              "sample": {
+                "minProperties": 2,
+                "additionalProperties": {
+                  "properties": {
+                    "integer": {
+                      "const": "0"
+                    },
+                    "boolean": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "window": {
+            "not": {}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "observation"
+        ],
+        "properties": {
+          "observation": {
+            "required": [
+              "sample"
+            ],
+            "properties": {
+              "sample": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "required": [
+                      "integer"
+                    ],
+                    "properties": {
+                      "integer": {
+                        "const": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observation": {
+            "properties": {
+              "sample": {
+                "minProperties": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "observation"
+        ],
+        "properties": {
+          "observation": {
+            "required": [
+              "sample"
+            ],
+            "properties": {
+              "sample": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "required": [
+                      "integer"
+                    ],
+                    "properties": {
+                      "integer": {
+                        "const": "2"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "fault"
+        ],
+        "properties": {
+          "observation": {
+            "properties": {
+              "sample": {
+                "maxProperties": 1
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "fault": {
+            "not": {}
+          }
+        }
+      }
+    }
+  ]
+}

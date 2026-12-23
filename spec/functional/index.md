@@ -7,7 +7,7 @@ description: "Index of artifacts in this directory."
 
 ## Contents
 
-* [FR-001: Module manifest activates against filament-core](./FR-001-module-manifest-activates.md)
+* [FR-001: The module publishes a conforming manifest](./FR-001-module-manifest-activates.md)
 * [FR-002: Emit the module's JSON Schemas from a TypeSpec package importing semantic-core](./FR-002-emitted-json-schemas.md)
 * [FR-003: Declare the semantic-module contract in the manifest](./FR-003-semantic-manifest-contract.md)
 * [FR-004: Give every security object type a role-distinct declaration schema](./FR-004-role-schemas.md)
@@ -44,7 +44,7 @@ description: "Index of artifacts in this directory."
 * [FR-036: The module ships the NIST SSDF 1.1 submission profile](./FR-036-nist-ssdf-submission-profile.md)
 * [FR-037: The module ships the CISA secure software development attestation clause set](./FR-037-cisa-attestation-clause-set.md)
 * [FR-038: The module ships the CISA secure software development attestation submission profile](./FR-038-cisa-attestation-submission-profile.md)
-* [FR-039: Record control verification references and audit-event retention](./FR-039-control-verification-and-audit-retention.md)
+* [FR-039: Record control verification references, repeat intervals and audit-event retention](./FR-039-control-verification-and-audit-retention.md)
 * [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
 * [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)
 * [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)
@@ -70,3 +70,9 @@ description: "Index of artifacts in this directory."
 * [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
 * [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)
 * [FR-065: A clause pack states its scope, its omissions and its comparison with the source](./FR-065-clause-pack-scope.md)
+* [FR-066: Submission profiles show the recorded incidents](./FR-066-submission-profiles-show-incidents.md)
+* [FR-067: Number the readings of a source for a monitoring session](./FR-067-numbered-reading-event.md)
+* [FR-068: The CRA pack records from when its clauses apply and shows it](./FR-068-cra-application-dates.md)
+* [FR-069: The module ships the CMMC Level 2 practices and a report profile](./FR-069-cmmc-level-2-report-profile.md)
+* [FR-070: The module is tested with the programs that use it](./FR-070-checks-with-the-programs-that-use-the-module.md)
+* [FR-071: The module ships a NERC CIP access and logging clause set](./FR-071-nerc-cip-access-logging-set.md)

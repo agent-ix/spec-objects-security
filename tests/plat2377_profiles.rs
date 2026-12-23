@@ -9,6 +9,9 @@ use std::process::{Command, Output};
 
 mod support;
 
+use support::consumer::{engineering_assurance, mmdr, package_consumer, pandoc};
+use support::docx;
+
 const ROOT: &str = "spec_objects_security/submissions";
 const KNOWN_DOCUMENTS: &[&str] = &[
     "architecture",
@@ -203,26 +206,42 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
     }
 }
 
-/// The shipped files of the module that describe one legal clause set.
+/// One clause set: its file name and its authority, id and version.
+type LegalSet = (&'static str, [&'static str; 3]);
+
+/// The shipped files of the module that describe legal clause sets.
 struct LegalProfile {
     /// The file name of the submission profile and of the source profile.
     name: &'static str,
-    /// Authority, id and version of the clause set.
-    key: [&'static str; 3],
+    /// The clause sets of the profile, in the order of the source profile.
+    sets: &'static [LegalSet],
 }
 
-const LEGAL_PROFILES: [LegalProfile; 3] = [
+const LEGAL_PROFILES: [LegalProfile; 4] = [
+    LegalProfile {
+        name: "dod-cmmc-level-2",
+        sets: &[("dod-cmmc-level-2", ["dod", "cmmc-level-2", "2024-12-16"])],
+    },
     LegalProfile {
         name: "eu-cra-2024-2847",
-        key: ["eu", "cra-2024-2847", "2024-11-20"],
+        sets: &[("eu-cra-2024-2847", ["eu", "cra-2024-2847", "2024-11-20"])],
     },
     LegalProfile {
         name: "nis2-2024-2690",
-        key: ["eu", "nis2-2024-2690", "2024-10-17"],
+        sets: &[("nis2-2024-2690", ["eu", "nis2-2024-2690", "2024-10-17"])],
     },
     LegalProfile {
         name: "nerc-cip-software-2026",
-        key: ["nerc", "cip-software", "2026-12-22"],
+        sets: &[
+            (
+                "nerc-cip-software-2026",
+                ["nerc", "cip-software", "2026-12-23"],
+            ),
+            (
+                "nerc-cip-access-logging-2026",
+                ["nerc", "cip-access-logging", "2026-12-23"],
+            ),
+        ],
     },
 ];
 
@@ -251,15 +270,14 @@ fn reference_key(reference: &Yaml<'_>) -> String {
     format!("{authority}/{id}@{version}")
 }
 
-/// Every difference between the clauses of a set and the clauses that a
-/// submission profile references. Empty when each clause of the exact set
+/// Every difference between the clauses of the sets and the clauses that a
+/// submission profile references. Empty when each clause of each exact set
 /// version is referenced once.
-fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
-    let key = set_key(set);
-    let clauses: BTreeSet<&str> = set["clauses"]
-        .as_array()
-        .expect("clauses")
+fn coverage_findings(submission: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
+    let keys: Vec<String> = sets.iter().map(set_key).collect();
+    let clauses: BTreeSet<&str> = sets
         .iter()
+        .flat_map(|set| set["clauses"].as_array().expect("clauses"))
         .map(|clause| clause["id"].as_str().expect("clause id"))
         .collect();
     let mut referenced = BTreeSet::new();
@@ -267,8 +285,8 @@ fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<Stri
     for section in submission["sections"].as_sequence().expect("sections") {
         for reference in members(section, "clauses") {
             let named = reference_key(&reference["set"]);
-            if named != key {
-                findings.push(format!("names {named}, not {key}"));
+            if !keys.contains(&named) {
+                findings.push(format!("names {named}, not {}", keys.join(" or ")));
             }
             for id in reference["ids"].as_sequence().expect("clause ids") {
                 let id = id.as_str().expect("clause id");
@@ -291,38 +309,43 @@ fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<Stri
     findings
 }
 
-/// Every difference between the one clause set that a source profile selects
-/// and the set.
-fn selection_findings(source: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
+/// Every difference between the clause sets that a source profile selects and
+/// the sets.
+fn selection_findings(source: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
     let selected: Vec<_> = source["clauseSets"]
         .as_sequence()
         .expect("clauseSets")
         .iter()
         .map(reference_key)
         .collect();
-    let key = set_key(set);
-    if selected == [key.as_str()] {
+    let keys: Vec<String> = sets.iter().map(set_key).collect();
+    if selected == keys {
         Vec::new()
     } else {
-        vec![format!("selects {selected:?}, not {key}")]
+        vec![format!("selects {selected:?}, not {keys:?}")]
     }
 }
 
-#[trace("FR-041-AC-1", "FR-049-AC-5")]
+#[trace("FR-041-AC-1", "FR-049-AC-5", "FR-069-AC-4")]
 #[test]
 fn legal_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
-    for LegalProfile { name, key } in LEGAL_PROFILES {
-        let set = clause_set(name);
-        let [authority, id, version] = key;
-        assert_eq!(set_key(&set), format!("{authority}/{id}@{version}"));
+    for LegalProfile { name, sets } in LEGAL_PROFILES {
+        let sets: Vec<_> = sets
+            .iter()
+            .map(|(file, [authority, id, version])| {
+                let set = clause_set(file);
+                assert_eq!(set_key(&set), format!("{authority}/{id}@{version}"));
+                set
+            })
+            .collect();
         assert_eq!(
-            coverage_findings(&profile(name), &set),
+            coverage_findings(&profile(name), &sets),
             Vec::<String>::new(),
             "submission profile {name}"
         );
         let source = parse(&module_text(&format!("profiles/{name}.yaml")));
         assert_eq!(
-            selection_findings(&source, &set),
+            selection_findings(&source, &sets),
             Vec::<String>::new(),
             "source profile {name}"
         );
@@ -339,33 +362,40 @@ fn altered(text: &str, from: &str, to: &str) -> Yaml<'static> {
 #[test]
 fn nerc_profiles_with_a_missing_clause_or_an_old_version_are_found() {
     let name = "nerc-cip-software-2026";
-    let set = clause_set(name);
+    let sets = [clause_set(name), clause_set("nerc-cip-access-logging-2026")];
     let submission = module_text(&format!("submissions/{name}.yaml"));
     let source = module_text(&format!("profiles/{name}.yaml"));
-    let old = "names nerc/cip-software@2026-12-21, not nerc/cip-software@2026-12-22";
+    let keys = "nerc/cip-software@2026-12-23 or nerc/cip-access-logging@2026-12-23";
+    let old = format!("names nerc/cip-software@2026-12-21, not {keys}");
 
     assert_eq!(
-        coverage_findings(&altered(&submission, "CIP-010-4-R1.4, ", ""), &set),
+        coverage_findings(&altered(&submission, "CIP-010-4-R1.4, ", ""), &sets),
         ["does not reference CIP-010-4-R1.4"]
     );
     assert_eq!(
         coverage_findings(
             &altered(&submission, "CIP-010-4-R1.4, ", "CIP-010-4-R1.3, "),
-            &set
+            &sets
         ),
         [
             "references CIP-010-4-R1.3 twice",
             "does not reference CIP-010-4-R1.4"
         ]
     );
+    let software = "id: cip-software, version: \"2026-12-23\"";
+    let older = "id: cip-software, version: \"2026-12-21\"";
     assert_eq!(
-        coverage_findings(&altered(&submission, "2026-12-22", "2026-12-21"), &set),
-        [old; 4],
-        "one finding for each section with clauses"
+        coverage_findings(&altered(&submission, software, older), &sets),
+        [old.clone(), old.clone(), old.clone(), old],
+        "one finding for each section with clauses of the set"
     );
+    let selected = "id: cip-software\n    version: \"2026-12-23\"";
+    let selected_older = "id: cip-software\n    version: \"2026-12-21\"";
     assert_eq!(
-        selection_findings(&altered(&source, "2026-12-22", "2026-12-21"), &set),
-        [r#"selects ["nerc/cip-software@2026-12-21"], not nerc/cip-software@2026-12-22"#]
+        selection_findings(&altered(&source, selected, selected_older), &sets),
+        [
+            r#"selects ["nerc/cip-software@2026-12-21", "nerc/cip-access-logging@2026-12-23"], not ["nerc/cip-software@2026-12-23", "nerc/cip-access-logging@2026-12-23"]"#
+        ]
     );
 }
 
@@ -379,40 +409,16 @@ fn require_success(output: Output, action: &str) -> Output {
     output
 }
 
-fn module_args() -> Vec<String> {
-    if let Some(roots) = std::env::var_os("DOSSIER_MODULES") {
-        // Dossier treats --module as a closed set (FR-191), so this list must
-        // include every dependency declared by the security module: process,
-        // architecture, safety and ISO. Architecture also needs the business
-        // role registry. The security root is added below.
-        let mut args = Vec::new();
-        for root in std::env::split_paths(&roots) {
-            args.push("--module".to_owned());
-            args.push(root.display().to_string());
-        }
-        args.push("--module".to_owned());
-        args.push(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("spec_objects_security")
-                .display()
-                .to_string(),
-        );
-        args
-    } else {
-        support::module_args()
-    }
-}
-
-fn evaluate(quoin: &Path, repo: &Path, config: &Path) -> serde_json::Value {
+fn evaluate(consumer: &Path, repo: &Path, config: &Path) -> serde_json::Value {
     let output = require_success(
-        Command::new(quoin)
+        Command::new(consumer)
             .current_dir(repo)
             .args(["profile", "evaluate"])
             .arg("--config-root")
             .arg(config)
             .output()
             .expect("evaluate example source profile"),
-        "Dossier profile evaluation",
+        "source profile evaluation",
     );
     serde_json::from_slice(&output.stdout).expect("source-profile evaluation JSON")
 }
@@ -428,6 +434,7 @@ fn install_modules(quoin: &Path, config: &Path, modules: &[String]) {
         |path| match Path::new(path).file_name().and_then(|name| name.to_str()) {
             Some("spec-artifacts-iso") => 0,
             Some("spec-artifacts-process") => 1,
+            Some("spec-objects-governance") => 3,
             _ => 2,
         },
     );
@@ -445,14 +452,14 @@ fn install_modules(quoin: &Path, config: &Path, modules: &[String]) {
 }
 
 fn generate(
-    dossier: &Path,
+    consumer: &Path,
     repo: &Path,
     out: &Path,
     modules: &[String],
     name: &str,
     applicability: Option<&Path>,
 ) -> (serde_json::Value, String) {
-    let mut command = Command::new(dossier);
+    let mut command = Command::new(consumer);
     command
         .current_dir(repo)
         .args([
@@ -478,7 +485,7 @@ fn generate(
         String::from_utf8_lossy(&output.stderr)
     );
     let report: serde_json::Value =
-        serde_json::from_slice(&output.stdout).expect("Dossier JSON report");
+        serde_json::from_slice(&output.stdout).expect("generation report JSON");
     let docs = report["documents"].as_array().expect("documents");
     let package = docs
         .iter()
@@ -534,10 +541,6 @@ fn export_docx(
             .success()
     );
     let path = repo.join(format!("{name}.docx"));
-    let pandoc = PathBuf::from(std::env::var_os("PANDOC").expect("set PANDOC"));
-    let ea = PathBuf::from(
-        std::env::var_os("ENGINEERING_ASSURANCE").expect("set ENGINEERING_ASSURANCE"),
-    );
     let mut command = Command::new(quire);
     command
         .current_dir(repo)
@@ -548,14 +551,16 @@ fn export_docx(
         .args(["--source-repo"])
         .arg(repo)
         .args(["--source-rev", "HEAD", "--release", "v1.0.0", "--pandoc"])
-        .arg(&pandoc)
+        .arg(pandoc())
         .args(["--engineering-assurance"])
-        .arg(ea)
+        .arg(engineering_assurance())
+        .arg("--mmdr")
+        .arg(mmdr())
         .args(modules);
     let result = command.output().expect("export DOCX");
     assert!(
         result.status.success(),
-        "Dossier DOCX export for {name}: {}{}",
+        "DOCX export for {name}: {}{}",
         String::from_utf8_lossy(&result.stdout),
         String::from_utf8_lossy(&result.stderr)
     );
@@ -571,200 +576,11 @@ fn export_docx(
         bytes.starts_with(b"PK\x03\x04"),
         "{name}: output is not a DOCX ZIP archive"
     );
-    let rendered = Command::new(pandoc)
-        .arg(&path)
-        .args(["--to", "json"])
-        .output()
-        .expect("render exported DOCX as Pandoc AST");
-    assert!(
-        rendered.status.success(),
-        "Pandoc could not parse {name} DOCX: {}",
-        String::from_utf8_lossy(&rendered.stderr)
-    );
-    let ast: serde_json::Value =
-        serde_json::from_slice(&rendered.stdout).expect("Pandoc JSON document AST");
+    let ast = docx::read(&path);
     assert_docx_package_rows(&ast, expected_rows, expected_gaps, name);
 }
 
 type PackageRowExpectation<'a> = (&'a str, &'a str, &'a [&'a str], &'a [&'a str]);
-
-fn pandoc_text(value: &serde_json::Value) -> String {
-    match value {
-        serde_json::Value::String(text) => text.clone(),
-        serde_json::Value::Array(items) => items
-            .iter()
-            .map(pandoc_text)
-            .filter(|text| !text.is_empty())
-            .collect::<Vec<_>>()
-            .join(" "),
-        serde_json::Value::Object(fields) => match fields.get("t").and_then(|tag| tag.as_str()) {
-            Some("Space" | "SoftBreak" | "LineBreak") => " ".to_owned(),
-            Some("Str") => fields
-                .get("c")
-                .and_then(|content| content.as_str())
-                .unwrap_or_default()
-                .to_owned(),
-            Some("Code") => fields
-                .get("c")
-                .and_then(|content| content.as_array())
-                .and_then(|parts| parts.get(1))
-                .and_then(|text| text.as_str())
-                .unwrap_or_default()
-                .to_owned(),
-            _ => fields.get("c").map(pandoc_text).unwrap_or_default(),
-        },
-        _ => String::new(),
-    }
-}
-
-fn append_pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
-    for row in value.as_array().into_iter().flatten() {
-        let cells = row
-            .as_array()
-            .and_then(|parts| parts.get(1))
-            .and_then(serde_json::Value::as_array)
-            .expect("Pandoc positional Row cell list");
-        rows.push(
-            cells
-                .iter()
-                .map(|cell| {
-                    cell.as_array()
-                        .and_then(|parts| parts.get(4))
-                        .map(pandoc_text)
-                        .unwrap_or_default()
-                        .split_whitespace()
-                        .collect::<Vec<_>>()
-                        .join(" ")
-                })
-                .collect(),
-        );
-    }
-}
-
-fn pandoc_rows(value: &serde_json::Value, rows: &mut Vec<Vec<String>>) {
-    if value["t"] == "Table" {
-        let table = value["c"].as_array().expect("Pandoc Table contents");
-        let head_rows = table
-            .get(3)
-            .and_then(serde_json::Value::as_array)
-            .and_then(|parts| parts.get(1))
-            .expect("Pandoc TableHead rows");
-        append_pandoc_rows(head_rows, rows);
-        for body in table
-            .get(4)
-            .and_then(serde_json::Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let parts = body.as_array().expect("Pandoc TableBody contents");
-            if let Some(head_rows) = parts.get(2) {
-                append_pandoc_rows(head_rows, rows);
-            }
-            if let Some(body_rows) = parts.get(3) {
-                append_pandoc_rows(body_rows, rows);
-            }
-        }
-        if let Some(foot_rows) = table
-            .get(5)
-            .and_then(serde_json::Value::as_array)
-            .and_then(|parts| parts.get(1))
-        {
-            append_pandoc_rows(foot_rows, rows);
-        }
-        return;
-    }
-    match value {
-        serde_json::Value::Array(items) => {
-            for item in items {
-                pandoc_rows(item, rows);
-            }
-        }
-        serde_json::Value::Object(fields) => {
-            for item in fields.values() {
-                pandoc_rows(item, rows);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn pandoc_gap_items(ast: &serde_json::Value) -> BTreeSet<(String, String)> {
-    fn scan_blocks(blocks: &[serde_json::Value], result: &mut BTreeSet<(String, String)>) {
-        let mut in_gaps = false;
-        for block in blocks {
-            if block["t"] == "Header" {
-                in_gaps = block["c"]
-                    .as_array()
-                    .and_then(|parts| parts.get(2))
-                    .map(pandoc_text)
-                    .unwrap_or_default()
-                    .split_whitespace()
-                    .collect::<Vec<_>>()
-                    .join(" ")
-                    == "Gaps";
-            } else if in_gaps
-                && block["t"] == "BulletList"
-                && let Some(items) = block["c"].as_array()
-            {
-                for item in items {
-                    let text = pandoc_text(item);
-                    if let Some((_, detail)) = text.split_once("client_item_unconfirmed ")
-                        && let Some((section, rest)) = detail.split_once(':')
-                        && let Some(item_id) = rest.split_whitespace().next()
-                    {
-                        result.insert((section.trim().to_owned(), item_id.to_owned()));
-                    }
-                }
-            }
-        }
-    }
-    fn visit(value: &serde_json::Value, result: &mut BTreeSet<(String, String)>) {
-        match value {
-            serde_json::Value::Object(fields) => {
-                if let Some(blocks) = fields.get("blocks").and_then(serde_json::Value::as_array) {
-                    scan_blocks(blocks, result);
-                }
-                for child in fields.values() {
-                    visit(child, result);
-                }
-            }
-            serde_json::Value::Array(items) => {
-                for child in items {
-                    visit(child, result);
-                }
-            }
-            _ => {}
-        }
-    }
-    let mut result = BTreeSet::new();
-    visit(ast, &mut result);
-    result
-}
-
-fn item_ids(cell: &str) -> BTreeSet<String> {
-    cell.split(';')
-        .filter_map(|part| part.trim().split_once(':').map(|(id, _)| id.trim()))
-        .filter(|id| {
-            !id.is_empty()
-                && id.chars().all(|character| {
-                    character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
-                })
-        })
-        .map(str::to_owned)
-        .collect()
-}
-
-fn document_ids(cell: &str) -> BTreeSet<String> {
-    cell.split_whitespace()
-        .map(|token| {
-            token.trim_matches(|character: char| {
-                !character.is_ascii_alphanumeric() && character != '-'
-            })
-        })
-        .filter(|token| token.starts_with("DOS-"))
-        .map(str::to_owned)
-        .collect()
-}
 
 fn assert_docx_package_rows(
     ast: &serde_json::Value,
@@ -772,8 +588,7 @@ fn assert_docx_package_rows(
     expected_gaps: &[(&str, &str)],
     profile: &str,
 ) {
-    let mut rows = Vec::new();
-    pandoc_rows(ast, &mut rows);
+    let rows = docx::rows(ast);
     for (section_id, status, documents, client_items) in expected {
         let row = rows
             .iter()
@@ -785,17 +600,17 @@ fn assert_docx_package_rows(
         );
         assert_eq!(row[2], *status, "{profile} {section_id} applicability");
         assert_eq!(
-            document_ids(&row[4]),
+            docx::document_ids(&row[4]),
             documents.iter().map(|id| (*id).to_owned()).collect(),
-            "{profile} {section_id} mapped Dossier documents"
+            "{profile} {section_id} mapped documents"
         );
         assert_eq!(
-            item_ids(&row[5]),
+            docx::item_ids(&row[5]),
             client_items.iter().map(|id| (*id).to_owned()).collect(),
             "{profile} {section_id} named client evidence"
         );
     }
-    let actual_gaps = pandoc_gap_items(ast);
+    let actual_gaps = docx::client_gaps(ast);
     let expected_gaps: BTreeSet<_> = expected_gaps
         .iter()
         .map(|(section, item)| ((*section).to_owned(), (*item).to_owned()))
@@ -891,14 +706,13 @@ fn stage_example(dest: &Path) {
 
 #[trace("FR-052-AC-5", "FR-041-AC-4", "FR-043-AC-4")]
 #[test]
-#[ignore = "requires compatible Dossier/Quoin and real DOCX export tools"]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn example_repository_generation_reports_sections_applicability_and_gaps() {
-    let dossier = PathBuf::from(std::env::var_os("DOSSIER").expect("set DOSSIER"));
-    let quoin = PathBuf::from(std::env::var_os("QUOIN").unwrap_or_else(|| "quoin".into()));
-    let modules = module_args();
+    let consumer = package_consumer();
+    let modules = support::module_args_with_companions();
     let root = support::scratch("plat2377-packages");
     let config = root.join("config");
-    install_modules(&quoin, &config, &modules);
+    install_modules(&support::quoin(), &config, &modules);
     let mut exports = Vec::new();
 
     for (name, expected_sections) in [
@@ -930,7 +744,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
     ] {
         let repo = root.join(name);
         stage_example(&repo);
-        let (report, body) = generate(&dossier, &repo, &repo.join("out"), &modules, name, None);
+        let (report, body) = generate(&consumer, &repo, &repo.join("out"), &modules, name, None);
         for id in expected_sections {
             assert_section(&body, id, "applies");
         }
@@ -1080,7 +894,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         stage_example(&repo);
         fs::create_dir_all(repo.join(".ix")).expect("project config dir");
         fs::write(repo.join(".ix/source-profile.yaml"), context).expect("source-profile selection");
-        let applicability = evaluate(&quoin, &repo, &config);
+        let applicability = evaluate(&consumer, &repo, &config);
         assert_eq!(
             applicability["schemaVersion"],
             "source-profile-evaluation-v1"
@@ -1092,7 +906,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         )
         .unwrap();
         let (report, body) = generate(
-            &dossier,
+            &consumer,
             &repo,
             &repo.join("out"),
             &modules,
@@ -1105,6 +919,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             (
                 vec![
                     ("class-ii", "class-ii-route"),
+                    ("ehr-route", "ehr-system-assessment"),
                     ("product-description", "product-and-user-material"),
                     ("risk-assessment", "cybersecurity-risk-assessment"),
                     ("product-security", "safeguards-and-tests"),
@@ -1229,4 +1044,66 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             &expected_gaps,
         );
     }
+}
+
+/// The clause sets of the US health-law pack that `make modules` installs.
+fn us_health_sets() -> Vec<serde_json::Value> {
+    let pack = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/spec-clauses-us-health/spec_clauses_us_health");
+    let read = |path: PathBuf| {
+        fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", path.display()))
+    };
+    let manifest = parse(&read(pack.join("manifest.yaml")));
+    members(&manifest, "clause_sets")
+        .map(|file| {
+            let file = file.as_str().expect("clause set file");
+            serde_json::from_str(&read(pack.join(file))).expect("clause set JSON")
+        })
+        .collect()
+}
+
+/// Every key that a source profile names and `sets` do not declare.
+fn unresolved_keys(source: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
+    let declared: BTreeSet<String> = sets.iter().map(set_key).collect();
+    members(source, "clauseSets")
+        .map(reference_key)
+        .filter(|key| !declared.contains(key))
+        .collect()
+}
+
+#[trace("FR-021-AC-2", "FR-021-AC-8")]
+#[test]
+fn the_us_device_profile_resolves_against_the_us_health_pack() {
+    let text = module_text("profiles/us-device-cybersecurity-hipaa.yaml");
+    let source = parse(&text);
+    let sets = us_health_sets();
+    assert_eq!(unresolved_keys(&source, &sets), Vec::<String>::new());
+
+    let older = altered(&text, "\"2026-12-21\"", "\"2026-11-12\"");
+    assert_eq!(
+        unresolved_keys(&older, &sets),
+        ["us-hhs/45-cfr-164-subpart-c@2026-11-12"]
+    );
+
+    let selected: BTreeSet<String> = members(&source, "clauseSets").map(reference_key).collect();
+    let dimensions: BTreeSet<&str> = sets
+        .iter()
+        .filter(|set| selected.contains(&set_key(set)))
+        .flat_map(|set| {
+            set["classificationDimensions"]
+                .as_object()
+                .expect("classification dimensions")
+                .keys()
+                .map(String::as_str)
+        })
+        .collect();
+    assert!(dimensions.contains("clearinghouse_in_larger_organization"));
+    assert!(dimensions.contains("business_associate_arrangement"));
+    let readme = include_str!("../README.md");
+    let unnamed: Vec<_> = dimensions
+        .iter()
+        .filter(|dimension| !readme.contains(&format!("{dimension}:")))
+        .collect();
+    assert!(unnamed.is_empty(), "README does not name {unnamed:?}");
 }

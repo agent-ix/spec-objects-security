@@ -8,8 +8,6 @@ tags:
   - security
   - identity
   - filament-module
-depends_on:
-  - filament-core-service
 standards_alignment:
   - iso-iec-ieee-29148
 security_critical: true
@@ -24,18 +22,21 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### In Scope
 
-- The Module manifest this package publishes and its activation against filament-core.
+- The Module manifest this package publishes.
 - The 31 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
 - Namespaced data classification characteristics and explicit reclassification decisions. Reclassification includes typed links to the source and result classes, endpoint coverage checks, and path families for those links ([FR-046](./functional/FR-046-field-classification-characteristics.md) and [FR-047](./functional/FR-047-evidenced-reclassification.md)).
 - A typed `vulnerability_management_plan` artifact type for recording a product's person-authored vulnerability intake, coordination, corrective-action, and communication process ([US-002](./usecase/US-002-vulnerability-management-plan.md), [FR-031](./functional/FR-031-vulnerability-management-plan-archetype.md)).
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - Person-authored DPIA records linked to processing activities and data-flow model elements ([FR-048](./functional/FR-048-dpia-record.md)).
 - Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
-- Three JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), and a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
+- Four JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)), and a numbered event over a reading ([FR-067](./functional/FR-067-numbered-reading-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
 - A Rust crate that generates a run-time monitor rule from a declared flow rule about data sinks ([FR-064](./functional/FR-064-monitor-rule-from-flow-rule.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The scope of each clause set: what it holds of its source, what it leaves out and whether that was compared ([FR-065](./functional/FR-065-clause-pack-scope.md)).
+- Submission profiles whose sections on incidents show the recorded incidents ([FR-066](./functional/FR-066-submission-profiles-show-incidents.md)).
+- Checks of the module with the programs that use it ([FR-070](./functional/FR-070-checks-with-the-programs-that-use-the-module.md)).
+- NERC CIP clause sets that ask for the impact rating of a system ([FR-049](./functional/FR-049-nerc-cip-software-evidence.md), [FR-071](./functional/FR-071-nerc-cip-access-logging-set.md)).
 - The semantic-module contract (issue #13): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_security/schemas/`, the manifest `semantic`
@@ -46,7 +47,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### Out of Scope
 
-- The implementation of filament-core-service itself, referenced here only by relationship.
+- The implementation of the service that activates the module manifest.
 - Deployment topology and infrastructure, which live in the operating environment rather than this specification.
 - Generated-language fixtures for the security types: the Rust, TypeScript and
   Python backends are `agent-ix/filament-core-data#21`, `#22` and `#23` over
@@ -74,10 +75,8 @@ This document specifies the requirements for `spec-objects-security`, a Filament
   checked by the engines that apply it when they read a module (FR-003-AC-7):
   `quire validate --module` refuses an unknown top-level key and, since Quire
   CLI 0.57.0, an unknown `semantic.*` key, each by name, and `quoin module
-  install` refuses bad `semantic.*`. It is also checked by activation
-  (FR-001-AC-2), which [IT-001](./integration/IT-001-manifest-activation-roundtrip.md)
-  demonstrates against a running filament-core. (Amended 2026-12-20: the
-  pytest integration test that ran activation left with the Python tooling.)
+  install` refuses bad `semantic.*`.
+  (Amended 2026-12-22: the check by activation was retired with FR-001-AC-2.)
 - Extraction of the declared-but-not-yet-extracted keys (`severity`,
   `likelihood`, `impact`, `status`, `level`, `trust_level`,
   `stride_category`, `effectiveness`, `lifecycle`, `material_ref`, and the
@@ -100,9 +99,6 @@ This document specifies the requirements for `spec-objects-security`, a Filament
   manifest key empties the model silently) and `agent-ix/quire-rs#394`.
   FR-003-AC-6's "naming the key or the path" half is blocked on them and is
   carried as an explicit expected failure.
-- Resolving a reference-form `data_schema` into a stored snapshot at
-  activation: `agent-ix/filament-core-service#23`. Until it lands the service
-  stores the reference verbatim.
 - Editing any corpus repository or vendored fixture; the legacy-form sweep
   and corpus promotion (`agent-ix/quoin#291`).
 - Hosting the semantic-core schema bundle. Every module schema `$ref`s
@@ -120,7 +116,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### System Description
 
-`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: its manifest is activated against filament-core-service, after which the declared archetypes, object types, grammars, and artifact types become discoverable through the platform's object graph and available to downstream editors and agent CLI generators.
+`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: Quoin installs it into the module registry of a user, and Quoin and Quire then read the declared object types and artifact types from it.
 
 ### Intended Users
 
@@ -135,7 +131,7 @@ The specification is organized into the standard requirement classes, each in it
 - `integration/` — IT-XXX integration tests.
 - `usecase/` — US-XXX user stories.
 
-FR-001 activates the manifest against `filament-core`; FR-002 emits the
+FR-001 publishes the manifest; FR-002 emits the
 schemas; FR-003 declares the semantic contract in the manifest; FR-004 fixes
 each type's role-distinct schema; FR-005 makes the skeletons executable
 fixtures; FR-006 encodes the module's security rules into those schemas.
@@ -148,13 +144,13 @@ classification changes and their supporting evidence.
 FR-054 defines the authorization-policy artifact and its references to Cedar
 policy and schema files. NFR-006 keeps those source files outside the module.
 Integration tests in
-`integration/` verify the activation and Quoin-install boundaries; the third
+`integration/` verify the Quoin-install boundary and the use beside the governance module; the other
 external boundary, the Quire engine (loader, extraction, record surface), has
 no IT artifact of its own — the FR-003, FR-005 and FR-006 test harness is this
 module's Quire contract test, and the Quire CLI is the one that the Makefile
 pins (FR-005 Inputs).
 
-The tests are Rust (`cargo test`, a test-only package that is never published) and observe the module only through the Quire CLI: strict validation of the corpus in `tests/fixtures/valid/` and of the invalid cases beside it, `quire extract --semantic`, `quire clauses evaluate` and `quire publish-check`. A criterion marked `Test` whose former pytest read the manifest, an emitted schema or a hand-built record directly, rather than an authored document through Quire, is verified by inspection of that file from 2026-12-20, when the Python tooling was removed; the criteria that depended on Quoin or on a running filament-core are demonstrated by IT-001 and IT-002.
+The tests are Rust (`cargo test`, a test-only package that is never published) and observe the module through the Quire CLI and Quoin: strict validation of the corpus in `tests/fixtures/valid/` and of the invalid cases beside it, `quire extract --semantic`, `quire clauses evaluate`, `quire publish-check` and `quoin module install` in an empty home (IT-002). The tests of the submission packages need one more program, the package consumer that `PACKAGE_CONSUMER` names; `make consumer-acceptance` runs them. A criterion marked `Test` whose former pytest read the manifest, an emitted schema or a hand-built record directly, rather than an authored document through Quire, is verified by inspection of that file from 2026-12-20, when the Python tooling was removed.
 
 ## References
 

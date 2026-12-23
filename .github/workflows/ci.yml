@@ -3,8 +3,8 @@ name: CI
 # Manual only. Never on push, pull request, commit, or merge.
 #
 # Checks that the committed schemas match the TypeSpec source, then runs the
-# Rust tests: strict Quire validation of the fixture corpus against the pinned
-# upstream modules. Nothing here publishes.
+# Rust tests: Quire and Quoin over the module and the pinned upstream modules,
+# and the monitor rules with fsl. Nothing here publishes.
 on:
   workflow_dispatch:
 
@@ -25,4 +25,14 @@ jobs:
       - run: make install
       - run: make modules
       - run: make lint
+      - name: Install fsl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/fsl" && cd "$RUNNER_TEMP/fsl"
+          gh release download v0.3.1 --repo agent-ix/filament-driver \
+            --pattern fsl-v0.3.1-x86_64-unknown-linux-gnu.tar.gz --pattern SHA256SUMS.txt
+          sha256sum --check --ignore-missing SHA256SUMS.txt
+          tar -xzf fsl-v0.3.1-x86_64-unknown-linux-gnu.tar.gz
+          echo "$RUNNER_TEMP/fsl" >> "$GITHUB_PATH"
       - run: make test

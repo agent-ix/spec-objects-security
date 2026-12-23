@@ -1,7 +1,7 @@
 # NIST Secure Software Development Framework 1.1 tasks, laid out over the
-# dossier documents Quoin generates.
+# dossier documents the package consumer generates.
 #
-# Read by `quoin dossier generate|check|export --submission nist-ssdf-1.1`
+# Read by the package consumer (FR-070) as `--submission nist-ssdf-1.1`
 # (quoin FR-244 to FR-246). Clause ids only. Tasks about the organisation
 # rather than the product are items the client supplies. Nothing here says
 # that a task is carried out.
@@ -12,8 +12,8 @@ bundleId: NIST-SSDF
 description: >-
   The tasks of the NIST Secure Software Development Framework 1.1, grouped
   so that the tasks a product's records can show sit with the documents
-  Quoin generates, and the tasks about the organisation and its development
-  environment are listed as items the client supplies.
+  the package consumer generates, and the tasks about the organisation and
+  its development environment are listed as items the client supplies.
 sections:
   - id: PO.1-software
     title: Security requirements for the software

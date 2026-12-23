@@ -77,6 +77,12 @@ A run reports its first violation only.
   action.
 - The rule SHALL define the watched categories in one function, `Watched`.
 - The shipped `Watched` SHALL hold for `health` only.
+- The rule file SHALL state the same categories in a `watches` line for its clause,
+  as [FR-064](./FR-064-monitor-rule-from-flow-rule.md) defines it, so that a tool
+  can tell a log in which the rule held from one in which it had nothing to check. A
+  comment at `Watched` SHALL say that the two change together.
+- A change of the text of the shipped rule file SHALL raise `formal_revision` in the
+  shipped request in the same change.
 - The log writer SHALL write one access observation per category when an item
   has several.
 - The log writer SHALL write only observation lines and one final end line.
@@ -134,10 +140,12 @@ record AccessObservation {
   classification: String;
 }
 
+// The `watches` line below states the same categories. Change both together.
 function Watched using v(classification: String): Boolean pure {
   classification = "health"
 }
 
+// watches AccessIsAudited: categories health
 temporal AccessIsAudited using t over (o: AccessObservation) clock "observations"
   on each (a: AccessObservation) when (a.kind = 0 and Watched(a.classification)) {
   capture actor: String = a.actor;
@@ -154,7 +162,7 @@ The request, `request.json`, beside the rule file:
 {"format": "native-monitor/1", "request": {
   "models": [],
   "program": {"source": {"file": "access_logging.fsl", "authority": "agent-ix",
-    "identity": "access-logging", "document": "AccessLogging", "formal_revision": 1}},
+    "identity": "access-logging", "document": "AccessLogging", "formal_revision": 2}},
   "clocks": {"observations": {"kind": "timed", "unit": "position"}},
   "clauses": [{"name": "AccessIsAudited"}],
   "trace": {"kind": "timed"}}}
@@ -251,6 +259,8 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-17 | The reader's check refuses case 19, and a log whose `classification` is `HEALTH` or `health,financial`, without running the monitor; the monitor run on case 19 gives category `success`, exit 0 and `refused` 0, and it is not counted as a pass. | Test |
 | FR-055-AC-18 | Case 20 (two actions, one audit) gives category `violation`, access position 1, close position 3 and exit 10; the line at position 1 is the access whose action is `write`. | Test |
 | FR-055-AC-19 | Case 21 (one audit for each action, the `read` audit for two accesses) gives category `success`, `refused` 0 and exit 0. | Test |
+| FR-055-AC-20 | For the empty classification and each of the four categories, one access without an audit gives a violation with the shipped rule exactly when its `watches` line has that category. | Test |
+| FR-055-AC-21 | A change of the text of the shipped rule file comes with a new `formal_revision` in the shipped request. | Inspection |
 
 ## Dependencies
 

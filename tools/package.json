@@ -1,12 +1,14 @@
 {
   "name": "spec-objects-security-test-tools",
   "private": true,
-  "description": "Test-only tools: Quoin and the published upstream modules the fixture corpus loads. Never packed.",
+  "description": "Test-only tools: Quoin and the published upstream modules the tests load. Never packed.",
   "devDependencies": {
-    "@agent-ix/quoin": "0.46.0",
+    "@agent-ix/quoin": "0.53.0",
     "@agent-ix/spec-artifacts-iso": "0.31.0",
     "@agent-ix/spec-artifacts-process": "0.44.0",
     "@agent-ix/spec-objects-architecture": "0.16.0",
+    "@agent-ix/spec-objects-business": "0.15.0",
+    "@agent-ix/spec-objects-governance": "0.3.1",
     "@agent-ix/spec-objects-safety": "0.11.0"
   }
 }

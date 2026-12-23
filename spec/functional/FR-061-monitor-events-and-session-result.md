@@ -25,14 +25,15 @@ contracts that let a reader tell silence from compliance:
   its source, sequence number and time, and at each window close the source's
   own count of what it sent. This requirement defines the event for the FR-055
   observation; [FR-063](./FR-063-numbered-sink-event.md) defines a second one, for
-  a write to a data sink;
+  a write to a data sink, and [FR-067](./FR-067-numbered-reading-event.md) a third,
+  for a reading;
 - the monitoring session result: what one run of a monitor over such events
   covered, and its outcome.
 
 Both are TypeSpec models of this module, shipped as schemas under
 [FR-002](./FR-002-emitted-json-schemas.md). This requirement runs no monitor. It
-states the rules a tool that runs one has to follow. They are the same for both
-events.
+states the rules a tool that runs one has to follow. They are the same for the three
+events, apart from the differences for readings that FR-067 states.
 
 ## Inputs
 
@@ -48,7 +49,8 @@ events.
 | Contract | Schema file | `schema` member |
 |----------|-------------|-----------------|
 | Numbered event | `NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` |
-| Session result | `MonitoringSessionResultV1.json` | `monitoring-session-result/v1` |
+| Session result | `MonitoringSessionResultV2.json` | `monitoring-session-result/v2` |
+| Session result, first version | `MonitoringSessionResultV1.json` | `monitoring-session-result/v1` |
 
 The `$id` is `https://schemas.agent-ix.org/agent-ix/spec-objects-security/`
 followed by the file name. A change that refuses a document v1 accepts, or that
@@ -82,19 +84,35 @@ One JSON object for one source, one rule and one session.
 
 | Member | Value |
 |--------|-------|
-| `schema` | `monitoring-session-result/v1` |
+| `schema` | `monitoring-session-result/v2` |
+| `criterion` | The id of the one criterion that the session was recorded for |
+| `record` | The contract of the events: `numbered-monitor-event/v1`, `numbered-sink-event/v1` or `numbered-reading-event/v1` |
 | `source` | The `source` of the events |
 | `period` | `start` and `end` of the period the session was to cover |
 | `covered_until` | The end of the coverage that is complete from `period.start` on |
+| `span` | `first_sequence` and `last_sequence`: the first number of the session and that of the last window close received. `opened` and `closed`: `opened` of the first window close received and `time` of the last. There exactly when `windows` is above 0 |
 | `windows` | The number of window closes received |
 | `events` | `expected` and `seen` numbers of events |
 | `subjects` | `expected` and `seen` numbers of subject events |
+| `watched` | `count` of the subject events that the rule had to check, the number `unclassified`, and `first` and `last`, the earliest and the latest `time` of a watched one, both exactly when `count` is above 0 |
 | `gaps` | `count`, and `ranges` of missing sequence numbers, each with `first` and `last` |
 | `violations` | `count`, and `positions`, each with `window_sequence` and `event_sequence` |
+| `faults` | Why a source of readings could not state them all: a list out of `cancelled`, `killed`, `late`, `limit`, `monitor_stopped`, `no_end`, `out_of_order`, `refused`, `repeated` and `unclear` |
+| `lines` | `count` and `digest` of the lines that the session took |
 | `rule` | `authority`, `identity`, `clause`, `digest` and `request_digest` |
+| `replaces_rule` | The digests of earlier rule files and requests that this rule replaces, as a person stated them; often empty |
 | `fsl_version` | The release that the `fsl` executable prints: three numbers with points between them |
+| `ended` | `false` in the record of a session that has not ended, or `true` |
 | `outcome` | `pass`, `nothing_observed`, `violation` or `incomplete` |
 | `reasons` | Why the outcome is not `pass`; empty for `pass` |
+
+Version 1 has neither `criterion`, `record`, `span`, `watched`, `faults`, `lines`,
+`replaces_rule` nor `ended`. Every other member is the same. Its schema stays, so that
+a stored result can be read. It does not say for which criterion the session was
+recorded, what the session followed or what the rule had to check.
+
+A reader SHALL refuse a result with a `record` that it does not know, because it
+cannot say what a subject event is there.
 
 A subject event is an event of a kind a rule is about:
 
@@ -102,6 +120,7 @@ A subject event is an event of a kind a rule is about:
 |-------|---------------|---------------------|
 | `numbered-monitor-event/v1` | An access, whatever its category | The sum of `window.accesses` |
 | `numbered-sink-event/v1` | A write of a kind that the clause name of the rule states ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)), whatever its category | The sum of the counts in `window.writes` for these kinds |
+| `numbered-reading-event/v1` | A reading, kind 1 ([FR-067](./FR-067-numbered-reading-event.md)) | The sum of `window.readings` |
 
 The kind is the one in the event. `subjects` holds totals. For sink events the
 comparison of a window with its close is made for each kind by itself, as Windows
@@ -154,6 +173,10 @@ The reasons are a closed list:
 - For `numbered-sink-event/v1`, a tool SHALL refuse a rule whose clause name states
   no kinds, before the session begins. Which writes count as subject events would
   be unknown.
+- A tool SHALL refuse a rule file without a `watches` line for its clause
+  ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)) before the session begins, for
+  each of the three events. It SHALL NOT count any event as watched by such a
+  rule. What the rule had to check would be unknown.
 - Order SHALL be the order of the sequence numbers. A consumer SHALL NOT order
   events by time.
 - A consumer SHALL refuse a line that is damaged, breaks the event schema or
@@ -186,8 +209,9 @@ The reasons are a closed list:
   session.
 - When a period was asked for, a session SHALL end at the first window close
   received whose `time` is not before `period.end`, for a file as for a stream.
-  No line after it is part of the session. A tool that knows of such a line SHALL
-  say so beside the result, which has no member for it.
+  No line after it is part of the session, except as
+  [FR-067](./FR-067-numbered-reading-event.md) states for readings. A tool that
+  knows of such a line SHALL say so beside the result, which has no member for it.
 - A session also ends when the input ends, or when the tool ends it: at a signal,
   at a limit, or because no such window close arrived in time. The tool SHALL
   judge every event that it received before that end. The exceptions are
@@ -203,11 +227,17 @@ The reasons are a closed list:
 - A window has no range when it would begin below 1, which is when `events` is
   not below `sequence`, or when it would begin at or before the close received
   before it. Its count is then used for nothing.
-- The first number of the session is the lower of the first number received and
-  the first number of the range of the first window close, when that has a range.
-- A gap is a longest run of numbers that were not received, between the first
-  number of the session and the last number received (`sequence_gap`). No gap
-  holds a number below 1.
+- The first number of the session is the first number of the range of the first
+  window close received, when that has a range, and else the first number
+  received.
+- A gap is a longest run of numbers that were not received, up to the last number
+  received (`sequence_gap`). The search for gaps begins with the lower of the
+  first number of the session and the first number received. No gap holds a number
+  below 1.
+- So when the close of the first window is lost and events of that window were
+  received, those events are below the first number of the session, and the lost
+  close is a gap below it. A session that ends before them is then not followed by
+  this one, and no number between the two counts as covered.
 - Each of these is a `window_mismatch`:
   - a window close without a range;
   - a window of which every event was received, but not the number of subject
@@ -238,7 +268,8 @@ about what lies between windows.
   - the number of subject events that the close states equals the number of them
     received in the range, for sink events for each kind of the rule by itself;
   - the number before the range is not that of a received event that is no window
-    close, which would show that the window began earlier than its close states;
+    close and no fault of [FR-067](./FR-067-numbered-reading-event.md), which would
+    show that the window began earlier than its close states;
   - no `sequence_conflict` with a number of the range came before the close.
 - A consumer SHALL NOT run the rule on any other window. An event that is missing
   or doubtful there may be the one that satisfies the rule.
@@ -262,11 +293,36 @@ about what lies between windows.
   is the latest of `start`, the `time` of the last window close and that of the
   last event received. Without a window close, both are the time at which the
   session ended.
+- A tool MAY write a result for a session that has not ended, so that a violation is
+  recorded when it is found. Such a result SHALL be the one of a session that was
+  asked for the same `start` and ended at the last window close judged so far:
+  `period.end` is the `time` of that close, or `period.start` when that is later.
+  Its `ended` SHALL be `false`, and that of every other result `true`.
+- `criterion` SHALL be the criterion that the tool was told to record the session for.
+  A tool SHALL refuse an id that the schema does not accept before the session begins.
+- `span.first_sequence` SHALL be the first number of the session as Windows and gaps
+  defines it, also when that event was not received.
+- A subject event is **watched** when the `watches` lines of the rule file for the clause
+  ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)) say so. `watched.count` SHALL count
+  the watched events among those that `subjects.seen` counts, and `unclassified` those
+  among them that have no category, whether they are watched or not.
+- `lines` SHALL count every line that the session took until it ended: also a refused
+  line, a repeated event and the window close that ends the session, and no line before
+  its first event or after its end. `lines.digest` is the SHA-256 digest of the bytes of
+  these lines in their order, each followed by one line feed. A carriage return belongs
+  to its line. A last line without a line feed counts as if it had one. For a line that
+  the tool did not keep, because it is over the limit of its length, the tool SHALL put a
+  text there that no line within the limit can be, and SHALL state it.
+- `faults` SHALL be empty unless `record` is `numbered-reading-event/v1`, and with the
+  outcomes `pass` and `nothing_observed`. `faults` and `replaces_rule` SHALL be in
+  alphabetical order.
 - `covered_until` SHALL be the `time` of the last window close for which that
   window and every window before it are covered, when the first window opened no
   later than `period.start` and that `time` is not before `period.start`.
   Otherwise it equals `period.start`. It can be after `period.end`, because a
-  window seldom closes at the exact time asked for.
+  window seldom closes at the exact time asked for. For readings,
+  [FR-067](./FR-067-numbered-reading-event.md) states further windows that it does
+  not reach.
 - `windows` SHALL count every window close received. `events` and `subjects`
   SHALL count the windows that have a range: `expected` the numbers their closes
   state, `seen` the events received in the ranges. For sink events, both numbers
@@ -324,6 +380,19 @@ that breaks a rule it can check: `expected` and `seen` that differ, or a
 below its `first`; and a `count` that does not fit its list. A reader SHALL also
 refuse a document that repeats a member, which many JSON parsers accept.
 
+In version 2 it SHALL also refuse:
+
+- a `faults` or `replaces_rule` that is not in alphabetical order;
+- a `watched.count` or `watched.unclassified` above `subjects.seen`, and a
+  `watched.first` after `watched.last`;
+- a `lines.count` below `windows` and `events.seen` together, because each window close
+  and each event is a line;
+- a `span.last_sequence` below `span.first_sequence`, and a listed violation that does
+  not lie between the two;
+- on a `pass` or `nothing_observed`: a `span` with more or fewer numbers than `windows`
+  and `events.seen` together, one that opened after `period.start`, and one that closed
+  before `period.end`.
+
 A pattern cannot tell the name of a system or a rule from a person's name, and it
 accepts a day that a month does not have and the second 60.
 
@@ -341,9 +410,12 @@ These losses leave no trace in the events:
 - a source whose clock is wrong;
 - subject events that a rule does not watch. A `pass` says that subject events
   were sent and that the rule held, not that one was in a watched category, or
-  that each kind the rule is about was among them.
+  that each kind the rule is about was among them. `watched` says how many were in a
+  watched category. A reader SHALL NOT read a `pass` with a `watched.count` of 0 as
+  evidence that the rule held.
 
-For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses.
+For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses, and
+for readings [FR-067](./FR-067-numbered-reading-event.md) does.
 
 A numbered stream holds the actor and item of each observation. It needs the same
 protection as the FR-055 log.
@@ -373,10 +445,10 @@ result.
 | FR-061-AC-4 | The observations of the shipped FR-055 log are accepted unchanged in events, and `AccessObservation` has exactly the members of the record in the shipped rule file. A kind of 3, a category FR-023 does not name and an unknown member are refused. | Test |
 | FR-061-AC-5 | A `time` without an offset, a `sequence` that is 0, negative, fractional or text, and a `source` that is empty, over 64 characters, or holds an upper-case letter, a space or `@` are each refused. | Test |
 | FR-061-AC-6 | A reference reader of the session rules above, run on example streams, gives the expected outcome, reasons, gaps, violations, counts, period, `covered_until` and windows run, and each result it writes is accepted by the result schema. It evaluates no monitor rule: the verdict of each window it runs is recorded with the example, as [FR-062](./FR-062-monitoring-contracts-crate.md) states, and a recorded verdict that is missing or that no window uses is a failure. The streams are: complete, violated, confirmed empty and without events, the last also with a period asked for; a lost event, a lost first event, a lost close, a cut window and events without any close; a duplicate, a reordered pair, a skipped number and a number used twice, before and after the close of its window; a damaged line, also one with a repeated member, with a day that does not exist, with the second 60, with an integer as `41.0` or `-0`, and an empty one at the end, a refused close, also as the only, the first and the last line and for a window without events, and an event of another source; a wrong access count, an understated count that leaves an event in no window, a count that is not below its number, with and without events before it, one that reaches the close before and a close before its own `opened`; a restart inside a window, one between windows and one with a jump in the numbers, and a violation after a lost close and after a restart. | Test |
-| FR-061-AC-7 | A result without any one member of the Outputs table, at the top level or nested, is refused, and the message names it. | Test |
+| FR-061-AC-7 | A result of version 2 without any one member of the Outputs table, at the top level or nested, is refused, and the message names it. This holds for `span` when there is a window, and for `watched.first` and `watched.last` when an event was watched. | Test |
 | FR-061-AC-8 | A result with a member `person`, `actor` or `item` in any of its objects, the entries of its lists included, is refused, and the message names it. | Test |
-| FR-061-AC-9 | A result for each outcome is accepted, for `violation` also with a gap beside it and in a window without events, and for `incomplete` with each of its reasons. | Test |
-| FR-061-AC-10 | Each of these is refused: a `pass` with a gap, a reason, a violation, no window, or 0 as an `expected` or `seen` number of events or subject events; a `nothing_observed` with an `expected` or `seen` subject event, a gap, no window, no reason or another reason; a `violation` without a window, a position or `rule_violated`, or with `no_subject_event`; an `incomplete` without a reason, with a violation, or with a reason of another outcome; a gap without `sequence_gap` or the reverse; no window without `no_window` or the reverse; no window with any number of events or subject events above 0; a `count` of 0 with an entry in its list, or above 0 with none. | Test |
+| FR-061-AC-9 | A result for each outcome is accepted, for `violation` also with a gap beside it and in a window without events, and for `incomplete` with each of its reasons. So is a violation of a session that has not ended. | Test |
+| FR-061-AC-10 | In both versions of the result, each of these is refused: a `pass` with a gap, a reason, a violation, no window, or 0 as an `expected` or `seen` number of events or subject events; a `nothing_observed` with an `expected` or `seen` subject event, a gap, no window, no reason or another reason; a `violation` without a window, a position or `rule_violated`, or with `no_subject_event`; an `incomplete` without a reason, with a violation, or with a reason of another outcome; a gap without `sequence_gap` or the reverse; no window without `no_window` or the reverse; no window with any number of events or subject events above 0; a `count` of 0 with an entry in its list, or above 0 with none. | Test |
 | FR-061-AC-11 | Every text member the result schema reaches is a constant, a closed list or an anchored pattern with a maximum length, and no member name or listed value holds `access`, `audit`, `actor` or `item`. | Test |
 | FR-061-AC-12 | For each window that the reader runs in an example stream, the FR-055 log made from it passes the FR-055 reader's check, and `fsl monitor` gives the recorded verdict, for a violation at the recorded event. A recorded verdict that differs, is missing or belongs to no such window is a failure. | Test |
 | FR-061-AC-13 | Over every generated stream of up to three windows with up to two events each, from a source that follows this requirement, with and without restarts that leave events without a close or time unrecorded, and with the verdict that the rule holds in every window: the complete stream gives `pass`, or `nothing_observed` without an access, but `incomplete` after a restart or without a close; and removing any one event never gives `pass` or `nothing_observed`. Every window that is run, with or without a loss, holds exactly the events its source sent in it, so a loss cannot change its verdict. The only exceptions are the losses named under What stays undetected, when no period was asked for: a first event that is in the range of no window, and a last event that follows a window close. | Test |
@@ -386,6 +458,11 @@ result.
 | FR-061-AC-17 | The reference reader of FR-061-AC-6, run on example streams of sink events, gives the expected session. The streams and outcomes are: a covered write, `pass`; an uncovered write, `violation` at its event; only writes of kinds that the rule is not about, `nothing_observed`; an event with an unknown kind, one without `categories` and one without `provider`, `incomplete` with `event_refused`; and a covered write without a window close after it, `incomplete`. No window with a refused event is run. | Test |
 | FR-061-AC-18 | A window close that states one write too many or too few of a kind that the rule is about gives `window_mismatch`, and the window is not run. So does one that states a write of one such kind under another one, although the totals are equal; `subjects` then has `expected` equal to `seen`, and the outcome is `incomplete`. With the same difference in another kind the result is that of the correct stream. | Test |
 | FR-061-AC-19 | A stream of access events in a session over sink events gives `incomplete` with every event refused, and so does the reverse. A sink session with a clause name without kinds is refused before it begins. | Test |
+| FR-061-AC-20 | For the shipped access rule and for each generated rule, the reading function of FR-064 gives what the clause watches, and nothing when the `watches` line is taken out: nobody can then count an event as watched. That a session refuses such a rule before its first event, for both kinds of event, is tested where the session runs, in quoin FR-280-AC-50. | Test |
+| FR-061-AC-21 | For every example stream and each window close that is later than all before it and not before the first window opened, the reference reader gives for the lines up to that close and a period that ends at its time, member by member, the session over the whole stream with that period asked for. `period.end` is the time of that close. That a tool writes this result for a session that has not ended is tested where the session runs, in quoin FR-280-AC-60. Over readings, the lines up to a close include the faults that directly follow it ([FR-067](./FR-067-numbered-reading-event.md)). | Test |
+| FR-061-AC-22 | For the complete stream the reference reader gives the numbers 41 to 46, the time at which the first window opened and that at which the last closed, two watched events with the time of each, and 6 lines. A repeated event adds a line and nothing else. A lost first event leaves `span` as it is. When the close 43 of the first window is lost and 41 and 42 are received, `span.first_sequence` is 44, the first number of the range of the first window close received, and the gap is 43. Without a window close there is no `span`. With another category in the events nothing is watched, and without one the events are unclassified; the outcome stays `pass`. Every result that the reader writes over an example stream keeps the rules under What the schemas do not enforce. | Test |
+| FR-061-AC-23 | Each of these is refused: a `criterion` that is empty or holds a space; an unknown `record`; a fault in a session over accesses, beside a `pass`, twice, or with an unknown name; an unclassified reading; a `span` or a watched time where there is none to state; a number 0 in `span`; a `lines.digest` or an entry of `replaces_rule` that is no digest; a digest that is there twice; and `ended` false with another outcome than `violation`. Each of the ten faults is accepted in an `incomplete` session over readings. | Test |
+| FR-061-AC-24 | A result over each example stream is accepted as version 1 when the members that version 2 adds are taken out and `schema` names version 1. The stored examples of version 1 are accepted as that. Neither schema accepts a result of the other version. | Test |
 
 ## Dependencies
 
@@ -395,6 +472,7 @@ result.
   [FR-002](./FR-002-emitted-json-schemas.md) owns the emitted schemas; FSL FR-644
   owns the monitor request and summary.
 - **Downstream**: the monitoring command of PLAT-1555 reads the events and writes
-  the result; [FR-063](./FR-063-numbered-sink-event.md) defines the second event
-  that these rules apply to; [FR-062](./FR-062-monitoring-contracts-crate.md)
+  the result; [FR-063](./FR-063-numbered-sink-event.md) and
+  [FR-067](./FR-067-numbered-reading-event.md) define the other events that these
+  rules apply to; [FR-062](./FR-062-monitoring-contracts-crate.md)
   exports the contracts and the examples to Rust programs.

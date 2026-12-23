@@ -25,7 +25,7 @@ Method: `code-review`. Frozen head `c8d56c412920158a2b68d4f997e20c2af9f9e72d`.
 
 ## Verdict
 
-**PASS** — no defect in the code-review lens. Both index entries match the new files' titles; every relative link in the diff resolves; `quire validate --scope . 'spec/**/*.md'` reports no document error (only two environment warnings about other installed modules). No requirement creates or checks a hash, digest, SHA, pin, ledger or inventory: the `exactly nine entries` clause in FR-027-AC-8 asserts a closed vocabulary, not a file count. No private repository internals or ecosystem roadmap are disclosed; ticket and PR references are public-owning ids. Golden-path test-style, mock-boundary and code-test alignment checks have no code to apply to. Spec-content defects are recorded in the spec-review artifacts SR-1608..SR-1612.
+**PASS** — no defect in the code-review lens. Both index entries match the new files' titles; every relative link in the diff resolves; `quire validate --scope . 'spec/**/*.md'` reports no document error (only two environment warnings about other installed modules). No requirement creates or checks a hash, digest, SHA, pin, ledger or inventory: the `exactly nine entries` clause in FR-027-AC-8 asserts a closed vocabulary, not a file count. No private repository internals or ecosystem roadmap are disclosed; ticket and PR references are public-owning ids. House test-style, mock-boundary and code-test alignment checks have no code to apply to. Spec-content defects are recorded in the spec-review artifacts SR-1608..SR-1612.
 
 ## Coverage
 

@@ -42,7 +42,7 @@ Engine match, measured read-only:
   0.4.4 `KernelScalar.json` enum is exactly the eleven names now listed.
 - Lockfile test: the new assertion (every `resolved` URL starts with
   `https://registry.npmjs.org/`) is not vacuous. The lock has 70+ resolved
-  entries, and the check fails on any `npm.pkg.github.com` or npm.ix URL. It
+  entries, and the check fails on any `npm.pkg.github.com` or local-registry URL. It
   is stricter than the old `@agent-ix/*` carve-out. filament-core-data's
   `schema-release.yml` publishes semantic-core to public npmjs.
 

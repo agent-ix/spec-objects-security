@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringWatchedV1.json",
+  "type": "object",
+  "properties": {
+    "count": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "unclassified": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json",
+      "description": "Those without a category, so that nobody can tell whether the rule is about them."
+    },
+    "first": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "The earliest `time` of a watched event."
+    },
+    "last": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "The latest `time` of a watched event."
+    }
+  },
+  "required": [
+    "count",
+    "unclassified"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The subject events that the rule had to check.\nReader rule: `first` is not after `last`.",
+  "else": {
+    "required": [
+      "first",
+      "last"
+    ]
+  },
+  "then": {
+    "properties": {
+      "first": {
+        "not": {}
+      },
+      "last": {
+        "not": {}
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "count": {
+        "const": 0
+      }
+    }
+  }
+}

@@ -24,7 +24,7 @@ relationships:
 
 Whether a component's remaining risk is tolerated is a decision a person makes and owns. Quoin already
 owns the shape of that decision: a disposition fact of `agent-ix/quoin` FR-046, kept in the evidence store of
-FR-133 and read by `quoin discharge --rmm` (FR-135). The fact is `{kind: "disposition", clauseId, decision, rationale,
+FR-133 and read by the `discharge --rmm` command of the package consumer (FR-070; quoin FR-135). The fact is `{kind: "disposition", clauseId, decision, rationale,
 approvalRef, attestation: {attestedBy, authority, attestedAt, expiresAt}}` with `decision` one of `accepted_risk`,
 `temporary_exception`, `delegated`. This module defines no second shape and no copy of that vocabulary.
 

@@ -33,8 +33,8 @@ assesses the conditions and exceptions in the Regulation. In particular, the cyb
 risk assessment determines the relevance and implementation of each Annex I Part I(2)
 requirement. A binding clause means it belongs in the manufacturer's assessment. It does not
 establish that the legal obligation is triggered in a particular incident, achieved, or in force
-on a particular date. Article 71 provides the application dates, including the earlier application
-of Article 14. Changes to the legislation, special regimes, event triggers and the reporting
+on a particular date. Articles 69 and 71 give the application dates, which the set records as
+reference metadata ([FR-068](./FR-068-cra-application-dates.md)). Changes to the legislation, special regimes, event triggers and the reporting
 clock are outside this edition's applicability calculation.
 
 ## Behavior
@@ -44,7 +44,10 @@ clock are outside this edition's applicability calculation.
 - The set SHALL use the cited article or annex provision as each clause id, short original
   titles and no reproduced legislative text. It SHALL include every numbered or lettered
   requirement of Annex I Parts I and II, Annex V and Annex VII, Article 13(1)–(9) and (12)–(23),
-  Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5).
+  Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5) and (5a). Article 32(5a) and the wording of Articles 13(4)
+  and 31(3) are those of Regulation (EU) 2025/327, Article 104 ([FR-068](./FR-068-cra-application-dates.md)).
+  Article 32(5a) SHALL be a mandatory clause for all four classes; whether a product is classified as
+  an EHR system is a question for the manufacturer, and the clause title SHALL name the condition.
 - Every other provision SHALL be in the omissions of the set's `scope`. Article 13(10)
   is omitted because it permits and does not require. Article 13(11) is omitted because public
   archives of old versions are voluntary. A manufacturer that keeps one must clearly inform its
@@ -73,11 +76,11 @@ clock are outside this edition's applicability calculation.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-040-AC-1 | The manifest and source profile select the exact CRA clause set and the set carries the official source, original titles and citation-only structure. | Test |
-| FR-040-AC-2 | The declared ids cover the Annex I, V and VII provisions, Article 13(1)–(9) and (12)–(23), Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5), and no other provision. Each clause references a declared expected output. | Test |
+| FR-040-AC-2 | The declared ids cover the Annex I, V and VII provisions, Article 13(1)–(9) and (12)–(23), Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5) and (5a), and no other provision. Each clause references a declared expected output. | Test |
 | FR-040-AC-3 | Quire evaluates common clauses as binding for all four product classes, evaluates the Article 32 class routes according to their class, and leaves class-specific routes unresolved for missing or invalid class context. | Test |
 | FR-040-AC-4 | Quire publish-check accepts the module. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), quire-rs FR-083
-- **Downstream**: FR-041, [FR-065](./FR-065-clause-pack-scope.md)
+- **Downstream**: FR-041, [FR-068](./FR-068-cra-application-dates.md), [FR-065](./FR-065-clause-pack-scope.md)

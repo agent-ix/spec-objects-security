@@ -32,7 +32,7 @@ relationships:
 ## Requirements Summary
 
 `[x]` delivered and verified in this repository. `[~]` partly delivered: the
-remainder needs a running `filament-core-service`, a Quoin built from `quoin`
+remainder needs a running `activation-service`, a Quoin built from `quoin`
 main, or a human, and is owned by the two `blocked` tasks.
 
 ### Stakeholder Requirements
@@ -53,7 +53,7 @@ main, or a human, and is owned by the two `blocked` tasks.
 - [x] **NFR-001**: Additive compatibility — the frozen 0.1.0 skeleton set still validates at 0.2.0 and every 0.1.0 locator and edge-vocabulary entry is unchanged.
 
 ### Integration Test Requirements
-- [~] **IT-001**: Activation roundtrip against a running filament-core-service.
+- [~] **IT-001**: Activation roundtrip against a running activation-service.
 - [~] **IT-002**: `quoin module install path:<dir>` accepts the semantic contract and the prior module state is restored unconditionally.
 
 ## Dependency Graph
@@ -102,7 +102,7 @@ main, or a human, and is owned by the two `blocked` tasks.
 | Multi-valued `enumValues` in a Constraints cell | `agent-ix/quire-rs#401` | closed vocabularies live in emitted enum schemas, not in cells |
 | `pattern` refused by the constraint reader | `agent-ix/quire-rs#397` | no skeleton uses `pattern` |
 | Markdown mapping for the graded keys | `agent-ix/quoin#335` | every graded key is optional; eight carry an item rule over `fields` instead |
-| Reference-form `data_schema` resolved at activation | `agent-ix/filament-core-service#23` | the service stores the reference verbatim |
+| Reference-form `data_schema` resolved at activation | `activation-service issue 23` | the service stores the reference verbatim |
 | Generated-language fixtures | `agent-ix/filament-core-data#19`/`#21`/`#22`/`#23`, `agent-ix/quoin#290` | none is produced or faked here |
 
 ## Execution Tracks
