@@ -19,7 +19,7 @@ retained kind alone does not establish a direct result.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-058-AC-1 | All outputs in NIST SSDF 1.1, CISA SSD attestation 1.0, NIST CSF 2.0, NIST SP 800-53 5.2.0, EU CRA 2024/2847, NIS2 2024/2690, NERC CIP software 2026, and OWASP ASVS 5.0.0 have non-empty, supported producer lists that match the evidence needed for their claims. SSDF practice implementation and CISA attestation evidence include `run` and `customer-artifact`. No clause has an empty `expectedOutputs` array, and each named policy clause references only its authored-document output. | Test |
-| FR-058-AC-2 | For a binding clause with a valid, in-force direct fact and no unresolved approval prerequisite, Quoin discharges a retained evidence kind listed by the clause's expected output and leaves the otherwise identical wrong-kind fact open with a kind mismatch. | Test |
+| FR-058-AC-2 | For a binding clause with a valid, in-force direct fact and no unresolved approval prerequisite, the package consumer (FR-066) discharges a retained evidence kind listed by the clause's expected output and leaves the otherwise identical wrong-kind fact open with a kind mismatch. | Test |
 
 ## Dependencies
 

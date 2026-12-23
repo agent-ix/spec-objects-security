@@ -7,7 +7,7 @@ description: "Index of artifacts in this directory."
 
 ## Contents
 
-* [FR-001: Module manifest activates against filament-core](./FR-001-module-manifest-activates.md)
+* [FR-001: The module publishes a conforming manifest](./FR-001-module-manifest-activates.md)
 * [FR-002: Emit the module's JSON Schemas from a TypeSpec package importing semantic-core](./FR-002-emitted-json-schemas.md)
 * [FR-003: Declare the semantic-module contract in the manifest](./FR-003-semantic-manifest-contract.md)
 * [FR-004: Give every security object type a role-distinct declaration schema](./FR-004-role-schemas.md)
@@ -70,3 +70,4 @@ description: "Index of artifacts in this directory."
 * [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
 * [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)
 * [FR-065: A clause pack states its scope, its omissions and its comparison with the source](./FR-065-clause-pack-scope.md)
+* [FR-066: The module is tested with the programs that use it](./FR-066-checks-with-the-programs-that-use-the-module.md)

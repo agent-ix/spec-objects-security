@@ -34,8 +34,7 @@ assessment from a FedRAMP-certified or agency-approved 3PAO; the agency decides 
 - Each section SHALL name only document kinds quoin registers, or client-provided items in this module's own words.
 - The profile SHALL NOT state that any item is met.
 - The profile SHALL list the completed, producer-supplied form as client evidence. Missing signature/3PAO-option
-  evidence and missing component provenance SHALL appear as gaps during source selection and export; those Quoin
-  procedures remain pending.
+  evidence and missing component provenance SHALL appear as gaps in the exported package.
 - The profile names `security-controls`, `approval-trail` and `incidents`, so it needs quoin with FR-249 to FR-251.
 
 ## Acceptance Criteria
@@ -43,10 +42,10 @@ assessment from a FedRAMP-certified or agency-approved 3PAO; the agency decides 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-038-AC-1 | Every item of `cisa/ssd-attestation@1.0` is named by exactly one section, and every named id is declared by the set. | Test |
-| FR-038-AC-2 | Quoin accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test (pending Quoin FR-249, FR-250 and FR-251) |
+| FR-038-AC-2 | The package consumer (FR-066) accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test |
 | FR-038-AC-3 | The npm archive contains `submissions/cisa-ssd-attestation-1.0.yaml` at that path with content equal to the source profile. | Test |
 | FR-038-AC-4 | The profile lists separate producer-provided `component-provenance` and `signed-attestation` evidence; the completed form requires either a producer signature or a marked 3PAO option with a qualifying attached assessment. | Test and inspection |
-| FR-038-AC-5 | In the pending Quoin source-selection/export procedure, a declared source profile with missing component provenance and missing form signature/qualifying 3PAO evidence shows both as client-evidence gaps in the exported package. | Acceptance pending Quoin FR-245, FR-246, FR-249, FR-250 and FR-251 |
+| FR-038-AC-5 | A declared source profile with missing component provenance and missing form signature/qualifying 3PAO evidence shows both as client-evidence gaps in the exported package. | Test |
 
 ## Dependencies
 

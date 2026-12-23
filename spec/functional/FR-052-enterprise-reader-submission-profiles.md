@@ -73,7 +73,7 @@ governed by FR-041 and FR-043 respectively.
 | FR-052-AC-2 | SOX reader output separates control-period population, samples, deficiencies and fixes, and lists each missing audit-period item under client-provided evidence. | Test |
 | FR-052-AC-3 | The SOC 2 and ISO 27001 reader output maps change-management and secure-development records, and identifies the audit period, system boundary and external audit materials as client-provided evidence. | Test |
 | FR-052-AC-4 | The DORA reader output maps ICT change, approval, verification and release evidence and names evidence that remains client-provided. | Test |
-| FR-052-AC-5 | Example-repository generation and DOCX export preserve each new profile's exact reader sections, selected Dossier records, and named client-evidence gaps. CRA and NIS2 DOCX exports retain their applicable and excluded section results, mapped records, and gaps when generated from their example contexts. | Demonstration |
+| FR-052-AC-5 | Example-repository generation and DOCX export preserve each new profile's exact reader sections, selected Dossier records, and named client-evidence gaps. CRA and NIS2 DOCX exports retain their applicable and excluded section results, mapped records, and gaps when generated from their example contexts. | Test |
 
 ## Dependencies
 

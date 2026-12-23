@@ -53,10 +53,10 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-1 | All profile clause references resolve to the exact CRA set version and cover every CRA clause exactly once. Each section has evidence or a client-provided item, and class routes have distinct sections. | Test |
 | FR-041-AC-2 | The declaration template contains blank fields for Annex V points 1–8, with no prefilled responsibility statement, conformity claim or signature. | Test |
 | FR-041-AC-3 | The npm archive includes all four shipped CRA files with their source contents. | Test |
-| FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Demonstration |
+| FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
 
-The [consumer acceptance procedure](../../tests/data/cra-submission-acceptance.md) describes
-the fixture, run and expected output.
+The [consumer acceptance procedure](../../tests/data/cra-submission-acceptance.md) says
+how to run the test and records the last run.
 
 ## Dependencies
 
