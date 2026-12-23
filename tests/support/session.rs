@@ -266,7 +266,7 @@ impl Event {
 /// One line of a stream.
 #[derive(Clone, Debug)]
 pub enum Line {
-    Event(Event),
+    Event(Box<Event>),
     /// Damaged, against the event schema, or of another source.
     Refused,
 }
@@ -292,7 +292,7 @@ impl Line {
                         .all(Time::is_real)
             })
             .map_or(Self::Refused, |event| {
-                Self::Event(Event::read(&event, contract))
+                Self::Event(Box::new(Event::read(&event, contract)))
             })
     }
 }
@@ -423,6 +423,7 @@ fn receive<'a>(
             reasons.insert("event_refused");
             continue;
         };
+        let event: &'a Event = event;
         let last = received.last_key_value().map_or(0, |(number, _)| *number);
         if event.number > last {
             received.insert(event.number, event);

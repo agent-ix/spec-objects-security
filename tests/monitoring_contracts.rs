@@ -1714,7 +1714,11 @@ fn read(
     asked: Option<Asked>,
     verdict: fn(&Event) -> Verdict,
 ) -> Session {
-    let lines: Vec<Line> = left.iter().cloned().map(Line::Event).collect();
+    let lines: Vec<Line> = left
+        .iter()
+        .cloned()
+        .map(|event| Line::Event(Box::new(event)))
+        .collect();
     session(&lines, asked, &minute(600), |window| {
         let close = window.last().expect("the close");
         let events = close.window.as_ref().expect("a window").events;
