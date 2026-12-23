@@ -301,11 +301,7 @@ fn the_profile_separates_development_evidence_from_other_evidence() {
     );
     for (output, entry) in set["outputCatalog"].as_object().expect("catalog") {
         let producers = entry["producers"].as_array().expect("producers");
-        assert_eq!(
-            producers.contains(&json!("run")),
-            output == IMPLEMENTATION,
-            "{output} accepts a test run"
-        );
+        assert_eq!(producers, &[json!("customer-artifact")], "{output}");
     }
     for clause in clauses(&set) {
         let outputs = clause["expectedOutputs"].as_array().expect("outputs");
@@ -328,6 +324,7 @@ fn the_profile_gives_no_score_and_leaves_certification_to_the_assessor() {
         "gives no score and is no assessment",
         "Only an authorized assessor, a CMMC third-party assessment organization (C3PAO), gives a Level 2 certification",
         "is an own mapping of the module that ships this profile, not a mapping by NIST or the DoD",
+        "No test run and no scan closes a practice by itself",
         "The word compliant in the matrix means only that evidence is linked",
     ] {
         assert!(description.contains(statement), "missing: {statement}");
@@ -553,4 +550,99 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     ] {
         assert!(package.contains(statement), "missing: {statement}");
     }
+}
+/// The result of Quoin's discharge when every practice of the set names one
+/// piece of evidence.
+fn discharge_each_practice(tools: &Tools, reference: &str) -> Value {
+    let facts: Vec<Value> = source_ids()
+        .iter()
+        .map(|practice| {
+            json!({
+                "kind": "direct",
+                "clauseId": practice,
+                "evidenceRefs": [reference],
+                "attestation": {
+                    "attestedBy": "synthetic-owner",
+                    "authority": "security-lead",
+                    "attestedAt": "2026-12-01T00:00:00Z",
+                    "expiresAt": "2027-12-01T00:00:00Z"
+                }
+            })
+        })
+        .collect();
+    fs::write(tools.repo.join("each.json"), json!(facts).to_string()).expect("facts");
+    let output = tools.quoin(&[
+        "discharge",
+        "--binding",
+        "binding.json",
+        "--repo",
+        ".",
+        "--facts",
+        "each.json",
+        "--as-of",
+        "2026-12-15T00:00:00Z",
+        "--json",
+    ]);
+    serde_json::from_slice(&success(output, "discharge")).expect("discharge JSON")
+}
+
+/// The practices that the discharge result lists under `state`.
+fn listed<'a>(result: &'a Value, state: &str) -> impl Iterator<Item = &'a Value> {
+    result["binding"][state].as_array().into_iter().flatten()
+}
+
+#[trace("FR-069-AC-7")]
+#[test]
+fn no_test_run_and_no_scan_alone_closes_a_practice() {
+    let work = scratch("cmmc-lone-evidence");
+    let tools = example_repository(&work);
+    let module = module("cmmc-lone-evidence-module");
+    let install = format!("path:{}", module.display());
+    success(tools.quoin(&["module", "install", &install]), "install");
+    let binding = evaluate(&module, &default_context());
+    fs::write(tools.repo.join("binding.json"), binding.to_string()).expect("binding");
+    success(
+        tools.quoin(&[
+            "evidence",
+            "record-customer-artifact",
+            "--repo",
+            ".",
+            "--artifact",
+            "duties.json",
+        ]),
+        "record artifact",
+    );
+    let runs = tools.repo.join("spec/evidence/runs/SUITE-1");
+    fs::create_dir_all(&runs).expect("run directory");
+    let run = json!({
+        "schemaVersion": 1,
+        "suite": "SUITE-1",
+        "tool": "fixture-runner 1.0.0",
+        "evidenceKind": "Unit",
+        "timestamp": "2026-12-01T00:00:00Z",
+        "entries": [{"symbol": "fixture::checks::one", "outcome": "pass"}]
+    });
+    fs::write(runs.join("pass.json"), run.to_string()).expect("run record");
+    let scans = tools.repo.join("spec/evidence/scans/SUITE-1");
+    fs::create_dir_all(&scans).expect("scan directory");
+    fs::write(scans.join("scan.json"), "{}").expect("scan record");
+
+    for reference in [
+        "evidence://runs/SUITE-1/pass",
+        "evidence://scans/SUITE-1/scan",
+    ] {
+        let result = discharge_each_practice(&tools, reference);
+        let refused: BTreeSet<String> = listed(&result, "open")
+            .filter(|entry| {
+                let reason = entry["reason"].as_str().unwrap_or_default();
+                reason.contains("kind-not-expected")
+            })
+            .map(|entry| entry["clauseId"].as_str().expect("clause id").to_owned())
+            .collect();
+        let accepted: Vec<String> = source_ids().difference(&refused).cloned().collect();
+        assert!(accepted.is_empty(), "{reference} closes {accepted:?}");
+    }
+    // The same facts close every practice with a recorded customer artifact.
+    let result = discharge_each_practice(&tools, "evidence://customer-artifacts/duties-1");
+    assert_eq!(listed(&result, "direct").count(), 110, "{result}");
 }

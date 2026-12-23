@@ -636,10 +636,7 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
     verify_catalog(
         "dod-cmmc-level-2.json",
         &[
-            (
-                "implementation-evidence",
-                &["run", "scan", "customer-artifact"],
-            ),
+            ("implementation-evidence", &["customer-artifact"]),
             ("access-administration-records", &["customer-artifact"]),
             ("assessment-records", &["customer-artifact"]),
             (
@@ -650,11 +647,11 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             ("log-review-records", &["customer-artifact"]),
             ("maintenance-records", &["customer-artifact"]),
             ("media-protection-records", &["customer-artifact"]),
-            ("network-protection-records", &["scan", "customer-artifact"]),
+            ("network-protection-records", &["customer-artifact"]),
             ("other-systems-evidence", &["customer-artifact"]),
             ("personnel-records", &["customer-artifact"]),
             ("physical-protection-records", &["customer-artifact"]),
-            ("system-monitoring-records", &["scan", "customer-artifact"]),
+            ("system-monitoring-records", &["customer-artifact"]),
             ("training-records", &["customer-artifact"]),
         ],
         &[
