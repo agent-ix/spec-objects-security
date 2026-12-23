@@ -1,0 +1,357 @@
+//! The scope a clause pack states (FR-065): each id of its source is a clause
+//! of the pack or a stated omission.
+
+mod support;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+use ix_trace_rs::trace;
+use jsonschema::Validator;
+use saphyr::{LoadableYamlNode, Yaml};
+use serde_json::{Value, json};
+use support::monitoring::validator;
+use support::{quire, root, scratch};
+
+const MODULE: &str = "spec_objects_security";
+
+/// The clause set files the manifest declares, as `clauses/<name>.json`.
+fn declared() -> Vec<String> {
+    let manifest = fs::read_to_string(root().join(MODULE).join("manifest.yaml")).expect("manifest");
+    let docs = Yaml::load_from_str(&manifest).expect("manifest YAML");
+    docs[0]["clause_sets"]
+        .as_sequence()
+        .expect("clause_sets")
+        .iter()
+        .map(|entry| entry.as_str().expect("clause set path").to_owned())
+        .collect()
+}
+
+fn pack(path: &str) -> Value {
+    let text = fs::read_to_string(root().join(MODULE).join(path)).expect("clause set");
+    serde_json::from_str(&text).expect("clause set JSON")
+}
+
+/// The ids of the source of a pack, from the test data file of the same name.
+fn source_ids(path: &str) -> BTreeSet<String> {
+    let name = Path::new(path)
+        .file_stem()
+        .expect("clause set file name")
+        .to_string_lossy();
+    let file = root().join(format!("tests/data/clause-source-ids/{name}.txt"));
+    let text = fs::read_to_string(&file)
+        .unwrap_or_else(|error| panic!("source ids {}: {error}", file.display()));
+    let mut ids = BTreeSet::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        assert!(ids.insert(line.to_owned()), "{path}: {line} listed twice");
+    }
+    ids
+}
+
+/// Every difference between a pack with its stated omissions and the ids of its
+/// source. Empty when each id is accounted for once.
+fn unaccounted(set: &Value, source: &BTreeSet<String>) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    let mut findings = Vec::new();
+    let clauses = set["clauses"].as_array().expect("clauses");
+    let held: BTreeSet<&str> = clauses
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("clause id"))
+        .collect();
+    let omissions = set["scope"]["omissions"]
+        .as_array()
+        .map_or(&[][..], Vec::as_slice);
+    let omitted = omissions.iter().flat_map(|omission| {
+        omission["ids"]
+            .as_array()
+            .expect("omitted ids")
+            .iter()
+            .map(|id| id.as_str().expect("omitted id"))
+    });
+    for id in clauses
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("clause id"))
+        .chain(omitted)
+    {
+        if !seen.insert(id.to_owned()) {
+            findings.push(format!("{id} is accounted for twice"));
+        }
+    }
+    findings.extend(
+        source
+            .difference(&seen)
+            .map(|id| format!("{id} is neither a clause nor omitted")),
+    );
+    findings.extend(
+        seen.difference(source)
+            .map(|id| format!("{id} is no id of the source")),
+    );
+    for holder in omissions
+        .iter()
+        .filter_map(|omission| omission["heldBy"].as_array())
+        .flatten()
+    {
+        let holder = holder.as_str().expect("holding clause");
+        if !held.contains(holder) {
+            findings.push(format!("heldBy names {holder}, which is no clause"));
+        }
+    }
+    findings
+}
+
+fn assert_accounted(path: &str) {
+    let set = pack(path);
+    let source = source_ids(path);
+    let findings = unaccounted(&set, &source);
+    assert!(findings.is_empty(), "{path}:\n{}", findings.join("\n"));
+    assert_eq!(
+        set["scope"]["comparison"]["sourceIds"],
+        json!(source.len()),
+        "{path}: sourceIds"
+    );
+}
+
+#[trace("FR-065-AC-2", "FR-049-AC-1")]
+#[test]
+fn nerc_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nerc-cip-software-2026.json");
+}
+
+#[trace("FR-065-AC-2", "FR-040-AC-2")]
+#[test]
+fn cra_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/eu-cra-2024-2847.json");
+}
+
+#[trace("FR-065-AC-2", "FR-043-AC-1")]
+#[test]
+fn nis2_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nis2-2024-2690.json");
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn sp800_53_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nist-sp800-53-5.2.0.json");
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn csf_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nist-csf-2.0.json");
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn ssdf_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nist-ssdf-1.1.json");
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn asvs_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/owasp-asvs-5.0.0.json");
+}
+
+#[trace("FR-065-AC-2")]
+#[test]
+fn attestation_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/cisa-ssd-attestation-1.0.json");
+}
+
+/// The tests above name eight packs. A ninth needs its own test and list.
+#[trace("FR-065-AC-2")]
+#[test]
+fn every_declared_pack_has_a_list_of_source_ids_and_a_silent_gap_is_found() {
+    let declared = declared();
+    assert_eq!(declared.len(), 8, "{declared:?}");
+    for path in &declared {
+        let source = source_ids(path);
+        let mut set = pack(path);
+        let clauses = set["clauses"].as_array_mut().expect("clauses");
+        let removed = clauses.pop().expect("a clause");
+        let removed = removed["id"].as_str().expect("clause id");
+        assert!(
+            unaccounted(&set, &source)
+                .contains(&format!("{removed} is neither a clause nor omitted")),
+            "{path}: {removed} removed without a finding"
+        );
+    }
+}
+
+fn scope_schema() -> Validator {
+    validator("ClausePackScopeV1")
+}
+
+#[trace("FR-065-AC-1", "FR-065-AC-4")]
+#[test]
+fn every_declared_pack_states_a_valid_scope_and_no_independent_comparison() {
+    let schema = scope_schema();
+    for path in declared() {
+        let scope = &pack(&path)["scope"];
+        let errors: Vec<_> = schema
+            .iter_errors(scope)
+            .map(|error| format!("{}: {error}", error.instance_path()))
+            .collect();
+        assert!(errors.is_empty(), "{path}: {errors:?}");
+        assert_eq!(
+            scope["comparison"]["status"], "compared_by_maintainer",
+            "{path}: README gives the packs as not independently verified"
+        );
+    }
+}
+
+/// `base` with the members of `change`; a null member is removed.
+fn changed(base: &Value, change: &Value) -> Value {
+    let mut out = base.clone();
+    let members = out.as_object_mut().expect("object");
+    for (name, value) in change.as_object().expect("change") {
+        if value.is_null() {
+            members.remove(name);
+        } else {
+            members.insert(name.clone(), value.clone());
+        }
+    }
+    out
+}
+
+#[trace("FR-065-AC-3")]
+#[test]
+fn scope_schema_keeps_the_three_comparison_states_apart() {
+    let schema = scope_schema();
+    let not_compared = json!({"status": "not_compared", "reason": "No edition was at hand."});
+    let by_maintainer = json!({
+        "status": "compared_by_maintainer",
+        "edition": "Example standard, edition 1",
+        "method": "Clause ids only",
+        "date": "2026-12-22",
+        "comparedBy": "AI agent",
+        "sourceIds": 2
+    });
+    let independently = changed(
+        &by_maintainer,
+        &json!({"status": "compared_independently", "record": "Example record 1"}),
+    );
+    let omission = json!({"what": "Clause 2", "ids": ["2"], "reason": "Outside the selection."});
+    let scope = |omission: &Value, comparison: &Value| {
+        json!({
+            "schema": "clause-pack-scope/v1",
+            "selection": "Clause 1",
+            "omissions": [omission],
+            "comparison": comparison
+        })
+    };
+    for comparison in [&not_compared, &by_maintainer, &independently] {
+        assert!(
+            schema.is_valid(&scope(&omission, comparison)),
+            "{comparison}"
+        );
+    }
+    let mut refused = vec![
+        changed(&not_compared, &json!({"edition": "Edition 1"})),
+        changed(&not_compared, &json!({"date": "2026-12-22"})),
+        changed(&not_compared, &json!({"sourceIds": 2})),
+        changed(&not_compared, &json!({"reason": " "})),
+        changed(&not_compared, &json!({"status": "compared"})),
+        changed(&by_maintainer, &json!({"record": "Example record 1"})),
+        changed(&by_maintainer, &json!({"comparedBy": " "})),
+        changed(&by_maintainer, &json!({"date": "22 December 2026"})),
+        changed(&by_maintainer, &json!({"sourceIds": 0})),
+    ];
+    for member in ["edition", "method", "date", "comparedBy", "sourceIds"] {
+        refused.push(changed(&by_maintainer, &json!({ member: null })));
+        refused.push(changed(&independently, &json!({ member: null })));
+    }
+    refused.push(changed(&independently, &json!({"record": null})));
+    for comparison in &refused {
+        assert!(
+            !schema.is_valid(&scope(&omission, comparison)),
+            "{comparison}"
+        );
+    }
+    for change in [
+        json!({"ids": []}),
+        json!({"ids": null}),
+        json!({"reason": null}),
+        json!({"reason": " "}),
+        json!({"what": null}),
+        json!({"heldBy": []}),
+        json!({"note": "unknown member"}),
+    ] {
+        let omission = changed(&omission, &change);
+        assert!(
+            !schema.is_valid(&scope(&omission, &by_maintainer)),
+            "{omission}"
+        );
+    }
+    let valid = scope(&omission, &by_maintainer);
+    for change in [
+        json!({"schema": "clause-pack-scope/v2"}),
+        json!({"selection": " "}),
+        json!({"omissions": null}),
+        json!({"comparison": null}),
+        json!({"verified": true}),
+    ] {
+        assert!(!schema.is_valid(&changed(&valid, &change)), "{change}");
+    }
+}
+
+/// Outcomes of every declared pack in a module that holds only the packs.
+fn outcomes(name: &str, with_scope: bool) -> BTreeMap<String, Value> {
+    let module = scratch(name);
+    fs::create_dir_all(module.join("clauses")).expect("clauses directory");
+    let mut listing = String::new();
+    let mut keys = Vec::new();
+    for path in declared() {
+        let mut set = pack(&path);
+        let scope = set.as_object_mut().expect("clause set").remove("scope");
+        assert!(scope.is_some(), "{path} has no scope");
+        if with_scope {
+            set["scope"] = scope.expect("scope");
+        }
+        fs::write(module.join(&path), set.to_string()).expect("write clause set");
+        listing.push_str(&format!("- {path}\n"));
+        keys.push(["authority", "id", "version"].map(|key| {
+            set[key]
+                .as_str()
+                .expect("clause set key")
+                .to_owned()
+        }));
+    }
+    fs::write(
+        module.join("manifest.yaml"),
+        format!("manifest_version: 1.0.0\nname: scope-fixture\nversion: 0.0.1\nclause_sets:\n{listing}"),
+    )
+    .expect("manifest");
+    let out = keys
+        .into_iter()
+        .map(|[authority, id, version]| {
+            let output = Command::new(quire())
+                .args(["clauses", "evaluate", "--module"])
+                .arg(&module)
+                .args(["--authority", &authority, "--set", &id])
+                .args(["--version", &version, "--json"])
+                .output()
+                .expect("evaluate clauses");
+            assert!(
+                output.status.success(),
+                "{id}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let report = serde_json::from_slice(&output.stdout).expect("binding report");
+            (id, report)
+        })
+        .collect();
+    fs::remove_dir_all(module).expect("remove scratch module");
+    out
+}
+
+#[trace("FR-065-AC-5")]
+#[test]
+fn scope_leaves_the_clause_outcomes_unchanged() {
+    let with = outcomes("scope-with", true);
+    assert_eq!(with.len(), 8);
+    assert_eq!(with, outcomes("scope-without", false));
+}
