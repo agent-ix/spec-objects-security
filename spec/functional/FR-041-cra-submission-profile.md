@@ -35,7 +35,8 @@ declaration of conformity. The profile identifies those items as client provided
 - Class-specific conformity routes SHALL have separate sections so a selected class marks
   only the relevant class routes as applicable.
 - The submission profile SHALL NOT declare that a requirement is satisfied. With the
-  repository's source-profile evaluation supplied, Quoin's package index shows the section
+  repository's source-profile evaluation supplied, the package index of the package consumer
+  (FR-070) shows the section
   applicability and missing or incomplete evidence; conditional requirements remain
   for the manufacturer to evaluate.
 - The module SHALL ship `submissions/eu-cra-2024-2847-declaration-of-conformity.md` as a
@@ -56,7 +57,7 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
 
 The page [submission package tests](../../tests/data/submission-acceptance.md) says
-how to run the test and records the last run.
+how to run the test and what a run records. No complete run of the export tests is recorded yet.
 
 ## Dependencies
 

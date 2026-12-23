@@ -100,9 +100,9 @@ without making compliance or incident-reporting decisions.
   section without attaching utility CIP legal clauses, so
   supplier exports retain vendor prompts under the nonbinding supplier context
   while omitting the utility's procurement-plan prompt.
-- Given a repository's source-profile evaluation, Quoin SHALL generate a
-  submission package whose section applicability follows the utility context
-  and whose dossier report lists missing records and client-provided evidence.
+- Given a repository's source-profile evaluation, the package consumer (FR-070)
+  SHALL generate a submission package whose section applicability follows the
+  utility context and whose dossier report lists missing records and client-provided evidence.
   The generated package report SHALL carry those applicability and gap results.
   DOCX export SHALL preserve content for registered supporting dossier kinds.
 - The package SHALL NOT claim that a clause or evidence item is satisfied.

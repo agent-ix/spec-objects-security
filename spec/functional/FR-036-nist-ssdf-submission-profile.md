@@ -17,7 +17,7 @@ relationships:
 ## Description
 
 The module SHALL ship `submissions/nist-ssdf-1.1.yaml`, a quoin `submission-profile-v1` document (quoin FR-244) that lays
-out the SSDF 1.1 tasks ([FR-035](./FR-035-nist-ssdf-clause-set.md)) over the dossier documents quoin generates. Tasks a
+out the SSDF 1.1 tasks ([FR-035](./FR-035-nist-ssdf-clause-set.md)) over the dossier documents the package consumer (FR-070) generates. Tasks a
 product's records can show (software security requirements, threat modelling, tracked design decisions, design review,
 third-party components, code review and testing, release integrity and provenance, vulnerability handling) sit in
 sections with the documents that show them. Tasks about the organisation and its development environment (roles and

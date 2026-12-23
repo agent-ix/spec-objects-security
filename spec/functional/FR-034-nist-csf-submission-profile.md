@@ -13,7 +13,7 @@ relationships:
 ## Description
 
 The module SHALL ship `submissions/nist-csf-2.0.yaml`, a quoin `submission-profile-v1` document (quoin FR-244) that lays
-out the CSF 2.0 outcomes ([FR-033](./FR-033-nist-csf-clause-set.md)) over the dossier documents quoin generates. Outcomes
+out the CSF 2.0 outcomes ([FR-033](./FR-033-nist-csf-clause-set.md)) over the dossier documents the package consumer (FR-070) generates. Outcomes
 a product's records can show (software inventory, data flows, threats and vulnerabilities, access control, data
 protection, logging, secure development, configuration and change records, vulnerability disclosure) sit in sections
 with the documents that show them. Organisation-wide outcomes (governance, training, physical security, monitoring,
@@ -38,7 +38,7 @@ incident response and recovery) are items the client supplies.
 | FR-034-AC-3 | The npm archive contains `package/submissions/nist-csf-2.0.yaml` with the shipped profile contents. | Test |
 | FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to the package consumer, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Test |
 
-The page [submission package tests](../../tests/data/submission-acceptance.md) says how to run the test and records the last run.
+The page [submission package tests](../../tests/data/submission-acceptance.md) says how to run the test and what a run records. No complete run of the export tests is recorded yet.
 
 ## Dependencies
 

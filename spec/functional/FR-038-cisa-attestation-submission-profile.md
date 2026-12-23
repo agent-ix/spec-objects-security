@@ -20,7 +20,7 @@ relationships:
 
 The module SHALL ship `submissions/cisa-ssd-attestation-1.0.yaml`, a quoin `submission-profile-v1` document (quoin
 FR-244) that lays out the attestation items of [FR-037](./FR-037-cisa-attestation-clause-set.md) over the dossier
-documents quoin generates: environment access and monitoring with the security controls and incidents documents,
+documents the package consumer (FR-070) generates: environment access and monitoring with the security controls and incidents documents,
 supply chain and provenance with the SOUP list, release record and approval trail, and vulnerability checks and
 handling with the verification report, anomalies and vulnerability management plan. Environment layout, access
 details, the disclosure program, component provenance, and the completed attestation are items the producer supplies.
