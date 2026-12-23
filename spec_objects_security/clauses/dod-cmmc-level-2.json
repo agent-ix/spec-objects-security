@@ -1,0 +1,4198 @@
+{
+  "schemaVersion": "clause-set-v1",
+  "authority": "dod",
+  "id": "cmmc-level-2",
+  "title": "CMMC Level 2 security requirements",
+  "version": "2024-12-16",
+  "rights": {
+    "structure": "citation_only",
+    "text": "original",
+    "clearance_ref": null,
+    "licence": "Public domain: works of the United States Government (17 U.S.C. 105), no copyright in the United States"
+  },
+  "source": {
+    "title": "32 CFR Part 170, Cybersecurity Maturity Model Certification (CMMC) Program, effective 16 December 2024, § 170.14(c)(3), which takes the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 28 January 2021",
+    "identifier": "32 CFR 170.14(c)(3)",
+    "officialUrl": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170"
+  },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "Complete: every CMMC Level 2 security requirement. 32 CFR 170.14(c)(3) makes them identical to the security requirements of NIST SP 800-171 Rev. 2, basic and derived. Counted are those requirements. They bind a contractor or subcontractor only when a DoD solicitation or contract requires CMMC Level 2, and only for the systems in its CMMC Assessment Scope; the clauses do not apply that limit. A requirement that depends on something the scope may lack, such as wireless access, does not apply when the context says it is absent. Other findings of not applicable, and measures that the DoD CIO accepted as equally effective, are not in the clauses. CMMC Level 1 and Level 3, the assessment objectives of NIST SP 800-171A, the scoring in 32 CFR 170.24 and NIST SP 800-171 Rev. 3 are other sources and not counted.",
+    "omissions": [],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "32 CFR Part 170 in the text of 17 December 2026, and NIST SP 800-171 Rev. 2, February 2020, updated 28 January 2021",
+      "method": "The ids of the clauses were compared with the numbering of NIST SP 800-171 Rev. 2 and with the id form in 32 CFR 170.14(c)(1). Each summary was written from the requirement. No second reader compared the summaries or the mapping to NIST SP 800-53.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 110
+    }
+  },
+  "classificationDimensions": {
+    "domain": {
+      "values": [
+        "ac",
+        "at",
+        "au",
+        "cm",
+        "ia",
+        "ir",
+        "ma",
+        "mp",
+        "ps",
+        "pe",
+        "ra",
+        "ca",
+        "sc",
+        "si"
+      ]
+    },
+    "alternate-work-sites": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "collaborative-devices": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "media-transport": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "mobile-devices": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "nonlocal-maintenance": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "off-site-maintenance": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "public-systems": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "remote-access": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "voip": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    },
+    "wireless-access": {
+      "values": [
+        "present",
+        "absent"
+      ]
+    }
+  },
+  "outputCatalog": {
+    "access-administration-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of how accounts, duties, devices and external systems are administered",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "assessment-records": {
+      "kind": "record",
+      "description": "Customer-supplied assessment, monitoring and action plans and the system security plan",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "configuration-administration-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of who may change systems and what may run on them",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "implementation-evidence": {
+      "kind": "record",
+      "description": "How the software or its development and delivery carries out the practice, and the evidence that it does",
+      "producers": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "incident-records": {
+      "kind": "record",
+      "description": "Customer-supplied incident response plans, incident records and exercise results",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "log-review-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of log reviews and of changes to the logged events",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "maintenance-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of system maintenance and of the people and tools used",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "media-protection-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of how media with CUI are stored, marked, moved and destroyed",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "network-protection-records": {
+      "kind": "record",
+      "description": "Network configuration, scans and records that show how connections and boundaries are protected",
+      "producers": [
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "other-systems-evidence": {
+      "kind": "record",
+      "description": "Customer-supplied evidence for the systems in the assessment scope that the software records do not describe, or a statement that there are none",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "personnel-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of screening, transfer and termination",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "physical-protection-records": {
+      "kind": "record",
+      "description": "Customer-supplied records of physical access, visitors and work sites",
+      "producers": [
+        "customer-artifact"
+      ]
+    },
+    "system-monitoring-records": {
+      "kind": "record",
+      "description": "Malicious code scans, monitoring output and records of how systems are watched",
+      "producers": [
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "training-records": {
+      "kind": "record",
+      "description": "Customer-supplied training content and attendance records",
+      "producers": [
+        "customer-artifact"
+      ]
+    }
+  },
+  "clauses": [
+    {
+      "id": "AC.L2-3.1.1",
+      "force": "mandatory",
+      "title": "Only authorized users, processes and devices get access",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.2",
+      "force": "mandatory",
+      "title": "Access only to permitted transactions and functions",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.3",
+      "force": "mandatory",
+      "title": "CUI flows only as approved",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.4",
+      "force": "mandatory",
+      "title": "Duties divided between people to hinder abuse",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "access-administration-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.5",
+      "force": "mandatory",
+      "title": "Least privilege, also for security functions and admins",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.6",
+      "force": "mandatory",
+      "title": "Non-privileged accounts for nonsecurity functions",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.7",
+      "force": "mandatory",
+      "title": "Privileged functions blocked for others and logged",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.8",
+      "force": "mandatory",
+      "title": "Failed logon attempts limited",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.9",
+      "force": "mandatory",
+      "title": "Privacy and security notices that match the CUI rules",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.10",
+      "force": "mandatory",
+      "title": "Session lock that hides the screen after inactivity",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.11",
+      "force": "mandatory",
+      "title": "Sessions end automatically on a defined condition",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.12",
+      "force": "mandatory",
+      "title": "Remote access sessions monitored and controlled",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "remote-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.13",
+      "force": "mandatory",
+      "title": "Remote access sessions encrypted",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "remote-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.14",
+      "force": "mandatory",
+      "title": "Remote access only through managed control points",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "remote-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.15",
+      "force": "mandatory",
+      "title": "Remote privileged commands and security data authorized",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "remote-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.16",
+      "force": "mandatory",
+      "title": "Wireless access authorized before it is allowed",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "wireless-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.17",
+      "force": "mandatory",
+      "title": "Wireless access authenticated and encrypted",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "wireless-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.18",
+      "force": "mandatory",
+      "title": "Connection of mobile devices controlled",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "mobile-devices",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "access-administration-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.19",
+      "force": "mandatory",
+      "title": "CUI encrypted on mobile devices and platforms",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "mobile-devices",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "access-administration-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.20",
+      "force": "mandatory",
+      "title": "Use of external systems verified and limited",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "access-administration-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.21",
+      "force": "mandatory",
+      "title": "Portable storage on external systems limited",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "AC.L2-3.1.22",
+      "force": "mandatory",
+      "title": "CUI on publicly accessible systems controlled",
+      "subjects": [
+        "ac"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "public-systems",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "access-administration-records"
+      ]
+    },
+    {
+      "id": "AT.L2-3.2.1",
+      "force": "mandatory",
+      "title": "Staff know the security risks, policies and procedures",
+      "subjects": [
+        "at"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "training-records"
+      ]
+    },
+    {
+      "id": "AT.L2-3.2.2",
+      "force": "mandatory",
+      "title": "Staff trained for their security duties",
+      "subjects": [
+        "at"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "training-records"
+      ]
+    },
+    {
+      "id": "AT.L2-3.2.3",
+      "force": "mandatory",
+      "title": "Training on signs of insider threat and reporting them",
+      "subjects": [
+        "at"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "training-records"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.1",
+      "force": "mandatory",
+      "title": "Audit logs kept to monitor, investigate and report",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.2",
+      "force": "mandatory",
+      "title": "Actions traceable to individual users",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.3",
+      "force": "mandatory",
+      "title": "Choice of logged events reviewed and updated",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "log-review-records"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.4",
+      "force": "mandatory",
+      "title": "Alert when audit logging fails",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.5",
+      "force": "mandatory",
+      "title": "Log review and analysis correlated for response",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "log-review-records"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.6",
+      "force": "mandatory",
+      "title": "Log reduction and reports on demand",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.7",
+      "force": "mandatory",
+      "title": "Clocks synchronized to an authoritative time source",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.8",
+      "force": "mandatory",
+      "title": "Audit logs and logging tools protected",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "AU.L2-3.3.9",
+      "force": "mandatory",
+      "title": "Only some privileged users manage audit logging",
+      "subjects": [
+        "au"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.1",
+      "force": "mandatory",
+      "title": "Baseline configurations and inventories maintained",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.2",
+      "force": "mandatory",
+      "title": "Security configuration settings set and enforced",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.3",
+      "force": "mandatory",
+      "title": "Changes tracked, reviewed, decided and logged",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.4",
+      "force": "mandatory",
+      "title": "Security impact of changes analyzed beforehand",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.5",
+      "force": "mandatory",
+      "title": "Physical and logical access for changes restricted",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "configuration-administration-records"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.6",
+      "force": "mandatory",
+      "title": "Systems provide only essential capabilities",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.7",
+      "force": "mandatory",
+      "title": "Nonessential programs, ports and services restricted",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.8",
+      "force": "mandatory",
+      "title": "Unauthorized software blocked by deny or allow list",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "configuration-administration-records"
+      ]
+    },
+    {
+      "id": "CM.L2-3.4.9",
+      "force": "mandatory",
+      "title": "User-installed software controlled and monitored",
+      "subjects": [
+        "cm"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "configuration-administration-records"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.1",
+      "force": "mandatory",
+      "title": "Users, processes and devices identified",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.2",
+      "force": "mandatory",
+      "title": "Identities authenticated before access",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.3",
+      "force": "mandatory",
+      "title": "Multifactor logon: all privileged, other network access",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.4",
+      "force": "mandatory",
+      "title": "Replay-resistant authentication for network access",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.5",
+      "force": "mandatory",
+      "title": "Identifiers not reused for a defined period",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.6",
+      "force": "mandatory",
+      "title": "Identifiers disabled after defined inactivity",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.7",
+      "force": "mandatory",
+      "title": "New passwords: minimum complexity, changed characters",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.8",
+      "force": "mandatory",
+      "title": "Password reuse barred for a set number of generations",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.9",
+      "force": "mandatory",
+      "title": "Temporary passwords changed right after logon",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.10",
+      "force": "mandatory",
+      "title": "Passwords stored and sent only with cryptography",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IA.L2-3.5.11",
+      "force": "mandatory",
+      "title": "Authentication feedback obscured",
+      "subjects": [
+        "ia"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "IR.L2-3.6.1",
+      "force": "mandatory",
+      "title": "Working incident-handling capability",
+      "subjects": [
+        "ir"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "incident-records"
+      ]
+    },
+    {
+      "id": "IR.L2-3.6.2",
+      "force": "mandatory",
+      "title": "Incidents tracked, documented and reported",
+      "subjects": [
+        "ir"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "incident-records"
+      ]
+    },
+    {
+      "id": "IR.L2-3.6.3",
+      "force": "mandatory",
+      "title": "Incident response capability tested",
+      "subjects": [
+        "ir"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "incident-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.1",
+      "force": "mandatory",
+      "title": "System maintenance performed",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.2",
+      "force": "mandatory",
+      "title": "Maintenance tools, methods and staff controlled",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.3",
+      "force": "mandatory",
+      "title": "CUI removed from equipment before off-site maintenance",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "off-site-maintenance",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.4",
+      "force": "mandatory",
+      "title": "Diagnostic media checked for malicious code before use",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.5",
+      "force": "mandatory",
+      "title": "Multifactor logon and end of nonlocal maintenance",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "nonlocal-maintenance",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MA.L2-3.7.6",
+      "force": "mandatory",
+      "title": "Maintenance staff without authorization supervised",
+      "subjects": [
+        "ma"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "maintenance-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.1",
+      "force": "mandatory",
+      "title": "Paper and digital CUI media protected in storage",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.2",
+      "force": "mandatory",
+      "title": "Only authorized users can reach CUI on media",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.3",
+      "force": "mandatory",
+      "title": "CUI media sanitized or destroyed before leaving use",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.4",
+      "force": "mandatory",
+      "title": "CUI markings and distribution limits on media",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.5",
+      "force": "mandatory",
+      "title": "CUI media controlled and accounted for in transport",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "media-transport",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.6",
+      "force": "mandatory",
+      "title": "Digital CUI media encrypted or guarded in transport",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "media-transport",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.7",
+      "force": "mandatory",
+      "title": "Use of removable media controlled",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.8",
+      "force": "mandatory",
+      "title": "Portable storage without an owner prohibited",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "MP.L2-3.8.9",
+      "force": "mandatory",
+      "title": "Backup CUI kept confidential where it is stored",
+      "subjects": [
+        "mp"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "media-protection-records"
+      ]
+    },
+    {
+      "id": "PS.L2-3.9.1",
+      "force": "mandatory",
+      "title": "People screened before access to CUI systems",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "personnel-records"
+      ]
+    },
+    {
+      "id": "PS.L2-3.9.2",
+      "force": "mandatory",
+      "title": "CUI systems protected when staff leave or move",
+      "subjects": [
+        "ps"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "personnel-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.1",
+      "force": "mandatory",
+      "title": "Physical access limited to authorized people",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.2",
+      "force": "mandatory",
+      "title": "Facility and support infrastructure guarded, monitored",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.3",
+      "force": "mandatory",
+      "title": "Visitors escorted and monitored",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.4",
+      "force": "mandatory",
+      "title": "Logs of physical access kept",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.5",
+      "force": "mandatory",
+      "title": "Physical access devices controlled and managed",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "PE.L2-3.10.6",
+      "force": "mandatory",
+      "title": "CUI safeguards enforced at alternate work sites",
+      "subjects": [
+        "pe"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "alternate-work-sites",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "physical-protection-records"
+      ]
+    },
+    {
+      "id": "RA.L2-3.11.1",
+      "force": "mandatory",
+      "title": "Risk of operating CUI systems assessed periodically",
+      "subjects": [
+        "ra"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "RA.L2-3.11.2",
+      "force": "mandatory",
+      "title": "Vulnerability scans, periodic and on new findings",
+      "subjects": [
+        "ra"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "RA.L2-3.11.3",
+      "force": "mandatory",
+      "title": "Vulnerabilities remediated according to risk",
+      "subjects": [
+        "ra"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "CA.L2-3.12.1",
+      "force": "mandatory",
+      "title": "Security controls assessed periodically",
+      "subjects": [
+        "ca"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "assessment-records"
+      ]
+    },
+    {
+      "id": "CA.L2-3.12.2",
+      "force": "mandatory",
+      "title": "Plans of action for deficiencies carried out",
+      "subjects": [
+        "ca"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "assessment-records"
+      ]
+    },
+    {
+      "id": "CA.L2-3.12.3",
+      "force": "mandatory",
+      "title": "Security controls monitored continuously",
+      "subjects": [
+        "ca"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "assessment-records"
+      ]
+    },
+    {
+      "id": "CA.L2-3.12.4",
+      "force": "mandatory",
+      "title": "System security plan written and kept current",
+      "subjects": [
+        "ca"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "assessment-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.1",
+      "force": "mandatory",
+      "title": "Communications guarded at outer and key inner boundaries",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.2",
+      "force": "mandatory",
+      "title": "Architecture and development methods promote security",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.3",
+      "force": "mandatory",
+      "title": "User functions separated from system management",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.4",
+      "force": "mandatory",
+      "title": "No unintended transfer through shared resources",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.5",
+      "force": "mandatory",
+      "title": "Public components in separated subnetworks",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "public-systems",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.6",
+      "force": "mandatory",
+      "title": "Network traffic denied by default",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.7",
+      "force": "mandatory",
+      "title": "No split tunneling by remote devices",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "remote-access",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.8",
+      "force": "mandatory",
+      "title": "CUI encrypted or guarded in transmission",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.9",
+      "force": "mandatory",
+      "title": "Network connections end with the session or when idle",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.10",
+      "force": "mandatory",
+      "title": "Cryptographic keys established and managed",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.11",
+      "force": "mandatory",
+      "title": "FIPS-validated cryptography protects CUI",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.12",
+      "force": "mandatory",
+      "title": "No remote start of meeting devices; use is indicated",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "collaborative-devices",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "configuration-administration-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.13",
+      "force": "mandatory",
+      "title": "Mobile code controlled and monitored",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "configuration-administration-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.14",
+      "force": "mandatory",
+      "title": "Voice over IP controlled and monitored",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "applicability": {
+        "op": "eq",
+        "dimension": "voip",
+        "value": "present"
+      },
+      "expectedOutputs": [
+        "network-protection-records"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.15",
+      "force": "mandatory",
+      "title": "Authenticity of communications sessions protected",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SC.L2-3.13.16",
+      "force": "mandatory",
+      "title": "CUI kept confidential at rest",
+      "subjects": [
+        "sc"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.1",
+      "force": "mandatory",
+      "title": "System flaws found, reported and corrected in time",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.2",
+      "force": "mandatory",
+      "title": "Malicious code protection at designated locations",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "system-monitoring-records"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.3",
+      "force": "mandatory",
+      "title": "Security alerts and advisories watched and acted on",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "implementation-evidence",
+        "other-systems-evidence"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.4",
+      "force": "mandatory",
+      "title": "Malicious code protection kept up to date",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "system-monitoring-records"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.5",
+      "force": "mandatory",
+      "title": "Periodic system scans, real-time scans of outside files",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "system-monitoring-records"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.6",
+      "force": "mandatory",
+      "title": "Systems and traffic monitored for signs of attack",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "system-monitoring-records"
+      ]
+    },
+    {
+      "id": "SI.L2-3.14.7",
+      "force": "mandatory",
+      "title": "Unauthorized use of systems identified",
+      "subjects": [
+        "si"
+      ],
+      "obligatedActors": [],
+      "approvalRoles": [],
+      "styles": {},
+      "expectedOutputs": [
+        "system-monitoring-records"
+      ]
+    }
+  ],
+  "crosswalks": [
+    {
+      "sourceClause": "AC.L2-3.1.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-3"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6(5)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6(9)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-6(10)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-8"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.10",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-11"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.10",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-11(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.11",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-12"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.12",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.13",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.14",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17(3)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.15",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-17(4)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.16",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-18"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.17",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-18(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.18",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-19"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.19",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-19(5)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.20",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-20"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.20",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-20(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.21",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-20(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AC.L2-3.1.22",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-22"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AT.L2-3.2.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AT-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AT.L2-3.2.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AT-3"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AT.L2-3.2.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AT-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AT.L2-3.2.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AT-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AT.L2-3.2.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AT-2(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-3(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-11"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-12"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-12"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. Rev. 4 had a separate enhancement for this, AU-2(3), now part of AU-2."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-6(3)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-8"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. Release 5 moved clock synchronization from AU-8(1) to SC-45(1)."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-45(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. Release 5 moved clock synchronization from AU-8(1) to SC-45(1)."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-45"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice. Release 5 moved clock synchronization from AU-8(1) to SC-45(1)."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-9"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "AU.L2-3.3.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AU-9(4)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-8"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-8(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-7(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-7(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-7(4)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-7(5)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CM.L2-3.4.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CM-11"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-2(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. The set holds no enhancement for local access of its own; IA-2(1) and IA-2(2) cover each kind of access."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-2(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. The set holds no enhancement for local access of its own; IA-2(1) and IA-2(2) cover each kind of access."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-2(8)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "AC-2(3)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.10",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-5(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IA.L2-3.5.11",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-7"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "IR.L2-3.6.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IR-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-3(1)"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-6"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-3(2)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MA.L2-3.7.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MA-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-28(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. Release 5 moved encryption of media in transport from MP-5(4) to SC-28(1)."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice. Release 5 moved encryption of media in transport from MP-5(4) to SC-28(1)."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "MP-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for. Release 5 moved the ban on media without an owner from MP-7(1) to MP-7."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CP-9"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "MP.L2-3.8.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CP-9(8)"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PS.L2-3.9.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PS-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PS.L2-3.9.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PS-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PS.L2-3.9.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PS-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-6"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-5"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-8"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "PE.L2-3.10.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PE-17"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-5(2)"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-5(5)"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "RA-7"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "RA.L2-3.11.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-2"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "CA.L2-3.12.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CA-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CA.L2-3.12.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CA-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CA.L2-3.12.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "CA-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "CA.L2-3.12.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "PL-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SA-8"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SA-15"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SA-17"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-7"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-7(5)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-7(7)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-8"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.8",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-8(1)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.9",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-10"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.10",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-12"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.11",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-13"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.11",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "IA-7"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.12",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-15"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.13",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-18"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.14",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-7"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice. Release 5 withdrew the control for voice over IP, SC-19, and names no replacement, so the set holds no control for this practice."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.14",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-4"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice. Release 5 withdrew the control for voice over IP, SC-19, and names no replacement, so the set holds no control for this practice."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.15",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-23"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.16",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-28"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SC.L2-3.13.16",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SC-28(1)"
+      },
+      "relation": "informative",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The control treats a related subject and does not hold the practice."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.1",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-2"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.2",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.3",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-5"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.4",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.5",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-3"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.6",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-4(4)"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    },
+    {
+      "sourceClause": "SI.L2-3.14.7",
+      "target": {
+        "set": {
+          "authority": "nist",
+          "id": "sp800-53",
+          "version": "5.2.0"
+        },
+        "clause": "SI-4"
+      },
+      "relation": "partial",
+      "rationale": "Own mapping of this module, not a mapping by NIST or the DoD. The practice asks for part of what the control asks for."
+    }
+  ]
+}

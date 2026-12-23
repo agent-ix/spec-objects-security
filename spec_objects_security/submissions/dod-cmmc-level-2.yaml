@@ -1,0 +1,378 @@
+# CMMC Level 2 practices, laid out over the documents generated from the records of
+# a repository. Practice ids only. The titles of the sections tell the practices that
+# development records can support from those that need other evidence.
+schemaVersion: submission-profile-v1
+name: dod-cmmc-level-2
+title: CMMC Level 2 practice report
+bundleId: CMMC-L2
+description: >-
+  The 110 security requirements (practices) of CMMC Level 2 in 32 CFR Part 170,
+  which are those of NIST SP 800-171 Rev. 2. The requirements mapping matrix shows
+  each practice as covered by linked evidence, open, or not applicable with a
+  reason. The word compliant in the matrix means only that evidence is linked.
+  Sections named Development evidence hold the practices that records of
+  software development can support, and only for the software they describe.
+  Sections named Other evidence hold the practices that need evidence from
+  elsewhere in the organization. This report gives no score and is no assessment.
+  Only an authorized assessor, a CMMC third-party assessment organization (C3PAO),
+  gives a Level 2 certification. The relation of each practice to the NIST SP
+  800-53 set is an own mapping of the module that ships this profile, not a
+  mapping by NIST or the DoD.
+sections:
+  - id: practice-state
+    title: State of every practice
+    documents: [rmm]
+    clientProvided:
+      - id: assessment-scope
+        description: >-
+          The CMMC Assessment Scope: the systems, sites and people that process,
+          store or transmit CUI or protect those that do.
+      - id: not-applicable-reasons
+        description: >-
+          For each practice shown as not applicable, why the scope has nothing it
+          applies to. Include each decision of the DoD CIO that a practice does
+          not apply or that another measure is equally effective.
+  - id: access-control
+    title: "Development evidence: access control in the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AC.L2-3.1.1
+          - AC.L2-3.1.2
+          - AC.L2-3.1.3
+          - AC.L2-3.1.5
+          - AC.L2-3.1.6
+          - AC.L2-3.1.7
+          - AC.L2-3.1.8
+          - AC.L2-3.1.9
+          - AC.L2-3.1.10
+          - AC.L2-3.1.11
+    documents: [srs, security-controls, verification-report]
+    clientProvided:
+      - id: access-control-of-other-systems
+        description: >-
+          How the other systems in the assessment scope authorize users, limit
+          privileges, lock and end sessions, and show notices.
+  - id: audit-logging
+    title: "Development evidence: audit logging by the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AU.L2-3.3.1
+          - AU.L2-3.3.2
+          - AU.L2-3.3.4
+          - AU.L2-3.3.6
+          - AU.L2-3.3.7
+          - AU.L2-3.3.8
+          - AU.L2-3.3.9
+    documents: [security-controls, verification-report]
+    clientProvided:
+      - id: audit-logging-of-other-systems
+        description: >-
+          Log settings, retention, clock synchronization and protection of logs on
+          the other systems in the assessment scope.
+  - id: configuration-baseline
+    title: "Development evidence: baseline and configuration of the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - CM.L2-3.4.1
+          - CM.L2-3.4.2
+          - CM.L2-3.4.6
+          - CM.L2-3.4.7
+    documents: [architecture, soup, security-controls, release-record]
+    clientProvided:
+      - id: configuration-of-other-systems
+        description: >-
+          Baselines, hardware and software inventories and security settings of
+          the other systems in the assessment scope.
+  - id: change-control
+    title: "Development evidence: change control of the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - CM.L2-3.4.3
+          - CM.L2-3.4.4
+    documents: [threat-model, release-record, approval-trail]
+    approvalRecords: [CAR-1]
+    clientProvided:
+      - id: changes-to-other-systems
+        description: >-
+          Tracked, reviewed and approved changes to the other systems in the
+          assessment scope, with the analysis of their security impact.
+  - id: identification-and-authentication
+    title: "Development evidence: identification and authentication in the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - IA.L2-3.5.1
+          - IA.L2-3.5.2
+          - IA.L2-3.5.3
+          - IA.L2-3.5.4
+          - IA.L2-3.5.5
+          - IA.L2-3.5.6
+          - IA.L2-3.5.7
+          - IA.L2-3.5.8
+          - IA.L2-3.5.9
+          - IA.L2-3.5.10
+          - IA.L2-3.5.11
+    documents: [srs, security-controls, verification-report]
+    clientProvided:
+      - id: authentication-on-other-systems
+        description: >-
+          Accounts, multifactor authentication and password settings of the other
+          systems in the assessment scope, such as the identity provider.
+  - id: risk-and-vulnerabilities
+    title: "Development evidence: risk and vulnerabilities of the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - RA.L2-3.11.1
+          - RA.L2-3.11.2
+          - RA.L2-3.11.3
+    documents: [risk-management, threat-model, verification-report, anomalies, vulnerability-management-plan]
+    clientProvided:
+      - id: risk-and-scans-of-other-systems
+        description: >-
+          Risk assessment, vulnerability scans and remediation for the other
+          systems in the assessment scope.
+  - id: design-and-communications
+    title: "Development evidence: design, cryptography and communications of the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - SC.L2-3.13.2
+          - SC.L2-3.13.3
+          - SC.L2-3.13.4
+          - SC.L2-3.13.8
+          - SC.L2-3.13.9
+          - SC.L2-3.13.10
+          - SC.L2-3.13.11
+          - SC.L2-3.13.15
+          - SC.L2-3.13.16
+    documents: [architecture, threat-model, security-controls, verification-report]
+    clientProvided:
+      - id: cryptographic-module-validation
+        description: >-
+          The FIPS validation certificate of each cryptographic module that
+          protects CUI, with the version in use.
+      - id: communications-of-other-systems
+        description: >-
+          How the other systems in the assessment scope protect CUI in
+          transmission and at rest and manage their keys.
+  - id: flaw-remediation
+    title: "Development evidence: flaws and advisories for the software"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - SI.L2-3.14.1
+          - SI.L2-3.14.3
+    documents: [vulnerability-management-plan, anomalies, soup, release-record]
+    clientProvided:
+      - id: flaws-and-advisories-for-other-systems
+        description: >-
+          Patch records and the handling of alerts and advisories for the other
+          systems in the assessment scope.
+  - id: access-administration
+    title: "Other evidence: duties, devices, external and public systems"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AC.L2-3.1.4
+          - AC.L2-3.1.18
+          - AC.L2-3.1.19
+          - AC.L2-3.1.20
+          - AC.L2-3.1.22
+    clientProvided:
+      - id: separation-of-duties
+        description: >-
+          How duties are divided between people, with the accounts and roles that
+          enforce it.
+      - id: device-and-external-system-rules
+        description: >-
+          Rules and records for mobile devices and for connections to external
+          systems.
+      - id: public-content-review
+        description: >-
+          Who may publish on publicly accessible systems and how content is
+          checked for CUI.
+  - id: network-protection
+    title: "Other evidence: network boundaries and remote access"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AC.L2-3.1.12
+          - AC.L2-3.1.13
+          - AC.L2-3.1.14
+          - AC.L2-3.1.15
+          - AC.L2-3.1.16
+          - AC.L2-3.1.17
+          - SC.L2-3.13.1
+          - SC.L2-3.13.5
+          - SC.L2-3.13.6
+          - SC.L2-3.13.7
+          - SC.L2-3.13.14
+    clientProvided:
+      - id: network-boundary-configuration
+        description: >-
+          Network diagram, firewall rules and subnetworks of the assessment scope.
+      - id: remote-and-wireless-access
+        description: >-
+          Settings, authorizations and monitoring records for remote access,
+          wireless access and voice over IP.
+  - id: training
+    title: "Other evidence: awareness and training"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AT.L2-3.2.1
+          - AT.L2-3.2.2
+          - AT.L2-3.2.3
+    clientProvided:
+      - id: training-content-and-attendance
+        description: >-
+          Content and attendance records of awareness, role-based and insider
+          threat training.
+  - id: log-review
+    title: "Other evidence: review of logs"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AU.L2-3.3.3
+          - AU.L2-3.3.5
+    clientProvided:
+      - id: log-review-records
+        description: >-
+          Records of log reviews, of correlated findings and of the review of the
+          logged events.
+  - id: configuration-administration
+    title: "Other evidence: who and what may change or run"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - CM.L2-3.4.5
+          - CM.L2-3.4.8
+          - CM.L2-3.4.9
+          - SC.L2-3.13.12
+          - SC.L2-3.13.13
+    clientProvided:
+      - id: change-access-restrictions
+        description: >-
+          Who has physical and logical access to change systems, with the
+          approval.
+      - id: software-and-device-restrictions
+        description: >-
+          Deny or allow lists, rules for user-installed software and mobile code,
+          and settings of collaborative devices.
+  - id: incident-response
+    title: "Other evidence: incident response"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - IR.L2-3.6.1
+          - IR.L2-3.6.2
+          - IR.L2-3.6.3
+    clientProvided:
+      - id: incident-response-capability
+        description: >-
+          Incident response plan, incident records with reports to authorities,
+          and results of response exercises.
+  - id: maintenance
+    title: "Other evidence: system maintenance"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - MA.L2-3.7.1
+          - MA.L2-3.7.2
+          - MA.L2-3.7.3
+          - MA.L2-3.7.4
+          - MA.L2-3.7.5
+          - MA.L2-3.7.6
+    clientProvided:
+      - id: maintenance-records
+        description: >-
+          Maintenance records, checks of tools and media, nonlocal sessions,
+          supervision of maintenance staff and sanitization before off-site work.
+  - id: media-protection
+    title: "Other evidence: media with CUI"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - AC.L2-3.1.21
+          - MP.L2-3.8.1
+          - MP.L2-3.8.2
+          - MP.L2-3.8.3
+          - MP.L2-3.8.4
+          - MP.L2-3.8.5
+          - MP.L2-3.8.6
+          - MP.L2-3.8.7
+          - MP.L2-3.8.8
+          - MP.L2-3.8.9
+    clientProvided:
+      - id: media-handling-records
+        description: >-
+          Rules and records for storage, access, marking, transport, sanitization,
+          removable media and backups.
+  - id: personnel-security
+    title: "Other evidence: personnel"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - PS.L2-3.9.1
+          - PS.L2-3.9.2
+    clientProvided:
+      - id: screening-and-departure-records
+        description: >-
+          Screening records and the steps taken when staff leave or move to other
+          work.
+  - id: physical-protection
+    title: "Other evidence: physical protection"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - PE.L2-3.10.1
+          - PE.L2-3.10.2
+          - PE.L2-3.10.3
+          - PE.L2-3.10.4
+          - PE.L2-3.10.5
+          - PE.L2-3.10.6
+    clientProvided:
+      - id: physical-access-records
+        description: >-
+          Access lists, visitor and access logs, control of keys and badges,
+          facility monitoring and rules for alternate work sites.
+  - id: assessment-and-security-plan
+    title: "Other evidence: control assessment and system security plan"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - CA.L2-3.12.1
+          - CA.L2-3.12.2
+          - CA.L2-3.12.3
+          - CA.L2-3.12.4
+    clientProvided:
+      - id: system-security-plan
+        description: >-
+          The current system security plan of the assessment scope.
+      - id: control-assessments-and-action-plans
+        description: >-
+          Results of control assessments and continuous monitoring, and the plans
+          of action with their progress.
+  - id: system-monitoring
+    title: "Other evidence: malicious code protection and monitoring"
+    clauses:
+      - set: {authority: dod, id: cmmc-level-2, version: "2024-12-16"}
+        ids:
+          - SI.L2-3.14.2
+          - SI.L2-3.14.4
+          - SI.L2-3.14.5
+          - SI.L2-3.14.6
+          - SI.L2-3.14.7
+    clientProvided:
+      - id: malicious-code-protection
+        description: >-
+          Coverage, update state and scan results of malicious code protection.
+      - id: monitoring-of-systems-and-traffic
+        description: >-
+          How systems and network traffic are monitored, with the alerts and what
+          was done.

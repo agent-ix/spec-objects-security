@@ -211,7 +211,11 @@ struct LegalProfile {
     key: [&'static str; 3],
 }
 
-const LEGAL_PROFILES: [LegalProfile; 3] = [
+const LEGAL_PROFILES: [LegalProfile; 4] = [
+    LegalProfile {
+        name: "dod-cmmc-level-2",
+        key: ["dod", "cmmc-level-2", "2024-12-16"],
+    },
     LegalProfile {
         name: "eu-cra-2024-2847",
         key: ["eu", "cra-2024-2847", "2024-11-20"],
@@ -308,7 +312,7 @@ fn selection_findings(source: &Yaml<'_>, set: &serde_json::Value) -> Vec<String>
     }
 }
 
-#[trace("FR-041-AC-1", "FR-049-AC-5")]
+#[trace("FR-041-AC-1", "FR-049-AC-5", "FR-066-AC-4")]
 #[test]
 fn legal_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
     for LegalProfile { name, key } in LEGAL_PROFILES {
