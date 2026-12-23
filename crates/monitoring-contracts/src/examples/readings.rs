@@ -1,6 +1,6 @@
 //! The examples of reading events. All of them are run on one rule about a cold store.
 
-use super::{Counts, Example, Expected, holds, violated};
+use super::{Counts, Example, Expected, holds, refused, violated};
 
 macro_rules! rule_file {
     ($file:literal) => {
@@ -44,6 +44,7 @@ const PASS: Expected = Expected {
     reasons: &[],
     period: (at!("08:00:00"), at!("08:10:00")),
     covered_until: at!("08:10:00"),
+    first_sequence: Some(7),
     windows: 2,
     events: counts(3, 3),
     subjects: counts(3, 3),
@@ -60,6 +61,7 @@ const INCOMPLETE: Expected = Expected {
 /// The recording ended with faults that are about no single reading.
 const CUT: Expected = Expected {
     reasons: &["stream_cut"],
+    covered_until: at!("08:05:00"),
     period: (at!("08:00:00"), at!("08:11:00")),
     ..INCOMPLETE
 };
@@ -117,6 +119,18 @@ pub const READING_EXAMPLES: &[Example] = &[
         },
         ..WARM
     },
+    // The reading 8 has no temperature, so the monitor refuses it.
+    Example {
+        name: "missing-value",
+        stream: stream!("missing-value"),
+        verdicts: &[refused(9), holds(11)],
+        expected: Expected {
+            reasons: &["monitor_failed"],
+            covered_until: at!("08:00:00"),
+            ..INCOMPLETE
+        },
+        ..WARM
+    },
     // The fault 10 is about a reading of the window before it.
     Example {
         name: "late-reading",
@@ -124,7 +138,7 @@ pub const READING_EXAMPLES: &[Example] = &[
         verdicts: &[holds(9), holds(12)],
         expected: Expected {
             reasons: &["window_mismatch"],
-            covered_until: at!("08:05:00"),
+            covered_until: at!("08:00:00"),
             faults: &["late"],
             ..INCOMPLETE
         },
@@ -138,7 +152,7 @@ pub const READING_EXAMPLES: &[Example] = &[
         expected: Expected {
             outcome: "violation",
             reasons: &["rule_violated", "window_mismatch"],
-            covered_until: at!("08:05:00"),
+            covered_until: at!("08:00:00"),
             violations: &[(12, 11)],
             faults: &["refused"],
             ..PASS
@@ -153,6 +167,7 @@ pub const READING_EXAMPLES: &[Example] = &[
             reasons: &["window_mismatch"],
             period: (at!("08:00:00"), at!("08:05:00")),
             covered_until: at!("08:00:00"),
+            first_sequence: Some(8),
             windows: 1,
             events: counts(2, 2),
             subjects: counts(2, 2),
@@ -203,6 +218,7 @@ pub const READING_EXAMPLES: &[Example] = &[
         expected: Expected {
             reasons: &["window_mismatch"],
             windows: 3,
+            covered_until: at!("08:05:00"),
             faults: &["late"],
             ..INCOMPLETE
         },
@@ -231,6 +247,7 @@ pub const READING_EXAMPLES: &[Example] = &[
             reasons: &["no_window", "stream_cut"],
             period: (at!("09:00:00"), at!("09:00:00")),
             covered_until: at!("09:00:00"),
+            first_sequence: None,
             windows: 0,
             events: counts(0, 0),
             subjects: counts(0, 0),

@@ -523,7 +523,7 @@ pub fn session(
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
                 match verdict(&of_window) {
-                    Verdict::Holds => {}
+                    Verdict::Holds | Verdict::Refused => {}
                     Verdict::Violated { event_sequence } => {
                         violations.push((close.number, event_sequence.unwrap_or(close.number)));
                     }

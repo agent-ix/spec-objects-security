@@ -26,12 +26,15 @@ fn the_recorded_verdicts_of_the_examples_of_readings_are_those_of_the_monitor() 
         let verdict = |window: &[&Event]| {
             let dir = fsl::sandbox(&files, &fsl::window_log(window));
             let run = fsl::monitor(&dir, "request.json");
-            assert_eq!(run.summary["refused"], 0, "{name}: {run:?}");
-            assert_eq!(run.summary["records"], window.len() + 1, "{name}");
+            let refused = run.summary["refused"] != 0;
+            if !refused {
+                assert_eq!(run.summary["records"], window.len() + 1, "{name}");
+            }
+            assert_eq!(refused, name == "missing-value" && window.len() == 3, "{name}: {run:?}");
             assert_eq!(&run.clause()["clause"], clause, "{name}");
             let passes = run.clause()["category"] == "success";
             assert_eq!(run.exit, Some(if passes { 0 } else { 10 }), "{name}");
-            fsl::verdict(&run, window, passes)
+            fsl::verdict(&run, window, passes && !refused)
         };
         let found = fsl::verdicts(&events, example, &Contract::Reading, verdict);
         assert_eq!(found, example.verdicts, "{name}");

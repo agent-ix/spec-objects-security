@@ -121,6 +121,15 @@ fn assert_reader_rules(name: &str, document: &Value) {
     }
     let (windows, seen) = (number("/windows"), number("/events/seen"));
     assert!(number("/lines/count") >= windows + seen, "{name}");
+    // Every event of a window is a reading, and each cause took a line of its own.
+    if document["record"] == "numbered-reading-event/v1" {
+        for count in ["expected", "seen"] {
+            let subjects = number(&format!("/subjects/{count}"));
+            assert_eq!(subjects, number(&format!("/events/{count}")), "{name}: {count}");
+        }
+        let causes = document["faults"].as_array().expect("a list").len() as u64;
+        assert!(number("/lines/count") >= windows + seen + causes, "{name}");
+    }
     for path in ["/watched/count", "/watched/unclassified"] {
         assert!(number(path) <= number("/subjects/seen"), "{name}: {path}");
     }
@@ -1051,12 +1060,13 @@ fn each_example_of_readings_gives_the_expected_session() {
         assert_session(&events, example, &Contract::Reading, files);
     }
     // What each stream that the requirement names has to give.
-    let expected: [(&str, &str, &[&str]); 11] = [
+    let expected: [(&str, &str, &[&str]); 12] = [
         ("alarm-when-warm", "pass", &[]),
         ("no-alarm", "violation", &["rule_violated"]),
         ("no-reading", "nothing_observed", &["no_subject_event"]),
         ("lost-reading", "incomplete", &["sequence_gap"]),
         ("late-reading", "incomplete", &["window_mismatch"]),
+        ("missing-value", "incomplete", &["monitor_failed"]),
         ("cancelled", "incomplete", &["stream_cut"]),
         ("killed-before-reading", "incomplete", &["stream_cut"]),
         ("late-last-reading", "incomplete", &["window_mismatch"]),
@@ -1174,6 +1184,51 @@ fn a_fault_with_any_cause_at_any_place_gives_no_pass() {
             }
         }
     }
+}
+
+#[test]
+#[trace("FR-067-AC-4")]
+fn a_fault_after_the_window_close_that_ends_a_period_is_part_of_the_session() {
+    let events = validator(READING_EVENT);
+    let clean = reading_example("alarm-when-warm");
+    let stream: Vec<Value> = clean
+        .stream
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    let start = Time::parse("2026-03-02T08:00:00+01:00");
+    let read = |stream: &[Value], end: &str| {
+        let lines: Vec<Line> = stream
+            .iter()
+            .map(|event| {
+                let text = event.to_string();
+                Line::read(text.as_bytes(), clean.source, &Contract::Reading, |event| {
+                    events.is_valid(event)
+                })
+            })
+            .collect();
+        let period = asked(start.clone(), Time::parse(end));
+        session(&lines, Some(period), &Time::parse(ENDED), |_| Verdict::Holds)
+    };
+    let (first, last) = ("2026-03-02T08:05:00+01:00", "2026-03-02T08:10:00+01:00");
+    assert_eq!(read(&stream, first).outcome, "pass");
+    for cause in ["late", "repeated", "out_of_order", "refused", "killed"] {
+        for (place, end) in [(3, first), (stream.len(), last)] {
+            let found = read(&with_fault(&stream, place, cause), end);
+            let name = format!("{cause} at {place}: {found:#?}");
+            assert_eq!(found.outcome, "incomplete", "{name}");
+            assert_eq!(found.reasons, BTreeSet::from(["stream_cut"]), "{name}");
+            assert_eq!(found.faults, BTreeSet::from([cause.to_owned()]), "{name}");
+        }
+    }
+    // The fault about the last reading of the first window is lost.
+    let mut lost = with_fault(&stream, 3, "late");
+    lost.remove(3);
+    let found = read(&lost, first);
+    assert_eq!(found.outcome, "incomplete", "{found:#?}");
+    assert_eq!(found.reasons, BTreeSet::from(["sequence_gap"]), "{found:#?}");
+    assert_eq!(found.gaps, vec![(10, 10)], "{found:#?}");
+    assert_eq!(found.covered_until, start, "{found:#?}");
 }
 
 /// The members of a record in a rule file.
@@ -1391,7 +1446,12 @@ fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
                     }
                 })
             };
-            let so_far = read(&lines[..=index]);
+            // The session also takes the faults that directly follow the close.
+            let after = lines[index + 1..].iter();
+            let faults = after.take_while(|line| {
+                matches!(line, Line::Event(next) if next.fault.is_some())
+            });
+            let so_far = read(&lines[..=index + faults.count()]);
             assert_eq!(so_far, read(&lines), "{} {newest}", example.name);
             assert_eq!(so_far.period.1, event.time, "{} {newest}", example.name);
             compared += 1;

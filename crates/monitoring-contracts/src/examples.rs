@@ -49,6 +49,8 @@ pub enum Verdict {
     },
     /// The monitor ended without a verdict.
     Undecided,
+    /// The monitor refused a line of the window and found no violation in it.
+    Refused,
 }
 
 /// The members of a session result that follow from the events, the period and
@@ -127,6 +129,13 @@ const fn holds(window_sequence: u64) -> WindowVerdict {
     WindowVerdict {
         window_sequence,
         verdict: Verdict::Holds,
+    }
+}
+
+const fn refused(window_sequence: u64) -> WindowVerdict {
+    WindowVerdict {
+        window_sequence,
+        verdict: Verdict::Refused,
     }
 }
 
