@@ -25,8 +25,7 @@
       "maximum": 2147483647
     },
     "record": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
-      "description": "Where the record of this comparison is."
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparisonRecord.json"
     }
   },
   "required": [

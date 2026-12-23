@@ -1671,6 +1671,13 @@ model ClausePackComparedByMaintainerV1 {
   ...Record<never>;
 }
 
+/**
+ * Where the record of an independent comparison is. A blank text and the word
+ * "none" are refused. The pattern cannot judge whether other text names a record.
+ */
+@pattern("^(?!\\s*[Nn][Oo][Nn][Ee]\\s*\\.?\\s*$)(?=[\\s\\S]*\\S)")
+scalar ClausePackComparisonRecord extends string;
+
 /** Someone other than the maintainer of the pack compared its ids with the source. */
 model ClausePackComparedIndependentlyV1 {
   status: "compared_independently";
@@ -1679,8 +1686,7 @@ model ClausePackComparedIndependentlyV1 {
   date: ClausePackDate;
   comparedBy: NonWhitespaceText;
   @minValue(1) sourceIds: int32;
-  /** Where the record of this comparison is. */
-  record: NonWhitespaceText;
+  record: ClausePackComparisonRecord;
   ...Record<never>;
 }
 
