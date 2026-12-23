@@ -119,9 +119,10 @@ these differences:
   `pass`. A violation that the monitor finds in that window stays one. The
   `refused` count of the monitor shows such a reading; its exit status does not
   ([FR-055](./FR-055-offline-access-logging-monitor.md)).
-- In a result, the counts of `events` and of `subjects` are equal, and
-  `lines.count` SHALL be at least `windows`, `events.seen` and the number of causes
-  in `faults` together.
+- In a result, `events.seen` and `subjects.seen` are equal, and so are
+  `events.expected` and `subjects.expected` when each window close states equal
+  counts. `lines.count` SHALL be at least `windows`, `events.seen` and the number of
+  causes in `faults` together.
 
 A source that measured the same reading twice sends the fault `repeated`. An exact
 copy of an event is one event that was delivered twice, and FR-061 drops it.

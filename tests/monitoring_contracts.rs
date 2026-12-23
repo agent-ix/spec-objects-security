@@ -121,16 +121,9 @@ fn assert_reader_rules(name: &str, document: &Value) {
     }
     let (windows, seen) = (number("/windows"), number("/events/seen"));
     assert!(number("/lines/count") >= windows + seen, "{name}");
-    // Every event of a window is a reading, and each cause took a line of its own.
+    // Every event seen in a window is a reading, and each cause took a line of its own.
     if document["record"] == "numbered-reading-event/v1" {
-        for count in ["expected", "seen"] {
-            let subjects = number(&format!("/subjects/{count}"));
-            assert_eq!(
-                subjects,
-                number(&format!("/events/{count}")),
-                "{name}: {count}"
-            );
-        }
+        assert_eq!(number("/subjects/seen"), number("/events/seen"), "{name}");
         let causes = document["faults"].as_array().expect("a list").len() as u64;
         assert!(number("/lines/count") >= windows + seen + causes, "{name}");
     }
@@ -1925,6 +1918,9 @@ fn a_result_of_each_outcome_is_accepted() {
         assert_accepted(&results, name, &result);
         assert_reader_rules(name, &result);
     }
+    // The source of this one counted its windows as FR-067 says.
+    let readings = result("incomplete-readings");
+    assert_eq!(readings["subjects"], readings["events"]);
     let incomplete = result("incomplete");
     let whole = with(&incomplete, "", "gaps", json!({"count": 0, "ranges": []}));
     for reason in [
