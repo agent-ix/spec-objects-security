@@ -6,7 +6,10 @@ bundleId: NERC-CIP-SW
 description: >-
   Evidence organization for the software-related requirements of the currently
   effective NERC CIP standards cited by this profile. Inclusion does not show
-  that a requirement is met. The utility remains responsible for entity,
+  that a requirement is met. The clauses concern high and medium impact
+  systems, or only high impact systems where the clause title says so. A
+  utility with neither is exempt from these standards and finds the duties for
+  low impact systems in CIP-003. The utility remains responsible for entity,
   system-impact and applicability decisions.
 sections:
   - id: configuration
@@ -23,9 +26,10 @@ sections:
           records, and its chosen evidence for implementation and review. For
           each change it supplies the security controls that the change could
           affect and the check of those controls after it. For high impact
-          systems it supplies the test before production, or the reason why a
-          test was not technically feasible, and the differences between the
-          test and production environments.
+          systems only, it supplies the test of each change before production,
+          or the reason why a test was not technically feasible, the
+          differences between the test and production environments, and the
+          monitoring of the baseline at least every 35 days.
   - id: patch-management
     title: Security patch management
     clauses:
@@ -38,7 +42,13 @@ sections:
           The entity supplies monitored sources, patch applicability reviews,
           installations, mitigations and any planned completion timeframes.
           For each mitigation plan it supplies evidence of completion within
-          the timeframe, or the approved revision or extension.
+          the timeframe that the plan states, or the revision or extension
+          approved by the CIP Senior Manager or delegate. The timeframe of the
+          first plan needs no such approval. It also supplies the vulnerability
+          assessments and their action plans. For high impact systems only,
+          these include active assessments at least every 36 months where
+          technically feasible, and before a new asset enters production unless
+          the standard exempts the case.
       - id: signed-release-evidence
         description: >-
           The entity supplies its verification of release integrity and

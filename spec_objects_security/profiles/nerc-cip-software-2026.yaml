@@ -6,8 +6,9 @@ description: >-
   or its supplier. CIP Responsible Entity requirements bind only in the utility
   context. The supplier context describes evidence a vendor may provide to a
   utility and does not make the vendor a Responsible Entity. The entity supplies
-  applicable-system and impact determinations; the profile does not make
-  compliance decisions.
+  applicable-system and impact determinations. An entity with neither high nor
+  medium impact systems is exempt from the four standards, which the profile
+  does not detect. The profile does not make compliance decisions.
 clauseSets:
   - authority: nerc
     id: cip-software

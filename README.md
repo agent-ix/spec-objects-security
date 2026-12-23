@@ -193,7 +193,8 @@ A clause set can be a selection of its source. Its `scope` member states what wa
 selected, every id that was left out with the reason, and how and when its ids were
 compared with the source. The comparisons were made by an AI agent of the maintainer
 of this module. When every clause of a set is covered, the omitted ids are still
-open: read `scope.omissions`.
+open: read `scope.omissions`. `scope.selection` names the conditions of the source that
+the set does not apply, such as the impact rating of a system in the NERC CIP standards.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) defines the member.
 
 ### Clause sets
