@@ -95,9 +95,16 @@ names an edition stays the same. The evidence behind a recorded fact can still b
 narrow when the old title said less than the provision, and neither the version nor
 the ids show that.
 
-The release text SHALL name the clauses that were added, the version that was
-replaced, and each clause whose title changed under an unchanged version. It SHALL
-ask the user to look again at the evidence for the clauses with a changed title.
+The README, which the npm package ships, SHALL list each clause whose title changed
+under an unchanged version, in the section "Clauses with a corrected title": per
+release the key of the set and the clause ids. The section SHALL ask the user to look
+again at evidence that was recorded for these clauses before that release. A row
+written before its release exists names the last release instead, as "after 0.30.0".
+Later corrections add rows, and no row is removed. A set with a new version needs no
+row, because facts recorded under the old version no longer count for it.
+
+The release text SHALL name the clauses that were added and the version that was
+replaced, and SHALL point to this section of the README.
 
 ## Acceptance Criteria
 
@@ -109,6 +116,7 @@ ask the user to look again at the evidence for the clauses with a changed title.
 | FR-065-AC-4 | No clause set of the manifest states `compared_independently`. | Test |
 | FR-065-AC-5 | For each clause set, the outcomes that `quire clauses evaluate` gives are the same with and without `scope`. | Test |
 | FR-065-AC-6 | The scopes of the NERC CIP, CRA and NIS2 sets name each limit of their source that the clauses do not apply, and each reason that says a requirement binds the reader gives the limit of that requirement. The reasons name the duties of CRA Articles 4, 11, 13(25), 17(2), 47, 52 and 56 and of NIS2 Article 23(7), which stand among provisions for authorities. | Test and inspection |
+| FR-065-AC-7 | For each clause set whose version equals the released one in `tests/data/released-clause-titles.tsv`, the README rows "after" that release list exactly the clauses that the release held with another title. The comparison finds a clause that is missing from the list and a listed clause whose title did not change. | Test |
 
 ## Dependencies
 
