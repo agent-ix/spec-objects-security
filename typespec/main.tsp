@@ -1447,7 +1447,8 @@ model SupplierSignature {
   @pattern("^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$") key_fingerprint: string;
   @pattern("^[a-f0-9]{64}$") signature_digest: string;
   digest_algorithm: "sha224" | "sha256" | "sha384" | "sha512";
-  @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$") signed_at?: string;
+  @pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$")
+  signed_at?: string;
   ...Record<never>;
 }
 
@@ -1467,7 +1468,13 @@ model SupplierSignature {
   not: #{ required: #["expected_digest"] },
   properties: #{ outcome: #{ `const`: "matched" } },
   `if`: #{ properties: #{ method: #{ `const`: "ssh_signature" } } },
-  `then`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^SHA256:" } } } } },
+  `then`: #{ properties: #{ signature: #{
+    properties: #{
+      key_fingerprint: #{ pattern: "^SHA256:" },
+      digest_algorithm: #{ `enum`: #["sha256", "sha512"] }
+    },
+    not: #{ required: #["signed_at"] }
+  } } },
   `else`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^[0-9A-F]+$" } } } } }
 })
 model IntegrityCheck {

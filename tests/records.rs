@@ -1233,7 +1233,19 @@ fn a_supplier_signature_check_names_the_signer_and_the_key() {
         assert!(validator.is_valid(&value), "{value}");
         let mut dated = value.clone();
         dated["signature"]["signed_at"] = json!("2026-01-01T00:00:00Z");
-        assert!(validator.is_valid(&dated), "{dated}");
+        // An SSH signature states no time and is made over SHA-256 or SHA-512.
+        let ssh_entry = method == "ssh_signature";
+        assert_eq!(validator.is_valid(&dated), !ssh_entry, "{dated}");
+        for (algorithm, accepted) in [
+            ("sha1", false),
+            ("sha224", !ssh_entry),
+            ("sha256", true),
+            ("sha384", !ssh_entry),
+        ] {
+            let mut hashed = value.clone();
+            hashed["signature"]["digest_algorithm"] = json!(algorithm);
+            assert_eq!(validator.is_valid(&hashed), accepted, "{hashed}");
+        }
         let with = |change: &dyn Fn(&mut Value)| {
             let mut changed = value.clone();
             change(&mut changed);
@@ -1251,6 +1263,7 @@ fn a_supplier_signature_check_names_the_signer_and_the_key() {
                 signature.remove("digest_algorithm");
             }),
             with(&|check| check["signature"]["signed_at"] = json!("2026-01-01")),
+            with(&|check| check["signature"]["signed_at"] = json!("2026-99-99T99:99:99Z")),
             with(&|check| check["signature"]["trusted"] = json!(true)),
             with(&|check| check["outcome"] = json!("mismatched")),
             with(&|check| check["expected_digest"] = json!(digest)),
