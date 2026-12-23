@@ -1178,6 +1178,32 @@ fn a_link_in_the_text_of_a_component_asks_for_a_statement_too() {
     assert_eq!(row(&report, FR_ROWS, "FR-003"), uncovered());
 }
 
+/// The component has no link in its text, so `serves` alone puts each
+/// requirement in scope.
+#[test]
+#[trace("FR-030-AC-2", "FR-030-AC-9")]
+fn the_serves_key_alone_asks_for_a_statement() {
+    let served = "ix://example-org/security-kb/FR-001";
+    for (id, relation, check) in [
+        ("FR-003", FR_ROWS, FR_CHECK),
+        ("NFR-001", NFR_ROWS, NFR_CHECK),
+    ] {
+        let corpus = Corpus::with(&format!("serves-only-{id}"), &[]);
+        let quoted = format!("'{id}'");
+        let before = corpus.findings(check);
+        assert!(!before.iter().any(|line| line.contains(&quoted)));
+
+        let target = format!("ix://example-org/security-kb/{id}");
+        let text = replace(&component(true, false), served, &target);
+        corpus.write("soup_record.md", &text);
+        let report = corpus.json(&["relations", "--json"]);
+        assert_eq!(row(&report, relation, id), uncovered());
+        let found = corpus.findings(check);
+        let named = found.iter().filter(|line| line.contains(&quoted));
+        assert_eq!(named.count(), 1, "{id}: {found:#?}");
+    }
+}
+
 #[test]
 #[trace("FR-030-AC-9")]
 fn a_served_quality_requirement_needs_a_statement_too() {
