@@ -21,7 +21,7 @@ use ix_trace_rs::implements;
 pub use error::{Error, ErrorCode};
 use mapping::Source;
 use report::{Report, safe};
-pub use watches::{Watches, watches};
+pub use watches::{Watches, watches, watches_line};
 
 /// The name of the rule file. The request names it.
 pub const RULE_FILE: &str = "rule.fsl";

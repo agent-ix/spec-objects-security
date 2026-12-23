@@ -138,8 +138,8 @@ categories its clause is about, in a comment line of its own:
 
 - The line SHALL be `// watches `, the clause name exactly as in the request, a
   colon, a space, and either `any category` or `categories ` with one or more
-  categories of FR-023, each once, separated by `|`. Spaces before the line do not
-  count.
+  categories of FR-023, each once, separated by `|`. A clause name has only ASCII
+  letters, digits and `_`. White space before the line does not count.
 - A subject event is *watched* by a clause when it meets every line for that clause.
   It meets a line with categories when it has at least one of them. Every subject
   event meets `any category`, also one without a category. A subject event is one of
@@ -152,8 +152,13 @@ categories its clause is about, in a comment line of its own:
   the event decides what is a subject event, so a tool can count too few watched
   events and never too many.
 - The reading function SHALL give the lines for one clause, or that there is none.
-  It SHALL give an error for a line that begins with `// watches ` and does not have
-  this form, whatever clause it names.
+- It SHALL give an error, with the number of the line, for a comment line whose first
+  word is `watches` and that does not have this form, whatever clause it names. Spaces
+  after the slashes, more than two slashes and capital letters make no difference, and
+  a good line for the same clause does not help: the condition of a line that was
+  dropped would be missing, and the tool would count events that the rule does not check.
+- One function SHALL write the line for a clause and its categories, for the generator
+  and for a tool that has to show a person the line to add.
 - A tool that runs a session SHALL refuse a rule file without a line for its clause
   before it reads an event. It cannot know what the rule had to check.
 - The line is a statement of whoever wrote the rule file. `fsl` does not read it.
@@ -248,7 +253,8 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-14 | With a `ui_screen` sink that states the purposes `treatment` and `invoicing`, the flow report of Quire has no denial of that sink by the purpose rule. In `fsl monitor`, a write with `health` to it for `treatment` is no violation, and one for `invoicing` is. | Test |
 | FR-064-AC-15 | In one window with five writes of the kinds of the prompt rule, of which one is denied and the others are not, `fsl monitor` gives `violation` at the position of the denied write, wherever it stands. Without the denied write, the same window is no violation. | Test |
 | FR-064-AC-16 | The generated rule has one `watches` line for its clause, `health` for the four rules about health data and `health` or `personal` for the rule about processors. A rule with two category conditions has two lines, and one without such a condition has `any category`. | Test |
-| FR-064-AC-17 | With a line for `health` or `personal`, the reading function counts an event with either one or with both, and none with `financial` only or without a category. With two lines both have to be met. With `any category` each event counts. Lines for another clause change nothing, and without a line for the clause the function gives none. An unknown, a repeated or no category, another word, a missing colon and a missing clause name are each an error. | Test |
+| FR-064-AC-17 | With a line for `health` or `personal`, the reading function counts an event with either one or with both, and none with `financial` only or without a category. With two lines both have to be met. With `any category` each event counts. Lines for another clause change nothing, and without a line for the clause the function gives none. An unknown, a repeated or no category, another word, a missing colon, a missing clause name and one with another character are each an error, and so are `//watches`, `//  watches`, `/// watches` and `// Watches`, also beside a good line for the clause. A comment that has the word at another place, or a longer word, is none. | Test |
+| FR-064-AC-18 | The writing function gives the line that the generator writes, with the categories in the order of FR-063 and each once, and `any category` for none. The reading function reads each such line back. An unknown category and a clause name with another character are refused. | Test |
 
 ## Dependencies
 

@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use agent_ix_flow_monitor::{
     CATEGORIES, ErrorCode, KINDS, REQUEST_FILE, RULE_FILE, check, generate, kinds, watches,
+    watches_line,
 };
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
@@ -812,9 +813,18 @@ fn an_event_is_watched_when_it_meets_every_line_of_the_clause() {
     for rule in [
         "",
         "// watches Rule_2: any category\n",
-        "//watches Rule: any category\n",
+        // The word is not the first one, or is only a part of it.
+        "// This rule watches Rule: any category\n",
+        "// watchesRule: any category\n",
+        "// watches_of Rule: any category\n",
+        "// // watches Rule: any category\n",
+        "temporal watches Rule\n",
     ] {
         assert_eq!(watches(rule, "Rule"), Ok(None), "{rule:?}");
+        // Beside a good line they change nothing.
+        let beside = format!("{rule}// watches Rule: categories health\n");
+        assert!(is_watched(&beside, &["health"]), "{rule:?}");
+        assert!(!is_watched(&beside, &["personal"]), "{rule:?}");
     }
 }
 
@@ -835,6 +845,13 @@ fn a_damaged_watches_line_is_an_error_for_every_clause() {
         "// watches Rule:any category",
         "// watches : any category",
         "// watches the door: any category",
+        "// watches Rule,Other: categories health",
+        "// watches",
+        "//watches Rule: categories personal",
+        "//  watches Rule: categories personal",
+        "//\twatches Rule: categories personal",
+        "/// watches Rule: categories personal",
+        "// Watches Rule: categories personal",
     ] {
         let rule = format!("// watches Rule: any category\n{line}\n");
         for clause in ["Rule", "Other"] {
@@ -842,5 +859,48 @@ fn a_damaged_watches_line_is_an_error_for_every_clause() {
             assert_eq!(error.code(), ErrorCode::Watches, "{line}");
             assert!(error.to_string().contains("line 2 "), "{error}");
         }
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-18")]
+fn the_line_for_a_clause_is_the_one_that_the_generator_writes() {
+    for rule in RULES {
+        let categories: &[&str] = if rule == REGULATED {
+            &["personal", "health", "personal"]
+        } else {
+            &["health"]
+        };
+        let files = generated(report(), rule);
+        let request: Value = serde_json::from_str(&files.request).expect("a JSON request");
+        let clause = request["request"]["clauses"][0]["name"]
+            .as_str()
+            .expect("a clause");
+        let line = watches_line(clause, categories).expect("a clause and its categories");
+        assert_eq!(watches_lines(&files.rule), [line]);
+    }
+
+    let any = watches_line("Rule", &[]).expect("a clause");
+    assert_eq!(any, "// watches Rule: any category");
+    let of_any = watches(&any, "Rule").expect("a good line").expect("a line");
+    assert!(of_any.is_watched(&[]));
+    for category in CATEGORIES {
+        let line = watches_line("Rule", &[category]).expect("a known category");
+        let read = watches(&line, "Rule")
+            .expect("a good line")
+            .expect("a line");
+        for other in CATEGORIES {
+            assert_eq!(read.is_watched(&[other]), other == category, "{line}");
+        }
+    }
+
+    for (clause, category) in [
+        ("Rule", "Health"),
+        ("Rule", ""),
+        ("", "health"),
+        ("A B", "health"),
+    ] {
+        let error = watches_line(clause, &[category]).expect_err(clause);
+        assert_eq!(error.code(), ErrorCode::Watches, "{clause:?} {category:?}");
     }
 }

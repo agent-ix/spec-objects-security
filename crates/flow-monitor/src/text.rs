@@ -273,6 +273,6 @@ function Denied using v(o: SinkObservation): Boolean pure {{
 ",
         facts = facts.text,
         denied = denied.concat(),
-        watches = watches::lines(clause, conditions),
+        watches = watches::lines(clause, conditions)?,
     ))
 }
