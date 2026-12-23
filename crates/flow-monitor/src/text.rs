@@ -8,6 +8,7 @@ use ix_trace_rs::implements;
 use crate::error::{Error, ErrorCode};
 use crate::mapping::{Mapped, Side, Source, UNKNOWN};
 use crate::report::{Document, Report, safe};
+use crate::watches;
 use crate::{CATEGORIES, KINDS, NO_PROCESSOR};
 
 const HEAD: &str = r#"language "ix:native" edition "1-draft";
@@ -206,7 +207,13 @@ fn predicate(condition: &Mapped<'_>) -> String {
 }
 
 /// The rule file of the declared rule `name`, with one clause.
-#[implements("FR-064-AC-1", "FR-064-AC-2", "FR-064-AC-8", "FR-064-AC-15")]
+#[implements(
+    "FR-064-AC-1",
+    "FR-064-AC-2",
+    "FR-064-AC-8",
+    "FR-064-AC-15",
+    "FR-064-AC-16"
+)]
 pub fn rule_file(
     report: &Report,
     name: &str,
@@ -259,12 +266,13 @@ pub fn rule_file(
 function Denied using v(o: SinkObservation): Boolean pure {{
 {denied}}}
 
-temporal {clause} using t over (o: SinkObservation) clock \"observations\"
+{watches}temporal {clause} using t over (o: SinkObservation) clock \"observations\"
   on each (a: SinkObservation) when (not (a.kind = 0)) {{
   holds(not Denied(o))
 }}
 ",
         facts = facts.text,
         denied = denied.concat(),
+        watches = watches::lines(clause, conditions)?,
     ))
 }

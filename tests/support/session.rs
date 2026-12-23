@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use agent_ix_flow_monitor::{KINDS, kinds};
+use agent_ix_flow_monitor::{CATEGORIES, KINDS, kinds, watches};
 use agent_ix_monitoring_contracts::Verdict;
 use serde_json::{Value, json};
 
@@ -102,6 +102,33 @@ impl Contract {
         kinds(clause).map(Self::Sink)
     }
 
+    /// `record` in the result.
+    const fn record(&self) -> &'static str {
+        match self {
+            Self::Access => "numbered-monitor-event/v1",
+            Self::Sink(_) => "numbered-sink-event/v1",
+        }
+    }
+
+    /// The categories of a subject event. An access has one, or none.
+    fn categories(&self, observation: &Value) -> Vec<&'static str> {
+        let sample = &observation["sample"];
+        let index = |entry: &Value| -> usize {
+            let integer = entry["integer"].as_str().expect("a category");
+            integer.parse().expect("a number")
+        };
+        match self {
+            Self::Access => CATEGORIES
+                .into_iter()
+                .filter(|known| sample["classification"]["text"] == *known)
+                .collect(),
+            Self::Sink(_) => {
+                let set = sample["categories"]["set"].as_array().expect("a set");
+                set.iter().map(|entry| CATEGORIES[index(entry)]).collect()
+            }
+        }
+    }
+
     fn kind(&self, integer: &str) -> Kind {
         match self {
             Self::Access if integer == "0" => Kind::Subject(0),
@@ -154,7 +181,9 @@ pub struct Event {
     pub number: u64,
     pub time: Time,
     pub kind: Kind,
-    /// What the event holds for the monitor. Nothing here reads it.
+    /// The categories of a subject event.
+    pub categories: Vec<&'static str>,
+    /// What the event holds for the monitor.
     pub observation: Value,
     /// On a close only.
     pub window: Option<Window>,
@@ -165,10 +194,16 @@ impl Event {
     pub fn read(event: &Value, contract: &Contract) -> Self {
         let text = |value: &Value| value.as_str().expect("a string").to_owned();
         let count = |value: &Value| value.as_u64().expect("a count");
+        let kind = contract.kind(&text(&event["observation"]["sample"]["kind"]["integer"]));
+        let categories = match kind {
+            Kind::Subject(_) => contract.categories(&event["observation"]),
+            Kind::Other | Kind::Close => Vec::new(),
+        };
         Self {
             number: count(&event["sequence"]),
             time: Time::parse(&text(&event["time"])),
-            kind: contract.kind(&text(&event["observation"]["sample"]["kind"]["integer"])),
+            kind,
+            categories,
             observation: event["observation"].clone(),
             window: event.get("window").map(|window| Window {
                 opened: Time::parse(&text(&window["opened"])),
@@ -183,7 +218,7 @@ impl Event {
 /// One line of a stream.
 #[derive(Clone, Debug)]
 pub enum Line {
-    Event(Event),
+    Event(Box<Event>),
     /// Damaged, against the event schema, or of another source.
     Refused,
 }
@@ -209,7 +244,7 @@ impl Line {
                         .all(Time::is_real)
             })
             .map_or(Self::Refused, |event| {
-                Self::Event(Event::read(&event, contract))
+                Self::Event(Box::new(Event::read(&event, contract)))
             })
     }
 }
@@ -278,23 +313,44 @@ pub struct Session {
     pub subjects: (u64, u64),
     pub period: (Time, Time),
     pub covered_until: Time,
+    /// The first number of the session and that of the last window close, with the
+    /// times at which the first window opened and the last one closed.
+    pub span: Option<((u64, u64), (Time, Time))>,
+    /// The time and the categories of each subject event that was seen.
+    pub seen: Vec<(Time, Vec<&'static str>)>,
+    /// The lines taken, the one that ends the session included.
+    pub lines: usize,
+}
+
+/// What a result says beside what is in the events.
+#[derive(Clone, Copy, Debug)]
+pub struct Recorded<'a> {
+    pub source: &'a str,
+    pub contract: &'a Contract,
+    pub rule: &'a str,
+    /// The monitor request for `rule`.
+    pub request: &'a str,
 }
 
 /// The events of `lines` that FR-061 counts as received, by number, and the
-/// numbers of the conflicting events, each with the last number before it. The
-/// session ends at the first window close received that is not before `end`.
+/// numbers of the conflicting events, each with the last number before it, and the
+/// number of lines taken. The session ends at the first window close received that is
+/// not before `end`.
 fn receive<'a>(
     lines: &'a [Line],
     end: Option<&Time>,
     reasons: &mut BTreeSet<&'static str>,
-) -> (BTreeMap<u64, &'a Event>, Vec<(u64, u64)>) {
+) -> (BTreeMap<u64, &'a Event>, Vec<(u64, u64)>, usize) {
     let mut received: BTreeMap<u64, &Event> = BTreeMap::new();
     let mut conflicts = Vec::new();
+    let mut taken = 0;
     for line in lines {
+        taken += 1;
         let Line::Event(event) = line else {
             reasons.insert("event_refused");
             continue;
         };
+        let event: &Event = event;
         let last = received.last_key_value().map_or(0, |(number, _)| *number);
         if event.number > last {
             received.insert(event.number, event);
@@ -306,7 +362,7 @@ fn receive<'a>(
             conflicts.push((event.number, last));
         }
     }
-    (received, conflicts)
+    (received, conflicts, taken)
 }
 
 /// The missing numbers from `first` to the last one received.
@@ -334,7 +390,7 @@ pub fn session(
 ) -> Session {
     let mut reasons = BTreeSet::new();
     let end = asked.as_ref().map(|asked| &asked.end);
-    let (received, conflicts) = receive(lines, end, &mut reasons);
+    let (received, conflicts, taken) = receive(lines, end, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
         .values()
         .filter_map(|event| Some((*event, event.window.as_ref()?)))
@@ -354,9 +410,15 @@ pub fn session(
         .collect();
 
     let mut found = Vec::new();
+    let mut span = None;
     if let Some((first, _)) = received.first_key_value() {
         let start = starts.first().copied().flatten().unwrap_or(*first);
-        found = gaps(start.min(*first), &received);
+        let start = start.min(*first);
+        found = gaps(start, &received);
+        if let (Some((_, opening)), Some((last, _))) = (closes.first(), closes.last()) {
+            let times = (opening.opened.clone(), last.time.clone());
+            span = Some(((start, last.number), times));
+        }
     }
     if !found.is_empty() {
         reasons.insert("sequence_gap");
@@ -364,6 +426,7 @@ pub fn session(
 
     let (mut run, mut violations) = (Vec::new(), Vec::new());
     let (mut events, mut subjects) = ((0, 0), (0, 0));
+    let mut of_subjects = Vec::new();
     let mut in_ranges = 0;
     let mut covered: Option<&Time> = None;
     let mut unbroken = true;
@@ -385,6 +448,7 @@ pub fn session(
             for event in &range {
                 if let Kind::Subject(kind) = event.kind {
                     *of_rule.entry(kind).or_default() += 1;
+                    of_subjects.push((event.time.clone(), event.categories.clone()));
                 }
             }
             let total = |subjects: &BTreeMap<u8, u64>| subjects.values().sum::<u64>();
@@ -488,14 +552,35 @@ pub fn session(
         subjects,
         period,
         covered_until,
+        span,
+        seen: of_subjects,
+        lines: taken,
     }
 }
 
 impl Session {
-    /// The result document for the rule of a monitor request, with invented digests.
-    pub fn document(&self, source: &str, request: &str) -> Value {
-        let request: Value = serde_json::from_str(request).expect("a monitor request");
+    /// `watched` in the result: the subject events seen that the clause is about, and
+    /// those without a category.
+    fn watched(&self, rule: &str, clause: &str) -> Value {
+        let stated = watches(rule, clause).expect("well-formed lines");
+        let stated = stated.expect("a line for the clause");
+        let watched = self.seen.iter();
+        let watched = watched.filter(|(_, categories)| stated.is_watched(categories));
+        let times: Vec<&Time> = watched.map(|(time, _)| time).collect();
+        let without = self.seen.iter().filter(|(_, it)| it.is_empty()).count();
+        let mut found = json!({"count": times.len(), "unclassified": without});
+        if let (Some(first), Some(last)) = (times.iter().min(), times.iter().max()) {
+            found["first"] = json!(first.text);
+            found["last"] = json!(last.text);
+        }
+        found
+    }
+
+    /// The result document of a session that has ended, with invented digests.
+    pub fn document(&self, recorded: Recorded<'_>) -> Value {
+        let request: Value = serde_json::from_str(recorded.request).expect("a monitor request");
         let request = &request["request"];
+        let clause = request["clauses"][0]["name"].as_str().expect("a clause");
         let counts = |(expected, seen): (u64, u64)| json!({"expected": expected, "seen": seen});
         let list = |entries: &[(u64, u64)], names: [&str; 2]| -> Vec<Value> {
             entries
@@ -504,9 +589,11 @@ impl Session {
                 .map(|(one, two)| json!({names[0]: one, names[1]: two}))
                 .collect()
         };
-        json!({
-            "schema": "monitoring-session-result/v1",
-            "source": source,
+        let mut document = json!({
+            "schema": "monitoring-session-result/v2",
+            "criterion": "FR-7-AC-1",
+            "record": recorded.contract.record(),
+            "source": recorded.source,
             "period": {"start": self.period.0.text, "end": self.period.1.text},
             "covered_until": self.covered_until.text,
             "windows": self.windows,
@@ -517,16 +604,30 @@ impl Session {
                 "count": self.violations.len(),
                 "positions": list(&self.violations, ["window_sequence", "event_sequence"]),
             },
+            "watched": self.watched(recorded.rule, clause),
+            "faults": [],
+            "lines": {"count": self.lines, "digest": format!("sha256:{}", "3".repeat(64))},
             "rule": {
                 "authority": request["program"]["source"]["authority"],
                 "identity": request["program"]["source"]["identity"],
-                "clause": request["clauses"][0]["name"],
+                "clause": clause,
                 "digest": format!("sha256:{}", "1".repeat(64)),
                 "request_digest": format!("sha256:{}", "2".repeat(64)),
             },
+            "replaces_rule": [],
             "fsl_version": "0.3.1",
+            "ended": true,
             "outcome": self.outcome,
             "reasons": self.reasons,
-        })
+        });
+        if let Some(((first, last), (opened, closed))) = &self.span {
+            document["span"] = json!({
+                "first_sequence": first,
+                "last_sequence": last,
+                "opened": opened.text,
+                "closed": closed.text,
+            });
+        }
+        document
     }
 }

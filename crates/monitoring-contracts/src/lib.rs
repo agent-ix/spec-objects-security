@@ -13,7 +13,7 @@
 mod examples;
 #[cfg(feature = "examples")]
 pub use examples::{
-    Counts, ENDED, EXAMPLES, Example, Expected, FSL_VERSION, REQUEST, RESULTS_REFUSED,
+    Counts, ENDED, EXAMPLES, Example, Expected, FSL_VERSION, REQUEST, RESULTS_REFUSED, RESULTS_V1,
     RESULTS_VALID, RULE, SINK_EXAMPLES, SinkExample, Verdict, WindowVerdict,
 };
 
@@ -44,10 +44,13 @@ macro_rules! schema {
 pub const EVENT_SCHEMA_ID: &str = id!("NumberedMonitorEventV1");
 /// The `$id` of the schema of one numbered sink event.
 pub const SINK_EVENT_SCHEMA_ID: &str = id!("NumberedSinkEventV1");
-/// The `$id` of the schema of a monitoring session result.
-pub const RESULT_SCHEMA_ID: &str = id!("MonitoringSessionResultV1");
+/// The `$id` of the schema of a monitoring session result, version 2. A program writes
+/// this one.
+pub const RESULT_SCHEMA_ID: &str = id!("MonitoringSessionResultV2");
+/// The `$id` of the schema of a result of version 1, for a program that reads one.
+pub const RESULT_V1_SCHEMA_ID: &str = id!("MonitoringSessionResultV1");
 
-/// The `$id` and text of these three schemas and of every schema of the module that
+/// The `$id` and text of these four schemas and of every schema of the module that
 /// they refer to, directly or not.
 pub const SCHEMAS: &[(&str, &str)] = &[
     schema!("AccessObservation"),
@@ -60,17 +63,23 @@ pub const SCHEMAS: &[(&str, &str)] = &[
     schema!("MonitorSequence"),
     schema!("MonitorWindowCountsV1"),
     schema!("MonitoringCountsV1"),
+    schema!("MonitoringFaultV1"),
     schema!("MonitoringGapV1"),
     schema!("MonitoringGapsV1"),
+    schema!("MonitoringLinesV1"),
     schema!("MonitoringOutcomeV1"),
     schema!("MonitoringPeriodV1"),
     schema!("MonitoringReasonV1"),
+    schema!("MonitoringRecordV1"),
     schema!("MonitoringRuleName"),
     schema!("MonitoringRuleV1"),
     schema!("MonitoringSessionResultV1"),
+    schema!("MonitoringSessionResultV2"),
     schema!("MonitoringSourceName"),
+    schema!("MonitoringSpanV1"),
     schema!("MonitoringViolationV1"),
     schema!("MonitoringViolationsV1"),
+    schema!("MonitoringWatchedV1"),
     schema!("NumberedMonitorEventV1"),
     schema!("NumberedSinkEventV1"),
     schema!("RegulatedDataCategory"),

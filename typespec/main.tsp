@@ -2093,6 +2093,55 @@ const someCounts = #{ properties: #{ expected: #{ minimum: 1 }, seen: #{ minimum
 const noCount = #{ properties: #{ count: #{ `const`: 0 } } };
 const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
 
+const passRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "pass" } } },
+  `then`: #{ properties: #{
+    reasons: #{ maxItems: 0 },
+    windows: #{ minimum: 1 },
+    events: someCounts,
+    subjects: someCounts,
+    gaps: noCount
+  } }
+};
+const nothingObservedRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "nothing_observed" } } },
+  `then`: #{ properties: #{
+    reasons: #{ minItems: 1, items: #{ `const`: "no_subject_event" } },
+    windows: #{ minimum: 1 },
+    subjects: zeroCounts,
+    gaps: noCount
+  } }
+};
+const violationRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "violation" } } },
+  `then`: #{ properties: #{
+    reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
+    windows: #{ minimum: 1 },
+    violations: someCount
+  } },
+  `else`: #{ properties: #{ violations: noCount } }
+};
+const incompleteRule = #{
+  `if`: #{ properties: #{ outcome: #{ `const`: "incomplete" } } },
+  `then`: #{ properties: #{
+    reasons: #{ minItems: 1, items: #{ not: #{ `enum`: #["rule_violated", "no_subject_event"] } } }
+  } }
+};
+const gapRule = #{
+  `if`: #{ properties: #{ gaps: #{ properties: #{ count: #{ `const`: 0 } } } } },
+  `then`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "sequence_gap" } } } } },
+  `else`: #{ properties: #{ reasons: #{ contains: #{ `const`: "sequence_gap" } } } }
+};
+const windowRule = #{
+  `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
+  `then`: #{ properties: #{
+    reasons: #{ contains: #{ `const`: "no_window" } },
+    events: zeroCounts,
+    subjects: zeroCounts
+  } },
+  `else`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "no_window" } } } } }
+};
+
 /**
  * What one run of a monitor over one source's events covered, and its outcome.
  * It names no concept of a particular rule: a subject event is an event of the
@@ -2104,56 +2153,7 @@ const someCount = #{ properties: #{ count: #{ minimum: 1 } } };
  * `covered_until` is not before `period.end`; `covered_until` is never before
  * `period.start`; each list holds the smaller of its `count` and 100 entries.
  */
-@extension("allOf", #[
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "pass" } } },
-    `then`: #{ properties: #{
-      reasons: #{ maxItems: 0 },
-      windows: #{ minimum: 1 },
-      events: someCounts,
-      subjects: someCounts,
-      gaps: noCount
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "nothing_observed" } } },
-    `then`: #{ properties: #{
-      reasons: #{ minItems: 1, items: #{ `const`: "no_subject_event" } },
-      windows: #{ minimum: 1 },
-      subjects: zeroCounts,
-      gaps: noCount
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "violation" } } },
-    `then`: #{ properties: #{
-      reasons: #{ contains: #{ `const`: "rule_violated" }, items: #{ not: #{ `const`: "no_subject_event" } } },
-      windows: #{ minimum: 1 },
-      violations: someCount
-    } },
-    `else`: #{ properties: #{ violations: noCount } }
-  },
-  #{
-    `if`: #{ properties: #{ outcome: #{ `const`: "incomplete" } } },
-    `then`: #{ properties: #{
-      reasons: #{ minItems: 1, items: #{ not: #{ `enum`: #["rule_violated", "no_subject_event"] } } }
-    } }
-  },
-  #{
-    `if`: #{ properties: #{ gaps: #{ properties: #{ count: #{ `const`: 0 } } } } },
-    `then`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "sequence_gap" } } } } },
-    `else`: #{ properties: #{ reasons: #{ contains: #{ `const`: "sequence_gap" } } } }
-  },
-  #{
-    `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
-    `then`: #{ properties: #{
-      reasons: #{ contains: #{ `const`: "no_window" } },
-      events: zeroCounts,
-      subjects: zeroCounts
-    } },
-    `else`: #{ properties: #{ reasons: #{ not: #{ contains: #{ `const`: "no_window" } } } } }
-  }
-])
+@extension("allOf", #[passRule, nothingObservedRule, violationRule, incompleteRule, gapRule, windowRule])
 model MonitoringSessionResultV1 {
   schema: "monitoring-session-result/v1";
   source: MonitoringSourceName;
@@ -2168,6 +2168,136 @@ model MonitoringSessionResultV1 {
   violations: MonitoringViolationsV1;
   rule: MonitoringRuleV1;
   fsl_version: FslVersion;
+  outcome: MonitoringOutcomeV1;
+  @uniqueItems reasons: MonitoringReasonV1[];
+  ...Record<never>;
+}
+
+/** The contract of the events that a session read. */
+enum MonitoringRecordV1 {
+  accesses: "numbered-monitor-event/v1",
+  sink_writes: "numbered-sink-event/v1",
+  /** Reserved until the contract of this event is published. */
+  readings: "numbered-reading-event/v1",
+}
+
+/** Why a source of readings could not state them all. */
+enum MonitoringFaultV1 {
+  cancelled,
+  killed,
+  late,
+  limit,
+  monitor_stopped,
+  no_end,
+  out_of_order,
+  refused,
+  repeated,
+  unclear,
+}
+
+/**
+ * From the first number of a session to its last window close.
+ * Reader rule: `last_sequence` is not below `first_sequence`.
+ */
+model MonitoringSpanV1 {
+  first_sequence: MonitorSequence;
+  /** The number of the last window close received. */
+  last_sequence: MonitorSequence;
+  /** `opened` of the first window close received. */
+  opened: Rfc3339Instant;
+  /** `time` of the last window close received. */
+  closed: Rfc3339Instant;
+  ...Record<never>;
+}
+
+/**
+ * The subject events that the rule had to check.
+ * Reader rule: `first` is not after `last`.
+ */
+@extension("if", #{ properties: #{ count: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ first: #{ not: #{} }, last: #{ not: #{} } } })
+@extension("else", #{ required: #["first", "last"] })
+model MonitoringWatchedV1 {
+  count: MonitorCount;
+  /** Those without a category, so that nobody can tell whether the rule is about them. */
+  unclassified: MonitorCount;
+  /** The earliest `time` of a watched event. */
+  first?: Rfc3339Instant;
+  /** The latest `time` of a watched event. */
+  last?: Rfc3339Instant;
+  ...Record<never>;
+}
+
+/** The lines that a session took. FR-061 says how to make the digest. */
+model MonitoringLinesV1 {
+  count: MonitorCount;
+  digest: Sha256Digest;
+  ...Record<never>;
+}
+
+const noFault = #{ properties: #{ faults: #{ maxItems: 0 } } };
+const faultFreeOutcomeRule = #{
+  `if`: #{ properties: #{ outcome: #{ `enum`: #["pass", "nothing_observed"] } } },
+  `then`: noFault
+};
+const recordRule = #{
+  `if`: #{ properties: #{ record: #{ `const`: "numbered-reading-event/v1" } } },
+  `then`: #{ properties: #{ watched: #{ properties: #{ unclassified: #{ `const`: 0 } } } } },
+  `else`: noFault
+};
+const spanRule = #{
+  `if`: #{ properties: #{ windows: #{ `const`: 0 } } },
+  `then`: #{ properties: #{ span: #{ not: #{} } } },
+  `else`: #{ required: #["span"] }
+};
+const endedRule = #{
+  `if`: #{ properties: #{ ended: #{ `const`: false } } },
+  `then`: #{ properties: #{ outcome: #{ `const`: "violation" } } }
+};
+
+/**
+ * What one run of a monitor over one source's events covered, and its outcome.
+ * It names no concept of a particular rule: a subject event is an event of the
+ * kind the rule is about. It holds counts, positions and times, never the content
+ * of an event.
+ *
+ * Reader rules, which JSON Schema cannot state: those of version 1; `faults` and
+ * `replaces_rule` are in alphabetical order; neither number of `watched` is above
+ * `subjects.seen`; `lines.count` is not below `windows` and `events.seen` together;
+ * on `pass` and `nothing_observed` the numbers of `span` are as many as `windows` and
+ * `events.seen` together, and its times reach over `period`; each position of a
+ * violation lies in `span`.
+ */
+@extension("allOf", #[
+  passRule, nothingObservedRule, violationRule, incompleteRule, gapRule, windowRule,
+  faultFreeOutcomeRule, recordRule, spanRule, endedRule
+])
+model MonitoringSessionResultV2 {
+  schema: "monitoring-session-result/v2";
+  /** The one criterion that the session was recorded for. */
+  criterion: MonitoringRuleName;
+  record: MonitoringRecordV1;
+  source: MonitoringSourceName;
+  period: MonitoringPeriodV1;
+  /** Complete from `period.start` to here; equal to it when nothing is covered. */
+  covered_until: Rfc3339Instant;
+  /** There exactly when a window close was received. */
+  span?: MonitoringSpanV1;
+  /** The number of window closes received. */
+  windows: MonitorCount;
+  events: MonitoringCountsV1;
+  subjects: MonitoringCountsV1;
+  watched: MonitoringWatchedV1;
+  gaps: MonitoringGapsV1;
+  violations: MonitoringViolationsV1;
+  @uniqueItems faults: MonitoringFaultV1[];
+  lines: MonitoringLinesV1;
+  rule: MonitoringRuleV1;
+  /** The digests of earlier rule files and requests that this rule replaces. */
+  @uniqueItems replaces_rule: Sha256Digest[];
+  fsl_version: FslVersion;
+  /** False in the record of a session that has not ended. */
+  ended: boolean;
   outcome: MonitoringOutcomeV1;
   @uniqueItems reasons: MonitoringReasonV1[];
   ...Record<never>;
