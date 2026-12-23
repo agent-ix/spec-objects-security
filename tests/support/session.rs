@@ -413,8 +413,8 @@ pub fn session(
     let mut span = None;
     if let Some((first, _)) = received.first_key_value() {
         let start = starts.first().copied().flatten().unwrap_or(*first);
-        let start = start.min(*first);
-        found = gaps(start, &received);
+        // The search for gaps begins with the lower of the two.
+        found = gaps(start.min(*first), &received);
         if let (Some((_, opening)), Some((last, _))) = (closes.first(), closes.last()) {
             let times = (opening.opened.clone(), last.time.clone());
             span = Some(((start, last.number), times));

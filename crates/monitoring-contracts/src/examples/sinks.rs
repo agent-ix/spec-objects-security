@@ -56,6 +56,7 @@ const PASS: Expected = Expected {
     reasons: &[],
     period: (at!("08:00:00"), at!("08:10:00")),
     covered_until: at!("08:10:00"),
+    first_sequence: Some(11),
     windows: 2,
     events: same(3),
     subjects: same(2),
