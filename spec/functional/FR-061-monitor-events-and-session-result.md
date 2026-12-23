@@ -262,6 +262,12 @@ about what lies between windows.
   is the latest of `start`, the `time` of the last window close and that of the
   last event received. Without a window close, both are the time at which the
   session ended.
+- A tool MAY write a result for a session that has not ended, so that a violation is
+  recorded when it is found. Such a result SHALL be the one of a session that was
+  asked for the same `start` and ended at the last window close judged so far:
+  `period.end` is the `time` of that close, or `period.start` when that is later.
+  The tool SHALL say beside the result that the session had not ended, because the
+  result has no member for it.
 - `covered_until` SHALL be the `time` of the last window close for which that
   window and every window before it are covered, when the first window opened no
   later than `period.start` and that `time` is not before `period.start`.
@@ -341,7 +347,9 @@ These losses leave no trace in the events:
 - a source whose clock is wrong;
 - subject events that a rule does not watch. A `pass` says that subject events
   were sent and that the rule held, not that one was in a watched category, or
-  that each kind the rule is about was among them.
+  that each kind the rule is about was among them. The `watches` line of the rule
+  file ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)) lets a tool count the
+  watched ones and say it beside the result.
 
 For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses.
 
