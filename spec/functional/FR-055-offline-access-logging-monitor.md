@@ -83,6 +83,10 @@ A run reports its first violation only.
   comment at `Watched` SHALL say that the two change together.
 - A change of the text of the shipped rule file SHALL raise `formal_revision` in the
   shipped request in the same change.
+- The module's tests SHALL keep, for each `formal_revision` from 2 on, the SHA-256
+  digest of the rule file that the revision names, and SHALL fail when the shipped
+  rule file does not have the digest kept for the shipped `formal_revision`, or
+  when that revision is not the last one kept.
 - The log writer SHALL write one access observation per category when an item
   has several.
 - The log writer SHALL write only observation lines and one final end line.
@@ -260,7 +264,7 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-18 | Case 20 (two actions, one audit) gives category `violation`, access position 1, close position 3 and exit 10; the line at position 1 is the access whose action is `write`. | Test |
 | FR-055-AC-19 | Case 21 (one audit for each action, the `read` audit for two accesses) gives category `success`, `refused` 0 and exit 0. | Test |
 | FR-055-AC-20 | For the empty classification and each of the four categories, one access without an audit gives a violation with the shipped rule exactly when its `watches` line has that category. | Test |
-| FR-055-AC-21 | A change of the text of the shipped rule file comes with a new `formal_revision` in the shipped request. | Inspection |
+| FR-055-AC-21 | The shipped rule file has the digest kept for the shipped `formal_revision`, which is the last revision kept. A rule file with other text under the same revision, and a higher revision without a kept digest, each fail the test. | Test |
 
 ## Dependencies
 
