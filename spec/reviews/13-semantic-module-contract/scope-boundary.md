@@ -15,7 +15,7 @@ This analysis drew the boundary of `spec-objects-security` as specified on
 an owning component and responsibility class, and checked every responsibility
 the spec claims, disclaims, or leans on against the neighbour that would own
 it: quoin FR-070..FR-075, quire-rs FR-069..FR-072, filament-core-data
-FR-031..FR-034, filament-core-service FR-035, and the sibling module
+FR-031..FR-034, activation-service FR-035, and the sibling module
 `agent-ix/spec-objects-safety`. It grounds on the reference review
 `agent-ix/spec-objects-business` SR-007 and checks whether the dispositions
 recorded there survived the port to this repository.
@@ -41,7 +41,7 @@ artifacts the change can actually break (FND-213).
 ## Verdict
 
 **Conditional pass.** No requirement in FR-002..FR-006, NFR-001 or IT-002
-duplicates a quoin, quire-rs, filament-core-data or filament-core-service
+duplicates a quoin, quire-rs, filament-core-data or activation-service
 responsibility outright, and the In Scope / Out of Scope split in `spec/spec.md`
 is sound. Before tasking, the seven medium findings need a disposition:
 FND-200 needs a ticket that actually covers this module's keys; FND-201 needs
@@ -60,7 +60,7 @@ the module's boundary; they close gaps at its edges.
 flowchart LR
   author([Spec author])
   gen([Agent CLI generator: minijinja-cli])
-  fcs[(External: filament-core-service activation API)]
+  fcs[(External: activation-service activation API)]
   quoin[(External: Quoin module installer)]
   quire[(External: Quire engine wheel 0.46.0)]
   sc[(External: semantic-core 0.1.0 on npm.ix)]
@@ -124,7 +124,7 @@ What the module guarantees (spec.md In Scope; FR-002..FR-006; NFR-001):
 
 What the module explicitly disclaims (spec.md Out of Scope):
 
-- filament-core-service implementation and deployment topology.
+- activation-service implementation and deployment topology.
 - Generated-language fixtures for the security types.
 - Changing the `traceability` block or any `allowed_links` verb or target list.
 - Extraction of the declared-but-unextracted record keys.
@@ -144,7 +144,7 @@ is open, and carries a title matching the use the spec makes of it:
 manifest key degrades to an empty model silently), `#394` (a `semantic.*` load
 failure empties the registry with no diagnostic), `#391` (`validate_document`
 validates the record as `{}` when a kind is unavailable);
-`filament-core-service#23` (produce the semantic context and resolved
+`activation-service issue 23` (produce the semantic context and resolved
 `data_schema` in registry snapshots); `quoin#290` (publish/promotion gate),
 `#291` (corpus measurement gate, advisory), `#335` (semantic mapping for
 unmapped sections and keys); `filament-core-data#11` (semantic-core language
@@ -161,8 +161,8 @@ review brief; the only defect is how `#21`/`#22`/`#23` are characterised
 | Quire engine: loader FR-069, typed-table extraction FR-070, clause/operation extraction FR-071, record surface FR-072 | Python wheel 0.46.0 (`Registry`, `validate_document`, `extract_semantic`) | Guaranteed | FR-003-AC-4/AC-6, FR-005-AC-1..AC-5, FR-006-AC-5, NFR-001 metrics; no IT artifact by design (spec.md Requirements Architecture) |
 | `semantic.record-invalid` diagnostic | Diagnostic code | Assumed | Exists in quire-rs source, in no quire-rs AC; FR-005 Dependencies name `quire-rs#391` as where it is settled |
 | `semantic.unknown-constraint-keyword`, `semantic.properties-both-forms`, `semantic.dangling-clause-ref`, `semantic.invalid-type-token` | Diagnostic codes | Guaranteed | quire-rs FR-070-AC-3/AC-4/AC-6 and FR-071-AC-4 |
-| filament-core-service module-manifest schema (FR-035) | JSON Schema, vendored by spec-artifacts-iso, Quoin and Quire | Assumed | FR-003 Inputs; **no revision pinned** (FND-207) |
-| filament-core-service activation API | HTTP | Guaranteed | IT-001 (outside this review's scope) |
+| activation-service module-manifest schema (FR-035) | JSON Schema, vendored by spec-artifacts-iso, Quoin and Quire | Assumed | FR-003 Inputs; **no revision pinned** (FND-207) |
+| activation-service activation API | HTTP | Guaranteed | IT-001 (outside this review's scope) |
 | `@agent-ix/semantic-core` 0.1.0 (filament-core-data FR-031..FR-033) | npm package on npm.ix; bundle at `https://schemas.agent-ix.org/semantic-core/0.1.0/` | Assumed | Exact pin in `package.json`; `$ref` host/version check FR-002-AC-3 |
 | `@typespec/compiler` / `@typespec/json-schema` 1.15.0 | npm devDependencies | Assumed | Exact pin, `package-lock.json`, recorded in `toolchain.json` (FR-002-AC-1) |
 | `spec-artifacts-iso` edge verb vocabulary (FR-004, 76 verbs incl. `mitigates`, `arises_from`) | Vendored vocabulary | Assumed | Not restated here; the freeze of FR-003-CON-3 preserves this module's use of it |
@@ -210,8 +210,8 @@ neighbour claims them:
 | `## Invariants`/`## Operations` to `ClauseRef[]`/`OperationDecl[]` | Quire (mapping published by Quoin) | quoin FR-072; quire-rs FR-071 |
 | `availability` states and the `semantic` record surface | Quire | quire-rs FR-072 |
 | semantic-core grammar, scalars, JSON Schema projection, IR lowering | filament-core-data | FR-031..FR-034 |
-| `semantic` block shape in the module-manifest schema | filament-core-service | FR-035 (revision unpinned here — FND-207) |
-| Resolving a reference-form `data_schema` into a stored snapshot | filament-core-service | `#23` |
+| `semantic` block shape in the module-manifest schema | activation-service | FR-035 (revision unpinned here — FND-207) |
+| Resolving a reference-form `data_schema` into a stored snapshot | activation-service | `#23` |
 | Generated-language fixtures for the security types | filament-core-data | `#11` (kernel packages), `#19` (frontend/compiler core), `#21`/`#22`/`#23` (backends); publication gated by `quoin#290` — spec.md misattributes the frontend (FND-210) |
 | Publishing the Quire wheel to a committable index | quire-rs | `#392` |
 | Naming the refused key / path at load | quire-rs | `#221`, `#394` |
@@ -305,7 +305,7 @@ future safety import would `$ref` (FND-202).
 | FND-202 | medium | The coupling with `spec-objects-safety` that will exist is unnamed. `agent-ix/spec-objects-safety#2` Deliverables include "Define imports to architecture, operational, security, and assurance types without duplicating them", which makes safety a consumer of this module's `semantic.exports` names, its `package` identity, and its schema `$id` URLs. FR-002-CON-5 embeds the manifest `version` in every `$id`, so each version bump rewrites every URL a safety import would `$ref`. Neither spec.md, FR-002 nor FR-003 names safety (or any module) as a downstream consumer of `exports`/`$id`, and FR-003 fixes `imports: {}` without saying that the reverse direction is expected. Name the consumer and state the bump obligation toward it, or record that cross-module import is deferred to `quoin#290`. | spec.md Out of Scope, References; FR-002 Behavior (`$id` base), FR-002-CON-5; FR-003 Behavior (`exports`, `imports: {}`); spec-objects-safety#2 Deliverables |
 | FND-203 | medium | FR-006 mints closed vocabularies `Severity` (`none`, `low`, `medium`, `high`, `critical`, `unknown`) and `Likelihood` (`rare`, `unlikely`, `possible`, `likely`, `almost_certain`, `unknown`) for security types. The sibling module `spec-objects-safety` already constrains columns of the same two names on `hazard` with disjoint member sets — severity `negligible`/`marginal`/`critical`/`catastrophic`, likelihood `incredible`/`improbable`/`remote`/`occasional`/`probable`/`frequent` — as advisory `lint_rules`. In a bundle carrying both modules an author meets two closed sets under one word, differing by archetype, one advisory and one schema-enforced, with `critical` meaning a different grade in each. No requirement here, in safety, or in a shared owner reconciles them. Either record the divergence as deliberate and domain-scoped (with the reason each standard lineage keeps its own scale) or raise it to a shared owner before both are frozen. | FR-006 Behavior (vocabulary table), FR-006-AC-1; spec-objects-safety `manifest.yaml` `lint_rules` `hazard-severity`, `hazard-likelihood` |
 | FND-204 | medium | FR-003-AC-6 requires that a `semantic` block gaining key `foo` "is refused by Quire's loader naming `foo`" and an altered digest "refused naming the path", verification `Test`, unqualified. FR-003 Behavior and spec.md both record that quire 0.46.0 does neither — `quire-rs#221` (unknown key empties the model silently) and `quire-rs#394` (digest mismatch drops the type with no diagnostic) — and that the naming half is carried as an explicit expected failure. The carve-out lives only in prose two documents away from the criterion it qualifies, so the AC as written is a red row with no route to an owner. Split it: AC-6a (the copy is refused) as a passing contract check on quire-rs FR-069, AC-6b (the diagnostic names the key or path) as an expected failure citing `#221`/`#394`. | FR-003-AC-6; FR-003 Behavior (measured against quire 0.46.0); spec.md Out of Scope; quire-rs#221, #394 |
-| FND-207 | medium | FR-003 Inputs pin the module-manifest schema only as "the module-manifest schema with the `semantic` block, as vendored by `spec-artifacts-iso` … and by Quoin and Quire", with no revision, version or FR-035 criterion range, and spec.md `relationships` names `ix://agent-ix/filament-core-service/FR-035` bare. SR-007 FND-210 raised exactly this for the reference repository and its disposition pinned revision `a77f31e` in FR-001 Behavior, FR-003 Inputs and IT-001 Preconditions so all consumers judge one schema. That pin did not port. Three vendored copies (iso gate, Quoin, Quire) can therefore admit or refuse this manifest differently with no defect attributable to any of them. Pin the FR-035 revision — or the spec-artifacts-iso version that vendors it — in FR-003 Inputs and spec.md. | FR-003 Inputs; spec.md relationships; spec-objects-business SR-007 FND-210 and its disposition |
+| FND-207 | medium | FR-003 Inputs pin the module-manifest schema only as "the module-manifest schema with the `semantic` block, as vendored by `spec-artifacts-iso` … and by Quoin and Quire", with no revision, version or FR-035 criterion range, and spec.md `relationships` names `activation-service FR-035` bare. SR-007 FND-210 raised exactly this for the reference repository and its disposition pinned revision `a77f31e` in FR-001 Behavior, FR-003 Inputs and IT-001 Preconditions so all consumers judge one schema. That pin did not port. Three vendored copies (iso gate, Quoin, Quire) can therefore admit or refuse this manifest differently with no defect attributable to any of them. Pin the FR-035 revision — or the spec-artifacts-iso version that vendors it — in FR-003 Inputs and spec.md. | FR-003 Inputs; spec.md relationships; spec-objects-business SR-007 FND-210 and its disposition |
 | FND-213 | medium | NFR-001 measures additive compatibility over one population: "the twenty-three skeletons as they stood at manifest version 0.1.0", all in this repository. Its Verification explains that population is safe because no 0.1.0 skeleton carries frontmatter `object:`. That reasoning does not extend to the artifacts the change can actually break: at 0.1.0 every object type carried `data_schema: {type: object}`, so any corpus artifact declaring `object: threat` validated its record trivially; at 0.2.0 it is validated against a sealed role schema and can newly fail `semantic.record-invalid` at error severity, which `legacy_forms: warning` does not soften (that key governs Properties forms, not record validity). NFR-001 Scope mentions corpus artifacts only as "operational context" and its metric table has no row for them. Either state that no corpus artifact declares `object:` for a security type (a measurement, made once) or allocate the population explicitly to the `quoin#291` advisory sweep in the Measurement table rather than in Dependencies prose. | NFR-001 Statement, Scope, Measurement and Evaluation, Verification; FR-003 Behavior (`legacy_forms: warning`); quoin#291 |
 | FND-205 | low | FR-003 Behavior requires the manifest to keep "the `traceability` block and every object type's `allowed_links` and `roles` unchanged", FR-003-CON-3 names `traceability` and `allowed_links`, and NFR-001-AC-2 tests `traceability`, `allowed_links` and `roles`. FR-003-AC-7 tests only "the `traceability` block and every `allowed_links` map", omitting `roles`. Within FR-003 the obligation is therefore stated but not fully verified. Add `roles` to FR-003-AC-7 or drop it from FR-003 Behavior. | FR-003 Behavior; FR-003-CON-3; FR-003-AC-7; NFR-001-AC-2 |
 | FND-206 | low | FR-003-CON-3 and NFR-001 Statement require the frozen blocks to be "byte-identical to 0.1.0". The manifest file's bytes necessarily change in the same commit (new `semantic` block, reference-form `data_schema`, added `required: false` locators), and NFR-001's metric row reads "`traceability` and `allowed_links` bytes changed: 0" without naming what is compared. FR-003-AC-7 and NFR-001-AC-2 both say "equal to the checked-in 0.1.0 baseline", which is a parsed comparison. State the comparison once — parsed blocks against a checked-in baseline extract — so the constraint and the criterion describe the same test. | FR-003-CON-3; NFR-001 Statement, Measurement row 2; FR-003-AC-7; NFR-001-AC-2 |

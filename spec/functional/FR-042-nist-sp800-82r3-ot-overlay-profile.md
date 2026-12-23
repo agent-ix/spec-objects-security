@@ -21,9 +21,9 @@ source profile names the existing `nist/sp800-53@5.2.0` set, and the submission 
 control IDs by family. The selectable source profile lives at `profiles/nist-sp800-82r3-ot.yaml`. The selecting
 repository supplies `context.baseline` as `low`, `moderate` or `high`.
 
-The submission profile records the union of base control IDs by family. Dossier evaluates the selected Table 22
+The submission profile records the union of base control IDs by family. The package consumer (FR-070) evaluates the selected Table 22
 column, applies its control and enhancement additions and removals over SP 800-53B, and records organization-scope
-Program Management controls separately. Dossier carries that evaluation through package generation and DOCX export.
+Program Management controls separately. The package consumer carries that evaluation through package generation and DOCX export.
 
 ## Behavior
 
@@ -35,20 +35,20 @@ Program Management controls separately. Dossier carries that evaluation through 
 - The `sa`, `cm`, `si` and `sr` sections SHALL name registered software-evidence document kinds. Each other Appendix F
   family section SHALL list a client-provided evidence item. The `ir` section names the `incidents` document as well
   ([FR-066](./FR-066-submission-profiles-show-incidents.md)).
-- The shared `sr` section SHALL route software evidence to the component inventory and release record. Dossier requires
+- The shared `sr` section SHALL route software evidence to the component inventory and release record. The package consumer requires
   exact repository record IDs for an approval trail, so a repository that needs that trail declares its IDs in its own
   submission profile.
 - The `cm` section SHALL require the `asset_kind` field of inventoried assets in the security controls document. An
   older submission parser that cannot enforce this requirement refuses the profile.
 - The profiles SHALL NOT claim that a control or enhancement is implemented or satisfied.
-- When a repository selects `nist-sp800-82r3-ot`, Dossier SHALL preserve the selected Table 22 applicability, including
+- When a repository selects `nist-sp800-82r3-ot`, the package consumer SHALL preserve the selected Table 22 applicability, including
   baseline differences and enhancement membership, when generating and exporting the report.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-042-AC-1 | The source profile is selectable by Dossier, declares `source-profile-ot-v1`, names exactly `nist/sp800-53@5.2.0`, has no context, and carries no control text. | Test |
+| FR-042-AC-1 | The source profile is selectable by the package consumer, declares `source-profile-ot-v1`, names exactly `nist/sp800-53@5.2.0`, has no context, and carries no control text. | Test |
 | FR-042-AC-2 | Every Table 22 base control ID appears once in the submission profile, every ID resolves to the existing set, and each section contains only IDs from its declared family. | Test |
 | FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence. The `cm` section requires asset kinds. All other listed families have client-provided evidence, and `ir` the `incidents` document as well. Neither profile contains copied control text. | Test and inspection |
 | FR-042-AC-4 | The npm archive contains both OT profile files at their source paths with byte-for-byte identical content. | Test |
@@ -59,5 +59,6 @@ Program Management controls separately. Dossier carries that evaluation through 
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md),
   and [FR-021](./FR-021-default-source-profiles.md).
-- **Consumer**: Dossier source profile selection (FR-180-AC-13), OT evaluation (FR-181), submission package generation
-  (FR-244 and FR-245), and export (FR-246), including the security controls generator (FR-249).
+- **Consumer**: the package consumer (FR-070): source profile selection, OT evaluation, submission package
+  generation and export, including the security controls generator. The data formats are Quoin FR-181, FR-244,
+  FR-245, FR-246 and FR-249.

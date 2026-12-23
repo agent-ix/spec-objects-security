@@ -1,4 +1,4 @@
-//! Exercise the shipped OT profiles through Dossier and the DOCX exporter.
+//! Exercise the shipped OT profiles through the package consumer and the DOCX exporter.
 
 mod support;
 
@@ -60,8 +60,8 @@ fn install_modules(work: &Path) -> Vec<PathBuf> {
     modules
 }
 
-fn dossier_command(dossier: &Path, home: &Path, repo: &Path) -> Command {
-    let mut command = Command::new(dossier);
+fn consumer_command(consumer: &Path, home: &Path, repo: &Path) -> Command {
+    let mut command = Command::new(consumer);
     command.current_dir(repo).env("IX_HOME", home);
     command
 }
@@ -75,10 +75,10 @@ fn select_profile(repo: &Path, level: &str) {
     .expect("select shipped profile");
 }
 
-fn evaluate_profile(dossier: &Path, home: &Path, repo: &Path, level: &str) -> PathBuf {
+fn evaluate_profile(consumer: &Path, home: &Path, repo: &Path, level: &str) -> PathBuf {
     select_profile(repo, level);
     let evaluation = run(
-        dossier_command(dossier, home, repo)
+        consumer_command(consumer, home, repo)
             .args(["profile", "evaluate", "--config-root"])
             .arg(home),
         0,
@@ -92,14 +92,14 @@ fn evaluate_profile(dossier: &Path, home: &Path, repo: &Path, level: &str) -> Pa
 }
 
 fn submission(
-    dossier: &Path,
+    consumer: &Path,
     home: &Path,
     repo: &Path,
     modules: &[PathBuf],
     action: &str,
     applicability: &Path,
 ) -> Command {
-    let mut command = dossier_command(dossier, home, repo);
+    let mut command = consumer_command(consumer, home, repo);
     command
         .args([action, "--submission", PROFILE, "--applicability"])
         .arg(applicability)
@@ -316,7 +316,7 @@ fn quoin_without_the_ot_evaluator_refuses_both_shipped_profiles() {
 #[test]
 fn the_shipped_ot_profile_exports_applicability_and_gaps_for_each_baseline() {
     let work = scratch("ot-export");
-    let dossier = absolute_env("DOSSIER");
+    let consumer = absolute_env("PACKAGE_CONSUMER");
     let modules = install_modules(&work);
     let home = work.join("ix-home");
     let bin = absolute_env("OT_EXPORT_BIN_DIR");
@@ -327,12 +327,12 @@ fn the_shipped_ot_profile_exports_applicability_and_gaps_for_each_baseline() {
 
     for level in ["low", "moderate", "high"] {
         let repo = work.join(level);
-        let applicability = evaluate_profile(&dossier, &home, &repo, level);
+        let applicability = evaluate_profile(&consumer, &home, &repo, level);
         let fixture = root().join("tests/data/ot-export").join(level);
         let generated = repo.join("generated");
         run(
             submission(
-                &dossier,
+                &consumer,
                 &home,
                 &fixture,
                 &modules,
@@ -347,7 +347,7 @@ fn the_shipped_ot_profile_exports_applicability_and_gaps_for_each_baseline() {
         let output = repo.join("ot.docx");
         run(
             submission(
-                &dossier,
+                &consumer,
                 &home,
                 &fixture,
                 &modules,

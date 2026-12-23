@@ -24,7 +24,7 @@ applies their declared relation vocabulary to the same corpus.
 - `make modules` has installed the Quire CLI under `tools/quire-cli/bin/` and
   the modules that `tools/package.json` pins under `tools/node_modules/`:
   `spec-artifacts-process`, `spec-artifacts-iso`, `spec-objects-architecture`,
-  `spec-objects-safety`, `spec-objects-business` and `spec-objects-governance`.
+  `spec-objects-safety`, `spec-objects-business` and the governance module.
   Governance imports the types of Business.
 - A scratch directory for a copy of the corpus.
 
