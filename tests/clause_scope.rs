@@ -667,3 +667,90 @@ fn scope_leaves_the_clause_outcomes_unchanged() {
     assert_eq!(with.len(), 8);
     assert_eq!(with, outcomes("scope-without", false));
 }
+
+/// The last release in the test data, and its clause titles by set key and id.
+fn released_titles() -> (String, BTreeMap<String, BTreeMap<String, String>>) {
+    let text = fs::read_to_string(root().join("tests/data/released-clause-titles.tsv"))
+        .expect("released titles");
+    let release = text
+        .lines()
+        .find_map(|line| line.strip_prefix("# Release: "))
+        .expect("release of the titles")
+        .to_owned();
+    let mut sets: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [key, id, title] = fields[..] else {
+            panic!("three columns: {line:?}");
+        };
+        let titles = sets.entry(key.to_owned()).or_default();
+        let earlier = titles.insert(id.to_owned(), title.to_owned());
+        assert!(earlier.is_none(), "{key} {id} listed twice");
+    }
+    (release, sets)
+}
+
+/// The clauses that the README lists as retitled after `release`, as `<set key> <id>`.
+fn listed_corrections(readme: &str, release: &str) -> Vec<String> {
+    let section = readme
+        .split_once("\n### Clauses with a corrected title\n")
+        .expect("README section on corrected titles")
+        .1;
+    let section = section.split("\n#").next().expect("section text");
+    let mut listed = Vec::new();
+    for line in section.lines().filter(|line| line.starts_with("| after ")) {
+        let cells: Vec<&str> = line.trim_matches('|').split('|').map(str::trim).collect();
+        let [since, key, ids] = cells[..] else {
+            panic!("three cells: {line}");
+        };
+        if since == format!("after {release}") {
+            let key = key.trim_matches('`');
+            listed.extend(
+                ids.split(", ")
+                    .map(|id| format!("{key} {}", id.trim_matches('`'))),
+            );
+        }
+    }
+    listed.sort();
+    listed
+}
+
+/// The clauses whose title differs from the release under the same set version. A set
+/// with a new version is not compared: facts recorded under the old one do not count.
+fn corrected_titles(released: &BTreeMap<String, BTreeMap<String, String>>) -> Vec<String> {
+    let mut corrected = Vec::new();
+    for path in declared() {
+        let set = pack(&path);
+        let [authority, id, version] =
+            ["authority", "id", "version"].map(|key| set[key].as_str().expect("clause set key"));
+        let key = format!("{authority}/{id}@{version}");
+        let Some(titles) = released.get(&key) else {
+            continue;
+        };
+        for clause in set["clauses"].as_array().expect("clauses") {
+            let id = clause["id"].as_str().expect("clause id");
+            let title = clause["title"].as_str().unwrap_or_default();
+            if titles.get(id).is_some_and(|before| before != title) {
+                corrected.push(format!("{key} {id}"));
+            }
+        }
+    }
+    corrected.sort();
+    corrected
+}
+
+#[trace("FR-065-AC-7")]
+#[test]
+fn readme_lists_exactly_the_clauses_with_a_corrected_title() {
+    let (release, released) = released_titles();
+    let readme = fs::read_to_string(root().join("README.md")).expect("README");
+    let listed = listed_corrections(&readme, &release);
+    let corrected = corrected_titles(&released);
+    let missing: Vec<_> = corrected.iter().filter(|c| !listed.contains(c)).collect();
+    let unchanged: Vec<_> = listed.iter().filter(|c| !corrected.contains(c)).collect();
+    assert!(
+        missing.is_empty() && unchanged.is_empty(),
+        "not in the README: {missing:?}\nin the README without a changed title: {unchanged:?}"
+    );
+    assert_eq!(listed, corrected, "a clause is listed twice");
+}
