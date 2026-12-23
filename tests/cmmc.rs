@@ -566,9 +566,9 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     }
 }
 /// The result of the package consumer's discharge when every practice of the set names one
-/// piece of evidence. With `name_outputs`, a fact of a practice with more than one expected
-/// output names that evidence for each of them.
-fn discharge_each_practice(tools: &Tools, reference: &str, name_outputs: bool) -> Value {
+/// piece of evidence. A fact of a practice with more than one expected output names that
+/// evidence in `evidenceFor` for the first `named` of them.
+fn discharge_each_practice(tools: &Tools, reference: &str, named: usize) -> Value {
     let set = set(NAME);
     let facts: Vec<Value> = clauses(&set)
         .iter()
@@ -585,9 +585,10 @@ fn discharge_each_practice(tools: &Tools, reference: &str, name_outputs: bool) -
                 }
             });
             let outputs = clause["expectedOutputs"].as_array().expect("outputs");
-            if name_outputs && outputs.len() > 1 {
+            if named > 0 && outputs.len() > 1 {
                 fact["evidenceFor"] = outputs
                     .iter()
+                    .take(named)
                     .map(|output| {
                         let output = output.as_str().expect("output name");
                         (output.to_owned(), json!([reference]))
@@ -660,7 +661,7 @@ fn no_test_run_and_no_scan_alone_closes_a_practice() {
         "evidence://runs/SUITE-1/pass",
         "evidence://scans/SUITE-1/scan",
     ] {
-        let result = discharge_each_practice(&tools, reference, false);
+        let result = discharge_each_practice(&tools, reference, 0);
         let refused: BTreeSet<String> = listed(&result, "open")
             .filter(|entry| {
                 let reason = entry["reason"].as_str().unwrap_or_default();
@@ -673,8 +674,17 @@ fn no_test_run_and_no_scan_alone_closes_a_practice() {
     }
     // A recorded customer artifact closes every practice, once it is named for each output.
     let artifact = "evidence://customer-artifacts/duties-1";
-    let unnamed = discharge_each_practice(&tools, artifact, false);
+    let unnamed = discharge_each_practice(&tools, artifact, 0);
     assert_eq!(listed(&unnamed, "open").count(), 48, "{unnamed}");
-    let result = discharge_each_practice(&tools, artifact, true);
+    // Naming it for only one of the two outputs leaves the practice open.
+    let one = discharge_each_practice(&tools, artifact, 1);
+    assert_eq!(listed(&one, "open").count(), 48, "{one}");
+    assert!(
+        listed(&one, "open").all(|entry| entry["reason"]
+            .as_str()
+            .is_some_and(|reason| reason.contains("other-systems-evidence"))),
+        "{one}"
+    );
+    let result = discharge_each_practice(&tools, artifact, 2);
     assert_eq!(listed(&result, "attested").count(), 110, "{result}");
 }

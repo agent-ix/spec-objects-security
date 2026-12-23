@@ -173,7 +173,7 @@ fn cmmc_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/dod-cmmc-level-2.json");
 }
 
-/// The tests above name nine packs. A tenth needs its own test and list.
+/// The tests above name ten packs. An eleventh needs its own test and list.
 #[trace("FR-065-AC-2")]
 #[test]
 fn every_declared_pack_has_a_list_of_source_ids_and_a_silent_gap_is_found() {

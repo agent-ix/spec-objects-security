@@ -360,6 +360,7 @@ fn a_title_keeps_the_reach_of_its_requirement() {
         (
             "CIP-005-7-R3.1",
             &[
+                "vendor-initiated remote connections",
                 "electronic access control or monitoring",
                 "physical access control",
             ],
@@ -367,6 +368,7 @@ fn a_title_keeps_the_reach_of_its_requirement() {
         (
             "CIP-005-7-R3.2",
             &[
+                "vendor-initiated remote connections",
                 "electronic access control or monitoring",
                 "physical access control",
             ],

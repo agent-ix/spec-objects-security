@@ -24,7 +24,7 @@ clause set. It replaces the `ControlMapping` of [FR-004](./FR-004-role-schemas.m
 
 A clause set is identified by its key `authority/id@version`, the key form of `agent-ix/quoin` FR-137 to FR-140.
 A clause is identified by its id inside that set. The identifier rules of `agent-ix/quoin` FR-133 apply to all four parts,
-so a mapping this module accepts never yields a fact that `quoin evidence record-discharge` refuses on length: each part is
+so a mapping this module accepts never yields a fact that the `evidence record-discharge` command of the package consumer (FR-070) refuses on length: each part is
 1 to 64 bytes. FR-133's refusal of two ids that differ only by case is applied by Quoin when it records (`agent-ix/quoin`
 FR-173), not by this module.
 

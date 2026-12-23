@@ -32,6 +32,8 @@ and the tests compare the gaps.
 | `nerc_cip` | FR-049-AC-2, FR-049-AC-3 |
 | `plat2377_profiles`: three reader profiles, CRA and NIS2 | FR-041-AC-4, FR-043-AC-4, FR-052-AC-5 |
 | `clauses`: discharge | FR-058-AC-2 |
+| `cmmc`: the package of an example repository | FR-069-AC-6 |
+| `cmmc`: what closes a practice | FR-069-AC-7 |
 
 ## Record of runs
 

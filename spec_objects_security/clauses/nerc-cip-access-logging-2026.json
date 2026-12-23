@@ -1438,7 +1438,7 @@
     {
       "id": "CIP-005-7-R3.1",
       "force": "mandatory",
-      "title": "Be able to see authenticated vendor-initiated connections to the electronic access control or monitoring systems and physical access control systems of high impact systems and medium impact systems with external routable connectivity",
+      "title": "Be able to see authenticated vendor-initiated remote connections to the electronic access control or monitoring systems and physical access control systems of high impact systems and medium impact systems with external routable connectivity",
       "subjects": [
         "utility"
       ],
@@ -1487,7 +1487,7 @@
     {
       "id": "CIP-005-7-R3.2",
       "force": "mandatory",
-      "title": "Be able to end authenticated vendor-initiated connections to the electronic access control or monitoring systems and physical access control systems and control reconnection, for high impact systems and medium impact systems with external routable connectivity",
+      "title": "Be able to end authenticated vendor-initiated remote connections to the electronic access control or monitoring systems and physical access control systems and control reconnection, for high impact systems and medium impact systems with external routable connectivity",
       "subjects": [
         "utility"
       ],
