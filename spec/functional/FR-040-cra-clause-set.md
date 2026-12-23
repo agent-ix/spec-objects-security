@@ -17,9 +17,15 @@ relationships:
 The module ships a citation-only clause set for manufacturers of products with digital elements
 under [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng)
 (Cyber Resilience Act, CRA, published 20 November 2024). The set covers Annex I Parts I and II,
-the associated manufacturer risk and vulnerability handling obligations in Article 13, reporting
-in Article 14, technical documentation in Article 31 and Annex VII, conformity assessment routes
-in Article 32 and the declaration under Article 28 and Annex V.
+the obligations of manufacturers in Article 13, reporting in Article 14, technical documentation
+in Article 31 and Annex VII, conformity assessment routes in Article 32 and the declaration under
+Article 28 and Annex V.
+
+It is a selection. It holds each paragraph of Articles 13, 14, 28, 31 and 32 that puts a duty on
+the manufacturer, and Article 32(5) as a permitted route. It does not hold the other articles,
+some of which also bind a manufacturer, such as Article 23 on identifying other economic
+operators and Article 30 on the CE marking. Its `scope` names every omitted provision with the
+reason ([FR-065](./FR-065-clause-pack-scope.md)).
 
 The set is an evidence checklist for the cited edition. A manufacturer determines whether the
 CRA applies, selects the applicable product category (Articles 7–8 and Annexes III–IV), and
@@ -37,8 +43,14 @@ clock are outside this edition's applicability calculation.
   keyed `eu/cra-2024-2847@2024-11-20`.
 - The set SHALL use the cited article or annex provision as each clause id, short original
   titles and no reproduced legislative text. It SHALL include every numbered or lettered
-  requirement of Annex I Parts I and II, Annex V and Annex VII, and the cited manufacturer
-  reporting provisions in Article 14(1)–(4), (6)–(8).
+  requirement of Annex I Parts I and II, Annex V and Annex VII, Article 13(1)–(9) and (12)–(23),
+  Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5).
+- Every other provision SHALL be in the omissions of the set's `scope`. Article 13(10) and (11)
+  are omitted because they permit and do not require. Article 13(24) and (25), Article 14(9) and
+  (10), Article 28(5), Article 31(5) and Article 32(6) are omitted because they address the
+  Commission or authorities.
+- Article 14(5) SHALL be a mandatory clause: a manufacturer applies its two tests of severity to
+  decide whether Article 14(3) requires a notification.
 - The set SHALL declare the `cra-product-class` dimension with values `ordinary`,
   `important-class-i`, `important-class-ii` and `critical`. These correspond to products
   outside the Annex III/IV categories, Annex III class I, Annex III class II and Annex IV.
@@ -59,11 +71,11 @@ clock are outside this edition's applicability calculation.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-040-AC-1 | The manifest and source profile select the exact CRA clause set and the set carries the official source, original titles and citation-only structure. | Test |
-| FR-040-AC-2 | The declared ids cover the Annex I, V and VII provisions and Article 14 manufacturer reporting requirements, and each clause references a declared expected output. | Test |
+| FR-040-AC-2 | The declared ids cover the Annex I, V and VII provisions, Article 13(1)–(9) and (12)–(23), Article 14(1)–(8), Article 28(1)–(4), Article 31(1)–(4) and Article 32(1)–(5), and no other provision. Each clause references a declared expected output. | Test |
 | FR-040-AC-3 | Quire evaluates common clauses as binding for all four product classes, evaluates the Article 32 class routes according to their class, and leaves class-specific routes unresolved for missing or invalid class context. | Test |
 | FR-040-AC-4 | Quire publish-check accepts the module. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), quire-rs FR-083
-- **Downstream**: FR-041
+- **Downstream**: FR-041, [FR-065](./FR-065-clause-pack-scope.md)

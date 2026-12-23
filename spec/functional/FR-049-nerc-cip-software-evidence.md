@@ -32,14 +32,28 @@ without making compliance or incident-reporting decisions.
 
 ## Behavior
 
-- The clause set SHALL cite CIP-010-4 configuration management R1, including
-  source identity and integrity verification in R1.6 when the method is
-  available from the software source, baseline monitoring in R2.1, and
-  vulnerability assessments R3, CIP-007-6 security patch management R2,
+- The clause set SHALL cite CIP-010-4 configuration management R1 Parts 1.1 to
+  1.6, including the check of security controls for a change in R1.4, the test
+  before production in R1.5, and source identity and integrity verification in
+  R1.6 when the method is available from the software source, baseline monitoring
+  in R2.1, and vulnerability assessments R3, CIP-007-6 security patch management
+  R2 Parts 2.1 to 2.4, including the implementation of mitigation plans in R2.4,
   CIP-013-2 supply-chain plan R1.1/R1.2, plan implementation R2, and
   R1.2.2/R1.2.4/R1.2.5, and
   CIP-008-6 incident planning R1 and reporting R4. It SHALL contain original
   summaries and identifiers only, without copied standard text.
+- The set is a selection. Its `scope` ([FR-065](./FR-065-clause-pack-scope.md))
+  SHALL name what it does not hold: the parts that it holds only through their
+  requirement (CIP-010-4 R3 Parts 3.1 to 3.4, CIP-008-6 R1 Parts 1.1 to 1.4 and R4
+  Parts 4.1 to 4.3) or their part (CIP-013-2 R1.2.1, R1.2.3 and R1.2.6, and the
+  numbered items below the parts of CIP-010-4 R1); the sentences of CIP-010-4 R1
+  and R2, CIP-007-6 R2 and CIP-013-2 R1, which it holds through their parts; and
+  the requirements outside the selection, which still bind the utility: CIP-007-6
+  R1, R3, R4 and R5, CIP-010-4 R4 with its Attachment 1, CIP-013-2 R3 and CIP-008-6
+  R2 and R3.
+- CIP-010-4 R1.5 is written for high impact systems and asks for the test where it
+  is technically feasible. The set has no impact dimension, so the utility decides
+  whether the clause concerns a system.
 - The source profile SHALL declare the responsible entity as `utility` or
   `supplier`. CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6 Responsible Entity
   requirements SHALL bind only for the utility context.
@@ -70,7 +84,7 @@ without making compliance or incident-reporting decisions.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-049-AC-1 | Current clause identifiers include CIP-010-4 R1/R1.6/R2.1/R3, CIP-007-6 R2, CIP-013-2 R1.1/R1.2/R2/R1.2.2/R1.2.4/R1.2.5 and CIP-008-6 R1/R4, with original titles and official citations only. | Test and inspection |
+| FR-049-AC-1 | Current clause identifiers are CIP-010-4 R1.1 to R1.6, R2.1 and R3, CIP-007-6 R2.1 to R2.4, CIP-013-2 R1.1/R1.2/R2/R1.2.2/R1.2.4/R1.2.5 and CIP-008-6 R1/R4, with original titles and official citations only. | Test and inspection |
 | FR-049-AC-2 | Real clause evaluation binds Responsible Entity clauses for `utility` and leaves them not binding for `supplier`; supplier evidence remains a client input under the utility's CIP-013 plan. | Test |
 | FR-049-AC-3 | Real Quoin package generation carries utility section applicability and contains concrete missing baseline/release, SBOM, vulnerability and client-evidence gaps. Supplier package generation retains supplier product-evidence, SBOM and signature prompts while omitting utility verification and supply-chain-plan gaps. | Test and demonstration |
 | FR-049-AC-4 | The profile and export make no compliance claim; future standards and deferred deadline-clock/change-report behavior are identified accurately. | Inspection |
@@ -79,7 +93,7 @@ without making compliance or incident-reporting decisions.
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md),
   [FR-020](./FR-020-source-profile-format.md); Quoin FR-180, FR-181 and FR-244.
-- **Downstream**: Quoin FR-245 and FR-246; PLAT-2375 and PLAT-2371 track the
+- **Downstream**: [FR-065](./FR-065-clause-pack-scope.md); Quoin FR-245 and FR-246; PLAT-2375 and PLAT-2371 track the
   deferred deadline clock and inter-release change report.
 
 ## References

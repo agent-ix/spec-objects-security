@@ -1,6 +1,6 @@
 ---
 id: FR-043
-title: "The module ships a NIS2 Article 21 and 23 clause set and report profile"
+title: "The module ships a NIS2 Article 20, 21 and 23 clause set and report profile"
 type: FR
 relationships:
   - target: "ix://agent-ix/spec-objects-security/FR-017"
@@ -14,16 +14,17 @@ relationships:
   - target: "ix://agent-ix/quoin/FR-246"
     type: "depends_on"
 ---
-# FR-043: NIS2 Article 21 and 23 clause set and report profile
+# FR-043: NIS2 Article 20, 21 and 23 clause set and report profile
 
 ## Description
 
-The module SHALL ship citation-only summaries of Article 21 risk measures,
-Article 23 incident reporting duties and the technical and methodological
+The module SHALL ship citation-only summaries of Article 20 management body
+duties (approval and oversight of the measures, and training), Article 21 risk
+measures, Article 23 incident reporting duties and the technical and methodological
 requirements and significance criteria of Commission Implementing Regulation
 (EU) 2024/2690. A declared source profile selects the clause set. The
 classification dimensions are entity type (essential or important) and
-sector or service. Article 21 and 23 clauses apply to declared NIS2 entities.
+sector or service. Article 20, 21 and 23 clauses apply to declared NIS2 entities.
 An absent or unrecognized entity type leaves those clauses unresolved.
 The regulation's Annex and common incident criteria apply to its Article 1
 services for a declared entity. Articles 5–14 apply to their respective
@@ -33,6 +34,16 @@ The declaration records the relevant service for the assessed repository
 scope; for several covered services, evaluate each context separately.
 Broad sectors such as energy and health, and the residual `-other` sector
 values, do not select the implementing regulation.
+
+The set is a selection. It holds Article 20, Article 21(1)–(4), Article 23(1)–(4),
+Articles 3–14 of the Implementing Regulation and the 13 numbered headings of its
+Annex. Its `scope` ([FR-065](./FR-065-clause-pack-scope.md)) SHALL name the rest:
+Article 21(5) and Article 23(5)–(11), which address the Commission, CSIRTs and
+authorities; the other articles and the annexes of the Directive; Articles 1, 2, 15
+and 16 of the Implementing Regulation; and every numbered point under the 13
+headings, which the set holds only through its heading. Article 20(2) requires
+training for the members of management bodies and encourages it for employees; the
+clause SHALL say which is which.
 
 The submission profile SHALL organize repository records for threat models,
 component inventory, vulnerabilities and releases. The reviewed
@@ -47,6 +58,8 @@ findings and change records. The Article 21(2) and (3) evidence SHALL include
 all-hazards protection and coordinated critical supply-chain risk assessment.
 The Article 23 evidence SHALL identify the reporting windows, cross-border
 assessment, recipient notices and continuing-incident reports.
+The Article 20 evidence SHALL be the approval and oversight records of the
+management bodies and the training records of their members, supplied by the client.
 Applicability and gaps remain visible in export. The entity owns the legal
 scope and reporting decisions.
 
@@ -54,9 +67,9 @@ scope and reporting decisions.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-043-AC-1 | The clause set includes cited Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. | Test and inspection |
+| FR-043-AC-1 | The clause set includes cited Article 20 management approval, oversight and training, Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. | Test and inspection |
 | FR-043-AC-2 | The declared profile selects general NIS2 clauses for essential and important entities and selects only the applicable implementing regulation provisions for their services. When entity type is missing or unrecognized, no clause binds and the applicable-service routes are unresolved. A repository without a selection evaluates no set. | Test |
-| FR-043-AC-3 | The profile covers threat model and security-controls documents, maps Article 21(2)(e) to SBOM, vulnerability findings and change records, and names all-hazards and supplier-programme evidence supplied by the client. | Test |
+| FR-043-AC-3 | The profile maps Article 20 to management approval and training records that the client supplies, covers threat model and security-controls documents, maps Article 21(2)(e) to SBOM, vulnerability findings and change records, and names all-hazards and supplier-programme evidence supplied by the client. | Test |
 | FR-043-AC-4 | A declared NIS2 repository exports the package with applicable and excluded sections and concrete missing-evidence gaps visible. | Test |
 
 ## Dependencies
@@ -66,7 +79,7 @@ scope and reporting decisions.
 
 ## Sources
 
-Directive (EU) 2022/2555, Articles 21 and 23:
+Directive (EU) 2022/2555, Articles 20, 21 and 23:
 <https://eur-lex.europa.eu/eli/dir/2022/2555/oj?locale=en>
 
 Commission Implementing Regulation (EU) 2024/2690, Article 1 (services),

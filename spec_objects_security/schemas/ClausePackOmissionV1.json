@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackOmissionV1.json",
+  "type": "object",
+  "properties": {
+    "what": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The short form for a reader, for example a range. `ids` has the full list."
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClauseSourceId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "reason": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "heldBy": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClauseSourceId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "what",
+    "ids",
+    "reason"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Ids of the source that are no clause of the pack, with one reason for all of\nthem. `heldBy` names the clauses of the pack that hold their content. Source\nrule: an id is a clause of the pack or is omitted once, never both."
+}
