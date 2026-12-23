@@ -87,8 +87,17 @@ The `version` of a clause set names the edition or the dated snapshot of its sou
 A pack that gains clauses of the same edition keeps its version, so that a fact
 recorded under its key stays valid; the new clauses have no fact and are open. A pack
 whose version is the date of a snapshot of this module gets a new date when its
-clauses change. The release text SHALL name the clauses that were added and the
-version that was replaced.
+clauses change.
+
+A clause stands for one provision of the edition, and its title is only a summary of
+it. A corrected title does not change the provision, so the version of a pack that
+names an edition stays the same. The evidence behind a recorded fact can still be too
+narrow when the old title said less than the provision, and neither the version nor
+the ids show that.
+
+The release text SHALL name the clauses that were added, the version that was
+replaced, and each clause whose title changed under an unchanged version. It SHALL
+ask the user to look again at the evidence for the clauses with a changed title.
 
 ## Acceptance Criteria
 
