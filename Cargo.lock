@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "agent-ix-flow-monitor"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ix-trace-rs",
  "serde",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "agent-ix-monitoring-contracts"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "ahash"

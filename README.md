@@ -142,16 +142,19 @@ supported links, reuse limits, and a synthetic example corpus.
 
 ### Run-time monitoring contracts
 
-Four of the schemas are JSON contracts for programs, not Markdown object types.
+Five of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
 [FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
-about a write to a data sink.
+about a write to a data sink, and
+[FR-067](spec/functional/FR-067-numbered-reading-event.md) what it states about a
+reading, such as the temperature of a cold store.
 
 | Schema | `schema` member | Content |
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
+| `schemas/NumberedReadingEventV1.json` | `numbered-reading-event/v1` | One reading: named integers and true or false values that a source took at one moment. A window close also has the source's count of its readings. A fault says why the source could not state all of them. |
 | `schemas/MonitoringSessionResultV2.json` | `monitoring-session-result/v2` | What one monitoring session covered and for which criterion: period, event numbers, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
 | `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | The first version, without the criterion and the event numbers. It stays so that a stored result can be read. |
 
@@ -167,7 +170,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.3.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.0" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -183,7 +186,9 @@ and controls of the model into the rule, so the module ships no finished one:
 generate the rule again when the model changes. Of the starter rules, the four about
 sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
-what the generator refuses and what a pass does not prove.
+what the generator refuses and what a pass does not prove. The crate also reads the
+`watches` lines of any rule file. A rule about readings states there which readings it
+is about ([FR-067](spec/functional/FR-067-numbered-reading-event.md)).
 
 ## Verification status
 
@@ -295,7 +300,7 @@ schemas that `make install` installs, and the recorded verdicts of the crate.
 checks what the generator refuses. When the files are to change, copy the new ones
 from the directory that the failed comparison names.
 `make monitor-integration` compares the recorded verdicts with the `fsl` named by
-`FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
+`FSL_BIN`, for the rule about readings too, and runs the generated rules with it. It needs `make modules`. It is run by
 hand; no workflow runs it. Run it after a change of a rule file, of the generator or
 of a recorded verdict, because the other tests cannot see that a recorded verdict is
 stale. `monitoring_crate` checks that the crate exports each file.

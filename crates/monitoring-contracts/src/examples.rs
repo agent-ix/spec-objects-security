@@ -6,13 +6,14 @@
 pub const RULE: &str = include_str!("../../../spec_objects_security/monitors/access_logging.fsl");
 /// The monitor request for [`RULE`], `monitors/request.json`.
 pub const REQUEST: &str = include_str!("../../../spec_objects_security/monitors/request.json");
-/// The release of `fsl` that gave the verdicts in [`EXAMPLES`] and [`SINK_EXAMPLES`].
+/// The release of `fsl` that gave the verdicts in [`EXAMPLES`], [`SINK_EXAMPLES`] and
+/// [`READING_EXAMPLES`].
 pub const FSL_VERSION: &str = "0.3.1";
 
 /// A stream of numbered events, and what a session over it has to report.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Example {
-    /// Unique among the examples of both events.
+    /// Unique among the examples of all three events.
     pub name: &'static str,
     /// The source that the session reads. An event of another one is refused.
     pub source: &'static str,
@@ -72,6 +73,8 @@ pub struct Expected {
     pub gaps: &'static [(u64, u64)],
     /// The window and event number of each violation, in order.
     pub violations: &'static [(u64, u64)],
+    /// `faults`. Empty for another event than a reading event.
+    pub faults: &'static [&'static str],
 }
 
 /// What the window closes state, and what was received.
@@ -90,7 +93,9 @@ macro_rules! at {
     };
 }
 
+mod readings;
 mod sinks;
+pub use readings::{READING_EXAMPLES, READING_REQUEST, READING_RULE};
 pub use sinks::{SINK_EXAMPLES, SinkExample};
 
 macro_rules! stream {
@@ -159,6 +164,7 @@ const PASS: Expected = Expected {
     },
     gaps: &[],
     violations: &[],
+    faults: &[],
 };
 
 const INCOMPLETE: Expected = Expected {
