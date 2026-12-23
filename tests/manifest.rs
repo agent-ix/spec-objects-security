@@ -40,6 +40,7 @@ fn validate_with_manifest(name: &str, edit: impl Fn(&str) -> String) -> (bool, S
 
 /// Implements: FR-003-AC-7.
 #[test]
+#[trace("FR-003-CON-1")]
 fn the_shipped_manifest_loads() {
     let (success, text) = validate_with_manifest("manifest-shipped", str::to_string);
     assert!(success, "{text}");
@@ -306,6 +307,7 @@ fn an_unknown_top_level_key_is_refused_by_name() {
 
 /// Implements: FR-003-AC-6.
 #[test]
+#[trace("FR-003-AC-6", "FR-003-CON-1")]
 fn an_unknown_semantic_key_is_refused_by_name() {
     let (success, text) = validate_with_manifest("manifest-semantic", |m| {
         m.replacen(

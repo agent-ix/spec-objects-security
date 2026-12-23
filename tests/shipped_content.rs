@@ -179,6 +179,8 @@ fn the_manifest_is_whole_against_its_own_declarations() {
             );
         }
     }
+    let exports = strings(&manifest["semantic"]["exports"]);
+    assert_eq!(names, exports.into_iter().collect(), "exports");
     let lexicon = manifest["lexicon"].as_object().expect("lexicon");
     assert!(!lexicon.is_empty());
     for (term, entry) in lexicon {
@@ -357,6 +359,43 @@ fn a_vulnerability_affects_three_kinds_and_a_soup_record_declares_no_link() {
     assert_eq!(affects, &json!(["asset", "attack_surface", "soup_record"]));
     let soup = object_type(&manifest, "soup_record");
     assert!(soup.get("allowed_links").is_none());
+}
+
+#[test]
+#[trace("FR-007-AC-1")]
+fn a_control_mitigates_five_kinds() {
+    let manifest = manifest();
+    let mitigates = &object_type(&manifest, "control")["allowed_links"]["mitigates"];
+    assert_eq!(
+        mitigates,
+        &json!(["threat", "risk", "vulnerability", "hazard", "failure_mode"])
+    );
+}
+
+#[test]
+#[trace("FR-009-AC-1", "FR-032-AC-7")]
+fn the_soup_record_and_the_anomaly_are_exported_with_their_schemas() {
+    let manifest = manifest();
+    let models = models();
+    let exports = strings(&manifest["semantic"]["exports"]);
+    for (name, model) in [("soup_record", "SoupRecord"), ("anomaly", "AnomalyRecord")] {
+        assert!(exports.contains(&name), "{name}");
+        assert_eq!(
+            object_type(&manifest, name)["data_schema"]["schema"],
+            format!("schemas/{model}.json")
+        );
+        assert!(models.contains_key(model), "{model}");
+        skeleton(name);
+    }
+}
+
+#[test]
+#[trace("FR-029-AC-3")]
+fn the_option_type_of_a_control_is_an_optional_frontmatter_key() {
+    assert_eq!(
+        locators(object_type(&manifest(), "control"))["option_type"],
+        json!({ "from": "frontmatter_field", "path": ["option_type"], "required": false })
+    );
 }
 
 #[test]

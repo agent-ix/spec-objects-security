@@ -77,6 +77,18 @@ name = "shipped_content"
 path = "tests/shipped_content.rs"
 
 [[test]]
+name = "record_values"
+path = "tests/record_values.rs"
+
+[[test]]
+name = "document_values"
+path = "tests/document_values.rs"
+
+[[test]]
+name = "relation_rules"
+path = "tests/relation_rules.rs"
+
+[[test]]
 name = "profiles"
 path = "tests/profiles.rs"
 

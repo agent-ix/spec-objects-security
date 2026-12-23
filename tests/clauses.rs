@@ -113,6 +113,7 @@ fn binding(report: &Value) -> usize {
 
 /// Implements: FR-017-AC-1, FR-017-AC-7.
 #[test]
+#[trace("FR-017-AC-7")]
 fn a_profile_binds_only_the_nist_baseline_it_needs() {
     let module = clause_only_module("clauses-nist");
     let low = evaluate(&module, NIST, Some("baseline=low"));
@@ -145,6 +146,7 @@ fn a_profile_binds_only_the_nist_baseline_it_needs() {
 
 /// Implements: FR-017-AC-1, FR-017-AC-7.
 #[test]
+#[trace("FR-017-AC-7")]
 fn a_profile_binds_only_the_asvs_level_it_needs() {
     let module = clause_only_module("clauses-asvs");
     let counts: Vec<usize> = ["1", "2", "3"]
@@ -327,6 +329,7 @@ fn publish_check_accepts_the_module() {
 
 /// Implements: FR-017-AC-4.
 #[test]
+#[trace("FR-017-AC-4")]
 fn publish_check_refuses_a_licensed_set_without_echoing_its_text() {
     let module = scratch("clauses-licensed");
     fs::write(

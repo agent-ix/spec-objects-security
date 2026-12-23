@@ -56,7 +56,7 @@ fn files_of_sink_rules() -> BTreeSet<PathBuf> {
 }
 
 #[test]
-#[trace("FR-064-AC-1")]
+#[trace("FR-064-AC-1", "NFR-007-M-1", "NFR-008-M-1")]
 fn every_generated_file_in_the_repository_is_what_the_generator_gives_now() {
     let expected = RULES.iter().flat_map(|rule| {
         let directory = flow_monitor("rules").join(rule);
