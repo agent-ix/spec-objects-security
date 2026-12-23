@@ -33,8 +33,8 @@ assesses the conditions and exceptions in the Regulation. In particular, the cyb
 risk assessment determines the relevance and implementation of each Annex I Part I(2)
 requirement. A binding clause means it belongs in the manufacturer's assessment. It does not
 establish that the legal obligation is triggered in a particular incident, achieved, or in force
-on a particular date. Article 71 provides the application dates, including the earlier application
-of Article 14. Changes to the legislation, special regimes, event triggers and the reporting
+on a particular date. Articles 69 and 71 give the application dates, which the set records as
+reference metadata ([FR-068](./FR-068-cra-application-dates.md)). Changes to the legislation, special regimes, event triggers and the reporting
 clock are outside this edition's applicability calculation.
 
 ## Behavior
@@ -80,4 +80,4 @@ clock are outside this edition's applicability calculation.
 ## Dependencies
 
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md), quire-rs FR-083
-- **Downstream**: FR-041, [FR-065](./FR-065-clause-pack-scope.md)
+- **Downstream**: FR-041, [FR-068](./FR-068-cra-application-dates.md), [FR-065](./FR-065-clause-pack-scope.md)

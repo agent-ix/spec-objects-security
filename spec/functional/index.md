@@ -72,3 +72,4 @@ description: "Index of artifacts in this directory."
 * [FR-065: A clause pack states its scope, its omissions and its comparison with the source](./FR-065-clause-pack-scope.md)
 * [FR-066: Submission profiles show the recorded incidents](./FR-066-submission-profiles-show-incidents.md)
 * [FR-067: Number the readings of a source for a monitoring session](./FR-067-numbered-reading-event.md)
+* [FR-068: The CRA pack records from when its clauses apply and shows it](./FR-068-cra-application-dates.md)
