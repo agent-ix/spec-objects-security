@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackNotComparedV1.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "const": "not_compared"
+    },
+    "reason": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    }
+  },
+  "required": [
+    "status",
+    "reason"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Nobody compared the pack with its source."
+}

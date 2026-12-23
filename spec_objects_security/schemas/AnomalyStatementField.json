@@ -35,7 +35,7 @@
     "constraints": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ConstraintDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ConstraintDecl.json"
       },
       "contains": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/StatementMinLengthConstraint.json"
