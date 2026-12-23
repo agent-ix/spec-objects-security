@@ -11,8 +11,10 @@ make modules
 make consumer-acceptance PACKAGE_CONSUMER=/absolute/path/to/the/consumer
 ```
 
-The consumer must be version 0.2.0 or later. Pandoc and Engineering Assurance are found on
-the `PATH`, or named by `PANDOC` and `ENGINEERING_ASSURANCE`. `QUOIN` and `QUIRE` can name
+The consumer must be version 0.2.0 or later. The DOCX export needs Pandoc, Engineering
+Assurance and the Mermaid converter `mmdr`. They are found on the `PATH`, or named by
+`PANDOC`, `ENGINEERING_ASSURANCE` and `MMDR`; the file that `MMDR` names must be called
+`mmdr`. `QUOIN` and `QUIRE` can name
 other programs than the ones that `make modules` installs. Every module is installed in an
 empty home, so your own modules stay as they are.
 
@@ -30,6 +32,12 @@ and the tests compare the gaps.
 | `nerc_cip` | FR-049-AC-2, FR-049-AC-3 |
 | `plat2377_profiles`: three reader profiles, CRA and NIS2 | FR-041-AC-4, FR-043-AC-4, FR-052-AC-5 |
 | `clauses`: discharge | FR-058-AC-2 |
+
+## Record of runs
+
+No complete run of the export tests is recorded yet. Whoever runs all of them records the run
+here: the date, the commit of this repository, the versions of the package consumer, Quire,
+Pandoc, Engineering Assurance and `mmdr`, the host system and the result of each test.
 
 ## Approval records
 

@@ -1,8 +1,8 @@
 //! Runs the package consumer: the program that evaluates the source profile of
 //! a repository and writes and exports a submission package (FR-070).
 //!
-//! `PACKAGE_CONSUMER` names it. `PANDOC` and `ENGINEERING_ASSURANCE` name the
-//! programs of the DOCX export. `make consumer-acceptance` checks the three.
+//! `PACKAGE_CONSUMER` names it. `PANDOC`, `ENGINEERING_ASSURANCE` and `MMDR` name
+//! the programs of the DOCX export. `make consumer-acceptance` checks the four.
 
 use std::env;
 use std::fs;
@@ -35,6 +35,17 @@ pub fn pandoc() -> PathBuf {
 
 pub fn engineering_assurance() -> PathBuf {
     named("ENGINEERING_ASSURANCE")
+}
+
+/// The Mermaid converter. The export tools find it by its file name.
+pub fn mmdr() -> PathBuf {
+    let path = named("MMDR");
+    assert_eq!(
+        path.file_name().and_then(|name| name.to_str()),
+        Some("mmdr"),
+        "MMDR must name a file called mmdr"
+    );
+    path
 }
 
 /// The `major.minor.patch` that starts one word of `text`.
@@ -227,6 +238,7 @@ impl Workspace {
                 .parent()
                 .expect("Engineering Assurance directory")
                 .to_owned(),
+            mmdr().parent().expect("mmdr directory").to_owned(),
         ];
         path.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()));
         exits(

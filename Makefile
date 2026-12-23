@@ -17,7 +17,8 @@ QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 FSL_BIN ?= $(shell command -v fsl)
 PANDOC ?= $(shell command -v pandoc)
 ENGINEERING_ASSURANCE ?= $(shell command -v engineering-assurance)
-export FSL_BIN PACKAGE_CONSUMER PANDOC ENGINEERING_ASSURANCE
+MMDR ?= $(shell command -v mmdr)
+export FSL_BIN PACKAGE_CONSUMER PANDOC ENGINEERING_ASSURANCE MMDR
 
 # $(call need,VARIABLE,program): stop unless the variable names an executable file.
 need = test -f "$($(1))" && test -x "$($(1))" || { echo "$(1) must name the $(2) executable; it is '$($(1))'" >&2; exit 2; }
@@ -31,8 +32,9 @@ help:
 	@echo "make test           - cargo test: Quire and Quoin over the module, and the monitor rules with fsl."
 	@echo "                      FSL_BIN names the fsl; without it, the fsl on the PATH is used"
 	@echo "make consumer-acceptance - the ignored tests: submission packages made with the package consumer"
-	@echo "                      that PACKAGE_CONSUMER names, exported to DOCX. PANDOC and"
-	@echo "                      ENGINEERING_ASSURANCE name the export tools, or are taken from the PATH"
+	@echo "                      that PACKAGE_CONSUMER names, exported to DOCX. PANDOC,"
+	@echo "                      ENGINEERING_ASSURANCE and MMDR name the export tools, or they are"
+	@echo "                      taken from the PATH"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make monitor-integration - only the suites of make test that run the monitor rules with fsl"
 	@echo "make format         - cargo fmt"
@@ -67,6 +69,7 @@ consumer-acceptance:
 	@$(call need,PACKAGE_CONSUMER,package consumer)
 	@$(call need,PANDOC,Pandoc)
 	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
+	@$(call need,MMDR,mmdr)
 	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4
 
 .PHONY: monitor-integration

@@ -12,12 +12,12 @@
   },
   "source": {
     "title": "NERC CIP Reliability Standards",
-    "identifier": "CIP-003-9; CIP-004-7; CIP-005-7; CIP-007-6 R4 and R5",
+    "identifier": "CIP-003-9; CIP-004-7; CIP-005-7; CIP-007-6",
     "officialUrl": "https://www.nerc.com/standards/reliability-standards/cip"
   },
   "scope": {
     "schema": "clause-pack-scope/v1",
-    "selection": "Access management, electronic and remote access, system access control and event logging: CIP-004-7 R4 to R6, CIP-005-7 R1 to R3, CIP-007-6 R4 and R5, and, for low impact systems, the policy of CIP-003-9 R1 Part 1.2 and Sections 3 and 6 of its Attachment 1. These versions are those taken to be in force on the date of the comparison; later versions of these standards are not held. Not independently verified. The impact rating is that of the BES Cyber System the software belongs to, set under CIP-002, which is not in this pack. A clause of CIP-004, CIP-005 or CIP-007 binds a utility only for high or medium impact systems, and a utility with neither is exempt from those standards; its duties are in CIP-003. The pack applies the rating, external routable connectivity, control center and dial-up limits of the standards. It does not apply the limits to technical feasibility or to the capability of a device, or that of the vendor access sections to assets that allow such access. Most requirements also cover associated systems, such as electronic access control or monitoring systems, physical access control systems and protected cyber assets, and the pack does not say which. Counted are requirements, table parts, numbered items of a part and numbered sections and items of CIP-003-9 Attachment 1. Measures, compliance sections and guidance are not counted.",
+    "selection": "Access management, electronic and remote access, system access control and event logging: CIP-004-7 R4 to R6, CIP-005-7 R1 to R3, CIP-007-6 R4 and R5, and, for low impact systems, the policy of CIP-003-9 R1 Part 1.2 and Sections 3 and 6 of its Attachment 1. NERC showed these versions as mandatory and subject to enforcement on the date of the comparison, inactive after 2028-06-30; later versions are not held. Not independently verified. The impact rating is that of the BES Cyber System the software belongs to, set under CIP-002, which is not in this pack. A clause of CIP-004, CIP-005 or CIP-007 binds a utility only for high or medium impact systems, and a utility with neither is exempt from those standards; its duties are in CIP-003. The pack applies the rating, external routable connectivity, control center and dial-up limits of the standards. It does not apply the limits to technical feasibility or to the capability of a device, or that of the vendor access sections to assets that allow such access. Most requirements also cover associated systems, such as electronic access control or monitoring systems, physical access control systems and protected cyber assets, and the pack does not say which. Counted are requirements, table parts, numbered items of a part and numbered sections and items of CIP-003-9 Attachment 1. Measures, compliance sections and guidance are not counted.",
     "omissions": [
       {
         "what": "CIP-003-9 R1 Part 1.1, the policy for high and medium impact systems",
@@ -218,6 +218,36 @@
         ]
       },
       {
+        "what": "CIP-007-6 R1, Parts 1.1 and 1.2",
+        "ids": [
+          "CIP-007-6-R1",
+          "CIP-007-6-R1.1",
+          "CIP-007-6-R1.2"
+        ],
+        "reason": "Ports and services are outside the selection. This requirement binds the utility for its high and medium impact systems. Of the medium impact systems, Part 1.1 covers only those with external routable connectivity, and Part 1.2 only those at control centers. Check it outside this pack."
+      },
+      {
+        "what": "CIP-007-6 R2, Parts 2.1 to 2.4",
+        "ids": [
+          "CIP-007-6-R2",
+          "CIP-007-6-R2.1",
+          "CIP-007-6-R2.2",
+          "CIP-007-6-R2.3",
+          "CIP-007-6-R2.4"
+        ],
+        "reason": "Patch management is outside the selection; the set nerc/cip-software holds it. This requirement binds the utility for its high and medium impact systems."
+      },
+      {
+        "what": "CIP-007-6 R3, Parts 3.1 to 3.3",
+        "ids": [
+          "CIP-007-6-R3",
+          "CIP-007-6-R3.1",
+          "CIP-007-6-R3.2",
+          "CIP-007-6-R3.3"
+        ],
+        "reason": "Malicious code prevention is outside the selection. This requirement binds the utility for its high and medium impact systems. Check it outside this pack."
+      },
+      {
         "what": "CIP-007-6 R4 and R5, the requirement sentences",
         "ids": [
           "CIP-007-6-R4",
@@ -276,10 +306,10 @@
     "comparison": {
       "status": "compared_by_maintainer",
       "edition": "CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 as published without charge by NERC, read on 2026-12-23: https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-003-9.pdf https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-004-7.pdf https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-005-7.pdf https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-007-6.pdf",
-      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. For each clause, the summary and the applicable systems were compared with the text. Which versions are in force was not checked against the implementation plans.",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. For each clause, the summary and the applicable systems were compared with the text. NERC's page of each standard showed the version as mandatory and subject to enforcement on 2026-12-23: CIP-003-9 from 2026-04-01, CIP-004-7 from 2024-01-01, CIP-005-7 from 2022-10-01 and CIP-007-6 from 2016-07-01, each inactive after 2028-06-30.",
       "date": "2026-12-23",
       "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
-      "sourceIds": 123
+      "sourceIds": 135
     }
   },
   "classificationDimensions": {
@@ -347,7 +377,7 @@
     {
       "id": "CIP-003-9-R1.2",
       "force": "mandatory",
-      "title": "Keep a cyber security policy for low impact systems, approved by the CIP Senior Manager at least every 15 months, that covers electronic and vendor remote access",
+      "title": "Keep a cyber security policy for low impact systems, approved by the CIP Senior Manager at least every 15 months, that covers awareness, physical security, electronic access, incident response, the risk of malicious code from portable devices and media, vendor electronic remote access and CIP Exceptional Circumstances",
       "subjects": [
         "utility"
       ],
@@ -800,7 +830,7 @@
     {
       "id": "CIP-004-7-R5.4",
       "force": "mandatory",
-      "title": "Change the passwords of shared accounts known to a person who left or no longer needs them, on high impact systems, within 30 days unless an operating circumstance is documented",
+      "title": "Change the passwords of shared accounts known to a person who left or no longer needs them, on high impact systems, within 30 days, or, where documented extenuating operating circumstances need longer, within 10 calendar days after they end",
       "subjects": [
         "utility"
       ],
@@ -1408,7 +1438,7 @@
     {
       "id": "CIP-005-7-R3.1",
       "force": "mandatory",
-      "title": "Be able to see authenticated vendor-initiated connections to the monitoring and physical access control devices of high impact systems and medium impact systems with external routable connectivity",
+      "title": "Be able to see authenticated vendor-initiated connections to the electronic access control or monitoring systems and physical access control systems of high impact systems and medium impact systems with external routable connectivity",
       "subjects": [
         "utility"
       ],
@@ -1457,7 +1487,7 @@
     {
       "id": "CIP-005-7-R3.2",
       "force": "mandatory",
-      "title": "Be able to end authenticated vendor-initiated connections to those devices and control reconnection, for high impact systems and medium impact systems with external routable connectivity",
+      "title": "Be able to end authenticated vendor-initiated connections to the electronic access control or monitoring systems and physical access control systems and control reconnection, for high impact systems and medium impact systems with external routable connectivity",
       "subjects": [
         "utility"
       ],
@@ -1869,7 +1899,7 @@
     {
       "id": "CIP-007-6-R5.6",
       "force": "mandatory",
-      "title": "Enforce a password change at least every 15 months where technically feasible, on high impact systems and medium impact systems with external routable connectivity",
+      "title": "Where people sign in interactively with a password alone, enforce a password change at least every 15 months where technically feasible, on high impact systems and medium impact systems with external routable connectivity",
       "subjects": [
         "utility"
       ],

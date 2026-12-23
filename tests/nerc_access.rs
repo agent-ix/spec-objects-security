@@ -311,7 +311,21 @@ fn the_set_names_its_sources_and_that_nobody_verified_it() {
         selection.contains("Not independently verified"),
         "{selection}"
     );
-    assert!(selection.contains("taken to be in force"), "{selection}");
+    for statement in ["mandatory and subject to enforcement", "2028-06-30"] {
+        assert!(selection.contains(statement), "{statement}: {selection}");
+    }
+    let method = set["scope"]["comparison"]["method"]
+        .as_str()
+        .expect("method");
+    for date in [
+        "2026-04-01",
+        "2024-01-01",
+        "2022-10-01",
+        "2016-07-01",
+        "2028-06-30",
+    ] {
+        assert!(method.contains(date), "{date}: {method}");
+    }
     let edition = set["scope"]["comparison"]["edition"]
         .as_str()
         .expect("edition");
@@ -323,5 +337,56 @@ fn the_set_names_its_sources_and_that_nobody_verified_it() {
             standard.to_lowercase()
         );
         assert!(edition.contains(&address), "{address}: {edition}");
+    }
+}
+
+#[trace("FR-069-AC-5")]
+#[test]
+fn a_title_keeps_the_reach_of_its_requirement() {
+    let set = set();
+    let expected: [(&str, &[&str]); 5] = [
+        (
+            "CIP-003-9-R1.2",
+            &[
+                "awareness",
+                "physical security",
+                "electronic access",
+                "incident response",
+                "portable devices and media",
+                "vendor electronic remote access",
+                "CIP Exceptional Circumstances",
+            ],
+        ),
+        (
+            "CIP-005-7-R3.1",
+            &[
+                "electronic access control or monitoring",
+                "physical access control",
+            ],
+        ),
+        (
+            "CIP-005-7-R3.2",
+            &[
+                "electronic access control or monitoring",
+                "physical access control",
+            ],
+        ),
+        (
+            "CIP-004-7-R5.4",
+            &["within 30 days", "within 10 calendar days after"],
+        ),
+        ("CIP-007-6-R5.6", &["password alone"]),
+    ];
+    for (id, statements) in expected {
+        let title = set["clauses"]
+            .as_array()
+            .expect("clauses")
+            .iter()
+            .find(|clause| clause["id"] == id)
+            .and_then(|clause| clause["title"].as_str())
+            .unwrap_or_else(|| panic!("{id} has a title"));
+        for statement in statements {
+            assert!(title.contains(statement), "{id}: {statement}: {title}");
+        }
     }
 }

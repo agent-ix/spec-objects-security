@@ -1,7 +1,7 @@
 # NIST Cybersecurity Framework 2.0 outcomes, laid out over the dossier
-# documents Quoin generates.
+# documents the package consumer generates.
 #
-# Read by `quoin dossier generate|check|export --submission nist-csf-2.0`
+# Read by the package consumer (FR-070) as `--submission nist-csf-2.0`
 # (quoin FR-244 to FR-246). Clause ids only. Outcomes about the organisation
 # rather than the product are items the client supplies. Nothing here says
 # that an outcome is achieved.
@@ -11,8 +11,8 @@ title: NIST Cybersecurity Framework 2.0 evidence
 bundleId: NIST-CSF
 description: >-
   The outcomes of the NIST Cybersecurity Framework 2.0 Core, grouped so that
-  the outcomes a product's records can show sit with the documents Quoin
-  generates, and the organisation-wide outcomes are listed as items the
+  the outcomes a product's records can show sit with the documents the
+  package consumer generates, and the organisation-wide outcomes are listed as items the
   client supplies.
 sections:
   - id: GV.OC

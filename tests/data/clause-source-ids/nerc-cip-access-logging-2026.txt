@@ -1,6 +1,6 @@
-# Ids of four selected parts of NERC Reliability Standards. Ids only, no standard text.
+# Ids of the requirements of four NERC Reliability Standards. Ids only, no standard text.
 # Origin: https://www.nerc.com/globalassets/standards/reliability-standards/cip (PDFs of CIP-003-9,
-# CIP-004-7, CIP-005-7 and, of CIP-007-6, Requirements R4 and R5)
+# CIP-004-7, CIP-005-7 and CIP-007-6)
 # Read: 2026-12-23
 # Unit: each requirement, each table part, each numbered item of a part, and each numbered
 # section and item of CIP-003-9 Attachment 1 (A1). Measures and compliance sections are not requirements.
@@ -107,6 +107,18 @@ CIP-005-7-R2.5
 CIP-005-7-R3
 CIP-005-7-R3.1
 CIP-005-7-R3.2
+CIP-007-6-R1
+CIP-007-6-R1.1
+CIP-007-6-R1.2
+CIP-007-6-R2
+CIP-007-6-R2.1
+CIP-007-6-R2.2
+CIP-007-6-R2.3
+CIP-007-6-R2.4
+CIP-007-6-R3
+CIP-007-6-R3.1
+CIP-007-6-R3.2
+CIP-007-6-R3.3
 CIP-007-6-R4
 CIP-007-6-R4.1
 CIP-007-6-R4.1.1

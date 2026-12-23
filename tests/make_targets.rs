@@ -76,7 +76,12 @@ fn make_test_needs_fsl_and_runs_the_monitor_suites() {
 fn make_consumer_acceptance_needs_its_programs_and_runs_the_ignored_tests() {
     assert_needs(
         "consumer-acceptance",
-        &["PACKAGE_CONSUMER", "PANDOC", "ENGINEERING_ASSURANCE"],
+        &[
+            "PACKAGE_CONSUMER",
+            "PANDOC",
+            "ENGINEERING_ASSURANCE",
+            "MMDR",
+        ],
         "test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4",
     );
 }

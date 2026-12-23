@@ -228,7 +228,7 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form), released 2024-03-11; OMB Control No. 1670-0052, expiration 2027-03-31 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
-| `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 R4 and R5; module snapshot dated 2026-12-23; not independently verified |
+| `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 (R4 and R5 of it); module snapshot dated 2026-12-23; versions in force then, inactive after 2028-06-30; not independently verified |
 | `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
@@ -350,7 +350,7 @@ make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-c
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
 make modules        # the pinned upstream modules and Quoin (npm) and Quire CLI (cargo install)
 make test           # cargo test; needs fsl on the PATH or in FSL_BIN, and the network
-make consumer-acceptance  # the ignored tests; needs the package consumer in PACKAGE_CONSUMER
+make consumer-acceptance  # the ignored tests; needs PACKAGE_CONSUMER, Pandoc, Engineering Assurance and mmdr
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```
@@ -394,7 +394,7 @@ corporate governance example with the Governance module. `readme` runs the comma
 
 The ignored tests make submission packages with the package consumer.
 [Submission package tests](tests/data/submission-acceptance.md) says how to run them and
-records the last run.
+what a run records. No complete run of the export tests is recorded yet.
 
 The Cargo package is test-only: it is never published
 and is not in the npm package.

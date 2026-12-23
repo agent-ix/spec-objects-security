@@ -9,7 +9,7 @@ use std::process::{Command, Output};
 
 mod support;
 
-use support::consumer::{engineering_assurance, package_consumer, pandoc};
+use support::consumer::{engineering_assurance, mmdr, package_consumer, pandoc};
 use support::docx;
 
 const ROOT: &str = "spec_objects_security/submissions";
@@ -550,6 +550,8 @@ fn export_docx(
         .arg(pandoc())
         .args(["--engineering-assurance"])
         .arg(engineering_assurance())
+        .arg("--mmdr")
+        .arg(mmdr())
         .args(modules);
     let result = command.output().expect("export DOCX");
     assert!(
