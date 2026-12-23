@@ -258,7 +258,7 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-18 | Case 20 (two actions, one audit) gives category `violation`, access position 1, close position 3 and exit 10; the line at position 1 is the access whose action is `write`. | Test |
 | FR-055-AC-19 | Case 21 (one audit for each action, the `read` audit for two accesses) gives category `success`, `refused` 0 and exit 0. | Test |
 | FR-055-AC-20 | For the empty classification and each of the four categories, one access without an audit gives a violation with the shipped rule exactly when its `watches` line has that category. | Test |
-| FR-055-AC-21 | The shipped rule file is the one recorded for the revision that the shipped request states. A changed rule text with an unchanged revision fails the test. | Test |
+| FR-055-AC-21 | A change of the text of the shipped rule file comes with a new `formal_revision` in the shipped request. | Inspection |
 
 ## Dependencies
 

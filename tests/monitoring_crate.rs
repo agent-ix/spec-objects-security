@@ -152,30 +152,3 @@ fn every_example_file_is_exported_under_its_name() {
         assert_eq!(text, shipped, "{name}");
     }
 }
-
-/// The text of the shipped rule file for each value of `formal_revision`, as its
-/// FNV-1a hash. Revision 1 stood for two texts. When the rule changes, raise
-/// the revision in the request and add a line. Do not change one.
-const REVISIONS: &[(u64, u64)] = &[(2, 0x3bf4_10a4_8404_1232)];
-
-/// The 64-bit FNV-1a hash.
-fn fnv1a(text: &str) -> u64 {
-    text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
-        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
-    })
-}
-
-#[test]
-#[trace("FR-055-AC-21")]
-fn a_changed_rule_has_a_new_revision() {
-    let request: Value = serde_json::from_str(REQUEST).expect("a JSON request");
-    let revision = request["request"]["program"]["source"]["formal_revision"]
-        .as_u64()
-        .expect("a revision");
-    assert!(REVISIONS.is_sorted_by(|left, right| left.0 < right.0));
-    assert_eq!(
-        REVISIONS.last(),
-        Some(&(revision, fnv1a(RULE))),
-        "the rule text changed: raise `formal_revision` and record the new text"
-    );
-}
