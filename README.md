@@ -230,6 +230,22 @@ A set that got a new version is not listed. Facts recorded under its old version
 count for the new one, so its evidence has to be recorded again.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
 
+### Reporting deadlines
+
+The CRA, NIS2 and NERC CIP sets carry the rules from which a reporting clock
+computes when a report is due: CRA Article 14, NIS2 Article 23(4) and CIP-008-6 R4.
+Status: `not independently verified; authored and reviewed by AI agents`. The rules do
+not decide whether an incident is reportable. The month of the CRA and NIS2 final
+reports counts from the notification that was sent, not from the early warning.
+[FR-051](spec/functional/FR-051-reporting-obligations-in-source-clause-packs.md)
+defines the format.
+
+**You need an updated reporting clock.** Each rule has a new required member,
+`recipientKinds`, and the form `after_report_months` replaces
+`after_notification_month`. An older clock that reads all installed packs refuses
+them together and shows no deadline of any law. A new clock refuses an older release of
+this pack in the same way. Update both together.
+
 ### Submission profiles
 
 | Profile | Declared source edition and date |

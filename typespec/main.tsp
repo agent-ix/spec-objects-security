@@ -1634,11 +1634,6 @@ model ReportingTrustAwareHoursV1 {
   ...Record<never>;
 }
 
-model ReportingAfterNotificationMonthV1 {
-  kind: "after_notification_month";
-  ...Record<never>;
-}
-
 model ReportingHandledMonthV1 {
   kind: "handled_month";
   ...Record<never>;
@@ -1669,11 +1664,23 @@ union ReportingDeadlineV1 {
   fixDays: ReportingFixDaysV1,
   informationDays: ReportingInformationDaysV1,
   trustAwareHours: ReportingTrustAwareHoursV1,
-  afterNotificationMonth: ReportingAfterNotificationMonthV1,
   handledMonth: ReportingHandledMonthV1,
   onRequest: ReportingOnRequestV1,
   noDeadline: ReportingNoDeadlineV1,
   cipAttemptNextDay: ReportingCipAttemptNextDayV1,
+}
+
+/**
+ * A kind of incident notice that can answer a reporting obligation, with the
+ * words of the `Kind` column of an incident notice. An `internal` notice never
+ * answers one.
+ */
+enum ReportingRecipientKindV1 {
+  authority,
+  regulator,
+  customer,
+  supplier,
+  other,
 }
 
 /**
@@ -1686,6 +1693,7 @@ model ReportingObligationV1 {
   @pattern("\\S") stage: string;
   deadline: ReportingDeadlineV1;
   @pattern("\\S") recipient: string;
+  @minItems(1) @uniqueItems recipientKinds: ReportingRecipientKindV1[];
   @minItems(1) contents: NonBlankText[];
   @minItems(1) citations?: NonBlankText[];
   @minItems(1) conditions?: ReportingConditionV1[];

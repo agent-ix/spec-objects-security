@@ -30,9 +30,6 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingTrustAwareHoursV1.json"
     },
     {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAfterNotificationMonthV1.json"
-    },
-    {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingHandledMonthV1.json"
     },
     {
