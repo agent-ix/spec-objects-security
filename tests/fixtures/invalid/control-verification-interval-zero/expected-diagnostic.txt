@@ -1,0 +1,1 @@
+0 is less than the minimum of 1 (at verification_interval_days) [frontmatter]

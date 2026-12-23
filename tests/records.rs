@@ -995,6 +995,7 @@ fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguard
             "option_type": "protective",
             "safeguards": ["anonymize"],
             "verification_evidence_refs": ["ix://example-org/security-kb/evidence/EV-CTRL-ANON"],
+            "verification_interval_days": 365,
         })
     );
 }
@@ -1041,6 +1042,40 @@ fn scope_exclusion_keeps_document_identity_and_extracts_only_section_data() {
             "expires_at": "2026-11-14T12:00:00Z",
         })
     );
+}
+
+#[test]
+#[trace("FR-039-AC-7")]
+fn a_control_record_holds_the_authored_verification_interval_and_no_default() {
+    assert_eq!(
+        record("controls/CTRL-ANON.md")["verification_interval_days"],
+        365
+    );
+    assert!(
+        record("control.md")
+            .get("verification_interval_days")
+            .is_none()
+    );
+}
+
+#[test]
+#[trace("FR-039-AC-6")]
+fn both_control_schemas_admit_a_whole_number_of_days_from_one() {
+    for name in ["Control.json", "ControlFrontmatter.json"] {
+        let path = root().join("spec_objects_security/schemas").join(name);
+        let text = fs::read_to_string(&path).expect("read the control schema");
+        let schema: Value = serde_json::from_str(&text).expect("the control schema is JSON");
+        let field = &schema["properties"]["verification_interval_days"];
+        assert_eq!(field["type"], "integer", "{name}");
+        assert_eq!(field["minimum"], 1, "{name}");
+        assert!(field.get("default").is_none(), "{name}");
+        assert!(
+            !schema["required"]
+                .as_array()
+                .is_some_and(|required| required.contains(&json!("verification_interval_days"))),
+            "{name}"
+        );
+    }
 }
 
 /// Implements: FR-039-AC-2, FR-039-AC-4.
