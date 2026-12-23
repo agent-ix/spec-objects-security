@@ -35,6 +35,7 @@ asks the client for evidence hides an incident that is on record.
 | `nerc-cip-software-2026` | `incident-reporting` |
 | `nist-csf-2.0` | `DE.AE`, `RS.MA`, `RS.AN`, `RS.CO`, `RS.MI`, `RC.RP`, `RC.CO` |
 | `nist-sp800-82r3-ot` | `ir` |
+| `dod-cmmc-level-2` | `incident-response` |
 
 - The client items SHALL stay. The document does not show the receipt of an
   authority, and it does not decide whether an incident is significant or
@@ -50,7 +51,7 @@ asks the client for evidence hides an incident that is on record.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-066-AC-1 | Every section in the table selects `incidents` once and keeps its client items. | Test |
-| FR-066-AC-2 | In every shipped submission profile, each section whose title names an incident, or that cites a clause whose title names an incident in the sets `nis2-2024-2690`, `cra-2024-2847` or `cip-software`, selects `incidents`; the exceptions are listed in the test with their reason. | Test |
+| FR-066-AC-2 | In every shipped submission profile, each section whose title names an incident, or that cites a clause whose title names an incident in the sets `nis2-2024-2690`, `cra-2024-2847`, `cip-software` or `cmmc-level-2`, selects `incidents`; the exceptions are listed in the test with their reason. | Test |
 
 ## Dependencies
 

@@ -259,7 +259,16 @@ fn split_findings(profile: &Yaml<'_>, set: &Value) -> Vec<String> {
         if !development && !title.starts_with(OTHER) {
             findings.push(format!("{name}: neither kind of evidence"));
         }
-        if development != (count(section, "documents") > 0) {
+        // `incidents` lists the recorded incidents (FR-066). It is no development
+        // record that supports a practice.
+        let records = section
+            .as_mapping_get("documents")
+            .and_then(Yaml::as_sequence)
+            .into_iter()
+            .flatten()
+            .filter(|kind| kind.as_str() != Some("incidents"))
+            .count();
+        if development != (records > 0) {
             findings.push(format!("{name}: documents do not fit the title"));
         }
         for practice in references

@@ -80,8 +80,9 @@ evidence, and names the other evidence.
 - The title of each section with practices SHALL start with `Development evidence:` or
   `Other evidence:`. A `Development evidence:` section SHALL name documents generated from
   development records and one item for the systems in the scope that those records do not
-  describe. An `Other evidence:` section SHALL name no document and at least one item that
-  the supplier provides.
+  describe. An `Other evidence:` section SHALL name at least one item that the supplier
+  provides and no document, except that the incident response section names `incidents`
+  ([FR-066](./FR-066-submission-profiles-show-incidents.md)).
 - The description SHALL say that the report gives no score, that it is no assessment, and
   that a certification comes only from an authorized assessor. It SHALL say what the word
   `compliant` in the matrix means, and that the relation to NIST SP 800-53 is this module's
