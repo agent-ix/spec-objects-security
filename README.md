@@ -235,6 +235,32 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
 | `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
 
+### When the CRA duties apply
+
+An evaluation of `eu/cra-2024-2847@2024-11-20` does not apply dates. So
+`binding` from an evaluation and `applies` in a package do not say that a date
+has been reached. From Regulation (EU) 2024/2847, published text:
+
+- Article 14, the reporting of actively exploited vulnerabilities and severe
+  incidents (`Art14(1)` to `Art14(8)`), applies from 11 September 2026.
+- Every other clause of the set applies from 11 December 2027 (Article 71).
+
+The transition for products already on the market:
+
+- A product placed on the market before 11 December 2027 is subject to the
+  requirements only if it is substantially modified from that date
+  (Article 69(2)).
+- Article 14 applies to all products in scope, also to those placed on the market
+  before that date (Article 69(3)).
+
+You decide whether the Regulation applies to a product (Article 2), when it was
+placed on the market and whether a change is substantial. The clause set holds
+the dates in `source.applicationDates` and the transition in
+`source.applicationExceptions`
+([FR-068](spec/functional/FR-068-cra-application-dates.md)). The submission
+profile `eu-cra-2024-2847` names the date in each section title and in its
+description, which the generated package prints.
+
 ### Clauses with a corrected title
 
 Many clause titles are summaries written for this module. When a title said less than
