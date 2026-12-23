@@ -218,7 +218,7 @@ impl Event {
 /// One line of a stream.
 #[derive(Clone, Debug)]
 pub enum Line {
-    Event(Event),
+    Event(Box<Event>),
     /// Damaged, against the event schema, or of another source.
     Refused,
 }
@@ -244,7 +244,7 @@ impl Line {
                         .all(Time::is_real)
             })
             .map_or(Self::Refused, |event| {
-                Self::Event(Event::read(&event, contract))
+                Self::Event(Box::new(Event::read(&event, contract)))
             })
     }
 }
