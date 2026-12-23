@@ -347,6 +347,7 @@ fn cra_submission_covers_every_clause_and_identifies_evidence() {
             "release-record",
             "threat-model",
             "anomalies",
+            "incidents",
             "architecture",
             "verification-report",
             "soup",
