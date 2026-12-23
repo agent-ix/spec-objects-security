@@ -1184,7 +1184,6 @@ fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
             "change_ref",
             "method",
             "source_ref",
-            "expected_digest",
             "observed_digest",
             "outcome"
         ]
@@ -1205,6 +1204,83 @@ fn soup_integrity_check_history_preserves_refs_digests_and_outcomes() {
     assert!(record("soup_record.md").get("integrity_checks").is_none());
     assert!(soup_record.get("signer").is_none());
     assert!(soup_record.get("acceptance").is_none());
+}
+
+#[trace("FR-053-AC-1", "FR-053-AC-5")]
+#[test]
+fn a_supplier_signature_check_names_the_signer_and_the_key() {
+    let validator = support::monitoring::validator("IntegrityCheck");
+    let digest = "a".repeat(64);
+    let entry = |method: &str, signature: Value| {
+        json!({
+            "change_ref": "CHG-003", "method": method,
+            "source_ref": "https://example.invalid/keys",
+            "observed_digest": digest, "outcome": "matched", "signature": signature,
+        })
+    };
+    let signature = |fingerprint: &str| {
+        json!({"signer": "Example Release Signing", "key_fingerprint": fingerprint,
+            "signature_digest": digest})
+    };
+    let (openpgp, openpgp_v5) = ("0123456789ABCDEF0123456789ABCDEF01234567", "AB".repeat(32));
+    let ssh = format!("SHA256:{}", "a+/9".repeat(11).split_at(43).0);
+    for (method, fingerprint) in [
+        ("openpgp_signature", openpgp),
+        ("openpgp_signature", openpgp_v5.as_str()),
+        ("ssh_signature", ssh.as_str()),
+    ] {
+        let value = entry(method, signature(fingerprint));
+        assert!(validator.is_valid(&value), "{value}");
+        let with = |change: &dyn Fn(&mut Value)| {
+            let mut changed = value.clone();
+            change(&mut changed);
+            changed
+        };
+        for wrong in [
+            with(&|check| {
+                check.as_object_mut().expect("entry").remove("signature");
+            }),
+            with(&|check| check["signature"]["signer"] = json!(" ")),
+            with(&|check| check["signature"]["signature_digest"] = json!("AA")),
+            with(&|check| check["signature"]["trusted"] = json!(true)),
+            with(&|check| check["outcome"] = json!("mismatched")),
+            with(&|check| check["expected_digest"] = json!(digest)),
+            with(&|check| check["method"] = json!("published_sha256")),
+            entry(method, signature("0123")),
+        ] {
+            assert!(!validator.is_valid(&wrong), "{wrong}");
+        }
+    }
+    for (method, fingerprint) in [
+        ("openpgp_signature", ssh.as_str()),
+        ("ssh_signature", openpgp),
+    ] {
+        let crossed = entry(method, signature(fingerprint));
+        assert!(!validator.is_valid(&crossed), "{crossed}");
+    }
+    let mut published = entry("published_sha256", signature(openpgp));
+    published["expected_digest"] = json!(digest);
+    assert!(!validator.is_valid(&published), "{published}");
+    published
+        .as_object_mut()
+        .expect("entry")
+        .remove("signature");
+    assert!(validator.is_valid(&published), "{published}");
+    published
+        .as_object_mut()
+        .expect("entry")
+        .remove("expected_digest");
+    assert!(!validator.is_valid(&published), "{published}");
+
+    let checks = &record("soup/SOUP-014.md")["integrity_checks"];
+    assert_eq!(checks[0]["method"], "openpgp_signature");
+    assert_eq!(
+        checks[0]["signature"]["signer"],
+        "Example Release Signing <release@example.invalid>"
+    );
+    assert_eq!(checks[0]["signature"]["key_fingerprint"], openpgp);
+    assert_eq!(checks[1]["method"], "ssh_signature");
+    assert_eq!(checks[1]["signature"]["signer"], "Example Release Signing");
 }
 
 /// Implements: FR-053-AC-2.

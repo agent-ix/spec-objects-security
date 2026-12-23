@@ -33,7 +33,8 @@ Program Management controls separately. Dossier carries that evaluation through 
   unique base control IDs in Appendix F Table 22, grouped by the family encoded in the existing clause set.
 - The profile SHALL add no clause, control or enhancement text.
 - The `sa`, `cm`, `si` and `sr` sections SHALL name registered software-evidence document kinds. Each other Appendix F
-  family section SHALL list a client-provided evidence item.
+  family section SHALL list a client-provided evidence item. The `ir` section names the `incidents` document as well
+  ([FR-066](./FR-066-submission-profiles-show-incidents.md)).
 - The shared `sr` section SHALL route software evidence to the component inventory and release record. Dossier requires
   exact repository record IDs for an approval trail, so a repository that needs that trail declares its IDs in its own
   submission profile.
@@ -49,7 +50,7 @@ Program Management controls separately. Dossier carries that evaluation through 
 |----|----------|--------------|
 | FR-042-AC-1 | The source profile is selectable by Dossier, declares `source-profile-ot-v1`, names exactly `nist/sp800-53@5.2.0`, has no context, and carries no control text. | Test |
 | FR-042-AC-2 | Every Table 22 base control ID appears once in the submission profile, every ID resolves to the existing set, and each section contains only IDs from its declared family. | Test |
-| FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence. The `cm` section requires asset kinds. All other listed families have client-provided evidence. Neither profile contains copied control text. | Test and inspection |
+| FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence. The `cm` section requires asset kinds. All other listed families have client-provided evidence, and `ir` the `incidents` document as well. Neither profile contains copied control text. | Test and inspection |
 | FR-042-AC-4 | The npm archive contains both OT profile files at their source paths with byte-for-byte identical content. | Test |
 | FR-042-AC-5 | A repository that selects the shipped profile exports a DOCX for each impact level. Each DOCX shows the named Table 22 selections, additions, removals and enhancements, the mapped software evidence, and the missing client evidence gaps in the acceptance procedure. | Test |
 | FR-042-AC-6 | Quoin 0.45.1 refuses the installed OT source profile at schema validation and the OT submission at section validation. Neither command emits an ordinary result under the OT profile name. | Test |

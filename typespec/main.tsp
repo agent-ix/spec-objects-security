@@ -1436,20 +1436,45 @@ model AuditEvent {
 }
 
 /**
- * A recorded integrity check over a component revision. `change_ref` identifies
- * the change under review and `source_ref` identifies the published source of
- * the expected digest. The record states both digests and the check result;
- * readers require `outcome` to be `matched` exactly when the two digest values
- * are equal. This model records evidence only and makes no trust or acceptance
- * decision.
+ * The supplier's signature that a check verified. `signer` is the name that the
+ * key or the person who recorded the check states; the record does not prove
+ * that the key belongs to that name. `signature_digest` is the SHA-256 digest of
+ * the signature file.
  */
+model SupplierSignature {
+  @pattern("\\S") signer: string;
+  @pattern("^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$") key_fingerprint: string;
+  @pattern("^[a-f0-9]{64}$") signature_digest: string;
+  ...Record<never>;
+}
+
+/**
+ * A recorded integrity check over a component revision. `change_ref` identifies
+ * the change under review, `source_ref` the place where the supplier publishes
+ * the expected digest or the key, and `observed_digest` the checked file. A
+ * `published_sha256` entry states both digests; readers require `outcome` to be
+ * `matched` exactly when they are equal. A signature entry names the signer and
+ * the key, and exists only for a signature that was verified. This model records
+ * evidence only and makes no trust or acceptance decision.
+ */
+@extension("if", #{ properties: #{ method: #{ `const`: "published_sha256" } } })
+@extension("then", #{ required: #["expected_digest"], not: #{ required: #["signature"] } })
+@extension("else", #{
+  required: #["signature"],
+  not: #{ required: #["expected_digest"] },
+  properties: #{ outcome: #{ `const`: "matched" } },
+  `if`: #{ properties: #{ method: #{ `const`: "ssh_signature" } } },
+  `then`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^SHA256:" } } } } },
+  `else`: #{ properties: #{ signature: #{ properties: #{ key_fingerprint: #{ pattern: "^[0-9A-F]+$" } } } } }
+})
 model IntegrityCheck {
   @pattern("\\S") change_ref: string;
-  method: "published_sha256";
+  method: "published_sha256" | "openpgp_signature" | "ssh_signature";
   @pattern("\\S") source_ref: string;
-  @pattern("^[a-f0-9]{64}$") expected_digest: string;
+  @pattern("^[a-f0-9]{64}$") expected_digest?: string;
   @pattern("^[a-f0-9]{64}$") observed_digest: string;
   outcome: "matched" | "mismatched";
+  signature?: SupplierSignature;
   ...Record<never>;
 }
 
@@ -1489,7 +1514,7 @@ model SoupRecord {
   @pattern("^(unknown|[0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29)$") end_of_support?: string;
   @pattern("\\S") disposition_clause?: string;
   vex_statements?: VexStatement[];
-  /** Historical published digest checks; absence and an empty list mean no check is recorded. */
+  /** Historical checks of a published digest or a supplier's signature; absence and an empty list mean no check is recorded. */
   integrity_checks?: IntegrityCheck[];
   ...Record<never>;
 }
@@ -1559,9 +1584,51 @@ model ReportingAwareHoursV1 {
   ...Record<never>;
 }
 
+model ReportingAwareDaysV1 {
+  kind: "aware_days";
+  @minValue(1) days: int32;
+  ...Record<never>;
+}
+
 model ReportingDeterminationHoursV1 {
   kind: "determination_hours";
   @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/**
+ * Hours after the determination, and not later than `awareHours` after
+ * awareness. When the determination is itself later than that limit, only
+ * `hours` applies.
+ */
+model ReportingDeterminationHoursWithinAwarenessV1 {
+  kind: "determination_hours_within_awareness";
+  @minValue(1) hours: int32;
+  @minValue(1) awareHours: int32;
+  ...Record<never>;
+}
+
+/** Which report of a stage starts a deadline when the stage was reported more than once. */
+enum ReportingOccurrenceV1 {
+  first,
+  latest,
+}
+
+/** Hours after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportHoursV1 {
+  kind: "after_report_hours";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) hours: int32;
+  ...Record<never>;
+}
+
+/** Months after the instant at which the report of `stage` was sent. */
+model ReportingAfterReportMonthsV1 {
+  kind: "after_report_months";
+  @pattern("\\S") stage: string;
+  occurrence: ReportingOccurrenceV1;
+  @minValue(1) months: int32;
   ...Record<never>;
 }
 
@@ -1581,11 +1648,6 @@ model ReportingTrustAwareHoursV1 {
   kind: "trust_aware_hours";
   @minValue(1) ordinaryHours: int32;
   @minValue(1) trustHours: int32;
-  ...Record<never>;
-}
-
-model ReportingAfterNotificationMonthV1 {
-  kind: "after_notification_month";
   ...Record<never>;
 }
 
@@ -1611,15 +1673,31 @@ model ReportingCipAttemptNextDayV1 {
 
 union ReportingDeadlineV1 {
   awareHours: ReportingAwareHoursV1,
+  awareDays: ReportingAwareDaysV1,
   determinationHours: ReportingDeterminationHoursV1,
+  determinationHoursWithinAwareness: ReportingDeterminationHoursWithinAwarenessV1,
+  afterReportHours: ReportingAfterReportHoursV1,
+  afterReportMonths: ReportingAfterReportMonthsV1,
   fixDays: ReportingFixDaysV1,
   informationDays: ReportingInformationDaysV1,
   trustAwareHours: ReportingTrustAwareHoursV1,
-  afterNotificationMonth: ReportingAfterNotificationMonthV1,
   handledMonth: ReportingHandledMonthV1,
   onRequest: ReportingOnRequestV1,
   noDeadline: ReportingNoDeadlineV1,
   cipAttemptNextDay: ReportingCipAttemptNextDayV1,
+}
+
+/**
+ * A kind of incident notice that can answer a reporting obligation, with the
+ * words of the `Kind` column of an incident notice. An `internal` notice never
+ * answers one.
+ */
+enum ReportingRecipientKindV1 {
+  authority,
+  regulator,
+  customer,
+  supplier,
+  other,
 }
 
 /**
@@ -1632,6 +1710,7 @@ model ReportingObligationV1 {
   @pattern("\\S") stage: string;
   deadline: ReportingDeadlineV1;
   @pattern("\\S") recipient: string;
+  @minItems(1) @uniqueItems recipientKinds: ReportingRecipientKindV1[];
   @minItems(1) contents: NonBlankText[];
   @minItems(1) citations?: NonBlankText[];
   @minItems(1) conditions?: ReportingConditionV1[];

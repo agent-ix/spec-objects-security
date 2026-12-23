@@ -7,7 +7,7 @@ document_kind: "threat-model"
 generated_by: quoin dossier
 producer_identity:
   name: quoin
-  version: "0.46.0"
+  version: "0.54.0"
 ---
 
 # Threat model
