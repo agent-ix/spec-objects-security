@@ -1697,6 +1697,7 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
                 kind,
                 stated: matches!(kind, Kind::Subject(_)).then(|| Stated::Categories(Vec::new())),
                 fault: None,
+                is_reading: false,
                 observation: Value::Null,
                 window: (kind == Kind::Close).then(|| Window {
                     opened: opened.clone(),
