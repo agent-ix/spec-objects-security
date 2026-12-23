@@ -11,13 +11,16 @@ sections:
     title: Entity scope and organisation-wide governance
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: ["21.1", 21.2.a]
+        ids: ["20.1", "20.2", "21.1", 21.2.a]
     documents: [threat-model]
     clientProvided:
       - id: entity-registration-and-governance
         description: >-
           Entity designation, competent authority contacts, management approval,
-          risk acceptance, resources and organisation-wide policy.
+          risk acceptance, resources and organisation-wide policy. Include the
+          management bodies' approval and oversight of the risk-management
+          measures, the training that their members followed, and any similar
+          training offered to employees.
   - id: product-and-system-risk
     title: Risk assessment, systems and security controls
     clauses:

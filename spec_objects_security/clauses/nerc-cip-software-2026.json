@@ -3,7 +3,7 @@
   "authority": "nerc",
   "id": "cip-software",
   "title": "NERC CIP software and supply-chain requirements",
-  "version": "2026-12-21",
+  "version": "2026-12-22",
   "reportingObligationSchema": "reporting-packs/v1",
   "rights": {
     "structure": "citation_only",
@@ -15,6 +15,40 @@
     "title": "NERC CIP Reliability Standards",
     "identifier": "CIP-010-4; CIP-007-6; CIP-013-2; CIP-008-6",
     "officialUrl": "https://www.nerc.com/standards/reliability-standards/cip"
+  },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "A selection from four standards: configuration changes and monitoring, vulnerability assessment, patch management, supply-chain risk, and the incident response plan with its notifications. The other CIP standards are not part of the source. Counted are requirements, table parts, numbered items of a part and the sections of CIP-010-4 Attachment 1. Measures, compliance sections and guidance are not counted.",
+    "omissions": [
+      {"what":"CIP-010-4 R1, the requirement sentence","ids":["CIP-010-4-R1"],"reason":"The sentence requires the parts of its table. The pack holds the parts.","heldBy":["CIP-010-4-R1.1","CIP-010-4-R1.2","CIP-010-4-R1.3","CIP-010-4-R1.4","CIP-010-4-R1.5","CIP-010-4-R1.6"]},
+      {"what":"CIP-010-4 R1, items 1.1.1 to 1.1.5","ids":["CIP-010-4-R1.1.1","CIP-010-4-R1.1.2","CIP-010-4-R1.1.3","CIP-010-4-R1.1.4","CIP-010-4-R1.1.5"],"reason":"Items of the baseline. The pack holds them only through Part 1.1.","heldBy":["CIP-010-4-R1.1"]},
+      {"what":"CIP-010-4 R1, items 1.4.1 to 1.4.3","ids":["CIP-010-4-R1.4.1","CIP-010-4-R1.4.2","CIP-010-4-R1.4.3"],"reason":"Steps of the check of security controls. The pack holds them only through Part 1.4.","heldBy":["CIP-010-4-R1.4"]},
+      {"what":"CIP-010-4 R1, items 1.5.1 and 1.5.2","ids":["CIP-010-4-R1.5.1","CIP-010-4-R1.5.2"],"reason":"Steps of the test before a change. The pack holds them only through Part 1.5.","heldBy":["CIP-010-4-R1.5"]},
+      {"what":"CIP-010-4 R1, items 1.6.1 and 1.6.2","ids":["CIP-010-4-R1.6.1","CIP-010-4-R1.6.2"],"reason":"The identity check and the integrity check. The pack holds them only through Part 1.6.","heldBy":["CIP-010-4-R1.6"]},
+      {"what":"CIP-010-4 R2, the requirement sentence","ids":["CIP-010-4-R2"],"reason":"The sentence requires the parts of its table. The pack holds the only part.","heldBy":["CIP-010-4-R2.1"]},
+      {"what":"CIP-010-4 R3, Parts 3.1 to 3.4","ids":["CIP-010-4-R3.1","CIP-010-4-R3.2","CIP-010-4-R3.2.1","CIP-010-4-R3.2.2","CIP-010-4-R3.3","CIP-010-4-R3.4"],"reason":"The pack holds the vulnerability assessments only through R3, without the interval and the content of each part.","heldBy":["CIP-010-4-R3"]},
+      {"what":"CIP-010-4 R4 and its Attachment 1","ids":["CIP-010-4-R4","CIP-010-4-A1-1","CIP-010-4-A1-1.1","CIP-010-4-A1-1.2","CIP-010-4-A1-1.2.1","CIP-010-4-A1-1.2.2","CIP-010-4-A1-1.2.3","CIP-010-4-A1-1.3","CIP-010-4-A1-1.4","CIP-010-4-A1-1.5","CIP-010-4-A1-2","CIP-010-4-A1-2.1","CIP-010-4-A1-2.2","CIP-010-4-A1-2.3","CIP-010-4-A1-3","CIP-010-4-A1-3.1","CIP-010-4-A1-3.1.1","CIP-010-4-A1-3.1.2","CIP-010-4-A1-3.2","CIP-010-4-A1-3.2.1","CIP-010-4-A1-3.2.2"],"reason":"Transient cyber assets and removable media are outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-007-6 R1, Parts 1.1 and 1.2","ids":["CIP-007-6-R1","CIP-007-6-R1.1","CIP-007-6-R1.2"],"reason":"Ports and services are outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-007-6 R2, the requirement sentence","ids":["CIP-007-6-R2"],"reason":"The sentence requires the parts of its table. The pack holds the parts.","heldBy":["CIP-007-6-R2.1","CIP-007-6-R2.2","CIP-007-6-R2.3","CIP-007-6-R2.4"]},
+      {"what":"CIP-007-6 R3, Parts 3.1 to 3.3","ids":["CIP-007-6-R3","CIP-007-6-R3.1","CIP-007-6-R3.2","CIP-007-6-R3.3"],"reason":"Malicious code prevention is outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-007-6 R4, Parts 4.1 to 4.4","ids":["CIP-007-6-R4","CIP-007-6-R4.1","CIP-007-6-R4.1.1","CIP-007-6-R4.1.2","CIP-007-6-R4.1.3","CIP-007-6-R4.2","CIP-007-6-R4.2.1","CIP-007-6-R4.2.2","CIP-007-6-R4.3","CIP-007-6-R4.4"],"reason":"Security event monitoring is outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-007-6 R5, Parts 5.1 to 5.7","ids":["CIP-007-6-R5","CIP-007-6-R5.1","CIP-007-6-R5.2","CIP-007-6-R5.3","CIP-007-6-R5.4","CIP-007-6-R5.5","CIP-007-6-R5.5.1","CIP-007-6-R5.5.2","CIP-007-6-R5.6","CIP-007-6-R5.7"],"reason":"System access control is outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-013-2 R1, the requirement sentence","ids":["CIP-013-2-R1"],"reason":"The sentence requires a plan with its two parts. The pack holds the parts.","heldBy":["CIP-013-2-R1.1","CIP-013-2-R1.2"]},
+      {"what":"CIP-013-2 R1, items 1.2.1, 1.2.3 and 1.2.6","ids":["CIP-013-2-R1.2.1","CIP-013-2-R1.2.3","CIP-013-2-R1.2.6"],"reason":"Notices of vendor incidents, notices to end vendor access, and controls for vendor remote access. The pack holds them only through Part 1.2.","heldBy":["CIP-013-2-R1.2"]},
+      {"what":"CIP-013-2 R3","ids":["CIP-013-2-R3"],"reason":"The periodic review and approval of the plan is outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-008-6 R1, Parts 1.1 to 1.4","ids":["CIP-008-6-R1.1","CIP-008-6-R1.2","CIP-008-6-R1.2.1","CIP-008-6-R1.2.2","CIP-008-6-R1.2.3","CIP-008-6-R1.3","CIP-008-6-R1.4"],"reason":"The pack holds the content of the incident response plan only through R1.","heldBy":["CIP-008-6-R1"]},
+      {"what":"CIP-008-6 R2, Parts 2.1 to 2.3","ids":["CIP-008-6-R2","CIP-008-6-R2.1","CIP-008-6-R2.2","CIP-008-6-R2.3"],"reason":"Use and test of the incident response plan are outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-008-6 R3, Parts 3.1 and 3.2","ids":["CIP-008-6-R3","CIP-008-6-R3.1","CIP-008-6-R3.1.1","CIP-008-6-R3.1.2","CIP-008-6-R3.1.3","CIP-008-6-R3.2","CIP-008-6-R3.2.1","CIP-008-6-R3.2.2"],"reason":"Review and update of the incident response plan are outside the selection. This requirement binds the utility. Check it outside this pack."},
+      {"what":"CIP-008-6 R4, Parts 4.1 to 4.3","ids":["CIP-008-6-R4.1","CIP-008-6-R4.1.1","CIP-008-6-R4.1.2","CIP-008-6-R4.1.3","CIP-008-6-R4.2","CIP-008-6-R4.3"],"reason":"The pack holds the notifications only through R4. Its reporting obligations cite the parts.","heldBy":["CIP-008-6-R4"]}
+    ],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6 as published by NERC, read on 2026-12-22",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. The duty and the summary were compared with the text for CIP-010-4 R1.4 and R1.5 and CIP-007-6 R2.4. For the other clauses this was not compared.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 119
+    }
   },
   "classificationDimensions": {
     "responsible-entity": {"values": ["utility", "supplier"]}
@@ -31,12 +65,15 @@
     {"id":"CIP-010-4-R1.1","force":"mandatory","title":"Establish a baseline configuration","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records"]},
     {"id":"CIP-010-4-R1.2","force":"mandatory","title":"Authorize and document applicable changes","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records","release-records"]},
     {"id":"CIP-010-4-R1.3","force":"mandatory","title":"Review changes and update baselines","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records"]},
+    {"id":"CIP-010-4-R1.4","force":"mandatory","title":"Determine and verify security controls affected by a change","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records"]},
+    {"id":"CIP-010-4-R1.5","force":"mandatory","title":"Test high impact changes before production where technically feasible","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records"]},
     {"id":"CIP-010-4-R1.6","force":"mandatory","title":"Verify software source identity and integrity when methods are available","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records","release-records"]},
     {"id":"CIP-010-4-R2.1","force":"mandatory","title":"Monitor and investigate unauthorized baseline changes","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["baseline-records"]},
     {"id":"CIP-010-4-R3","force":"mandatory","title":"Assess applicable systems for vulnerabilities","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["patch-records"]},
     {"id":"CIP-007-6-R2.1","force":"mandatory","title":"Track applicable security patch sources","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["patch-records"]},
     {"id":"CIP-007-6-R2.2","force":"mandatory","title":"Evaluate patches at required intervals","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["patch-records"]},
     {"id":"CIP-007-6-R2.3","force":"mandatory","title":"Apply or mitigate applicable patches","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["patch-records","release-records"]},
+    {"id":"CIP-007-6-R2.4","force":"mandatory","title":"Implement patch mitigation plans within their approved timeframe","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["patch-records"]},
     {"id":"CIP-013-2-R1.1","force":"mandatory","title":"Identify and assess supply-chain risks","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["supplier-evidence"]},
     {"id":"CIP-013-2-R1.2","force":"mandatory","title":"Address applicable supply-chain risks in procurement processes","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["supplier-evidence"]},
     {"id":"CIP-013-2-R2","force":"mandatory","title":"Implement the supply-chain risk management plan","subjects":["utility"],"applicability":{"op":"eq","dimension":"responsible-entity","value":"utility"},"obligatedActors":[],"approvalRoles":[],"styles":{},"expectedOutputs":["supplier-evidence"]},

@@ -1,7 +1,7 @@
 //! Citation-only NERC CIP software clauses and evidence-profile contract.
 mod support;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -365,6 +365,9 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         );
     }
     for clause_id in [
+        "CIP-010-4-R1.4",
+        "CIP-010-4-R1.5",
+        "CIP-007-6-R2.4",
         "CIP-010-4-R1.6",
         "CIP-010-4-R2.1",
         "CIP-010-4-R3",
@@ -541,21 +544,23 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
         "https://www.nerc.com/standards/reliability-standards/cip"
     );
     let clauses = set["clauses"].as_array().expect("clause array");
-    assert_eq!(clauses.len(), 17);
-    let ids: Vec<_> = clauses
+    let ids: BTreeSet<_> = clauses
         .iter()
         .map(|clause| clause["id"].as_str().expect("clause id"))
         .collect();
-    for required in [
+    let required = [
         "CIP-010-4-R1.1",
         "CIP-010-4-R1.2",
         "CIP-010-4-R1.3",
+        "CIP-010-4-R1.4",
+        "CIP-010-4-R1.5",
         "CIP-010-4-R1.6",
         "CIP-010-4-R2.1",
         "CIP-010-4-R3",
         "CIP-007-6-R2.1",
         "CIP-007-6-R2.2",
         "CIP-007-6-R2.3",
+        "CIP-007-6-R2.4",
         "CIP-013-2-R1.1",
         "CIP-013-2-R1.2",
         "CIP-013-2-R2",
@@ -564,9 +569,8 @@ fn nerc_set_cites_active_versions_with_original_summaries() {
         "CIP-013-2-R1.2.5",
         "CIP-008-6-R1",
         "CIP-008-6-R4",
-    ] {
-        assert!(ids.contains(&required), "missing {required}");
-    }
+    ];
+    assert_eq!(ids, BTreeSet::from(required));
     let requirement = include_str!("../spec/functional/FR-049-nerc-cip-software-evidence.md");
     for citation in [
         "https://www.nerc.com/standards/reliability-standards/cip/cip-010-4",

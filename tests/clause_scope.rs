@@ -313,16 +313,16 @@ fn outcomes(name: &str, with_scope: bool) -> BTreeMap<String, Value> {
         }
         fs::write(module.join(&path), set.to_string()).expect("write clause set");
         listing.push_str(&format!("- {path}\n"));
-        keys.push(["authority", "id", "version"].map(|key| {
-            set[key]
-                .as_str()
-                .expect("clause set key")
-                .to_owned()
-        }));
+        keys.push(
+            ["authority", "id", "version"]
+                .map(|key| set[key].as_str().expect("clause set key").to_owned()),
+        );
     }
     fs::write(
         module.join("manifest.yaml"),
-        format!("manifest_version: 1.0.0\nname: scope-fixture\nversion: 0.0.1\nclause_sets:\n{listing}"),
+        format!(
+            "manifest_version: 1.0.0\nname: scope-fixture\nversion: 0.0.1\nclause_sets:\n{listing}"
+        ),
     )
     .expect("manifest");
     let out = keys

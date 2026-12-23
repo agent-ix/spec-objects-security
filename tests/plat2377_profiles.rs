@@ -998,6 +998,10 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     ),
                     ("incident-reporting", "severe-incident-notices"),
                     (
+                        "corrective-action-and-authorities",
+                        "corrective-action-and-authority-records",
+                    ),
+                    (
                         "reporting-coordination",
                         "reporting-channel-and-user-notices",
                     ),
