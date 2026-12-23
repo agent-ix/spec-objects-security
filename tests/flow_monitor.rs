@@ -210,6 +210,9 @@ fn a_condition_that_the_table_does_not_list_is_refused_by_name() {
         without_values("present"),
         without_values("absent"),
         json!({"path": [], "field": "purpose"}),
+        // A second predicate beside the values.
+        other(own("purpose", &["treatment"]), "absent", json!(true)),
+        other(own("purpose", &["treatment"]), "present", json!(true)),
         own("purpose", &[]),
         // One data path alone, in both forms, and one path that is there twice.
         other(data.clone(), "any_path", json!([both[0]])),

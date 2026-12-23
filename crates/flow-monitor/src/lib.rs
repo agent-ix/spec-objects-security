@@ -59,7 +59,13 @@ pub struct MonitorRule {
 ///
 /// When the report or the rule cannot be turned into a monitor rule that means the
 /// same. The error names the document or value, and its code the kind of cause.
-#[implements("FR-064-AC-1", "FR-064-AC-6", "FR-064-AC-7", "FR-064-AC-8")]
+#[implements(
+    "FR-064-AC-1",
+    "FR-064-AC-6",
+    "FR-064-AC-7",
+    "FR-064-AC-8",
+    "FR-064-AC-10"
+)]
 pub fn generate(report: &str, name: &str) -> Result<MonitorRule, Error> {
     let report = Report::read(report)?;
     let rule = report.rule(name)?;

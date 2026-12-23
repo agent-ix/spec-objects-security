@@ -91,7 +91,7 @@ impl Facts {
         Ok(())
     }
 
-    #[implements("FR-064-AC-4", "FR-064-AC-5", "FR-059-AC-4")]
+    #[implements("FR-064-AC-4", "FR-064-AC-5", "FR-064-AC-12", "FR-059-AC-4")]
     fn agreements(&mut self, report: &Report, sinks: &[Document]) -> Result<(), Error> {
         if !report.shows_processors() {
             return Err(Error::new(
@@ -195,6 +195,7 @@ fn numbers<'a>(
 }
 
 /// The FSL text that is true when the condition holds for the write `o`.
+#[implements("FR-064-AC-4", "FR-064-AC-14")]
 fn predicate(condition: &Mapped<'_>) -> String {
     let values = condition.values.as_slice();
     let each = |text: fn(&str) -> String| values.iter().map(|value| text(value)).collect();
