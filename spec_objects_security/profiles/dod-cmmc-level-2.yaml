@@ -1,0 +1,24 @@
+schemaVersion: source-profile-v1
+name: dod-cmmc-level-2
+title: CMMC Level 2 practices
+description: >-
+  The CMMC Level 2 practices of 32 CFR Part 170 for a supplier whose contract
+  requires them. The context says that everything a practice depends on is
+  present in the assessment scope, so each practice is open until evidence
+  covers it. A repository that lacks one, such as wireless access, states
+  absent for it in its own context. The profile makes no compliance decision.
+clauseSets:
+  - authority: dod
+    id: cmmc-level-2
+    version: "2024-12-16"
+context:
+  alternate-work-sites: present
+  collaborative-devices: present
+  media-transport: present
+  mobile-devices: present
+  nonlocal-maintenance: present
+  off-site-maintenance: present
+  public-systems: present
+  remote-access: present
+  voip: present
+  wireless-access: present

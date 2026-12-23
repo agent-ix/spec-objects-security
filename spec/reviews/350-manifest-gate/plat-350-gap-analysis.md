@@ -37,7 +37,7 @@ did not reach `plan/`.
 
 | ID | Severity | Summary | Refs |
 |----|----------|---------|------|
-| FND-001 | low | The ownership correction is incomplete. `plan/Plan-001-semantic-module-contract/plan.md` still says FR-001 "conforms to filament-core-service FR-035". Task-007 still records an FR-035 schema pin under `tests/fixtures/` as delivered `[x]`, but that fixture no longer exists. Delete the pin record and correct the owner. | plan/Plan-001-semantic-module-contract/plan.md:45, plan/Plan-001-semantic-module-contract/tasks/Task-007-test-environment-and-fr035-pin.md:58-61 |
+| FND-001 | low | The ownership correction is incomplete. `plan/Plan-001-semantic-module-contract/plan.md` still says FR-001 "conforms to activation-service FR-035". Task-007 still records an FR-035 schema pin under `tests/fixtures/` as delivered `[x]`, but that fixture no longer exists. Delete the pin record and correct the owner. | plan/Plan-001-semantic-module-contract/plan.md:45, plan/Plan-001-semantic-module-contract/tasks/Task-007-test-environment-and-fr035-pin.md:58-61 |
 
 ## Dispositions
 

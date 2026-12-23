@@ -13,7 +13,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use ix_trace_rs::trace;
-use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
+use serde_json::json;
+use support::{copy_tree, corpus_findings, extract_semantic, files, fixtures, scratch, validate};
 
 #[test]
 #[trace(
@@ -132,6 +133,63 @@ fn scope_exclusion_enforces_disposition_and_expiry() {
         } else {
             assert!(findings.is_empty(), "{label}: {findings:?}");
         }
+    }
+    fs::remove_dir_all(corpus).expect("remove scope exclusion variants");
+}
+
+#[test]
+#[trace("FR-016-AC-3", "FR-016-AC-10")]
+fn a_not_applicable_exclusion_needs_a_reason_and_a_decider_and_takes_no_expiry() {
+    let corpus = scratch("scope-exclusion-not-applicable");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join("security/spec/scope_exclusion.md");
+    let original = fs::read_to_string(&path).expect("scope exclusion fixture");
+    let (temporary, _) = original
+        .split_once("\n## Expires at\n")
+        .expect("expiry section");
+    let excluded = temporary.replace("`temporary_exception`", "`not_applicable`");
+
+    fs::write(&path, &excluded).expect("write not_applicable exclusion");
+    let findings = corpus_findings(&validate(&corpus).lines, &corpus);
+    assert!(findings.is_empty(), "{findings:?}");
+    assert_eq!(
+        extract_semantic(&corpus, "security/spec/scope_exclusion.md")["record"],
+        json!({
+            "set": "example.invalid/std@1",
+            "clause": "EX-1",
+            "responsible": "ix://example-org/security-kb/COMP-001",
+            "rationale": "The deployment platform owns this clause for every service it hosts.",
+            "decision": "not_applicable",
+            "decision_owner": "ix://example-org/security-kb/SEC-OWNER-001",
+            "approval_ref": "APPROVAL-001",
+        })
+    );
+
+    let reason = "`The deployment platform owns this clause for every service it hosts.`";
+    let missing = |key: &str| format!(r#"at {key}: "{key}" is a required property"#);
+    let blank = r"at rationale: ";
+    for (document, expected) in [
+        (excluded.replace(reason, ""), blank.to_owned()),
+        (excluded.replace(reason, "`   `"), blank.to_owned()),
+        (
+            excluded.replace(&format!("## Rationale\n\n{reason}\n\n"), ""),
+            missing("rationale"),
+        ),
+        (
+            excluded.replace("## Decision owner\n\n`SEC-OWNER-001`\n\n", ""),
+            missing("decision_owner"),
+        ),
+        (
+            original.replace("`temporary_exception`", "`not_applicable`"),
+            r#"{"required":["expires_at"]} is not allowed"#.to_owned(),
+        ),
+    ] {
+        assert_ne!(
+            document, excluded,
+            "the variant for {expected} changed nothing"
+        );
+        fs::write(&path, document).expect("write refused exclusion");
+        assert_scope_exclusion_finding(&corpus, &["semantic.record-invalid", &expected]);
     }
     fs::remove_dir_all(corpus).expect("remove scope exclusion variants");
 }

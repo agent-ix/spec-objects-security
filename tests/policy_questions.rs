@@ -4,12 +4,10 @@
 //! `tests/fixtures/policy-questions/turbine` is one small repository: a
 //! turbine whose settings only the site operator may change, and a register of
 //! spare parts that is in no regulated category. The question test runs the
-//! real `quoin policy-analysis generate` and is ignored unless asked for;
-//! `QUOIN` names the executable.
+//! real `quoin policy-analysis generate`.
 
 mod support;
 
-use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -17,7 +15,8 @@ use std::process::{Command, Output};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_semantic_members, fixtures, root, scratch, validate_members,
+    copy_tree, corpus_findings, extract_semantic_members, fixtures, quoin, root, scratch,
+    validate_members,
 };
 
 const CLASSIFICATION: &str = "spec/CLASS-TURBINE-CONTROL.md";
@@ -79,10 +78,7 @@ fn a_turbine_is_in_the_category_only_when_its_classification_states_it() {
 /// `quoin policy-analysis generate` in `repository`, with this module and
 /// its upstream modules read from `modules`.
 fn generate(repository: &Path, modules: &Path, home: &Path, watch: &str) -> Output {
-    let quoin = env::var_os("QUOIN")
-        .filter(|path| !path.is_empty())
-        .expect("QUOIN must name a quoin executable, v0.48.0 or later");
-    Command::new(quoin)
+    Command::new(quoin())
         .current_dir(repository)
         .env("HOME", home)
         .env("IX_HOME", home)
@@ -91,11 +87,10 @@ fn generate(repository: &Path, modules: &Path, home: &Path, watch: &str) -> Outp
         .args(["--policy-record", "spec/AUTH-POLICY-WIND-SITE.md"])
         .args(["--output-dir", "questions", "--watch", watch])
         .output()
-        .expect("run the quoin named by QUOIN")
+        .expect("run Quoin")
 }
 
 #[test]
-#[ignore = "requires Quoin v0.48.0 or later, supplied via QUOIN"]
 #[trace("FR-023-AC-12")]
 fn quoin_asks_about_the_turbine_and_not_about_the_spare_parts() {
     let scratch = scratch("turbine-questions");

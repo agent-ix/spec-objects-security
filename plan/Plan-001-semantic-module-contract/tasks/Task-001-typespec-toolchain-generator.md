@@ -42,7 +42,7 @@ disagree. The models themselves are Task-002.
 - [x] Pin `@typespec/compiler` 1.15.0, `@typespec/json-schema` 1.15.0 and
       `@agent-ix/semantic-core` 0.1.0 as exact `devDependencies`. No `.npmrc`,
       no `file:`/`link:`, no upper bound; the lockfile resolves every public
-      package from npmjs and only `@agent-ix/*` from npm.ix.
+      package from npmjs and only `@agent-ix/*` from the local npm registry.
 - [x] Author the `typespec/main.tsp` shell: namespace
       `AgentIx.SpecObjects.Security`, `@jsonSchema` base carrying the manifest
       version.

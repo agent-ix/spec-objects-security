@@ -44,6 +44,7 @@ sinks of one model.
 - The text of `request.json`: one `native-monitor/1` request that names that file
   and that clause.
 - A function that reads the sink kinds out of a clause name.
+- A function that reads out of a rule file which categories a clause watches.
 - A function that compares two existing texts with what the generator gives now.
 - For an input it cannot turn into a rule: an error that names the cause, and no
   output.
@@ -99,6 +100,8 @@ when it has a condition that the table refuses or does not list.
   order. `health-in-llm-prompt-or-tool-call` gives
   `HealthInLlmPromptOrToolCall_kinds_56`. A rule without a `kind` condition is
   about all eight.
+- `formal_revision` of the request SHALL be 1. The digests of the files tell two
+  versions of a generated rule apart.
 - The same report and rule name SHALL give the same bytes.
 - The generator SHALL NOT read a file, start a program or use the network. It
   takes and returns text.
@@ -115,8 +118,52 @@ would pass. It gets the kinds from the clause name.
   before it reads an event.
 - Because the name is part of the rule file, `fsl` refuses a request that states
   other kinds than the rule file.
-- When the kinds of a declared rule change, so does the clause. Its sessions then
-  start a new suite, because a suite holds one clause.
+- When the kinds of a declared rule change, so does the clause. It is then another
+  version of the same rule: `identity` stays, and its sessions go on in the same
+  suite. The tool that runs them has to ask for a statement that the new version
+  replaces the old one.
+
+### What a rule watches
+
+A rule that never had anything to check does not fail either. The kinds alone do
+not show that: a stream with prompts of which none holds health data says nothing
+about a rule on health data in prompts. The rule file therefore states which
+categories its clause is about, in a comment line of its own:
+
+```text
+// watches AccessIsAudited: categories health
+// watches RegulatedDataToUncoveredProcessor_kinds_12345678: categories health|personal
+// watches SomeOtherClause: any category
+```
+
+- The line SHALL be `// watches `, the clause name exactly as in the request, a
+  colon, a space, and either `any category` or `categories ` with one or more
+  categories of FR-023, each once, separated by `|`. A clause name has only ASCII
+  letters, digits and `_`. White space before the line does not count.
+- A subject event is *watched* by a clause when it meets every line for that clause.
+  It meets a line with categories when it has at least one of them. Every subject
+  event meets `any category`, also one without a category. A subject event is one of
+  the kinds of the rule, or an access for a rule about access.
+- The generator SHALL write one line for each condition of `match` on
+  `regulated_categories`, and `any category` when there is none. Agreements and the
+  conditions of `unless_any` do not appear: they decide whether a watched write is
+  allowed, not whether the rule had it to check.
+- A rule holds also when only the model gives the sink a watched kind. The kind in
+  the event decides what is a subject event, so a tool can count too few watched
+  events and never too many.
+- The reading function SHALL give the lines for one clause, or that there is none.
+- It SHALL give an error, with the number of the line, for a comment line whose first
+  word is `watches` and that does not have this form, whatever clause it names. Spaces
+  after the slashes, more than two slashes and capital letters make no difference, and
+  a good line for the same clause does not help: the condition of a line that was
+  dropped would be missing, and the tool would count events that the rule does not check.
+- One function SHALL write the line for a clause and its categories, for the generator
+  and for a tool that has to show a person the line to add.
+- A tool that runs a session SHALL refuse a rule file without a line for its clause
+  before it reads an event. It cannot know what the rule had to check.
+- The line is a statement of whoever wrote the rule file. `fsl` does not read it.
+- For readings, [FR-067](./FR-067-numbered-reading-event.md) defines a further form of
+  the line.
 
 ### What the generator refuses
 
@@ -172,7 +219,8 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 - **That every kind was seen.** A rule about prompts and tool calls passes when
   only prompts were seen.
 - **That nobody edited the rule.** Someone who changes the rule file and the
-  request together can make any rule pass, and can claim other kinds. The digests
+  request together can make any rule pass, and can claim other kinds or watched
+  categories. The digests
   in the result and the comparison above show it.
 - **That the source told the truth.** FR-063 lists what stays undetected.
 
@@ -206,6 +254,9 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-13 | The crate has no code that decides whether a rule holds, reads no file, starts no program and opens no connection. | Inspection |
 | FR-064-AC-14 | With a `ui_screen` sink that states the purposes `treatment` and `invoicing`, the flow report of Quire has no denial of that sink by the purpose rule. In `fsl monitor`, a write with `health` to it for `treatment` is no violation, and one for `invoicing` is. | Test |
 | FR-064-AC-15 | In one window with five writes of the kinds of the prompt rule, of which one is denied and the others are not, `fsl monitor` gives `violation` at the position of the denied write, wherever it stands. Without the denied write, the same window is no violation. | Test |
+| FR-064-AC-16 | The generated rule has one `watches` line for its clause, `health` for the four rules about health data and `health` or `personal` for the rule about processors. A rule with two category conditions has two lines, and one without such a condition has `any category`. | Test |
+| FR-064-AC-17 | With a line for `health` or `personal`, the reading function counts an event with either one or with both, and none with `financial` only or without a category. With two lines both have to be met. With `any category` each event counts. Lines for another clause change nothing, and without a line for the clause the function gives none. An unknown, a repeated or no category, another word, a missing colon, a missing clause name and one with another character are each an error, and so are `//watches`, `//  watches`, `/// watches` and `// Watches`, also beside a good line for the clause. A comment that has the word at another place, or a longer word, is none. | Test |
+| FR-064-AC-18 | The writing function gives the line that the generator writes, with the categories in the order of FR-063 and each once, and `any category` for none. The reading function reads each such line back. An unknown category and a clause name with another character are refused. | Test |
 
 ## Dependencies
 

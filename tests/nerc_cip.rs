@@ -3,13 +3,13 @@ mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
 use std::process::Command;
 
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
-use support::{copy_tree, root, scratch};
+use support::consumer::{Workspace, client_gaps, document, docx_row, gaps, index_row, outcomes};
+use support::{docx, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const SET: &str = "cip-software";
@@ -28,31 +28,6 @@ fn profile() -> Yaml<'static> {
     let mut docs = Yaml::load_from_str(&contents).expect("parse NERC CIP profile");
     assert_eq!(docs.len(), 1);
     docs.remove(0)
-}
-
-fn run(command: &mut Command, action: &str) -> std::process::Output {
-    let output = command
-        .output()
-        .unwrap_or_else(|error| panic!("{action}: {error}"));
-    assert!(
-        output.status.success(),
-        "{action}: {}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    output
-}
-
-fn isolated<'a>(command: &'a mut Command, home: &Path) -> &'a mut Command {
-    fs::create_dir_all(home).expect("create isolated command home");
-    command
-        .env_clear()
-        .env("PATH", std::env::var_os("PATH").unwrap_or_default())
-        .env("HOME", home)
-        .env("TMPDIR", home)
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_CONFIG_SYSTEM", "/dev/null")
 }
 
 #[trace("FR-049-AC-2")]
@@ -112,418 +87,214 @@ fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
     );
 }
 
-#[trace("FR-049-AC-2", "FR-049-AC-3")]
-#[test]
-#[ignore = "requires a source-built Quoin CLI supplied via QUOIN and isolated defaults/modules"]
-fn utility_consumer_exports_applicability_and_missing_evidence() {
-    let scratch = scratch("nerc-consumer");
-    let staged = scratch.join("spec-objects-security");
-    let source = root().join(MODULE);
-    copy_tree(&source, &staged);
-    let manifest = fs::read_to_string(staged.join("manifest.yaml")).expect("manifest");
-    assert!(
-        manifest.contains("  path_families:\n"),
-        "staged module includes the current traceability path-family schema"
-    );
-    assert_eq!(
-        manifest
-            .lines()
-            .filter(|line| line.trim() == "- clauses/nerc-cip-software-2026.json")
-            .count(),
-        1,
-        "staged module ships exactly one NERC clause-set declaration"
-    );
-
-    let config_root = scratch.join("config");
-    let quoin = std::env::var_os("QUOIN")
-        .map(std::path::PathBuf::from)
-        .expect("set QUOIN to the pinned source-built Quoin CLI");
-    let quire = std::env::var_os("QUIRE")
-        .map(std::path::PathBuf::from)
-        .expect("set QUIRE to the matching installed Quire CLI");
-    let command_home = scratch.join("command-home");
-    run(
-        isolated(
-            Command::new(&quoin)
-                .args(["module", "ensure-defaults", "--config-root"])
-                .arg(&config_root),
-            &command_home,
-        ),
-        "install default Quoin modules",
-    );
-    run(
-        isolated(
-            Command::new(&quoin)
-                .args(["module", "install"])
-                .arg(format!("path:{}", staged.display()))
-                .args(["--config-root"])
-                .arg(&config_root),
-            &command_home,
-        ),
-        "install staged NERC module",
-    );
-
-    let repository = scratch.join("utility-repository");
-    fs::create_dir_all(repository.join(".ix")).expect("create repository config");
-    fs::create_dir_all(repository.join("spec")).expect("create repository spec");
-    fs::write(
-        repository.join(".ix/source-profile.yaml"),
-        "profile: nerc-cip-software-2026\ncontext:\n  responsible-entity: utility\n",
+/// Each clause of the set with its outcome and the dimensions its reasons name.
+fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)> {
+    let directory = scratch("nerc-rating");
+    let file = "nerc-cip-software-2026.json";
+    fs::create_dir_all(directory.join("clauses")).expect("clauses directory");
+    fs::copy(
+        root().join(MODULE).join("clauses").join(file),
+        directory.join("clauses").join(file),
     )
-    .expect("declare NERC context");
-    let applicability = repository.join("nerc-applicability.json");
-    let evaluation = run(
-        isolated(
-            Command::new(&quoin)
-                .args(["profile", "evaluate", "--config-root"])
-                .arg(&config_root)
-                .current_dir(&repository),
-            &command_home,
-        ),
-        "evaluate NERC source profile",
-    );
-    fs::write(&applicability, &evaluation.stdout).expect("retain source-profile evaluation");
-    let report: Value =
-        serde_json::from_slice(&evaluation.stdout).expect("source-profile evaluation JSON");
-    assert_eq!(report["schemaVersion"], "source-profile-evaluation-v1");
-    let sets = report["sets"].as_array().expect("evaluated clause sets");
-    let nerc_set = sets
-        .iter()
-        .find(|set| set["key"]["id"] == SET)
-        .unwrap_or_else(|| panic!("NERC clause-set applicability missing from {report}"));
-    let clauses = nerc_set["report"]["clauses"]
-        .as_array()
-        .expect("evaluated clauses");
-    let binding: Vec<_> = clauses
-        .iter()
-        .filter(|item| item["outcome"] == "binding")
-        .map(|item| item["clauseId"].as_str().unwrap_or_default())
-        .collect();
-    assert!(binding.contains(&"CIP-010-4-R1.1"));
-    assert!(binding.contains(&"CIP-010-4-R1.6"));
-    assert!(binding.contains(&"CIP-010-4-R2.1"));
-    assert!(binding.contains(&"CIP-007-6-R2.2"));
-    assert!(binding.contains(&"CIP-010-4-R3"));
-    assert!(binding.contains(&"CIP-013-2-R1.2.5"));
-    assert!(binding.contains(&"CIP-013-2-R2"));
-    assert!(binding.contains(&"CIP-008-6-R4"));
-
+    .expect("copy the set");
     fs::write(
-        repository.join(".ix/source-profile.yaml"),
-        "profile: nerc-cip-software-2026\ncontext:\n  responsible-entity: supplier\n",
-    )
-    .expect("declare supplier NERC context");
-    let supplier_output = run(
-        isolated(
-            Command::new(&quoin)
-                .args(["profile", "evaluate", "--config-root"])
-                .arg(&config_root)
-                .current_dir(&repository),
-            &command_home,
+        directory.join("manifest.yaml"),
+        format!(
+            "manifest_version: 1.0.0\nname: staged-clause-sets\nversion: 0.0.1\nclause_sets:\n- clauses/{file}\n"
         ),
-        "evaluate supplier NERC source profile",
-    );
-    let supplier_report: Value =
-        serde_json::from_slice(&supplier_output.stdout).expect("supplier evaluation JSON");
-    let supplier_applicability = repository.join("supplier-applicability.json");
-    fs::write(&supplier_applicability, &supplier_output.stdout)
-        .expect("retain supplier source-profile evaluation");
-    let supplier_sets = supplier_report["sets"]
-        .as_array()
-        .expect("supplier clause sets");
-    let supplier_set = supplier_sets
-        .iter()
-        .find(|set| set["key"]["id"] == SET)
-        .expect("supplier NERC set");
-    let supplier_clauses = supplier_set["report"]["clauses"]
-        .as_array()
-        .expect("supplier clauses");
-    assert!(
-        supplier_clauses
-            .iter()
-            .all(|item| item["outcome"] == "not_binding"),
-        "supplier context receives no utility CIP duties: {supplier_report}"
-    );
-    assert!(supplier_clauses.iter().any(|item| {
-        item["clauseId"] == "CIP-013-2-R1.2.5" && item["outcome"] == "not_binding"
-    }));
-    assert!(
-        supplier_clauses.iter().any(|item| {
-            item["clauseId"] == "CIP-007-6-R2.2" && item["outcome"] == "not_binding"
-        }),
-        "{supplier_report}"
-    );
-    fs::write(
-        repository.join(".ix/source-profile.yaml"),
-        "profile: nerc-cip-software-2026\ncontext:\n  responsible-entity: utility\n",
     )
-    .expect("restore utility NERC context");
-
-    let generated = repository.join("dossier");
-    let output = isolated(&mut Command::new(&quoin), &command_home)
-        .args([
-            "dossier",
-            "generate",
-            "--submission",
-            "nerc-cip-software-2026",
-            "--version",
-            "1.0",
-        ])
-        .args(["--config-root"])
-        .arg(&config_root)
-        .args(["--scope"])
-        .arg(&repository)
-        .args(["--applicability"])
-        .arg(&applicability)
-        .args(["--out"])
-        .arg(&generated)
-        .arg("--json")
-        .current_dir(&repository)
-        .output()
-        .expect("generate NERC dossier package");
+    .expect("manifest");
+    let mut command = Command::new(quire());
+    command
+        .args(["clauses", "evaluate", "--json", "--module"])
+        .arg(&directory)
+        .args(["--authority", "nerc", "--set", SET])
+        .args(["--version", "2026-12-23"]);
+    for (dimension, value) in context {
+        command.arg("--context").arg(format!("{dimension}={value}"));
+    }
+    let output = command.output().expect("run Quire; run `make modules`");
     assert!(
-        output.status.success() || output.status.code() == Some(1),
-        "generate NERC dossier package: {}{}",
-        String::from_utf8_lossy(&output.stdout),
+        output.status.success(),
+        "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let generation: Value = serde_json::from_slice(&output.stdout).expect("generation report");
-    let documents = generation["documents"]
+    let report: Value = serde_json::from_slice(&output.stdout).expect("evaluation JSON");
+    report["clauses"]
         .as_array()
-        .unwrap_or_else(|| panic!("generation report shape: {generation}"));
-    let gaps: Vec<_> = documents
+        .expect("clauses")
         .iter()
-        .flat_map(|document| document["gaps"].as_array().into_iter().flatten())
-        .collect();
-    assert!(gaps.iter().any(|gap| gap["gap_kind"] == "no_snapshot"));
-    assert!(
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "no_release_verify_input")
-    );
-    assert!(gaps.iter().any(|gap| {
-        gap["gap_kind"] == "client_item_unconfirmed"
-            && gap["detail"].as_str().unwrap_or_default().contains("sbom")
-    }));
-    for expected in [
-        "controlled-system-scope",
-        "signed-release-evidence",
-        "utility-supply-chain-plan",
-        "supplier-product-evidence",
+        .map(|clause| {
+            let dimensions = clause["reasons"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|reason| reason["dimension"].as_str().expect("dimension").to_owned())
+                .collect();
+            (
+                clause["clauseId"].as_str().expect("id").to_owned(),
+                (
+                    clause["outcome"].as_str().expect("outcome").to_owned(),
+                    dimensions,
+                ),
+            )
+        })
+        .collect()
+}
+
+#[trace("FR-049-AC-7")]
+#[test]
+fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
+    let utility =
+        |rating| evaluate(&[("responsible-entity", "utility"), ("impact-rating", rating)]);
+    let count = |outcomes: &BTreeMap<String, (String, Vec<String>)>, wanted: &str| {
+        outcomes
+            .values()
+            .filter(|(outcome, _)| outcome == wanted)
+            .count()
+    };
+
+    let unrated = evaluate(&[("responsible-entity", "utility")]);
+    assert_eq!(count(&unrated, "unresolved"), 20, "{unrated:?}");
+    for (id, (_, dimensions)) in &unrated {
+        assert_eq!(dimensions, &["impact-rating"], "{id}");
+    }
+    assert_eq!(count(&utility("high"), "binding"), 20);
+    let medium = utility("medium");
+    assert_eq!(count(&medium, "binding"), 18, "{medium:?}");
+    for id in HIGH_IMPACT_ONLY {
+        assert_eq!(medium[id].0, "not_binding", "{id}");
+    }
+    for rating in ["low", "none"] {
+        assert_eq!(count(&utility(rating), "not_binding"), 20, "{rating}");
+    }
+    for context in [
+        &[("responsible-entity", "supplier")][..],
+        &[
+            ("responsible-entity", "supplier"),
+            ("impact-rating", "high"),
+        ],
     ] {
-        assert!(
-            gaps.iter().any(|gap| {
-                gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["detail"]
-                        .as_str()
-                        .unwrap_or_default()
-                        .contains(expected)
-            }),
-            "expected client evidence gap {expected}: {generation}"
-        );
+        assert_eq!(count(&evaluate(context), "not_binding"), 20, "{context:?}");
     }
-    let missing: Vec<_> = gaps
-        .iter()
-        .map(|finding| finding["gap_kind"].as_str().unwrap_or_default())
-        .collect();
-    assert!(!missing.is_empty(), "missing inputs produce report gaps");
-    for path in ["DOS-PKG.md", "DOS-REL.md"] {
-        assert!(generated.join(path).is_file(), "generated {path}");
+}
+
+#[trace("FR-049-AC-2", "FR-049-AC-3")]
+#[test]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn utility_consumer_exports_applicability_and_missing_evidence() {
+    const NAME: &str = "nerc-cip-software-2026";
+    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23"];
+    let work = scratch("nerc-consumer");
+    let workspace = Workspace::new(&work, |repository| {
+        fs::create_dir(repository.join("spec")).expect("scope");
+        fs::write(repository.join("spec/README.md"), "# Fictional utility\n")
+            .expect("write the scope");
+    });
+    let select =
+        |context: &str| workspace.evaluate(&format!("profile: {NAME}\ncontext:\n{context}"));
+    let utility = "  responsible-entity: utility\n";
+
+    let (evaluation, _) = select(utility);
+    for (clause, outcome) in outcomes(&evaluation, KEY) {
+        assert_eq!(outcome, "unresolved", "{clause} without a rating");
     }
-    assert_eq!(documents[0]["id"], "DOS-PKG");
-    assert_eq!(documents[0]["status"], "incomplete");
-    let package_gaps: Vec<_> = documents[0]["gaps"]
-        .as_array()
-        .expect("DOS-PKG gaps")
+    for rating in ["low", "\"none\""] {
+        let (evaluation, _) = select(&format!("{utility}  impact-rating: {rating}\n"));
+        for (clause, outcome) in outcomes(&evaluation, KEY) {
+            assert_eq!(outcome, "not_binding", "{clause} at {rating}");
+        }
+    }
+
+    let (evaluation, applicability) = select(&format!(
+        "{utility}  impact-rating: high\n  external-routable-connectivity: \"yes\"\n  control-center: \"no\"\n  dial-up-connectivity: \"no\"\n"
+    ));
+    assert_eq!(evaluation["schemaVersion"], "source-profile-evaluation-v1");
+    let set = clause_set();
+    let clauses = set["clauses"].as_array().expect("clauses");
+    let binding = outcomes(&evaluation, KEY);
+    assert_eq!(binding.len(), clauses.len());
+    for (clause, outcome) in binding {
+        assert_eq!(outcome, "binding", "{clause} for a high impact utility");
+    }
+
+    let (report, index) = workspace.generate(NAME, &applicability);
+    let package = document(&report, "DOS-PKG");
+    assert_eq!(package["status"], "incomplete");
+    let release: Vec<_> = gaps(document(&report, "DOS-REL"))
         .iter()
+        .map(|gap| gap["gap_kind"].as_str().expect("gap kind"))
         .collect();
-    for expected in [
+    assert!(release.contains(&"no_snapshot"), "{report}");
+    assert!(release.contains(&"no_release_verify_input"), "{report}");
+    let missing: BTreeSet<_> = client_gaps(package)
+        .into_iter()
+        .map(|(_, item)| item)
+        .collect();
+    for item in [
         "controlled-system-scope",
         "signed-release-evidence",
         "utility-supply-chain-plan",
         "supplier-product-evidence",
         "sbom-and-vulnerability-findings",
     ] {
-        assert!(
-            package_gaps.iter().any(|gap| {
-                gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["detail"]
-                        == format!("{expected} is provided by the client and is not checked here")
-            }),
-            "DOS-PKG missing client evidence gap {expected}: {generation}"
-        );
+        assert!(missing.contains(item), "no gap for {item}: {package}");
     }
-    let package = fs::read_to_string(generated.join("DOS-PKG.md")).expect("submission package");
-    for section in [
-        "| configuration | Configuration changes and baselines | applies |",
-        "| patch-management | Security patch management | applies |",
-        "| supply-chain | CIP-013 supplier security and response | applies |",
-        "| incident-reporting | Cyber security incident reporting and response planning | applies |",
-    ] {
-        assert!(
-            package.contains(section),
-            "package missing applicability {section}: {package}"
-        );
+    let sections = [
+        "configuration",
+        "patch-management",
+        "supply-chain",
+        "access-management",
+        "electronic-access",
+        "system-access-and-logging",
+        "incident-reporting",
+    ];
+    for section in sections {
+        assert_eq!(index_row(&index, section)[2], "applies", "{section}");
     }
-    for clause_id in [
-        "CIP-010-4-R1.4",
-        "CIP-010-4-R1.5",
-        "CIP-007-6-R2.4",
-        "CIP-010-4-R1.6",
-        "CIP-010-4-R2.1",
-        "CIP-010-4-R3",
-        "CIP-013-2-R2",
-        "CIP-013-2-R1.2.2",
-        "CIP-013-2-R1.2.4",
-        "CIP-013-2-R1.2.5",
-    ] {
-        assert!(
-            package.contains(clause_id),
-            "package missing clause {clause_id}: {package}"
-        );
+    for clause in clauses {
+        let id = clause["id"].as_str().expect("clause id");
+        assert!(index.contains(id), "no clause {id} in {index}");
     }
+    assert_eq!(index_row(&index, "low-impact-access")[2], "does not apply");
+    let docx = workspace.export(NAME, &applicability);
+    for section in sections {
+        assert_eq!(docx_row(&docx, section)[2], "applies", "{section}");
+    }
+    let exported: BTreeSet<_> = docx::client_gaps(&docx)
+        .into_iter()
+        .map(|(_, item)| item)
+        .collect();
+    assert_eq!(
+        exported,
+        missing.iter().map(|item| (*item).to_owned()).collect(),
+        "client gaps in the DOCX"
+    );
 
-    let supplier_generated = repository.join("supplier-dossier");
-    let supplier_generation_output = isolated(&mut Command::new(&quoin), &command_home)
-        .args([
-            "dossier",
-            "generate",
-            "--submission",
-            "nerc-cip-software-2026",
-            "--version",
-            "1.0",
-        ])
-        .args(["--config-root"])
-        .arg(&config_root)
-        .args(["--scope"])
-        .arg(&repository)
-        .args(["--applicability"])
-        .arg(&supplier_applicability)
-        .args(["--out"])
-        .arg(&supplier_generated)
-        .arg("--json")
-        .current_dir(&repository)
-        .output()
-        .expect("generate supplier NERC dossier package");
-    assert!(
-        supplier_generation_output.status.success()
-            || supplier_generation_output.status.code() == Some(1),
-        "generate supplier NERC dossier package: {}{}",
-        String::from_utf8_lossy(&supplier_generation_output.stdout),
-        String::from_utf8_lossy(&supplier_generation_output.stderr)
-    );
-    let supplier_generation: Value = serde_json::from_slice(&supplier_generation_output.stdout)
-        .expect("supplier generation report");
-    let supplier_documents = supplier_generation["documents"]
-        .as_array()
-        .unwrap_or_else(|| panic!("supplier generation report shape: {supplier_generation}"));
-    let supplier_package_gaps = supplier_documents[0]["gaps"]
-        .as_array()
-        .expect("supplier DOS-PKG gaps");
-    for expected in [
-        "supplier-product-evidence",
-        "supplier-signed-release-evidence",
-        "supplier-sbom-and-vulnerability-findings",
-    ] {
-        assert!(
-            supplier_package_gaps.iter().any(|gap| {
-                gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["subject"] == "supplier-product-input"
-                    && gap["detail"]
-                        == format!("{expected} is provided by the client and is not checked here")
-            }),
-            "supplier DOS-PKG includes supplier evidence prompt {expected}: {supplier_generation}"
-        );
+    let (evaluation, applicability) = select("  responsible-entity: supplier\n");
+    for (clause, outcome) in outcomes(&evaluation, KEY) {
+        assert_eq!(outcome, "not_binding", "{clause} for a supplier");
     }
-    for utility_only in ["utility-supply-chain-plan", "signed-release-evidence"] {
-        assert!(
-            supplier_package_gaps.iter().all(|gap| {
-                gap["detail"]
-                    != format!("{utility_only} is provided by the client and is not checked here")
-            }),
-            "supplier DOS-PKG excludes utility-only evidence {utility_only}: {supplier_generation}"
-        );
-    }
-    let supplier_package =
-        fs::read_to_string(supplier_generated.join("DOS-PKG.md")).expect("supplier package");
-    assert!(
-        supplier_package
-            .contains("| supplier-product-input | Supplier-provided product evidence | applies |"),
-        "supplier DOS-PKG exposes the evidence-only section: {supplier_package}"
-    );
-    assert!(
-        !supplier_package
-            .contains("| supply-chain | CIP-013 supplier security and response | applies |"),
-        "supplier DOS-PKG does not mark utility CIP clauses as applicable: {supplier_package}"
-    );
-    run(
-        isolated(
-            Command::new("git")
-                .args(["init", "--quiet"])
-                .current_dir(&repository),
-            &command_home,
-        ),
-        "initialize temporary dossier repository",
-    );
-    run(
-        isolated(
-            Command::new("git")
-                .args(["add", "dossier"])
-                .current_dir(&repository),
-            &command_home,
-        ),
-        "stage generated NERC dossier documents",
-    );
-    run(
-        isolated(
-            Command::new("git")
-                .args([
-                    "-c",
-                    "user.name=Test",
-                    "-c",
-                    "user.email=test@example.invalid",
-                    "commit",
-                    "--quiet",
-                    "-m",
-                    "NERC dossier fixture",
-                ])
-                .current_dir(&repository),
-            &command_home,
-        ),
-        "commit generated NERC dossier documents",
-    );
-    let exported = repository.join("nerc-dossier.docx");
-    let export = isolated(&mut Command::new(&quoin), &command_home)
-        .args([
-            "dossier",
-            "export",
-            "--doc",
-            "release-record",
-            "--version",
-            "1.0",
+    let (report, index) = workspace.generate(NAME, &applicability);
+    let missing: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
+        .into_iter()
+        .collect();
+    assert_eq!(
+        missing,
+        BTreeSet::from([
+            ("supplier-product-input", "supplier-product-evidence"),
+            ("supplier-product-input", "supplier-signed-release-evidence"),
+            (
+                "supplier-product-input",
+                "supplier-sbom-and-vulnerability-findings"
+            ),
         ])
-        .args(["--config-root"])
-        .arg(&config_root)
-        .args(["--scope"])
-        .arg(&repository)
-        .args(["--applicability"])
-        .arg(&applicability)
-        .args(["--out"])
-        .arg(&generated)
-        .args(["--to", "docx", "--output"])
-        .arg(&exported)
-        .args(["--quire"])
-        .arg(&quire)
-        .current_dir(&repository)
-        .output()
-        .expect("export NERC dossier DOCX");
-    assert!(
-        export.status.success() || export.status.code() == Some(1),
-        "export NERC dossier DOCX: {}{}",
-        String::from_utf8_lossy(&export.stdout),
-        String::from_utf8_lossy(&export.stderr)
     );
-    let signature = fs::read(&exported).expect("read exported DOCX");
-    assert!(signature.starts_with(b"PK"), "release-record DOCX is a ZIP");
+    assert_eq!(index_row(&index, "supplier-product-input")[2], "applies");
+    for section in sections {
+        assert_eq!(index_row(&index, section)[2], "does not apply", "{section}");
+    }
+    fs::remove_dir_all(work).expect("remove consumer scratch");
 }
 
 #[trace("FR-049-AC-1")]
@@ -628,7 +399,8 @@ fn nerc_scope_states_the_applicable_systems_and_the_exemption() {
     let set = clause_set();
     let selection = set["scope"]["selection"].as_str().expect("selection");
     for condition in [
-        "does not apply the impact rating of a system or its external routable connectivity",
+        "does not apply the external routable connectivity of a system",
+        "nerc/cip-access-logging",
         "neither high nor medium impact systems is exempt from all four standards",
         "duties for low impact systems are in CIP-003",
         "must also name a CIP Senior Manager (CIP-003-9 R3)",
@@ -736,7 +508,7 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
     );
     assert_eq!(profile["name"].as_str(), Some("nerc-cip-software-2026"));
     let sections = profile["sections"].as_sequence().expect("sections");
-    assert_eq!(sections.len(), 5);
+    assert_eq!(sections.len(), 9);
     let mut titles = BTreeMap::new();
     for section in sections {
         titles.insert(

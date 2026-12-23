@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ScopeExclusionNotApplicable.json",
+  "type": "object",
+  "properties": {
+    "decision": {
+      "type": "string",
+      "const": "not_applicable"
+    },
+    "expires_at": {
+      "not": {}
+    }
+  },
+  "required": [
+    "decision"
+  ],
+  "allOf": [
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ScopeExclusion.json"
+    }
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The clause does not apply to the component, so there is no expiry."
+}

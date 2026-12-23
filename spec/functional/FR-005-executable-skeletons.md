@@ -46,7 +46,7 @@ engine refuse.
 
 ## Behavior
 
-- Each skeleton whose type requires `fields` (`asset`, `role`, `permission`, `scope`, `mfa_method`, `threat`, `vulnerability`, `risk`, `audit_finding`, `data_classification`, `attack_surface`, `trust_boundary`, `secret`, `encryption_key`, `jwt_claim`, `csrf_token`, `control`, `audit_event`, `soup_record`) SHALL author `## Properties` as one table with the header exactly `Field | Type | Multiplicity | Constraints`.
+- Each skeleton whose type requires `fields` (`asset`, `role`, `permission`, `scope`, `mfa_method`, `threat`, `vulnerability`, `risk`, `audit_finding`, `data_classification`, `attack_surface`, `trust_boundary`, `secret`, `encryption_key`, `jwt_claim`, `csrf_token`, `control`, `audit_event`, `soup_record`, `anomaly`, `threat_model`) SHALL author `## Properties` as one table with the header exactly `Field | Type | Multiplicity | Constraints`.
 - Each skeleton whose type requires `clauses` (`trust_boundary`, `policy`, `control`, `password_policy`, `cors_policy`, `session_config`) SHALL author `## Invariants` with one `### <clauseId>` per clause, each owning exactly one ```` ```ocl ```` fence.
 - The `auth_flow` skeleton SHALL author `## Operations` with one `### <name>` per exchange, an optional `| Param | Type | Multiplicity | Constraints |` table, a `Returns: <Type>[<multiplicity>]` line where the exchange returns a value, and optional `Pre:`/`Post:` lines that, when present, name clause ids declared in the same artifact.
 - No skeleton SHALL carry a section its type does not require and its manifest entry does not assert.

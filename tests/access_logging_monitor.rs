@@ -12,6 +12,7 @@ mod support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use agent_ix_flow_monitor::watches;
 use agent_ix_monitoring_contracts::{EXAMPLES, Verdict};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
@@ -405,6 +406,20 @@ fn each_case_of_the_table_gets_its_stated_result() {
         let records = case.records.unwrap_or(lines.len() as u64);
         assert_eq!(run.summary["records"], records, "case {number}");
         assert_eq!(is_pass(&lines, &run), case.pass, "case {number}");
+    }
+}
+
+#[test]
+#[trace("FR-055-AC-20")]
+fn the_rule_watches_the_categories_that_its_line_states() {
+    let rule = shipped_rule();
+    let stated = watches(&rule, "AccessIsAudited")
+        .expect("a well-formed line")
+        .expect("a line for the clause");
+    for class in CLASSIFICATIONS {
+        let run = monitor(&sandbox(&rule, &log(&[classified(class), C, E])));
+        let is_violated = run.clause()["category"] == "violation";
+        assert_eq!(is_violated, stated.is_watched(&[class]), "{class:?}");
     }
 }
 

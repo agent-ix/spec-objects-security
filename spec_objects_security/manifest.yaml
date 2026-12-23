@@ -65,6 +65,8 @@ clause_sets:
 - clauses/cisa-ssd-attestation-1.0.json
 - clauses/nis2-2024-2690.json
 - clauses/nerc-cip-software-2026.json
+- clauses/nerc-cip-access-logging-2026.json
+- clauses/dod-cmmc-level-2.json
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
 nav:
@@ -720,6 +722,10 @@ object_types:
         verification_evidence_refs:
           from: frontmatter_field
           path: [verification_evidence_refs]
+          required: false
+        verification_interval_days:
+          from: frontmatter_field
+          path: [verification_interval_days]
           required: false
         # FR-005: the typed `## Properties` table the
         # semantic layer reads. Optional, so existing artifacts stay valid.

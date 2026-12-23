@@ -1,11 +1,13 @@
-//! The shipped schemas of FR-061 and FR-063, and the lines of the example streams that the
+//! The shipped schemas of FR-061, FR-063 and FR-067, and the lines of the example streams that the
 //! crate `agent-ix-monitoring-contracts` exports.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use agent_ix_monitoring_contracts::{EXAMPLES, Example, SINK_EXAMPLES, SinkExample};
+use agent_ix_monitoring_contracts::{
+    EXAMPLES, Example, READING_EXAMPLES, SINK_EXAMPLES, SinkExample,
+};
 use jsonschema::{Registry, Validator};
 use serde_json::{Value, json};
 
@@ -15,6 +17,7 @@ use super::{fixtures, root};
 pub const BASE: &str = "https://schemas.agent-ix.org/agent-ix/spec-objects-security/";
 pub const EVENT: &str = "NumberedMonitorEventV1";
 pub const SINK_EVENT: &str = "NumberedSinkEventV1";
+pub const READING_EVENT: &str = "NumberedReadingEventV1";
 
 pub fn read_json(path: &Path) -> Value {
     let text = fs::read_to_string(path)
@@ -82,6 +85,13 @@ pub fn sink_example(name: &str) -> &'static SinkExample {
     SINK_EXAMPLES
         .iter()
         .find(|sink| sink.example.name == name)
+        .unwrap_or_else(|| panic!("no example {name}"))
+}
+
+pub fn reading_example(name: &str) -> &'static Example {
+    READING_EXAMPLES
+        .iter()
+        .find(|example| example.name == name)
         .unwrap_or_else(|| panic!("no example {name}"))
 }
 

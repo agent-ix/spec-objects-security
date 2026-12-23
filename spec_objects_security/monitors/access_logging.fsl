@@ -13,10 +13,12 @@ record AccessObservation {
   classification: String;
 }
 
+// The `watches` line below states the same categories. Change both together.
 function Watched using v(classification: String): Boolean pure {
   classification = "health"
 }
 
+// watches AccessIsAudited: categories health
 temporal AccessIsAudited using t over (o: AccessObservation) clock "observations"
   on each (a: AccessObservation) when (a.kind = 0 and Watched(a.classification)) {
   capture actor: String = a.actor;

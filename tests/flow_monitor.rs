@@ -1,6 +1,7 @@
-//! FR-064: what the generator `agent-ix-flow-monitor` writes and refuses, over the
-//! flow report that the real Quire gives for `tests/fixtures/flow-monitor/`. What
-//! `fsl monitor` makes of the generated rules is in `tests/sink_monitor.rs`.
+//! FR-064 and FR-067: what the generator `agent-ix-flow-monitor` writes and refuses, and
+//! what the crate reads out of `watches` lines. The flow report is the one that the real
+//! Quire gives for `tests/fixtures/flow-monitor/`. What `fsl monitor` makes of the
+//! generated rules is in `tests/sink_monitor.rs`.
 
 mod support;
 
@@ -10,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use agent_ix_flow_monitor::{
     CATEGORIES, ErrorCode, KINDS, REQUEST_FILE, RULE_FILE, check, generate, kinds,
+    reading_watches_forms, watches, watches_line,
 };
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
@@ -734,5 +736,308 @@ fn the_numbers_of_an_event_follow_the_lists_of_the_model() {
         let listed = listed(names, first).join(", ");
         assert!(description(name).contains(&listed), "{name}: {listed}");
         assert!(rule.contains(&listed), "{listed}");
+    }
+}
+
+/// The lines of a rule file that state what a clause watches.
+fn watches_lines(rule: &str) -> Vec<&str> {
+    let is_one = |line: &&str| line.starts_with("// watches ");
+    rule.lines().filter(is_one).collect()
+}
+
+#[test]
+#[trace("FR-064-AC-16")]
+fn a_generated_rule_states_the_categories_of_each_condition() {
+    for rule in RULES {
+        let categories = if rule == REGULATED {
+            "health|personal"
+        } else {
+            "health"
+        };
+        let files = generated(report(), rule);
+        let request: Value = serde_json::from_str(&files.request).expect("a JSON request");
+        let clause = request["request"]["clauses"][0]["name"]
+            .as_str()
+            .expect("a clause");
+        assert_eq!(
+            watches_lines(&files.rule),
+            [format!("// watches {clause}: categories {categories}")]
+        );
+    }
+
+    // The declared order and a repeated value do not show.
+    let twice = with_condition("match", &categories(&["personal", "health", "personal"]));
+    let of_prompt = "// watches HealthInLlmPromptOrToolCall_kinds_12345678: ";
+    assert_eq!(
+        watches_lines(&generated(&twice, PROMPT).rule),
+        [
+            format!("{of_prompt}categories health"),
+            format!("{of_prompt}categories health|personal"),
+        ]
+    );
+    let of_kind = with_rule(PROMPT, |rule| {
+        rule["match"] = json!([own("kind", &["llm_prompt"])]);
+        rule["unless_any"] = json!([]);
+    });
+    assert_eq!(
+        watches_lines(&generated(&of_kind, PROMPT).rule),
+        ["// watches HealthInLlmPromptOrToolCall_kinds_5: any category"]
+    );
+}
+
+#[test]
+#[trace("FR-064-AC-17")]
+fn an_event_is_watched_when_it_meets_every_line_of_the_clause() {
+    let is_watched = |rule: &str, categories: &[&str]| {
+        watches(rule, "Rule")
+            .expect("well-formed lines")
+            .expect("a line for the clause")
+            .is_watched(categories)
+    };
+    let either = "// watches Other: categories financial\n  // watches Rule: categories health|personal\r\ntemporal Rule\n";
+    assert!(is_watched(either, &["health"]));
+    assert!(is_watched(either, &["personal"]));
+    assert!(is_watched(either, &["financial", "personal", "health"]));
+    for categories in [&["financial"][..], &[], &[""]] {
+        assert!(!is_watched(either, categories), "{categories:?}");
+    }
+
+    let both = "// watches Rule: categories health\n// watches Rule: any category\n// watches Rule: categories personal\n";
+    assert!(is_watched(both, &["personal", "health"]));
+    assert!(!is_watched(both, &["health"]));
+    assert!(!is_watched(both, &["personal"]));
+
+    let any = "// watches Rule: any category\n";
+    assert!(is_watched(any, &[]));
+    assert!(is_watched(any, &["financial"]));
+
+    for rule in [
+        "",
+        "// watches Rule_2: any category\n",
+        // The word is not the first one, or is only a part of it.
+        "// This rule watches Rule: any category\n",
+        "// watchesRule: any category\n",
+        "// watches_of Rule: any category\n",
+        "// // watches Rule: any category\n",
+        "temporal watches Rule\n",
+    ] {
+        assert_eq!(watches(rule, "Rule"), Ok(None), "{rule:?}");
+        // Beside a good line they change nothing.
+        let beside = format!("{rule}// watches Rule: categories health\n");
+        assert!(is_watched(&beside, &["health"]), "{rule:?}");
+        assert!(!is_watched(&beside, &["personal"]), "{rule:?}");
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-17")]
+fn a_damaged_watches_line_is_an_error_for_every_clause() {
+    for line in [
+        "// watches Rule: categories Health",
+        "// watches Rule: categories health|health",
+        "// watches Rule: categories health|",
+        "// watches Rule: categories ",
+        "// watches Rule: categories",
+        "// watches Rule: categories health, personal",
+        "// watches Rule: any",
+        "// watches Rule: any category of data",
+        "// watches Rule: health",
+        "// watches Rule any category",
+        "// watches Rule:any category",
+        "// watches : any category",
+        "// watches the door: any category",
+        "// watches Rule,Other: categories health",
+        "// watches",
+        "//watches Rule: categories personal",
+        "//  watches Rule: categories personal",
+        "//\twatches Rule: categories personal",
+        "/// watches Rule: categories personal",
+        "// Watches Rule: categories personal",
+    ] {
+        let rule = format!("// watches Rule: any category\n{line}\n");
+        for clause in ["Rule", "Other"] {
+            let error = watches(&rule, clause).expect_err(line);
+            assert_eq!(error.code(), ErrorCode::Watches, "{line}");
+            assert!(error.to_string().contains("line 2 "), "{error}");
+        }
+    }
+}
+
+#[test]
+#[trace("FR-067-AC-6")]
+fn a_reading_is_watched_when_it_meets_every_line_of_the_clause() {
+    let lines = |rule: &str| {
+        watches(rule, "Rule")
+            .expect("well-formed lines")
+            .expect("a line for the clause")
+    };
+    // What a rule asks of a reading with these integers. `alarm` is no integer.
+    let is_watched = |rule: &str, values: &[(&str, i64)]| {
+        lines(rule).is_reading_watched(|name| {
+            let found = values.iter().find(|(known, _)| *known == name);
+            found.map(|(_, integer)| *integer)
+        })
+    };
+    let warm = "// watches Rule: readings with temperature_c at least 8\n";
+    for (integer, expected) in [(-8, false), (7, false), (8, true), (9, true)] {
+        let values = [("temperature_c", integer), ("door", 8)];
+        assert_eq!(is_watched(warm, &values), expected, "{integer}");
+    }
+    assert!(!is_watched(warm, &[("door", 9)]));
+    assert!(!is_watched(warm, &[]));
+
+    let both = format!("{warm}// watches Rule: readings with door at least -1\n");
+    let both = format!("// watches Rule: any reading\n{both}");
+    assert!(is_watched(&both, &[("temperature_c", 8), ("door", -1)]));
+    assert!(!is_watched(&both, &[("temperature_c", 8), ("door", -2)]));
+    assert!(!is_watched(&both, &[("temperature_c", 7), ("door", -1)]));
+
+    let any = "// watches Rule: any reading\n";
+    assert!(is_watched(any, &[]));
+    assert!(is_watched(any, &[("temperature_c", -20)]));
+
+    // Neither kind of line is about the events of the other.
+    for rule in [warm, any] {
+        let lines = lines(rule);
+        assert!(lines.is_about_readings(), "{rule}");
+        assert!(!lines.is_watched(&[]), "{rule}");
+        assert!(!lines.is_watched(&CATEGORIES), "{rule}");
+    }
+    for rule in [
+        "// watches Rule: any category\n",
+        "// watches Rule: categories health\n",
+    ] {
+        assert!(!lines(rule).is_about_readings(), "{rule}");
+        assert!(!is_watched(rule, &[("temperature_c", 9)]), "{rule}");
+        assert!(!is_watched(rule, &[]), "{rule}");
+    }
+    let of_other = "// watches Other: any category\n// watches Rule: any reading\n";
+    assert!(lines(of_other).is_about_readings());
+
+    for limit in ["0", "9007199254740991", "-9007199254740991"] {
+        let rule = format!("// watches Rule: readings with a at least {limit}\n");
+        let limit: i64 = limit.parse().expect("an integer");
+        assert!(is_watched(&rule, &[("a", limit)]), "{rule}");
+        assert!(!is_watched(&rule, &[("a", limit - 1)]), "{rule}");
+    }
+}
+
+#[test]
+#[trace("FR-067-AC-6")]
+fn a_damaged_line_about_readings_is_an_error_for_every_clause() {
+    let long = format!("readings with {} at least 8", "a".repeat(65));
+    for stated in [
+        "any readings",
+        "reading",
+        "readings",
+        "readings with",
+        "readings with temperature_c",
+        "readings with temperature_c at most 8",
+        "readings with temperature_c above 8",
+        "readings with temperature_c at least",
+        "readings with temperature_c at least ",
+        "readings with temperature_c at least 8.5",
+        "readings with temperature_c at least 8.0",
+        "readings with temperature_c at least 08",
+        "readings with temperature_c at least +8",
+        "readings with temperature_c at least -0",
+        "readings with temperature_c at least 8 ",
+        "readings with temperature_c  at least 8",
+        "readings with temperature_c at least 9007199254740992",
+        "readings with temperature_c at least -9007199254740992",
+        "readings with temperature_c at least 99999999999999999999",
+        "readings with temperature_c at least 8|door at least 1",
+        "readings with Temperature at least 8",
+        "readings with 1st at least 8",
+        "readings with _a at least 8",
+        "readings with kind at least 1",
+        "readings with  at least 8",
+        "reading with temperature_c at least 8",
+        long.as_str(),
+    ] {
+        let rule = format!("// watches Rule: any reading\n// watches Rule: {stated}\n");
+        for clause in ["Rule", "Other"] {
+            let error = watches(&rule, clause).expect_err(stated);
+            assert_eq!(error.code(), ErrorCode::Watches, "{stated}");
+            assert!(error.to_string().contains("line 2 "), "{error}");
+            for form in reading_watches_forms("<clause>") {
+                assert!(error.to_string().contains(&form), "{error}");
+            }
+        }
+    }
+
+    let of_readings = ["any reading", "readings with temperature_c at least 8"];
+    for reading in of_readings {
+        for other in ["any category", "categories health"] {
+            for (first, second) in [(reading, other), (other, reading)] {
+                let rule = format!(
+                    "// watches Rule: {first}\n// watches Other: any reading\n// watches Rule: {second}\n"
+                );
+                for clause in ["Rule", "Other", "Third"] {
+                    let error = watches(&rule, clause).expect_err(&rule);
+                    assert_eq!(error.code(), ErrorCode::Watches, "{rule}");
+                    assert!(error.to_string().contains("line 3 "), "{error}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-067-AC-6")]
+fn the_forms_of_a_line_about_readings_are_read_back() {
+    let [any, with] = reading_watches_forms("Rule");
+    assert_eq!(any, "// watches Rule: any reading");
+    assert!(watches(&with, "Rule").is_err(), "{with} is to be completed");
+    let with = with.replace("<value>", "door").replace("<integer>", "1");
+    assert_eq!(with, "// watches Rule: readings with door at least 1");
+    for line in [any, with] {
+        let read = watches(&line, "Rule").expect("a good line");
+        let read = read.expect("a line for the clause");
+        assert!(read.is_about_readings(), "{line}");
+        assert!(read.is_reading_watched(|_| Some(1)), "{line}");
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-18")]
+fn the_line_for_a_clause_is_the_one_that_the_generator_writes() {
+    for rule in RULES {
+        let categories: &[&str] = if rule == REGULATED {
+            &["personal", "health", "personal"]
+        } else {
+            &["health"]
+        };
+        let files = generated(report(), rule);
+        let request: Value = serde_json::from_str(&files.request).expect("a JSON request");
+        let clause = request["request"]["clauses"][0]["name"]
+            .as_str()
+            .expect("a clause");
+        let line = watches_line(clause, categories).expect("a clause and its categories");
+        assert_eq!(watches_lines(&files.rule), [line]);
+    }
+
+    let any = watches_line("Rule", &[]).expect("a clause");
+    assert_eq!(any, "// watches Rule: any category");
+    let of_any = watches(&any, "Rule").expect("a good line").expect("a line");
+    assert!(of_any.is_watched(&[]));
+    for category in CATEGORIES {
+        let line = watches_line("Rule", &[category]).expect("a known category");
+        let read = watches(&line, "Rule")
+            .expect("a good line")
+            .expect("a line");
+        for other in CATEGORIES {
+            assert_eq!(read.is_watched(&[other]), other == category, "{line}");
+        }
+    }
+
+    for (clause, category) in [
+        ("Rule", "Health"),
+        ("Rule", ""),
+        ("", "health"),
+        ("A B", "health"),
+    ] {
+        let error = watches_line(clause, &[category]).expect_err(clause);
+        assert_eq!(error.code(), ErrorCode::Watches, "{clause:?} {category:?}");
     }
 }

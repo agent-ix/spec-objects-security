@@ -5,6 +5,7 @@ type: control
 object: control
 safeguards: [anonymize]
 option_type: protective
+verification_interval_days: 365
 verification_evidence_refs:
   - ix://example-org/security-kb/evidence/EV-CTRL-ANON
 relationships:

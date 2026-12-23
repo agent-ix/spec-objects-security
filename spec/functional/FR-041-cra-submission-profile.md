@@ -35,7 +35,8 @@ declaration of conformity. The profile identifies those items as client provided
 - Class-specific conformity routes SHALL have separate sections so a selected class marks
   only the relevant class routes as applicable.
 - The submission profile SHALL NOT declare that a requirement is satisfied. With the
-  repository's source-profile evaluation supplied, Quoin's package index shows the section
+  repository's source-profile evaluation supplied, the package index of the package consumer
+  (FR-070) shows the section
   applicability and missing or incomplete evidence; conditional requirements remain
   for the manufacturer to evaluate.
 - The module SHALL ship `submissions/eu-cra-2024-2847-declaration-of-conformity.md` as a
@@ -53,10 +54,10 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-1 | All profile clause references resolve to the exact CRA set version and cover every CRA clause exactly once. Each section has evidence or a client-provided item, and class routes have distinct sections. | Test |
 | FR-041-AC-2 | The declaration template contains blank fields for Annex V points 1–8, with no prefilled responsibility statement, conformity claim or signature. | Test |
 | FR-041-AC-3 | The npm archive includes all four shipped CRA files with their source contents. | Test |
-| FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Demonstration |
+| FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
 
-The [consumer acceptance procedure](../../tests/data/cra-submission-acceptance.md) describes
-the fixture, run and expected output.
+The page [submission package tests](../../tests/data/submission-acceptance.md) says
+how to run the test and records the last complete run.
 
 ## Dependencies
 

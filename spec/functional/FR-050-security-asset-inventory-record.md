@@ -47,5 +47,5 @@ the security controls inventory.
 
 - [FR-002](./FR-002-emitted-json-schemas.md) defines generated schemas from
   TypeSpec declarations and their shared semantic-core types.
-- [Governance FR-013](ix://agent-ix/spec-objects-governance/FR-013) defines the
+- Governance FR-013 of the governance module defines the
   inventory record to which `inventory_record` may point.

@@ -10,6 +10,8 @@
 
 #![allow(dead_code)]
 
+pub mod consumer;
+pub mod docx;
 pub mod flow;
 pub mod fsl;
 pub mod monitoring;
@@ -26,6 +28,41 @@ pub const ALLOWED: [&str; 2] = [
     "[unowned-quality-characteristic]",
 ];
 
+/// The object types this module exports, in the order of its manifest (FR-003).
+pub const OBJECT_TYPES: [&str; 31] = [
+    "auth_flow",
+    "authorization_policy",
+    "permission",
+    "scope",
+    "role",
+    "secret",
+    "encryption_key",
+    "session_config",
+    "data_classification",
+    "class_reclassification",
+    "trust_boundary",
+    "audit_event",
+    "csrf_token",
+    "cors_policy",
+    "password_policy",
+    "mfa_method",
+    "jwt_claim",
+    "threat",
+    "control",
+    "risk",
+    "vulnerability",
+    "anomaly",
+    "asset",
+    "attack_surface",
+    "policy",
+    "audit_finding",
+    "soup_record",
+    "scope_exclusion",
+    "threat_model",
+    "processing_activity",
+    "dpia",
+];
+
 pub fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -34,7 +71,7 @@ pub fn fixtures() -> PathBuf {
     root().join("tests").join("fixtures")
 }
 
-/// The npm package name without its scope, such as `spec-objects-governance`.
+/// The npm package name without its scope, such as `spec-objects-security`.
 pub fn own_name() -> String {
     let package = fs::read_to_string(root().join("package.json")).expect("package.json");
     let start = package.find("\"@agent-ix/").expect("package name") + "\"@agent-ix/".len();
@@ -46,7 +83,31 @@ pub fn quire() -> PathBuf {
     env::var_os("QUIRE").map_or_else(|| root().join("tools/quire-cli/bin/quire"), PathBuf::from)
 }
 
+/// The Quoin that `make modules` installs, or the one that `QUOIN` names.
+pub fn quoin() -> PathBuf {
+    env::var_os("QUOIN")
+        .filter(|path| !path.is_empty())
+        .map_or_else(
+            || root().join("tools/node_modules/.bin/quoin"),
+            PathBuf::from,
+        )
+}
+
+/// Modules that `make modules` installs for a use beside this module. The
+/// manifest names no dependency on them.
+const COMPANIONS: [&str; 2] = ["spec-objects-business", "spec-objects-governance"];
+
+/// `--module` arguments for this module and the modules it depends on.
 pub fn module_args() -> Vec<String> {
+    module_args_where(|name| !COMPANIONS.contains(&name))
+}
+
+/// [`module_args`] and the modules of [`COMPANIONS`].
+pub fn module_args_with_companions() -> Vec<String> {
+    module_args_where(|_| true)
+}
+
+fn module_args_where(loads: impl Fn(&str) -> bool) -> Vec<String> {
     let dir = env::var_os("MODULES_DIR").map_or_else(
         || root().join("tools/node_modules/@agent-ix"),
         PathBuf::from,
@@ -61,7 +122,7 @@ pub fn module_args() -> Vec<String> {
                 .to_string_lossy()
                 .into_owned()
         })
-        .filter(|name| name.starts_with("spec-") && *name != own)
+        .filter(|name| name.starts_with("spec-") && *name != own && loads(name))
         .collect();
     names.sort();
     let mut args = Vec::new();

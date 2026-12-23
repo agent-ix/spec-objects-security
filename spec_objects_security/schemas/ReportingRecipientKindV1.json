@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingRecipientKindV1.json",
+  "type": "string",
+  "enum": [
+    "authority",
+    "regulator",
+    "customer",
+    "supplier",
+    "other"
+  ],
+  "description": "A kind of incident notice that can answer a reporting obligation, with the\nwords of the `Kind` column of an incident notice. An `internal` notice never\nanswers one."
+}

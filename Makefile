@@ -4,8 +4,8 @@
 # The types are defined once, in typespec/main.tsp, and emitted to JSON Schema
 # by the official TypeSpec emitter. The tests are Rust: `cargo test` runs the
 # Quire CLI over the fixture corpus. Node is used only to run the emitter and
-# to install the pinned upstream modules from npm. Cargo builds the pinned
-# Quire CLI from source.
+# to install the pinned Quoin and upstream modules from npm. Cargo builds the
+# pinned Quire CLI from source.
 # =============================================================================
 
 CARGO ?= cargo
@@ -13,18 +13,33 @@ CARGO ?= cargo
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
+# The US health-law pack whose clause sets the US device profile names (FR-021).
+US_HEALTH_PACK_REV := d3f56a552d1839e1ab0f831fce0ebb361d251656
+
+# The programs that `make modules` does not install (FR-070).
+FSL_BIN ?= $(shell command -v fsl)
+PANDOC ?= $(shell command -v pandoc)
+ENGINEERING_ASSURANCE ?= $(shell command -v engineering-assurance)
+MMDR ?= $(shell command -v mmdr)
+export FSL_BIN PACKAGE_CONSUMER PANDOC ENGINEERING_ASSURANCE MMDR
+
+# $(call need,VARIABLE,program): stop unless the variable names an executable file.
+need = test -f "$($(1))" && test -x "$($(1))" || { echo "$(1) must name the $(2) executable; it is '$($(1))'" >&2; exit 2; }
+
 .PHONY: help
 help:
 	@echo "make install        - npm ci: the pinned TypeSpec compiler, emitter and semantic-core"
 	@echo "make schemas        - emit spec_objects_security/schemas/ from typespec/main.tsp"
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
-	@echo "make modules        - install the pinned Quire CLI and upstream modules into tools/"
-	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
+	@echo "make modules        - install the pinned Quire CLI, upstream modules and US health-law clause sets into tools/"
+	@echo "make test           - cargo test: Quire and Quoin over the module, and the monitor rules with fsl."
+	@echo "                      FSL_BIN names the fsl; without it, the fsl on the PATH is used"
+	@echo "make consumer-acceptance - the ignored tests: submission packages made with the package consumer"
+	@echo "                      that PACKAGE_CONSUMER names, exported to DOCX. PANDOC,"
+	@echo "                      ENGINEERING_ASSURANCE and MMDR name the export tools, or they are"
+	@echo "                      taken from the PATH"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
-	@echo "make monitor-integration - the FR-055 cases, the generated rules of FR-064 and the recorded verdicts, with"
-	@echo "                      the fsl named by FSL_BIN. It needs make modules. Run by hand: no workflow runs it."
-	@echo "                      Run it after a change of a rule file, of the generator or of a recorded verdict;"
-	@echo "                      make test cannot see that a recorded verdict is stale."
+	@echo "make monitor-integration - only the suites of make test that run the monitor rules with fsl"
 	@echo "make format         - cargo fmt"
 	@echo "make ci             - everything CI runs"
 	@echo "make pack           - npm pack --dry-run"
@@ -46,15 +61,28 @@ schemas-check:
 modules:
 	npm ci --prefix tools --no-audit --no-fund
 	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
+	rm -rf tools/spec-clauses-us-health
+	git init -q tools/spec-clauses-us-health
+	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
+	git -C tools/spec-clauses-us-health checkout -q FETCH_HEAD
 
 .PHONY: test
 test:
-	$(CARGO) test --locked
+	@$(call need,FSL_BIN,fsl)
+	$(CARGO) test --locked --features monitor-integration
+
+.PHONY: consumer-acceptance
+consumer-acceptance:
+	@$(call need,PACKAGE_CONSUMER,package consumer)
+	@$(call need,PANDOC,Pandoc)
+	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
+	@$(call need,MMDR,mmdr)
+	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4
 
 .PHONY: monitor-integration
 monitor-integration:
-	@test -n "$(FSL_BIN)" || { echo "FSL_BIN must name the fsl executable" >&2; exit 2; }
-	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test rule_properties -j 4 -- --test-threads=4
+	@$(call need,FSL_BIN,fsl)
+	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test reading_monitor --test rule_properties -j 4 -- --test-threads=4
 
 .PHONY: lint
 lint: schemas-check
@@ -74,4 +102,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-clauses-us-health target

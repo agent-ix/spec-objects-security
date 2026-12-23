@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "agent-ix-flow-monitor"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "ix-trace-rs",
  "serde",
@@ -19,7 +19,7 @@ source = "git+https://github.com/agent-ix/spec-objects-security?tag=v0.30.0#b0c7
 
 [[package]]
 name = "agent-ix-monitoring-contracts"
-version = "0.2.0"
+version = "0.4.0"
 
 [[package]]
 name = "ahash"
@@ -571,7 +571,7 @@ version = "0.0.0"
 dependencies = [
  "agent-ix-flow-monitor",
  "agent-ix-monitoring-contracts 0.1.0",
- "agent-ix-monitoring-contracts 0.2.0",
+ "agent-ix-monitoring-contracts 0.4.0",
  "ix-trace-rs",
  "jsonschema",
  "saphyr",

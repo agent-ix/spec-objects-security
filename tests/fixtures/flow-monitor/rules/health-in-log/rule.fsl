@@ -40,6 +40,7 @@ function Denied using v(o: SinkObservation): Boolean pure {
   and not (Safeguard(o.sink, "pseudonymize"))
 }
 
+// watches HealthInLog_kinds_2: categories health
 temporal HealthInLog_kinds_2 using t over (o: SinkObservation) clock "observations"
   on each (a: SinkObservation) when (not (a.kind = 0)) {
   holds(not Denied(o))

@@ -1,11 +1,19 @@
 {
-  "schema": "monitoring-session-result/v1",
+  "schema": "monitoring-session-result/v2",
+  "criterion": "FR-9-AC-2",
+  "record": "numbered-monitor-event/v1",
   "source": "turbine-seven",
   "period": {
     "start": "2026-03-02T08:00:00+01:00",
     "end": "2026-03-02T08:10:00+01:00"
   },
   "covered_until": "2026-03-02T08:10:00+01:00",
+  "span": {
+    "first_sequence": 41,
+    "last_sequence": 46,
+    "opened": "2026-03-02T08:00:00+01:00",
+    "closed": "2026-03-02T08:10:00+01:00"
+  },
   "windows": 2,
   "events": {
     "expected": 4,
@@ -14,6 +22,12 @@
   "subjects": {
     "expected": 2,
     "seen": 2
+  },
+  "watched": {
+    "count": 2,
+    "unclassified": 0,
+    "first": "2026-03-02T08:01:12.250+01:00",
+    "last": "2026-03-02T08:06:30+01:00"
   },
   "gaps": {
     "count": 0,
@@ -28,6 +42,11 @@
       }
     ]
   },
+  "faults": [],
+  "lines": {
+    "count": 6,
+    "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
   "rule": {
     "authority": "example-org",
     "identity": "demo:wind",
@@ -35,7 +54,9 @@
     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "request_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
   },
+  "replaces_rule": [],
   "fsl_version": "0.3.1",
+  "ended": true,
   "outcome": "violation",
   "reasons": [
     "rule_violated"
