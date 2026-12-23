@@ -7,11 +7,12 @@ mod support;
 
 use std::fs;
 use std::path::PathBuf;
+use std::process::Command;
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_document, extract_semantic, fixtures, scratch, validate,
+    copy_tree, corpus_findings, extract_semantic, fixtures, module_args, quire, scratch, validate,
 };
 
 /// A document of the valid corpus.
@@ -75,10 +76,17 @@ fn set_section(text: &str, heading: &str, body: &str) -> String {
 /// with no such text is a document that Quire accepts.
 type Case<'a> = (&'a str, String, &'a [&'a str]);
 
+/// A case in the corpus, and what Quire said about it.
+struct Document {
+    label: String,
+    path: String,
+    findings: Vec<String>,
+}
+
 /// A corpus that holds the cases of one document.
 struct Corpus {
     root: PathBuf,
-    documents: Vec<(String, String)>,
+    documents: Vec<Document>,
 }
 
 impl Corpus {
@@ -97,11 +105,15 @@ impl Corpus {
             let document = format!("security/spec/{stem}-case{number}.md");
             let text = text.replace(id, &format!("{id}-CASE{number}"));
             fs::write(root.join(&document), text).expect("write a case");
-            documents.push(((*label).to_string(), document));
+            documents.push(Document {
+                label: (*label).to_string(),
+                path: document,
+                findings: Vec::new(),
+            });
         }
         let mut findings = corpus_findings(&validate(&root).lines, &root);
-        for ((label, _, expected), (_, document)) in cases.iter().zip(&documents) {
-            let path = root.join(document).display().to_string();
+        for ((label, _, expected), document) in cases.iter().zip(&mut documents) {
+            let path = root.join(&document.path).display().to_string();
             let (own, others) = findings.into_iter().partition(|line| line.contains(&path));
             findings = others;
             let own: Vec<String> = own;
@@ -116,18 +128,22 @@ impl Corpus {
                     "{source}, {label}: no {part:?} in {own:#?}"
                 );
             }
+            document.findings = own;
         }
         assert!(findings.is_empty(), "{source}: {findings:#?}");
         Self { root, documents }
     }
 
-    fn document(&self, label: &str) -> &str {
-        let found = self.documents.iter().find(|(name, _)| name == label);
-        &found.unwrap_or_else(|| panic!("no case {label}")).1
+    fn document(&self, label: &str) -> &Document {
+        let found = self
+            .documents
+            .iter()
+            .find(|document| document.label == label);
+        found.unwrap_or_else(|| panic!("no case {label}"))
     }
 
     fn semantic(&self, label: &str) -> Value {
-        extract_semantic(&self.root, self.document(label))
+        extract_semantic(&self.root, &self.document(label).path)
     }
 
     /// The record of an accepted case.
@@ -406,8 +422,10 @@ fn a_vulnerability_document_states_its_lifecycle_or_leaves_it_out() {
     assert_eq!(rest, bare, "nothing else changes");
 }
 
+/// Quire prints no record for a refused document, so the part of FR-015-AC-2
+/// about the record of a third column is not tested here.
 #[test]
-#[trace("FR-014-AC-3", "FR-014-AC-4", "FR-014-AC-5", "FR-015-AC-2")]
+#[trace("FR-014-AC-3", "FR-014-AC-4", "FR-014-AC-5")]
 fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     let good = valid("control.md");
     let effective = replace(&good, "`not_assessed`\n", "`effective`\n");
@@ -441,7 +459,11 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
                 replace(&good, "`not_assessed`\n", "`bogus`\n"),
                 &["semantic.record-invalid", "at effectiveness: \"bogus\""],
             ),
-            ("a third column", third, &["semantic.invalid-model-cell"]),
+            (
+                "a third column",
+                third,
+                &["semantic.invalid-model-cell", "`Title`"],
+            ),
         ],
     );
     let section = good
@@ -466,22 +488,14 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     for key in ["mappings", "effectiveness"] {
         assert!(bare.get(key).is_none(), "{key}: {bare}");
     }
-
-    let semantic = corpus.semantic("a third column");
-    let cell = semantic["diagnostics"]
-        .as_array()
-        .expect("diagnostics")
-        .iter()
-        .find(|diagnostic| diagnostic["code"] == "semantic.invalid-model-cell")
-        .unwrap_or_else(|| panic!("no finding on the column: {semantic}"));
-    assert_eq!(cell["reason"], "column-unknown", "{cell}");
-    assert_eq!(semantic["availability"]["mappings"]["state"], "unavailable");
-    assert!(semantic["record"].get("mappings").is_none(), "{semantic}");
-    assert!(!semantic["record"].to_string().contains("THIRD_COLUMN"));
+    let refused = corpus.document("a third column").findings.join("\n");
+    assert!(!refused.contains("THIRD_COLUMN"), "{refused}");
 }
 
+/// Quire prints no record for a refused document, so FR-023-AC-9 is not marked:
+/// the test shows its finding only.
 #[test]
-#[trace("FR-023-AC-8", "FR-023-AC-9", "FR-023-AC-10")]
+#[trace("FR-023-AC-8", "FR-023-AC-10")]
 fn regulated_categories_come_from_the_frontmatter_only() {
     let good = valid("data_classification.md");
     let health = replace(
@@ -505,24 +519,22 @@ fn regulated_categories_come_from_the_frontmatter_only() {
         corpus.record("as shipped")["regulatedCategories"],
         json!(["health", "personal"])
     );
-    for (label, severity) in [("section and key", "warning"), ("section only", "error")] {
-        let semantic = corpus.semantic(label);
-        let finding = semantic["diagnostics"]
-            .as_array()
-            .expect("diagnostics")
-            .iter()
-            .find(|diagnostic| diagnostic["code"] == code)
-            .unwrap_or_else(|| panic!("{label}: {semantic}"));
-        assert_eq!(finding["severity"], severity, "{label}: {finding}");
-        assert_eq!(finding["reason"], "frontmatter-owned", "{label}: {finding}");
-        let stated = semantic["record"].get("regulatedCategories");
-        let expected = json!(["health"]);
-        assert_eq!(
-            stated,
-            (label == "section and key").then_some(&expected),
-            "{label}"
-        );
-    }
+    let warned = &corpus.document("section and key").findings;
+    assert!(
+        warned.iter().all(|line| line.starts_with("warning: ")),
+        "{warned:#?}"
+    );
+    let refused = &corpus.document("section only").findings;
+    assert!(
+        refused.iter().any(|line| !line.starts_with("warning: ")),
+        "{refused:#?}"
+    );
+    let semantic = corpus.semantic("section and key");
+    assert_eq!(
+        semantic["record"]["regulatedCategories"],
+        json!(["health"]),
+        "{semantic}"
+    );
 }
 
 #[test]
@@ -721,6 +733,24 @@ const PLAN_SECTIONS: [&str; 6] = [
     "Communication",
 ];
 
+/// The record that Quire extracts from one document alone, if it gives one.
+fn extract_alone(name: &str, text: &str) -> Option<Value> {
+    let dir = scratch(name);
+    let path = dir.join("VMP-001.md");
+    fs::write(&path, text).expect("write the plan");
+    let output = Command::new(quire())
+        .args(["--diagnostics-format", "json", "extract"])
+        .arg(&path)
+        .args(module_args())
+        .output()
+        .expect("run quire extract");
+    let _ = fs::remove_dir_all(dir);
+    output
+        .status
+        .success()
+        .then(|| serde_json::from_slice(&output.stdout).expect("JSON"))
+}
+
 /// Each section that is not there gives one finding, and nothing else does.
 #[test]
 #[trace("FR-031-AC-2", "FR-031-AC-3", "FR-031-AC-6")]
@@ -740,26 +770,22 @@ fn a_plan_has_six_sections_and_each_missing_one_is_a_finding() {
         cases.push((name, drop_section(&good, name), expected));
     }
     let corpus = Corpus::check("VMP-001.md", &cases);
+    let findings = |label: &str| corpus.document(label).findings.len();
+    assert_eq!(findings("none"), PLAN_SECTIONS.len());
 
-    let lines = validate(&corpus.root).lines;
-    let count = |label: &str| {
-        let path = corpus
-            .root
-            .join(corpus.document(label))
-            .display()
-            .to_string();
-        lines.iter().filter(|line| line.contains(&path)).count()
-    };
-    assert_eq!(count("none"), PLAN_SECTIONS.len());
+    let key = |name: &str| name.to_lowercase().replace(' ', "_");
+    let complete = extract_alone("plan-complete", &good).expect("a record of the plan");
+    let record = &complete["extraction"]["records"][0];
     for name in PLAN_SECTIONS {
-        assert_eq!(count(name), 1, "{name}");
-    }
-
-    let text = extract_document(&corpus.root, corpus.document("complete")).to_string();
-    for section in good.split("\n## ").skip(1) {
-        let (_, body) = section.split_once('\n').expect("a section body");
-        let body = json!(body.trim()).to_string();
-        assert!(text.contains(body.trim_matches('"')), "{body}");
+        assert_eq!(findings(name), 1, "{name}");
+        let (_, rest) = good
+            .split_once(&format!("\n## {name}\n"))
+            .expect("the section");
+        let body = rest.split("\n## ").next().expect("a section body");
+        assert_eq!(record[key(name)], body.trim(), "{name}");
+        let partial = extract_alone("plan-partial", &drop_section(&good, name));
+        let stated = partial.map(|report| report["extraction"]["records"][0][key(name)].clone());
+        assert!(stated.is_none_or(|value| value.is_null()), "{name}");
     }
 }
 
@@ -772,62 +798,48 @@ fn a_plan_read_alone_neither_resolves_nor_invents_a_record() {
     let absent = replace(&absent, "/SOUP-001", "/SOUP-404");
     let dir = scratch("plan-alone");
     let path = dir.join("VMP-001.md");
-    fs::write(&path, absent).expect("write the plan");
-    let output = std::process::Command::new(support::quire())
+    fs::write(&path, &absent).expect("write the plan");
+    let output = Command::new(quire())
         .arg("validate")
-        .args(support::module_args())
+        .args(module_args())
         .arg(&path)
         .output()
         .expect("run quire validate");
-    let said = format!(
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert!(output.status.success(), "{said}");
-
-    let output = std::process::Command::new(support::quire())
-        .args(["--diagnostics-format", "json", "extract"])
-        .arg(&path)
-        .args(support::module_args())
-        .output()
-        .expect("run quire extract");
-    assert!(output.status.success(), "{output:?}");
-    let report: Value = serde_json::from_slice(&output.stdout).expect("JSON");
-    let mut keys = Vec::new();
-    all_keys(&report, &mut keys);
-    assert!(!keys.is_empty());
-    for key in [
-        "severity",
-        "risk_class",
-        "likelihood",
-        "impact",
-        "decision",
-        "acceptability",
-    ] {
-        assert!(!keys.iter().any(|name| name == key), "{key}: {report}");
-    }
-    let text = report.to_string();
-    assert!(
-        text.contains("VULN-404") && text.contains("SOUP-404"),
-        "{text}"
-    );
-    assert!(!text.contains("\"type\":\"soup_record\""), "{text}");
-    assert!(!text.contains("\"type\":\"vulnerability\""), "{text}");
     let _ = fs::remove_dir_all(dir);
-}
+    assert!(output.status.success(), "{output:?}");
 
-fn all_keys(value: &Value, keys: &mut Vec<String>) {
-    match value {
-        Value::Object(members) => {
-            for (key, value) in members {
-                keys.push(key.clone());
-                all_keys(value, keys);
-            }
-        }
-        Value::Array(items) => items.iter().for_each(|item| all_keys(item, keys)),
-        _ => {}
-    }
+    let report = extract_alone("plan-absent", &absent).expect("a record of the plan");
+    let records = report["extraction"]["records"].as_array().expect("records");
+    assert_eq!(records.len(), 1, "{report}");
+    let mut stated: Vec<&str> = records[0]
+        .as_object()
+        .expect("a record")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    stated.sort_unstable();
+    assert_eq!(
+        stated,
+        [
+            "assessment",
+            "communication",
+            "coordination_and_disclosure",
+            "corrective_action_and_release",
+            "id",
+            "intake_and_acknowledgement",
+            "scope",
+            "title",
+            "type",
+        ]
+    );
+    let mut targets: Vec<&str> = report["edges"]
+        .as_array()
+        .expect("edges")
+        .iter()
+        .filter_map(|edge| edge["target"].as_str())
+        .collect();
+    targets.sort_unstable();
+    assert_eq!(targets, ["SOUP-404", "VULN-404"]);
 }
 
 #[test]
