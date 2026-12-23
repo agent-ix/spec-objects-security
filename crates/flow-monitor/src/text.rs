@@ -219,7 +219,7 @@ fn predicate(condition: &Mapped<'_>) -> String {
 }
 
 /// The rule file of the declared rule `name`, with one clause.
-#[implements("FR-064-AC-1", "FR-064-AC-2", "FR-064-AC-8")]
+#[implements("FR-064-AC-1", "FR-064-AC-2", "FR-064-AC-8", "FR-064-AC-15")]
 pub fn rule_file(
     report: &Report,
     name: &str,

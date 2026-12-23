@@ -301,6 +301,31 @@ fn a_write_that_the_model_allows_is_no_violation() {
 }
 
 #[test]
+#[trace("FR-064-AC-15")]
+fn a_denied_write_among_allowed_ones_is_the_violation() {
+    let files = rule(PROMPT);
+    let denied = health(LLM_PROMPT, "SINK-DRAFT", "prov-x");
+    let allowed = [
+        health(LLM_PROMPT, "SINK-ASSIST", "prov-y"),
+        health(TOOL_CALL, "SINK-PARTNER", "ix://acme/p"),
+        health(LLM_PROMPT, "SINK-LOCAL", "none"),
+        health(LLM_PROMPT, "SINK-PSEUDO", "prov-x"),
+    ];
+    let window =
+        |writes: &[Write<'_>]| run(&files, &log_of(writes.iter().map(observation).collect()));
+    assert_eq!(settled(&window(&allowed)), Some(NonViolation));
+    // Position 2 is the middle of the window.
+    for position in 0..=allowed.len() {
+        let mut writes = allowed.to_vec();
+        writes.insert(position, denied);
+        let run = window(&writes);
+        assert_eq!(settled(&run), Some(Violation), "{position}: {run:?}");
+        let found = &run.clause()["settlement"]["position"];
+        assert_eq!(*found, position.to_string());
+    }
+}
+
+#[test]
 #[trace("FR-059-AC-9")]
 fn one_other_value_turns_a_violation_into_a_non_violation() {
     let files = rule(PROMPT);

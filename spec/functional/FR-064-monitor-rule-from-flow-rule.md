@@ -201,6 +201,7 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-12 | With the agreement of a covered sink withdrawn in the model and the rule generated again, the write that passed is a `violation`. | Test |
 | FR-064-AC-13 | The crate has no code that decides whether a rule holds, reads no file, starts no program and opens no connection. | Inspection |
 | FR-064-AC-14 | With a `ui_screen` sink that states the purposes `treatment` and `invoicing`, the flow report of Quire has no denial of that sink by the purpose rule. In `fsl monitor`, a write with `health` to it for `treatment` is no violation, and one for `invoicing` is. | Test |
+| FR-064-AC-15 | In one window with five writes of the kinds of the prompt rule, of which one is denied and the others are not, `fsl monitor` gives `violation` at the position of the denied write, wherever it stands. Without the denied write, the same window is no violation. | Test |
 
 ## Dependencies
 
