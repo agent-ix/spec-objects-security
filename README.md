@@ -228,7 +228,8 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form), released 2024-03-11; OMB Control No. 1670-0052, expiration 2027-03-31 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
-| `nerc/cip-software@2026-12-22` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-22 |
+| `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 R4 and R5; module snapshot dated 2026-12-23; not independently verified |
+| `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
@@ -276,7 +277,7 @@ this pack in the same way. Update both together.
 | --- | --- |
 | `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0, released 2024-03-11; OMB expiration 2027-03-31 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, published 2024-02-26 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
@@ -291,11 +292,27 @@ this pack in the same way. Update both together.
 | --- | --- |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1 (July 2020); GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
 | `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
+
+The NERC CIP profile asks for facts that only the utility can give. Without the
+CIP-002 impact rating of the system, every clause is unresolved:
+
+```yaml
+profile: nerc-cip-software-2026
+context:
+  responsible-entity: utility
+  impact-rating: low                    # high, medium, low or none
+  external-routable-connectivity: "no"  # asked for medium and high impact
+  control-center: "no"
+  dial-up-connectivity: "no"
+```
+
+With `low` or `none` the clauses for high and medium impact systems do not bind.
+The duties for low impact systems are in CIP-003.
 
 ## Development
 

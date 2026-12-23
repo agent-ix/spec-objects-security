@@ -3,12 +3,13 @@ mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::process::Command;
 
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 use support::consumer::{Workspace, client_gaps, document, docx_row, gaps, index_row, outcomes};
-use support::{docx, root, scratch};
+use support::{docx, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const SET: &str = "cip-software";
@@ -86,32 +87,134 @@ fn declared_utility_and_supplier_contexts_keep_cip_duties_with_utility() {
     );
 }
 
+/// Each clause of the set with its outcome and the dimensions its reasons name.
+fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)> {
+    let directory = scratch("nerc-rating");
+    let file = "nerc-cip-software-2026.json";
+    fs::create_dir_all(directory.join("clauses")).expect("clauses directory");
+    fs::copy(
+        root().join(MODULE).join("clauses").join(file),
+        directory.join("clauses").join(file),
+    )
+    .expect("copy the set");
+    fs::write(
+        directory.join("manifest.yaml"),
+        format!(
+            "manifest_version: 1.0.0\nname: staged-clause-sets\nversion: 0.0.1\nclause_sets:\n- clauses/{file}\n"
+        ),
+    )
+    .expect("manifest");
+    let mut command = Command::new(quire());
+    command
+        .args(["clauses", "evaluate", "--json", "--module"])
+        .arg(&directory)
+        .args(["--authority", "nerc", "--set", SET])
+        .args(["--version", "2026-12-23"]);
+    for (dimension, value) in context {
+        command.arg("--context").arg(format!("{dimension}={value}"));
+    }
+    let output = command.output().expect("run Quire; run `make modules`");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).expect("evaluation JSON");
+    report["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| {
+            let dimensions = clause["reasons"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|reason| reason["dimension"].as_str().expect("dimension").to_owned())
+                .collect();
+            (
+                clause["clauseId"].as_str().expect("id").to_owned(),
+                (
+                    clause["outcome"].as_str().expect("outcome").to_owned(),
+                    dimensions,
+                ),
+            )
+        })
+        .collect()
+}
+
+#[trace("FR-049-AC-7")]
+#[test]
+fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
+    let utility = |rating| {
+        evaluate(&[("responsible-entity", "utility"), ("impact-rating", rating)])
+    };
+    let count = |outcomes: &BTreeMap<String, (String, Vec<String>)>, wanted: &str| {
+        outcomes
+            .values()
+            .filter(|(outcome, _)| outcome == wanted)
+            .count()
+    };
+
+    let unrated = evaluate(&[("responsible-entity", "utility")]);
+    assert_eq!(count(&unrated, "unresolved"), 20, "{unrated:?}");
+    for (id, (_, dimensions)) in &unrated {
+        assert_eq!(dimensions, &["impact-rating"], "{id}");
+    }
+    assert_eq!(count(&utility("high"), "binding"), 20);
+    let medium = utility("medium");
+    assert_eq!(count(&medium, "binding"), 18, "{medium:?}");
+    for id in HIGH_IMPACT_ONLY {
+        assert_eq!(medium[id].0, "not_binding", "{id}");
+    }
+    for rating in ["low", "none"] {
+        assert_eq!(count(&utility(rating), "not_binding"), 20, "{rating}");
+    }
+    for context in [
+        &[("responsible-entity", "supplier")][..],
+        &[("responsible-entity", "supplier"), ("impact-rating", "high")],
+    ] {
+        assert_eq!(count(&evaluate(context), "not_binding"), 20, "{context:?}");
+    }
+}
+
 #[trace("FR-049-AC-2", "FR-049-AC-3")]
 #[test]
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
     const NAME: &str = "nerc-cip-software-2026";
-    const KEY: [&str; 3] = ["nerc", SET, "2026-12-22"];
+    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23"];
     let work = scratch("nerc-consumer");
     let workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");
         fs::write(repository.join("spec/README.md"), "# Fictional utility\n")
             .expect("write the scope");
     });
-    let select = |entity: &str| {
-        workspace.evaluate(&format!(
-            "profile: {NAME}\ncontext:\n  responsible-entity: {entity}\n"
-        ))
+    let select = |context: &str| {
+        workspace.evaluate(&format!("profile: {NAME}\ncontext:\n{context}"))
     };
+    let utility = "  responsible-entity: utility\n";
 
-    let (evaluation, applicability) = select("utility");
+    let (evaluation, _) = select(utility);
+    for (clause, outcome) in outcomes(&evaluation, KEY) {
+        assert_eq!(outcome, "unresolved", "{clause} without a rating");
+    }
+    for rating in ["low", "\"none\""] {
+        let (evaluation, _) = select(&format!("{utility}  impact-rating: {rating}\n"));
+        for (clause, outcome) in outcomes(&evaluation, KEY) {
+            assert_eq!(outcome, "not_binding", "{clause} at {rating}");
+        }
+    }
+
+    let (evaluation, applicability) = select(&format!(
+        "{utility}  impact-rating: high\n  external-routable-connectivity: \"yes\"\n  control-center: \"no\"\n  dial-up-connectivity: \"no\"\n"
+    ));
     assert_eq!(evaluation["schemaVersion"], "source-profile-evaluation-v1");
     let set = clause_set();
     let clauses = set["clauses"].as_array().expect("clauses");
     let binding = outcomes(&evaluation, KEY);
     assert_eq!(binding.len(), clauses.len());
     for (clause, outcome) in binding {
-        assert_eq!(outcome, "binding", "{clause} for a utility");
+        assert_eq!(outcome, "binding", "{clause} for a high impact utility");
     }
 
     let (report, index) = workspace.generate(NAME, &applicability);
@@ -140,6 +243,9 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         "configuration",
         "patch-management",
         "supply-chain",
+        "access-management",
+        "electronic-access",
+        "system-access-and-logging",
         "incident-reporting",
     ];
     for section in sections {
@@ -149,6 +255,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         let id = clause["id"].as_str().expect("clause id");
         assert!(index.contains(id), "no clause {id} in {index}");
     }
+    assert_eq!(index_row(&index, "low-impact-access")[2], "does not apply");
     let docx = workspace.export(NAME, &applicability);
     for section in sections {
         assert_eq!(docx_row(&docx, section)[2], "applies", "{section}");
@@ -163,7 +270,7 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         "client gaps in the DOCX"
     );
 
-    let (evaluation, applicability) = select("supplier");
+    let (evaluation, applicability) = select("  responsible-entity: supplier\n");
     for (clause, outcome) in outcomes(&evaluation, KEY) {
         assert_eq!(outcome, "not_binding", "{clause} for a supplier");
     }
@@ -291,7 +398,8 @@ fn nerc_scope_states_the_applicable_systems_and_the_exemption() {
     let set = clause_set();
     let selection = set["scope"]["selection"].as_str().expect("selection");
     for condition in [
-        "does not apply the impact rating of a system or its external routable connectivity",
+        "does not apply the external routable connectivity of a system",
+        "nerc/cip-access-logging",
         "neither high nor medium impact systems is exempt from all four standards",
         "duties for low impact systems are in CIP-003",
         "must also name a CIP Senior Manager (CIP-003-9 R3)",
@@ -399,7 +507,7 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
     );
     assert_eq!(profile["name"].as_str(), Some("nerc-cip-software-2026"));
     let sections = profile["sections"].as_sequence().expect("sections");
-    assert_eq!(sections.len(), 5);
+    assert_eq!(sections.len(), 9);
     let mut titles = BTreeMap::new();
     for section in sections {
         titles.insert(

@@ -206,26 +206,38 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
     }
 }
 
-/// The shipped files of the module that describe one legal clause set.
+/// One clause set: its file name and its authority, id and version.
+type LegalSet = (&'static str, [&'static str; 3]);
+
+/// The shipped files of the module that describe legal clause sets.
 struct LegalProfile {
     /// The file name of the submission profile and of the source profile.
     name: &'static str,
-    /// Authority, id and version of the clause set.
-    key: [&'static str; 3],
+    /// The clause sets of the profile, in the order of the source profile.
+    sets: &'static [LegalSet],
 }
 
 const LEGAL_PROFILES: [LegalProfile; 3] = [
     LegalProfile {
         name: "eu-cra-2024-2847",
-        key: ["eu", "cra-2024-2847", "2024-11-20"],
+        sets: &[("eu-cra-2024-2847", ["eu", "cra-2024-2847", "2024-11-20"])],
     },
     LegalProfile {
         name: "nis2-2024-2690",
-        key: ["eu", "nis2-2024-2690", "2024-10-17"],
+        sets: &[("nis2-2024-2690", ["eu", "nis2-2024-2690", "2024-10-17"])],
     },
     LegalProfile {
         name: "nerc-cip-software-2026",
-        key: ["nerc", "cip-software", "2026-12-22"],
+        sets: &[
+            (
+                "nerc-cip-software-2026",
+                ["nerc", "cip-software", "2026-12-23"],
+            ),
+            (
+                "nerc-cip-access-logging-2026",
+                ["nerc", "cip-access-logging", "2026-12-23"],
+            ),
+        ],
     },
 ];
 
@@ -254,15 +266,14 @@ fn reference_key(reference: &Yaml<'_>) -> String {
     format!("{authority}/{id}@{version}")
 }
 
-/// Every difference between the clauses of a set and the clauses that a
-/// submission profile references. Empty when each clause of the exact set
+/// Every difference between the clauses of the sets and the clauses that a
+/// submission profile references. Empty when each clause of each exact set
 /// version is referenced once.
-fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
-    let key = set_key(set);
-    let clauses: BTreeSet<&str> = set["clauses"]
-        .as_array()
-        .expect("clauses")
+fn coverage_findings(submission: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
+    let keys: Vec<String> = sets.iter().map(set_key).collect();
+    let clauses: BTreeSet<&str> = sets
         .iter()
+        .flat_map(|set| set["clauses"].as_array().expect("clauses"))
         .map(|clause| clause["id"].as_str().expect("clause id"))
         .collect();
     let mut referenced = BTreeSet::new();
@@ -270,8 +281,8 @@ fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<Stri
     for section in submission["sections"].as_sequence().expect("sections") {
         for reference in members(section, "clauses") {
             let named = reference_key(&reference["set"]);
-            if named != key {
-                findings.push(format!("names {named}, not {key}"));
+            if !keys.contains(&named) {
+                findings.push(format!("names {named}, not {}", keys.join(" or ")));
             }
             for id in reference["ids"].as_sequence().expect("clause ids") {
                 let id = id.as_str().expect("clause id");
@@ -294,38 +305,43 @@ fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<Stri
     findings
 }
 
-/// Every difference between the one clause set that a source profile selects
-/// and the set.
-fn selection_findings(source: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
+/// Every difference between the clause sets that a source profile selects and
+/// the sets.
+fn selection_findings(source: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
     let selected: Vec<_> = source["clauseSets"]
         .as_sequence()
         .expect("clauseSets")
         .iter()
         .map(reference_key)
         .collect();
-    let key = set_key(set);
-    if selected == [key.as_str()] {
+    let keys: Vec<String> = sets.iter().map(set_key).collect();
+    if selected == keys {
         Vec::new()
     } else {
-        vec![format!("selects {selected:?}, not {key}")]
+        vec![format!("selects {selected:?}, not {keys:?}")]
     }
 }
 
 #[trace("FR-041-AC-1", "FR-049-AC-5")]
 #[test]
 fn legal_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
-    for LegalProfile { name, key } in LEGAL_PROFILES {
-        let set = clause_set(name);
-        let [authority, id, version] = key;
-        assert_eq!(set_key(&set), format!("{authority}/{id}@{version}"));
+    for LegalProfile { name, sets } in LEGAL_PROFILES {
+        let sets: Vec<_> = sets
+            .iter()
+            .map(|(file, [authority, id, version])| {
+                let set = clause_set(file);
+                assert_eq!(set_key(&set), format!("{authority}/{id}@{version}"));
+                set
+            })
+            .collect();
         assert_eq!(
-            coverage_findings(&profile(name), &set),
+            coverage_findings(&profile(name), &sets),
             Vec::<String>::new(),
             "submission profile {name}"
         );
         let source = parse(&module_text(&format!("profiles/{name}.yaml")));
         assert_eq!(
-            selection_findings(&source, &set),
+            selection_findings(&source, &sets),
             Vec::<String>::new(),
             "source profile {name}"
         );
@@ -342,33 +358,40 @@ fn altered(text: &str, from: &str, to: &str) -> Yaml<'static> {
 #[test]
 fn nerc_profiles_with_a_missing_clause_or_an_old_version_are_found() {
     let name = "nerc-cip-software-2026";
-    let set = clause_set(name);
+    let sets = [clause_set(name), clause_set("nerc-cip-access-logging-2026")];
     let submission = module_text(&format!("submissions/{name}.yaml"));
     let source = module_text(&format!("profiles/{name}.yaml"));
-    let old = "names nerc/cip-software@2026-12-21, not nerc/cip-software@2026-12-22";
+    let keys = "nerc/cip-software@2026-12-23 or nerc/cip-access-logging@2026-12-23";
+    let old = format!("names nerc/cip-software@2026-12-21, not {keys}");
 
     assert_eq!(
-        coverage_findings(&altered(&submission, "CIP-010-4-R1.4, ", ""), &set),
+        coverage_findings(&altered(&submission, "CIP-010-4-R1.4, ", ""), &sets),
         ["does not reference CIP-010-4-R1.4"]
     );
     assert_eq!(
         coverage_findings(
             &altered(&submission, "CIP-010-4-R1.4, ", "CIP-010-4-R1.3, "),
-            &set
+            &sets
         ),
         [
             "references CIP-010-4-R1.3 twice",
             "does not reference CIP-010-4-R1.4"
         ]
     );
+    let software = "id: cip-software, version: \"2026-12-23\"";
+    let older = "id: cip-software, version: \"2026-12-21\"";
     assert_eq!(
-        coverage_findings(&altered(&submission, "2026-12-22", "2026-12-21"), &set),
-        [old; 4],
-        "one finding for each section with clauses"
+        coverage_findings(&altered(&submission, software, older), &sets),
+        [old.clone(), old.clone(), old.clone(), old],
+        "one finding for each section with clauses of the set"
     );
+    let selected = "id: cip-software\n    version: \"2026-12-23\"";
+    let selected_older = "id: cip-software\n    version: \"2026-12-21\"";
     assert_eq!(
-        selection_findings(&altered(&source, "2026-12-22", "2026-12-21"), &set),
-        [r#"selects ["nerc/cip-software@2026-12-21"], not nerc/cip-software@2026-12-22"#]
+        selection_findings(&altered(&source, selected, selected_older), &sets),
+        [
+            r#"selects ["nerc/cip-software@2026-12-21", "nerc/cip-access-logging@2026-12-23"], not ["nerc/cip-software@2026-12-23", "nerc/cip-access-logging@2026-12-23"]"#
+        ]
     );
 }
 

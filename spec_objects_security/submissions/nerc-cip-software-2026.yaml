@@ -6,16 +6,17 @@ bundleId: NERC-CIP-SW
 description: >-
   Evidence organization for the software-related requirements of the currently
   effective NERC CIP standards cited by this profile. Inclusion does not show
-  that a requirement is met. The clauses concern high and medium impact
-  systems, or only high impact systems where the clause title says so. A
-  utility with neither is exempt from these standards and finds the duties for
-  low impact systems in CIP-003. The utility remains responsible for entity,
-  system-impact and applicability decisions.
+  that a requirement is met. The utility states the impact rating of the
+  system; without it no clause is decided. The clauses of CIP-004, CIP-005,
+  CIP-007, CIP-008, CIP-010 and CIP-013 concern high and medium impact
+  systems. A utility with neither is exempt from these standards and finds the
+  duties for low impact systems in CIP-003. The utility remains responsible for
+  entity, system-impact and applicability decisions.
 sections:
   - id: configuration
     title: Configuration changes and baselines
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-22"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
         ids: [CIP-010-4-R1.1, CIP-010-4-R1.2, CIP-010-4-R1.3, CIP-010-4-R1.4, CIP-010-4-R1.5, CIP-010-4-R1.6, CIP-010-4-R2.1]
     documents: [software-description, release-record]
     clientProvided:
@@ -33,7 +34,7 @@ sections:
   - id: patch-management
     title: Security patch management
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-22"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
         ids: [CIP-010-4-R3, CIP-007-6-R2.1, CIP-007-6-R2.2, CIP-007-6-R2.3, CIP-007-6-R2.4]
     documents: [soup, anomalies, release-record]
     clientProvided:
@@ -56,7 +57,7 @@ sections:
   - id: supply-chain
     title: CIP-013 supplier security and response
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-22"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
         ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
     documents: [release-record, soup, anomalies, vulnerability-management-plan]
     clientProvided:
@@ -87,10 +88,54 @@ sections:
         description: >-
           The supplier provides the product SBOM, vulnerability findings and
           disclosure or resolution evidence requested by the utility customer.
+  - id: access-management
+    title: Access authorization, review and revocation
+    clauses:
+      - set: {authority: nerc, id: cip-access-logging, version: "2026-12-23"}
+        ids: [CIP-004-7-R4.1, CIP-004-7-R4.2, CIP-004-7-R4.3, CIP-004-7-R5.1, CIP-004-7-R5.2, CIP-004-7-R5.3, CIP-004-7-R5.4, CIP-004-7-R6.1, CIP-004-7-R6.2, CIP-004-7-R6.3]
+    documents: [security-controls, anomalies]
+    clientProvided:
+      - id: access-authorizations-and-reviews
+        description: >-
+          The utility supplies the access authorizations, the quarterly and
+          annual reviews, and the records of revocation and password changes.
+  - id: electronic-access
+    title: Electronic perimeter and remote access
+    clauses:
+      - set: {authority: nerc, id: cip-access-logging, version: "2026-12-23"}
+        ids: [CIP-005-7-R1.1, CIP-005-7-R1.2, CIP-005-7-R1.3, CIP-005-7-R1.4, CIP-005-7-R1.5, CIP-005-7-R2.1, CIP-005-7-R2.2, CIP-005-7-R2.3, CIP-005-7-R2.4, CIP-005-7-R2.5, CIP-005-7-R3.1, CIP-005-7-R3.2]
+    documents: [security-controls, software-description]
+    clientProvided:
+      - id: electronic-and-remote-access-controls
+        description: >-
+          The utility supplies its perimeters, access point rules and the
+          controls for interactive and vendor remote access.
+  - id: system-access-and-logging
+    title: System access control and event logging
+    clauses:
+      - set: {authority: nerc, id: cip-access-logging, version: "2026-12-23"}
+        ids: [CIP-007-6-R4.1, CIP-007-6-R4.2, CIP-007-6-R4.3, CIP-007-6-R4.4, CIP-007-6-R5.1, CIP-007-6-R5.2, CIP-007-6-R5.3, CIP-007-6-R5.4, CIP-007-6-R5.5, CIP-007-6-R5.6, CIP-007-6-R5.7]
+    documents: [security-controls, anomalies]
+    clientProvided:
+      - id: event-logs-and-account-settings
+        description: >-
+          The utility supplies the event logs and alerts, their retention and
+          review, and the account and password settings of its systems.
+  - id: low-impact-access
+    title: Access controls for low impact systems
+    clauses:
+      - set: {authority: nerc, id: cip-access-logging, version: "2026-12-23"}
+        ids: [CIP-003-9-R1.2, CIP-003-9-A1-3.1, CIP-003-9-A1-3.2, CIP-003-9-A1-6.1, CIP-003-9-A1-6.2, CIP-003-9-A1-6.3]
+    documents: [security-controls]
+    clientProvided:
+      - id: low-impact-plan-and-access-controls
+        description: >-
+          The utility supplies its low impact plan and policy, and the electronic
+          and vendor remote access controls of each asset.
   - id: incident-reporting
     title: Cyber security incident reporting and response planning
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-22"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
         ids: [CIP-008-6-R1, CIP-008-6-R4]
     documents: [incidents, anomalies, release-record]
     clientProvided:
