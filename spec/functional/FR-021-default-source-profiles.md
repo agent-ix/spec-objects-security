@@ -43,6 +43,7 @@ reported `unresolved`.
 
 The NIS2 profile leaves the entity type and sector or service unset. The
 repository declares the applicable context for its scope.
+
 The US device profile leaves `hipaa_role`, `clearinghouse_in_larger_organization` and
 `business_associate_arrangement` unset, with the other facts its sets ask for. The repository supplies them in its
 selection `context`, and the module's README names them.
