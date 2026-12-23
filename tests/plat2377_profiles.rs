@@ -919,6 +919,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             (
                 vec![
                     ("class-ii", "class-ii-route"),
+                    ("ehr-route", "ehr-system-assessment"),
                     ("product-description", "product-and-user-material"),
                     ("risk-assessment", "cybersecurity-risk-assessment"),
                     ("product-security", "safeguards-and-tests"),
