@@ -109,18 +109,20 @@ no_regulated_categories: true
 ```
 
 Use one of the two. With neither, the categories are not stated. That does not mean that the data has none, and those rules
-stay silent about it. When a connection or a data sink carries such a classification,
+stay silent about it. When a connection, a data sink or a data field carries such a classification,
 `classification-categories-not-stated` reports it, and `--strict` fails.
 
 A model without a finding can still have a gap:
 
 - No shipped rule reads `financial` or `physical_operation`. A project that needs a rule about them declares its own.
+- The rules about regulated data read what a connection or a data sink carries. A classification that only a data field
+  carries reaches none of them.
 - `crossing-without-threat` and `classified-sink-without-threat` read only the connections and sinks that a `threat_model`
   `scopes`. `threat-without-treatment` reads only the threats that one `considers`.
 - A classification that nothing carries is not reported.
 
 **Upgrade note.** Until the release with this rule, a classification without `regulated_categories` gave no finding. It
-stays a valid document, but a model in which a connection or a data sink carries one now gets a finding. Add the categories,
+stays a valid document, but a model in which a connection, a data sink or a data field carries one now gets a finding. Add the categories,
 or `no_regulated_categories: true` where a person has decided that none applies. To switch the finding off for a time, use
 `--severity trace:classification-categories-not-stated=off`.
 

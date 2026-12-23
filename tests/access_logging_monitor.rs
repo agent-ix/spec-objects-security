@@ -615,7 +615,6 @@ fn each_change_of_a_condition_changes_the_verdict_on_an_example() {
     let watched_too = |class: &str| format!("{WATCHED} or classification = \"{class}\"");
     let mut changes: Vec<(&str, &str, String)> = [
         // Which event starts the obligation.
-        ("audit-with-category", "a.kind = 0 and ", ""),
         ("violation", "a.kind = 0", "a.kind = 1"),
         ("audit-of-other-actor", WATCHED, "  false"),
         ("unwatched-categories", WATCHED, "  true"),

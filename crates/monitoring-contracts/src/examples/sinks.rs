@@ -1,6 +1,6 @@
 //! The examples of sink events, each with the generated rule that it is run on.
 
-use super::{Counts, Example, Expected, holds, violated};
+use super::{Counts, Example, Expected, WindowVerdict, holds, violated};
 
 macro_rules! stream {
     ($name:literal) => {
@@ -104,12 +104,15 @@ const ONE_WINDOW: Expected = Expected {
     ..PASS
 };
 
+const HELD_12: &[WindowVerdict] = &[holds(12)];
+const DENIED_11: &[WindowVerdict] = &[violated(12, 11)];
+
 /// One window with one write under the prompt rule.
 const fn one_prompt(name: &'static str, stream: &'static str) -> Example {
     Example {
         name,
         stream,
-        verdicts: &[holds(12)],
+        verdicts: HELD_12,
         expected: ONE_WINDOW,
         ..COVERED.example
     }
@@ -118,7 +121,7 @@ const fn one_prompt(name: &'static str, stream: &'static str) -> Example {
 /// The write 11 of an example with one window is denied.
 const fn denied(example: Example) -> Example {
     Example {
-        verdicts: &[violated(12, 11)],
+        verdicts: DENIED_11,
         expected: Expected {
             outcome: "violation",
             reasons: &["rule_violated"],

@@ -1,0 +1,3 @@
+flow rule 'classification-categories-not-stated' denied 'example-org/security-kb::CLASS-VISIT-NOTE': Categories not stated.
+data_field: [example-org/security-kb::FIELD-VISIT-NOTE]
+[classification-categories-not-stated]

@@ -1163,7 +1163,7 @@ traceability:
   - name: classification-categories-not-stated
     subject: [data_classification]
     match:
-    - path: [{edge: carries, direction: incoming, to: [connection, data_sink]}]
+    - path: [{edge: carries, direction: incoming, to: [connection, data_sink, data_field]}]
       field: id
       present: true
     - path: []
