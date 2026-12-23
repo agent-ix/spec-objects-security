@@ -32,6 +32,9 @@ revision by the consuming workflow.
 
 ## Behavior
 
+- The reader of a history is the program that builds the SOUP report from these
+  records and checks the signed-off integrity history. This module ships no
+  reader.
 - A `soup_record` SHALL admit an absent `integrity_checks` field or an array of
   zero or more integrity check entries.
 - Each entry SHALL require nonempty `change_ref` and `source_ref`, `method`
@@ -57,7 +60,7 @@ revision by the consuming workflow.
 | FR-053-AC-1 | The emitted `SoupRecord` schema admits `integrity_checks` as optional, and each array item requires `change_ref`, `method`, `source_ref`, `expected_digest`, `observed_digest`, and `outcome`. | Test |
 | FR-053-AC-2 | Absent, empty, and multiple-entry histories validate; a valid single entry validates; empty references, malformed digests, an unsupported method, and an unknown outcome fail schema validation. | Test |
 | FR-053-AC-3 | Module extraction preserves method and outcome as supplied and its schema validates their closed vocabularies and digest shapes. This is evidence validation only; it does not establish digest/outcome consistency. | Test and inspection |
-| FR-053-AC-4 | A consuming reader accepts an empty history and valid singleton/multiple-entry histories, and refuses a history containing any entry whose stated outcome contradicts digest equality, including when a later entry is consistent. | Reader test |
+| FR-053-AC-4 | Retired here (2026-12-22): this is not behaviour of this repository. The program that builds the SOUP report from these records and checks the signed-off integrity history owns it: it accepts an empty history, for which "no vendor component check" is the accepted answer, accepts valid singleton and multiple-entry histories, and refuses a history containing any entry whose stated outcome contradicts digest equality, including when a later entry is consistent. | Withdrawn |
 
 ## Dependencies
 

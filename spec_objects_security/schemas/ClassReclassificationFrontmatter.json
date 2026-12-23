@@ -39,32 +39,66 @@
           "type": "array",
           "allOf": [
             {
-              "contains": {
-                "properties": {
-                  "type": {
-                    "const": "reclassifies_from"
+              "anyOf": [
+                {
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "type": {
+                          "const": "reclassifies_from"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
                   }
                 },
-                "required": [
-                  "type"
-                ]
-              },
-              "minContains": 0,
-              "maxContains": 1
+                {
+                  "contains": {
+                    "properties": {
+                      "type": {
+                        "const": "reclassifies_from"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  "maxContains": 1
+                }
+              ]
             },
             {
-              "contains": {
-                "properties": {
-                  "type": {
-                    "const": "reclassifies_to"
+              "anyOf": [
+                {
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "type": {
+                          "const": "reclassifies_to"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
                   }
                 },
-                "required": [
-                  "type"
-                ]
-              },
-              "minContains": 0,
-              "maxContains": 1
+                {
+                  "contains": {
+                    "properties": {
+                      "type": {
+                        "const": "reclassifies_to"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  "maxContains": 1
+                }
+              ]
             }
           ]
         }
