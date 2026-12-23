@@ -2,7 +2,7 @@
 # version when a schema, an example or a type that it exports changes.
 [package]
 name = "agent-ix-monitoring-contracts"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 license = "AGPL-3.0-or-later"

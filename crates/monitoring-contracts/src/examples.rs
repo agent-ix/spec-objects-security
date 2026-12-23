@@ -921,6 +921,7 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "incomplete-no-window",
         result!("valid/incomplete-no-window"),
     ),
+    ("incomplete-readings", result!("valid/incomplete-readings")),
     ("nothing-observed", result!("valid/nothing-observed")),
     ("pass", result!("valid/pass")),
     ("violation", result!("valid/violation")),
@@ -928,6 +929,7 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "violation-in-empty-window",
         result!("valid/violation-in-empty-window"),
     ),
+    ("violation-not-ended", result!("valid/violation-not-ended")),
     (
         "violation-of-another-rule",
         result!("valid/violation-of-another-rule"),
