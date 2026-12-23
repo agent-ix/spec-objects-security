@@ -1,0 +1,1670 @@
+# Clause titles of the last release, to find the titles that changed under the same set version (FR-065).
+# Release: 0.30.0
+# Origin: spec_objects_security/clauses/ at the tag v0.30.0
+# Columns: set key, clause id, title. The title is empty where the clause has none.
+# After a later release: replace the rows and the number above with the data of that release.
+cisa/ssd-attestation@1.0	1a	Separated, protected development and build environments
+cisa/ssd-attestation@1.0	1b	Logged and audited environment access trust relationships
+cisa/ssd-attestation@1.0	1c	Multi-factor and conditional environment access
+cisa/ssd-attestation@1.0	1d	Risky software documented and minimized in environments
+cisa/ssd-attestation@1.0	1e	Sensitive data encrypted where practicable and risk-based
+cisa/ssd-attestation@1.0	1f	Monitored operations, alerts and incident response
+cisa/ssd-attestation@1.0	2	Trusted internal and third-party source code supply chains
+cisa/ssd-attestation@1.0	3	Internal code and component provenance maintained
+cisa/ssd-attestation@1.0	4	Automated or comparable security vulnerability checks
+cisa/ssd-attestation@1.0	4a	Ongoing and pre-release vulnerability checks
+cisa/ssd-attestation@1.0	4b	Discovered vulnerabilities addressed before release
+cisa/ssd-attestation@1.0	4c	Vulnerability disclosure and response program
+eu/cra-2024-2847@2024-11-20	Annex-I.I.1	Design security proportionate to product risk
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(a)	Market release free of known exploitable vulnerabilities
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(b)	Safe initial settings and restoration
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(c)	Patch capability and user update choices
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(d)	Restrict and detect unauthorized access
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(e)	Keep processed and communicated data private
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(f)	Prevent and detect unauthorized changes
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(g)	Limit processing to necessary data
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(h)	Maintain vital functions through attacks
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(i)	Avoid disruption of connected services
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(j)	Reduce exposed interfaces and attack paths
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(k)	Contain the consequences of exploitation
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(l)	Observe security events with user opt-out
+eu/cra-2024-2847@2024-11-20	Annex-I.I.2(m)	Enable safe erasure and transfer of user data
+eu/cra-2024-2847@2024-11-20	Annex-I.II.1	Track components and flaws with an SBOM
+eu/cra-2024-2847@2024-11-20	Annex-I.II.2	Fix flaws promptly and separate patches when feasible
+eu/cra-2024-2847@2024-11-20	Annex-I.II.3	Exercise security checks regularly
+eu/cra-2024-2847@2024-11-20	Annex-I.II.4	Publish fixed-flaw and remediation information
+eu/cra-2024-2847@2024-11-20	Annex-I.II.5	Operate a coordinated disclosure policy
+eu/cra-2024-2847@2024-11-20	Annex-I.II.6	Enable flaw reporting and component coordination
+eu/cra-2024-2847@2024-11-20	Annex-I.II.7	Deliver patches safely and promptly
+eu/cra-2024-2847@2024-11-20	Annex-I.II.8	Prompt patch delivery with advice and cost rules
+eu/cra-2024-2847@2024-11-20	Art13(2)	Use cybersecurity risk analysis through the lifecycle
+eu/cra-2024-2847@2024-11-20	Art13(3)	Maintain risk and essential-requirement analysis
+eu/cra-2024-2847@2024-11-20	Art13(4)	File risk analysis and justified exclusions
+eu/cra-2024-2847@2024-11-20	Art13(5)	Review third-party component risks
+eu/cra-2024-2847@2024-11-20	Art13(6)	Coordinate component fixes with maintainers
+eu/cra-2024-2847@2024-11-20	Art13(7)	Record security findings and refresh analysis
+eu/cra-2024-2847@2024-11-20	Art13(8)	Justify support duration and maintain flaw handling
+eu/cra-2024-2847@2024-11-20	Art13(9)	Keep issued security updates available
+eu/cra-2024-2847@2024-11-20	Art13(12)	Prepare the file and assess before market placement
+eu/cra-2024-2847@2024-11-20	Art13(13)	Retain the file and declaration for authorities
+eu/cra-2024-2847@2024-11-20	Art13(14)	Maintain conformity across production changes
+eu/cra-2024-2847@2024-11-20	Art13(17)	Provide an accessible vulnerability contact
+eu/cra-2024-2847@2024-11-20	Art13(18)	Provide and retain usable security instructions
+eu/cra-2024-2847@2024-11-20	Art13(19)	Communicate the product support end date
+eu/cra-2024-2847@2024-11-20	Art13(20)	Supply the declaration or link via simplified form
+eu/cra-2024-2847@2024-11-20	Art14(1)	Notify CSIRT and ENISA of active exploitation
+eu/cra-2024-2847@2024-11-20	Art14(2)(a)	Active exploit early warning within 24 hours
+eu/cra-2024-2847@2024-11-20	Art14(2)(b)	Active exploit notification within 72 hours
+eu/cra-2024-2847@2024-11-20	Art14(2)(c)	Final report due 14 days from available fix or mitigation
+eu/cra-2024-2847@2024-11-20	Art14(3)	Notify CSIRT and ENISA of severe incidents
+eu/cra-2024-2847@2024-11-20	Art14(4)(a)	Severe incident early warning within 24 hours
+eu/cra-2024-2847@2024-11-20	Art14(4)(b)	Severe incident notification within 72 hours
+eu/cra-2024-2847@2024-11-20	Art14(4)(c)	Incident final report within a month of notification
+eu/cra-2024-2847@2024-11-20	Art14(6)	Submit requested interim updates
+eu/cra-2024-2847@2024-11-20	Art14(7)	Use the platform and correct coordinator endpoint
+eu/cra-2024-2847@2024-11-20	Art14(8)	Warn impacted users and communicate mitigations
+eu/cra-2024-2847@2024-11-20	Art28(1)	Authorize conformity after its demonstration
+eu/cra-2024-2847@2024-11-20	Art28(2)	Update declaration and supply required languages
+eu/cra-2024-2847@2024-11-20	Art28(3)	Combine applicable Union legal act declarations
+eu/cra-2024-2847@2024-11-20	Art28(4)	Manufacturer assumes conformity responsibility
+eu/cra-2024-2847@2024-11-20	Art31(1)	Assemble essential-requirement evidence
+eu/cra-2024-2847@2024-11-20	Art31(2)	Prepare and refresh file throughout support
+eu/cra-2024-2847@2024-11-20	Art31(3)	Combine technical files where Article 12 applies
+eu/cra-2024-2847@2024-11-20	Art31(4)	Use language acceptable for body assessment
+eu/cra-2024-2847@2024-11-20	Art32(1)	Assess product and manufacturer security processes
+eu/cra-2024-2847@2024-11-20	Art32(2)	Class I route when specified coverage is lacking
+eu/cra-2024-2847@2024-11-20	Art32(3)	Class II assessment or eligible certification
+eu/cra-2024-2847@2024-11-20	Art32(4)	Critical product certification or Class II route
+eu/cra-2024-2847@2024-11-20	Art32(5)	Open-source route subject to public documentation
+eu/cra-2024-2847@2024-11-20	Annex-V.1	Unique identification of the declared product
+eu/cra-2024-2847@2024-11-20	Annex-V.2	Manufacturer or representative details
+eu/cra-2024-2847@2024-11-20	Annex-V.3	Statement accepting sole responsibility
+eu/cra-2024-2847@2024-11-20	Annex-V.4	Identification and traceability of declaration object
+eu/cra-2024-2847@2024-11-20	Annex-V.5	Declaration against relevant Union legal acts
+eu/cra-2024-2847@2024-11-20	Annex-V.6	Standards, specifications and certification references
+eu/cra-2024-2847@2024-11-20	Annex-V.7	Applicable notified body and certificate details
+eu/cra-2024-2847@2024-11-20	Annex-V.8	Signatory, place, date and signature
+eu/cra-2024-2847@2024-11-20	Annex-VII.1(a)	Product purpose description
+eu/cra-2024-2847@2024-11-20	Annex-VII.1(b)	Security-relevant software version identity
+eu/cra-2024-2847@2024-11-20	Annex-VII.1(c)	Hardware illustrations where relevant
+eu/cra-2024-2847@2024-11-20	Annex-VII.1(d)	Annex II user-facing material
+eu/cra-2024-2847@2024-11-20	Annex-VII.2(a)	System design and component interactions
+eu/cra-2024-2847@2024-11-20	Annex-VII.2(b)	SBOM, disclosure, contact and secure update processes
+eu/cra-2024-2847@2024-11-20	Annex-VII.2(c)	Production process, monitoring and validation
+eu/cra-2024-2847@2024-11-20	Annex-VII.3	Lifecycle risk and product requirement assessment
+eu/cra-2024-2847@2024-11-20	Annex-VII.4	Basis for determining support duration
+eu/cra-2024-2847@2024-11-20	Annex-VII.5	Applied standards, specifications and alternatives
+eu/cra-2024-2847@2024-11-20	Annex-VII.6	Product and flaw-process conformity test reports
+eu/cra-2024-2847@2024-11-20	Annex-VII.7	Copy of the completed declaration
+eu/cra-2024-2847@2024-11-20	Annex-VII.8	Provide SBOM on qualifying authority request
+nerc/cip-software@2026-12-21	CIP-010-4-R1.1	Establish a baseline configuration
+nerc/cip-software@2026-12-21	CIP-010-4-R1.2	Authorize and document applicable changes
+nerc/cip-software@2026-12-21	CIP-010-4-R1.3	Review changes and update baselines
+nerc/cip-software@2026-12-21	CIP-010-4-R1.6	Verify software source identity and integrity when methods are available
+nerc/cip-software@2026-12-21	CIP-010-4-R2.1	Monitor and investigate unauthorized baseline changes
+nerc/cip-software@2026-12-21	CIP-010-4-R3	Assess applicable systems for vulnerabilities
+nerc/cip-software@2026-12-21	CIP-007-6-R2.1	Track applicable security patch sources
+nerc/cip-software@2026-12-21	CIP-007-6-R2.2	Evaluate patches at required intervals
+nerc/cip-software@2026-12-21	CIP-007-6-R2.3	Apply or mitigate applicable patches
+nerc/cip-software@2026-12-21	CIP-013-2-R1.1	Identify and assess supply-chain risks
+nerc/cip-software@2026-12-21	CIP-013-2-R1.2	Address applicable supply-chain risks in procurement processes
+nerc/cip-software@2026-12-21	CIP-013-2-R2	Implement the supply-chain risk management plan
+nerc/cip-software@2026-12-21	CIP-013-2-R1.2.2	Coordinate responses to vendor-identified incidents
+nerc/cip-software@2026-12-21	CIP-013-2-R1.2.4	Receive vendor disclosure of known vulnerabilities
+nerc/cip-software@2026-12-21	CIP-013-2-R1.2.5	Verify software and patch integrity and authenticity
+nerc/cip-software@2026-12-21	CIP-008-6-R1	Define reportable incidents and response processes
+nerc/cip-software@2026-12-21	CIP-008-6-R4	Notify required recipients of reportable incidents
+eu/nis2-2024-2690@2024-10-17	21.1	Choose proportionate technical, operational and organisational security measures to reduce service impacts
+eu/nis2-2024-2690@2024-10-17	21.2	Use an all-hazards approach to safeguard systems and their physical environment
+eu/nis2-2024-2690@2024-10-17	21.2.a	Document policies for risk analysis and system security
+eu/nis2-2024-2690@2024-10-17	21.2.b	Prepare for and handle incidents
+eu/nis2-2024-2690@2024-10-17	21.2.c	Plan continuity, recovery and crisis response
+eu/nis2-2024-2690@2024-10-17	21.2.d	Address risks from direct suppliers and service providers
+eu/nis2-2024-2690@2024-10-17	21.2.e	Secure acquisition, development and maintenance, including vulnerability disclosure
+eu/nis2-2024-2690@2024-10-17	21.2.f	Evaluate the effectiveness of security measures
+eu/nis2-2024-2690@2024-10-17	21.2.g	Maintain security hygiene and staff training
+eu/nis2-2024-2690@2024-10-17	21.2.h	Define appropriate cryptographic protections
+eu/nis2-2024-2690@2024-10-17	21.2.i	Protect personnel, access and assets
+eu/nis2-2024-2690@2024-10-17	21.2.j	Select stronger authentication and secure communication where appropriate
+eu/nis2-2024-2690@2024-10-17	21.3	Evaluate supplier weaknesses and secure development practices and consider coordinated critical supply-chain risk assessments under Article 22
+eu/nis2-2024-2690@2024-10-17	21.4	Correct identified deficiencies promptly
+eu/nis2-2024-2690@2024-10-17	23.1	Promptly notify CSIRT or competent authority of significant incidents, with cross-border impact information and timely recipient notices where service provision may be harmed
+eu/nis2-2024-2690@2024-10-17	23.2	Promptly inform affected recipients of available mitigations for significant threats and of the threat itself where appropriate
+eu/nis2-2024-2690@2024-10-17	23.3	Assess serious disruption, loss or harm to others
+eu/nis2-2024-2690@2024-10-17	23.4(a)	Send early warning promptly and within 24 hours of awareness, indicating suspected malicious action or cross-border impact where relevant
+eu/nis2-2024-2690@2024-10-17	23.4(b)	Send incident assessment promptly within 72 hours of awareness, or within 24 hours for incidents affecting trust service provision
+eu/nis2-2024-2690@2024-10-17	23.4(c)	Provide an interim status report when requested by the competent authority or CSIRT
+eu/nis2-2024-2690@2024-10-17	23.4(d)	Send a final report within one month of incident notification with impact, causes, mitigations and relevant cross-border effects
+eu/nis2-2024-2690@2024-10-17	23.4(e)	For an ongoing incident submit progress at the original final-report due time and final report within one month after handling
+eu/nis2-2024-2690@2024-10-17	2690.Annex.1	Approve and maintain security policy, responsibilities and review
+eu/nis2-2024-2690@2024-10-17	2690.Annex.2	Maintain risk assessment, treatment, monitoring and assurance reviews
+eu/nis2-2024-2690@2024-10-17	2690.Annex.3	Detect, classify, respond to, recover from and learn from incidents
+eu/nis2-2024-2690@2024-10-17	2690.Annex.4	Prepare and test continuity, backup, restoration and crisis arrangements
+eu/nis2-2024-2690@2024-10-17	2690.Annex.5	Evaluate suppliers, contracts and dependencies over their lifecycle
+eu/nis2-2024-2690@2024-10-17	2690.Annex.6	Secure system lifecycle, configuration, change, patching and vulnerability handling
+eu/nis2-2024-2690@2024-10-17	2690.Annex.7	Measure and review the effectiveness of security controls
+eu/nis2-2024-2690@2024-10-17	2690.Annex.8	Maintain security practices, awareness and role-specific training
+eu/nis2-2024-2690@2024-10-17	2690.Annex.9	Manage encryption and cryptographic keys
+eu/nis2-2024-2690@2024-10-17	2690.Annex.10	Manage staff security across employment and role changes
+eu/nis2-2024-2690@2024-10-17	2690.Annex.11	Administer access, identities, authentication and privileged accounts
+eu/nis2-2024-2690@2024-10-17	2690.Annex.12	Classify, inventory, handle and recover assets
+eu/nis2-2024-2690@2024-10-17	2690.Annex.13	Protect facilities and supporting infrastructure against environmental and physical risks
+eu/nis2-2024-2690@2024-10-17	2690.Art3	Apply common significance criteria and exclusions
+eu/nis2-2024-2690@2024-10-17	2690.Art4	Assess recurring incidents against the aggregation rule
+eu/nis2-2024-2690@2024-10-17	2690.Art5	Apply DNS-service significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art6	Apply TLD-registry significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art7	Apply cloud-service significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art8	Apply data-centre significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art9	Apply content-delivery significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art10	Apply managed service and managed security significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art11	Apply marketplace significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art12	Apply search-engine significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art13	Apply social-network significance thresholds
+eu/nis2-2024-2690@2024-10-17	2690.Art14	Apply trust-service significance thresholds
+nist/csf@2.0	GV.OC-01	Mission informs cyber risk management
+nist/csf@2.0	GV.OC-02	Stakeholder needs and expectations understood
+nist/csf@2.0	GV.OC-03	Legal, regulatory and contractual requirements managed
+nist/csf@2.0	GV.OC-04	Critical objectives others depend on understood
+nist/csf@2.0	GV.OC-05	Outcomes the organisation depends on understood
+nist/csf@2.0	GV.RM-01	Risk management objectives agreed
+nist/csf@2.0	GV.RM-02	Risk appetite and tolerance stated
+nist/csf@2.0	GV.RM-03	Cyber risk part of enterprise risk management
+nist/csf@2.0	GV.RM-04	Risk response direction set
+nist/csf@2.0	GV.RM-05	Lines of communication for cyber risk
+nist/csf@2.0	GV.RM-06	Standard method for assessing and ranking risk
+nist/csf@2.0	GV.RM-07	Positive risks considered
+nist/csf@2.0	GV.RR-01	Leadership accountable for cyber risk
+nist/csf@2.0	GV.RR-02	Cyber roles and authorities set
+nist/csf@2.0	GV.RR-03	Resources match the risk strategy
+nist/csf@2.0	GV.RR-04	Cybersecurity in human resources practices
+nist/csf@2.0	GV.PO-01	Cyber risk policy established
+nist/csf@2.0	GV.PO-02	Cyber risk policy reviewed and enforced
+nist/csf@2.0	GV.OV-01	Strategy outcomes reviewed
+nist/csf@2.0	GV.OV-02	Strategy coverage reviewed and adjusted
+nist/csf@2.0	GV.OV-03	Risk management performance evaluated
+nist/csf@2.0	GV.SC-01	Supply chain risk programme established
+nist/csf@2.0	GV.SC-02	Supplier and partner security roles set
+nist/csf@2.0	GV.SC-03	Supply chain risk in enterprise risk management
+nist/csf@2.0	GV.SC-04	Suppliers known and ranked by criticality
+nist/csf@2.0	GV.SC-05	Supply chain security requirements in contracts
+nist/csf@2.0	GV.SC-06	Due diligence before supplier relationships
+nist/csf@2.0	GV.SC-07	Supplier risks understood and monitored
+nist/csf@2.0	GV.SC-08	Suppliers in incident planning and response
+nist/csf@2.0	GV.SC-09	Supply chain security practices monitored
+nist/csf@2.0	GV.SC-10	Supplier relationship end provisions
+nist/csf@2.0	ID.AM-01	Hardware inventory maintained
+nist/csf@2.0	ID.AM-02	Software, service and system inventory maintained
+nist/csf@2.0	ID.AM-03	Network and data flows represented
+nist/csf@2.0	ID.AM-04	Supplier service inventory maintained
+nist/csf@2.0	ID.AM-05	Assets prioritised by classification and criticality
+nist/csf@2.0	ID.AM-07	Data inventory maintained
+nist/csf@2.0	ID.AM-08	Assets managed through their life cycles
+nist/csf@2.0	ID.RA-01	Vulnerabilities identified and recorded
+nist/csf@2.0	ID.RA-02	Threat intelligence received
+nist/csf@2.0	ID.RA-03	Threats identified and recorded
+nist/csf@2.0	ID.RA-04	Impact and likelihood recorded
+nist/csf@2.0	ID.RA-05	Inherent risk understood
+nist/csf@2.0	ID.RA-06	Risk responses chosen and tracked
+nist/csf@2.0	ID.RA-07	Changes and exceptions assessed and tracked
+nist/csf@2.0	ID.RA-08	Vulnerability disclosure handling established
+nist/csf@2.0	ID.RA-09	Hardware and software authenticity and integrity checked
+nist/csf@2.0	ID.RA-10	Critical suppliers assessed before acquisition
+nist/csf@2.0	ID.IM-01	Improvements from evaluations
+nist/csf@2.0	ID.IM-02	Improvements from security tests and exercises
+nist/csf@2.0	ID.IM-03	Improvements from operations
+nist/csf@2.0	ID.IM-04	Incident response and other plans maintained
+nist/csf@2.0	PR.AA-01	Identities and credentials managed
+nist/csf@2.0	PR.AA-02	Identities proofed and bound to credentials
+nist/csf@2.0	PR.AA-03	Users, services and hardware authenticated
+nist/csf@2.0	PR.AA-04	Identity assertions protected and verified
+nist/csf@2.0	PR.AA-05	Access permissions defined, enforced and reviewed
+nist/csf@2.0	PR.AA-06	Physical access managed
+nist/csf@2.0	PR.AT-01	Personnel trained
+nist/csf@2.0	PR.AT-02	Specialised roles trained
+nist/csf@2.0	PR.DS-01	Data at rest protected
+nist/csf@2.0	PR.DS-02	Data in transit protected
+nist/csf@2.0	PR.DS-10	Data in use protected
+nist/csf@2.0	PR.DS-11	Backups created, protected and tested
+nist/csf@2.0	PR.PS-01	Configuration management applied
+nist/csf@2.0	PR.PS-02	Software maintained, replaced and removed by risk
+nist/csf@2.0	PR.PS-03	Hardware maintained, replaced and removed by risk
+nist/csf@2.0	PR.PS-04	Log records generated for monitoring
+nist/csf@2.0	PR.PS-05	Unauthorised software prevented
+nist/csf@2.0	PR.PS-06	Secure software development practices integrated
+nist/csf@2.0	PR.IR-01	Networks protected from unauthorised access
+nist/csf@2.0	PR.IR-02	Assets protected from environmental threats
+nist/csf@2.0	PR.IR-03	Resilience mechanisms in place
+nist/csf@2.0	PR.IR-04	Capacity for availability maintained
+nist/csf@2.0	DE.CM-01	Networks monitored
+nist/csf@2.0	DE.CM-02	Physical environment monitored
+nist/csf@2.0	DE.CM-03	Personnel activity and technology use monitored
+nist/csf@2.0	DE.CM-06	External service providers monitored
+nist/csf@2.0	DE.CM-09	Hardware, software and runtime monitored
+nist/csf@2.0	DE.AE-02	Adverse events analysed
+nist/csf@2.0	DE.AE-03	Information correlated across sources
+nist/csf@2.0	DE.AE-04	Impact and scope of events understood
+nist/csf@2.0	DE.AE-06	Event information provided to staff and tools
+nist/csf@2.0	DE.AE-07	Threat intelligence used in analysis
+nist/csf@2.0	DE.AE-08	Incidents declared against criteria
+nist/csf@2.0	RS.MA-01	Incident response plan executed
+nist/csf@2.0	RS.MA-02	Incident reports triaged
+nist/csf@2.0	RS.MA-03	Incidents categorised and prioritised
+nist/csf@2.0	RS.MA-04	Incidents escalated as needed
+nist/csf@2.0	RS.MA-05	Recovery initiation criteria applied
+nist/csf@2.0	RS.AN-03	Incident root cause established
+nist/csf@2.0	RS.AN-06	Investigation actions recorded with integrity
+nist/csf@2.0	RS.AN-07	Incident data collected with integrity
+nist/csf@2.0	RS.AN-08	Incident magnitude estimated
+nist/csf@2.0	RS.CO-02	Stakeholders notified of incidents
+nist/csf@2.0	RS.CO-03	Incident information shared
+nist/csf@2.0	RS.MI-01	Incidents contained
+nist/csf@2.0	RS.MI-02	Incidents eradicated
+nist/csf@2.0	RC.RP-01	Recovery plan executed
+nist/csf@2.0	RC.RP-02	Recovery actions performed
+nist/csf@2.0	RC.RP-03	Backup integrity verified before restoring
+nist/csf@2.0	RC.RP-04	Post-incident operating norms set
+nist/csf@2.0	RC.RP-05	Restored assets verified
+nist/csf@2.0	RC.RP-06	End of recovery declared
+nist/csf@2.0	RC.CO-03	Recovery progress communicated
+nist/csf@2.0	RC.CO-04	Public recovery updates shared
+nist/sp800-53@5.2.0	AC-1	Policy and Procedures
+nist/sp800-53@5.2.0	AC-2	Account Management
+nist/sp800-53@5.2.0	AC-2(1)	Automated System Account Management
+nist/sp800-53@5.2.0	AC-2(2)	Automated Temporary and Emergency Account Management
+nist/sp800-53@5.2.0	AC-2(3)	Disable Accounts
+nist/sp800-53@5.2.0	AC-2(4)	Automated Audit Actions
+nist/sp800-53@5.2.0	AC-2(5)	Inactivity Logout
+nist/sp800-53@5.2.0	AC-2(6)	Dynamic Privilege Management
+nist/sp800-53@5.2.0	AC-2(7)	Privileged User Accounts
+nist/sp800-53@5.2.0	AC-2(8)	Dynamic Account Management
+nist/sp800-53@5.2.0	AC-2(9)	Restrictions on Use of Shared and Group Accounts
+nist/sp800-53@5.2.0	AC-2(11)	Usage Conditions
+nist/sp800-53@5.2.0	AC-2(12)	Account Monitoring for Atypical Usage
+nist/sp800-53@5.2.0	AC-2(13)	Disable Accounts for High-risk Individuals
+nist/sp800-53@5.2.0	AC-3	Access Enforcement
+nist/sp800-53@5.2.0	AC-3(2)	Dual Authorization
+nist/sp800-53@5.2.0	AC-3(3)	Mandatory Access Control
+nist/sp800-53@5.2.0	AC-3(4)	Discretionary Access Control
+nist/sp800-53@5.2.0	AC-3(5)	Security-relevant Information
+nist/sp800-53@5.2.0	AC-3(7)	Role-based Access Control
+nist/sp800-53@5.2.0	AC-3(8)	Revocation of Access Authorizations
+nist/sp800-53@5.2.0	AC-3(9)	Controlled Release
+nist/sp800-53@5.2.0	AC-3(10)	Audited Override of Access Control Mechanisms
+nist/sp800-53@5.2.0	AC-3(11)	Restrict Access to Specific Information Types
+nist/sp800-53@5.2.0	AC-3(12)	Assert and Enforce Application Access
+nist/sp800-53@5.2.0	AC-3(13)	Attribute-based Access Control
+nist/sp800-53@5.2.0	AC-3(14)	Individual Access
+nist/sp800-53@5.2.0	AC-3(15)	Discretionary and Mandatory Access Control
+nist/sp800-53@5.2.0	AC-4	Information Flow Enforcement
+nist/sp800-53@5.2.0	AC-4(1)	Object Security and Privacy Attributes
+nist/sp800-53@5.2.0	AC-4(2)	Processing Domains
+nist/sp800-53@5.2.0	AC-4(3)	Dynamic Information Flow Control
+nist/sp800-53@5.2.0	AC-4(4)	Flow Control of Encrypted Information
+nist/sp800-53@5.2.0	AC-4(5)	Embedded Data Types
+nist/sp800-53@5.2.0	AC-4(6)	Metadata
+nist/sp800-53@5.2.0	AC-4(7)	One-way Flow Mechanisms
+nist/sp800-53@5.2.0	AC-4(8)	Security and Privacy Policy Filters
+nist/sp800-53@5.2.0	AC-4(9)	Human Reviews
+nist/sp800-53@5.2.0	AC-4(10)	Enable and Disable Security or Privacy Policy Filters
+nist/sp800-53@5.2.0	AC-4(11)	Configuration of Security or Privacy Policy Filters
+nist/sp800-53@5.2.0	AC-4(12)	Data Type Identifiers
+nist/sp800-53@5.2.0	AC-4(13)	Decomposition into Policy-relevant Subcomponents
+nist/sp800-53@5.2.0	AC-4(14)	Security or Privacy Policy Filter Constraints
+nist/sp800-53@5.2.0	AC-4(15)	Detection of Unsanctioned Information
+nist/sp800-53@5.2.0	AC-4(17)	Domain Authentication
+nist/sp800-53@5.2.0	AC-4(19)	Validation of Metadata
+nist/sp800-53@5.2.0	AC-4(20)	Approved Solutions
+nist/sp800-53@5.2.0	AC-4(21)	Physical or Logical Separation of Information Flows
+nist/sp800-53@5.2.0	AC-4(22)	Access Only
+nist/sp800-53@5.2.0	AC-4(23)	Modify Non-releasable Information
+nist/sp800-53@5.2.0	AC-4(24)	Internal Normalized Format
+nist/sp800-53@5.2.0	AC-4(25)	Data Sanitization
+nist/sp800-53@5.2.0	AC-4(26)	Audit Filtering Actions
+nist/sp800-53@5.2.0	AC-4(27)	Redundant/Independent Filtering Mechanisms
+nist/sp800-53@5.2.0	AC-4(28)	Linear Filter Pipelines
+nist/sp800-53@5.2.0	AC-4(29)	Filter Orchestration Engines
+nist/sp800-53@5.2.0	AC-4(30)	Filter Mechanisms Using Multiple Processes
+nist/sp800-53@5.2.0	AC-4(31)	Failed Content Transfer Prevention
+nist/sp800-53@5.2.0	AC-4(32)	Process Requirements for Information Transfer
+nist/sp800-53@5.2.0	AC-5	Separation of Duties
+nist/sp800-53@5.2.0	AC-6	Least Privilege
+nist/sp800-53@5.2.0	AC-6(1)	Authorize Access to Security Functions
+nist/sp800-53@5.2.0	AC-6(2)	Non-privileged Access for Nonsecurity Functions
+nist/sp800-53@5.2.0	AC-6(3)	Network Access to Privileged Commands
+nist/sp800-53@5.2.0	AC-6(4)	Separate Processing Domains
+nist/sp800-53@5.2.0	AC-6(5)	Privileged Accounts
+nist/sp800-53@5.2.0	AC-6(6)	Privileged Access by Non-organizational Users
+nist/sp800-53@5.2.0	AC-6(7)	Review of User Privileges
+nist/sp800-53@5.2.0	AC-6(8)	Privilege Levels for Code Execution
+nist/sp800-53@5.2.0	AC-6(9)	Log Use of Privileged Functions
+nist/sp800-53@5.2.0	AC-6(10)	Prohibit Non-privileged Users from Executing Privileged Functions
+nist/sp800-53@5.2.0	AC-7	Unsuccessful Logon Attempts
+nist/sp800-53@5.2.0	AC-7(2)	Purge or Wipe Mobile Device
+nist/sp800-53@5.2.0	AC-7(3)	Biometric Attempt Limiting
+nist/sp800-53@5.2.0	AC-7(4)	Use of Alternate Authentication Factor
+nist/sp800-53@5.2.0	AC-8	System Use Notification
+nist/sp800-53@5.2.0	AC-9	Previous Logon Notification
+nist/sp800-53@5.2.0	AC-9(1)	Unsuccessful Logons
+nist/sp800-53@5.2.0	AC-9(2)	Successful and Unsuccessful Logons
+nist/sp800-53@5.2.0	AC-9(3)	Notification of Account Changes
+nist/sp800-53@5.2.0	AC-9(4)	Additional Logon Information
+nist/sp800-53@5.2.0	AC-10	Concurrent Session Control
+nist/sp800-53@5.2.0	AC-11	Device Lock
+nist/sp800-53@5.2.0	AC-11(1)	Pattern-hiding Displays
+nist/sp800-53@5.2.0	AC-12	Session Termination
+nist/sp800-53@5.2.0	AC-12(1)	User-initiated Logouts
+nist/sp800-53@5.2.0	AC-12(2)	Termination Message
+nist/sp800-53@5.2.0	AC-12(3)	Timeout Warning Message
+nist/sp800-53@5.2.0	AC-14	Permitted Actions Without Identification or Authentication
+nist/sp800-53@5.2.0	AC-16	Security and Privacy Attributes
+nist/sp800-53@5.2.0	AC-16(1)	Dynamic Attribute Association
+nist/sp800-53@5.2.0	AC-16(2)	Attribute Value Changes by Authorized Individuals
+nist/sp800-53@5.2.0	AC-16(3)	Maintenance of Attribute Associations by System
+nist/sp800-53@5.2.0	AC-16(4)	Association of Attributes by Authorized Individuals
+nist/sp800-53@5.2.0	AC-16(5)	Attribute Displays on Objects to Be Output
+nist/sp800-53@5.2.0	AC-16(6)	Maintenance of Attribute Association
+nist/sp800-53@5.2.0	AC-16(7)	Consistent Attribute Interpretation
+nist/sp800-53@5.2.0	AC-16(8)	Association Techniques and Technologies
+nist/sp800-53@5.2.0	AC-16(9)	Attribute Reassignment — Regrading Mechanisms
+nist/sp800-53@5.2.0	AC-16(10)	Attribute Configuration by Authorized Individuals
+nist/sp800-53@5.2.0	AC-17	Remote Access
+nist/sp800-53@5.2.0	AC-17(1)	Monitoring and Control
+nist/sp800-53@5.2.0	AC-17(2)	Protection of Confidentiality and Integrity Using Encryption
+nist/sp800-53@5.2.0	AC-17(3)	Managed Access Control Points
+nist/sp800-53@5.2.0	AC-17(4)	Privileged Commands and Access
+nist/sp800-53@5.2.0	AC-17(6)	Protection of Mechanism Information
+nist/sp800-53@5.2.0	AC-17(9)	Disconnect or Disable Access
+nist/sp800-53@5.2.0	AC-17(10)	Authenticate Remote Commands
+nist/sp800-53@5.2.0	AC-18	Wireless Access
+nist/sp800-53@5.2.0	AC-18(1)	Authentication and Encryption
+nist/sp800-53@5.2.0	AC-18(3)	Disable Wireless Networking
+nist/sp800-53@5.2.0	AC-18(4)	Restrict Configurations by Users
+nist/sp800-53@5.2.0	AC-18(5)	Antennas and Transmission Power Levels
+nist/sp800-53@5.2.0	AC-19	Access Control for Mobile Devices
+nist/sp800-53@5.2.0	AC-19(4)	Restrictions for Classified Information
+nist/sp800-53@5.2.0	AC-19(5)	Full Device or Container-based Encryption
+nist/sp800-53@5.2.0	AC-20	Use of External Systems
+nist/sp800-53@5.2.0	AC-20(1)	Limits on Authorized Use
+nist/sp800-53@5.2.0	AC-20(2)	Portable Storage Devices — Restricted Use
+nist/sp800-53@5.2.0	AC-20(3)	Non-organizationally Owned Systems — Restricted Use
+nist/sp800-53@5.2.0	AC-20(4)	Network Accessible Storage Devices — Prohibited Use
+nist/sp800-53@5.2.0	AC-20(5)	Portable Storage Devices — Prohibited Use
+nist/sp800-53@5.2.0	AC-21	Information Sharing
+nist/sp800-53@5.2.0	AC-21(1)	Automated Decision Support
+nist/sp800-53@5.2.0	AC-21(2)	Information Search and Retrieval
+nist/sp800-53@5.2.0	AC-22	Publicly Accessible Content
+nist/sp800-53@5.2.0	AC-23	Data Mining Protection
+nist/sp800-53@5.2.0	AC-24	Access Control Decisions
+nist/sp800-53@5.2.0	AC-24(1)	Transmit Access Authorization Information
+nist/sp800-53@5.2.0	AC-24(2)	No User or Process Identity
+nist/sp800-53@5.2.0	AC-25	Reference Monitor
+nist/sp800-53@5.2.0	AT-1	Policy and Procedures
+nist/sp800-53@5.2.0	AT-2	Literacy Training and Awareness
+nist/sp800-53@5.2.0	AT-2(1)	Practical Exercises
+nist/sp800-53@5.2.0	AT-2(2)	Insider Threat
+nist/sp800-53@5.2.0	AT-2(3)	Social Engineering and Mining
+nist/sp800-53@5.2.0	AT-2(4)	Suspicious Communications and Anomalous System Behavior
+nist/sp800-53@5.2.0	AT-2(5)	Advanced Persistent Threat
+nist/sp800-53@5.2.0	AT-2(6)	Cyber Threat Environment
+nist/sp800-53@5.2.0	AT-3	Role-based Training
+nist/sp800-53@5.2.0	AT-3(1)	Environmental Controls
+nist/sp800-53@5.2.0	AT-3(2)	Physical Security Controls
+nist/sp800-53@5.2.0	AT-3(3)	Practical Exercises
+nist/sp800-53@5.2.0	AT-3(5)	Processing Personally Identifiable Information
+nist/sp800-53@5.2.0	AT-4	Training Records
+nist/sp800-53@5.2.0	AT-6	Training Feedback
+nist/sp800-53@5.2.0	AU-1	Policy and Procedures
+nist/sp800-53@5.2.0	AU-2	Event Logging
+nist/sp800-53@5.2.0	AU-3	Content of Audit Records
+nist/sp800-53@5.2.0	AU-3(1)	Additional Audit Information
+nist/sp800-53@5.2.0	AU-3(3)	Limit Personally Identifiable Information Elements
+nist/sp800-53@5.2.0	AU-4	Audit Log Storage Capacity
+nist/sp800-53@5.2.0	AU-4(1)	Transfer to Alternate Storage
+nist/sp800-53@5.2.0	AU-5	Response to Audit Logging Process Failures
+nist/sp800-53@5.2.0	AU-5(1)	Storage Capacity Warning
+nist/sp800-53@5.2.0	AU-5(2)	Real-time Alerts
+nist/sp800-53@5.2.0	AU-5(3)	Configurable Traffic Volume Thresholds
+nist/sp800-53@5.2.0	AU-5(4)	Shutdown on Failure
+nist/sp800-53@5.2.0	AU-5(5)	Alternate Audit Logging Capability
+nist/sp800-53@5.2.0	AU-6	Audit Record Review, Analysis, and Reporting
+nist/sp800-53@5.2.0	AU-6(1)	Automated Process Integration
+nist/sp800-53@5.2.0	AU-6(3)	Correlate Audit Record Repositories
+nist/sp800-53@5.2.0	AU-6(4)	Central Review and Analysis
+nist/sp800-53@5.2.0	AU-6(5)	Integrated Analysis of Audit Records
+nist/sp800-53@5.2.0	AU-6(6)	Correlation with Physical Monitoring
+nist/sp800-53@5.2.0	AU-6(7)	Permitted Actions
+nist/sp800-53@5.2.0	AU-6(8)	Full Text Analysis of Privileged Commands
+nist/sp800-53@5.2.0	AU-6(9)	Correlation with Information from Nontechnical Sources
+nist/sp800-53@5.2.0	AU-7	Audit Record Reduction and Report Generation
+nist/sp800-53@5.2.0	AU-7(1)	Automatic Processing
+nist/sp800-53@5.2.0	AU-8	Time Stamps
+nist/sp800-53@5.2.0	AU-9	Protection of Audit Information
+nist/sp800-53@5.2.0	AU-9(1)	Hardware Write-once Media
+nist/sp800-53@5.2.0	AU-9(2)	Store on Separate Physical Systems or Components
+nist/sp800-53@5.2.0	AU-9(3)	Cryptographic Protection
+nist/sp800-53@5.2.0	AU-9(4)	Access by Subset of Privileged Users
+nist/sp800-53@5.2.0	AU-9(5)	Dual Authorization
+nist/sp800-53@5.2.0	AU-9(6)	Read-only Access
+nist/sp800-53@5.2.0	AU-9(7)	Store on Component with Different Operating System
+nist/sp800-53@5.2.0	AU-10	Non-repudiation
+nist/sp800-53@5.2.0	AU-10(1)	Association of Identities
+nist/sp800-53@5.2.0	AU-10(2)	Validate Binding of Information Producer Identity
+nist/sp800-53@5.2.0	AU-10(3)	Chain of Custody
+nist/sp800-53@5.2.0	AU-10(4)	Validate Binding of Information Reviewer Identity
+nist/sp800-53@5.2.0	AU-11	Audit Record Retention
+nist/sp800-53@5.2.0	AU-11(1)	Long-term Retrieval Capability
+nist/sp800-53@5.2.0	AU-12	Audit Record Generation
+nist/sp800-53@5.2.0	AU-12(1)	System-wide and Time-correlated Audit Trail
+nist/sp800-53@5.2.0	AU-12(2)	Standardized Formats
+nist/sp800-53@5.2.0	AU-12(3)	Changes by Authorized Individuals
+nist/sp800-53@5.2.0	AU-12(4)	Query Parameter Audits of Personally Identifiable Information
+nist/sp800-53@5.2.0	AU-13	Monitoring for Information Disclosure
+nist/sp800-53@5.2.0	AU-13(1)	Use of Automated Tools
+nist/sp800-53@5.2.0	AU-13(2)	Review of Monitored Sites
+nist/sp800-53@5.2.0	AU-13(3)	Unauthorized Replication of Information
+nist/sp800-53@5.2.0	AU-14	Session Audit
+nist/sp800-53@5.2.0	AU-14(1)	System Start-up
+nist/sp800-53@5.2.0	AU-14(3)	Remote Viewing and Listening
+nist/sp800-53@5.2.0	AU-16	Cross-organizational Audit Logging
+nist/sp800-53@5.2.0	AU-16(1)	Identity Preservation
+nist/sp800-53@5.2.0	AU-16(2)	Sharing of Audit Information
+nist/sp800-53@5.2.0	AU-16(3)	Disassociability
+nist/sp800-53@5.2.0	CA-1	Policy and Procedures
+nist/sp800-53@5.2.0	CA-2	Control Assessments
+nist/sp800-53@5.2.0	CA-2(1)	Independent Assessors
+nist/sp800-53@5.2.0	CA-2(2)	Specialized Assessments
+nist/sp800-53@5.2.0	CA-2(3)	Leveraging Results from External Organizations
+nist/sp800-53@5.2.0	CA-3	Information Exchange
+nist/sp800-53@5.2.0	CA-3(6)	Transfer Authorizations
+nist/sp800-53@5.2.0	CA-3(7)	Transitive Information Exchanges
+nist/sp800-53@5.2.0	CA-5	Plan of Action and Milestones
+nist/sp800-53@5.2.0	CA-5(1)	Automation Support for Accuracy and Currency
+nist/sp800-53@5.2.0	CA-6	Authorization
+nist/sp800-53@5.2.0	CA-6(1)	Joint Authorization — Intra-organization
+nist/sp800-53@5.2.0	CA-6(2)	Joint Authorization — Inter-organization
+nist/sp800-53@5.2.0	CA-7	Continuous Monitoring
+nist/sp800-53@5.2.0	CA-7(1)	Independent Assessment
+nist/sp800-53@5.2.0	CA-7(3)	Trend Analyses
+nist/sp800-53@5.2.0	CA-7(4)	Risk Monitoring
+nist/sp800-53@5.2.0	CA-7(5)	Consistency Analysis
+nist/sp800-53@5.2.0	CA-7(6)	Automation Support for Monitoring
+nist/sp800-53@5.2.0	CA-8	Penetration Testing
+nist/sp800-53@5.2.0	CA-8(1)	Independent Penetration Testing Agent or Team
+nist/sp800-53@5.2.0	CA-8(2)	Red Team Exercises
+nist/sp800-53@5.2.0	CA-8(3)	Facility Penetration Testing
+nist/sp800-53@5.2.0	CA-9	Internal System Connections
+nist/sp800-53@5.2.0	CA-9(1)	Compliance Checks
+nist/sp800-53@5.2.0	CM-1	Policy and Procedures
+nist/sp800-53@5.2.0	CM-2	Baseline Configuration
+nist/sp800-53@5.2.0	CM-2(2)	Automation Support for Accuracy and Currency
+nist/sp800-53@5.2.0	CM-2(3)	Retention of Previous Configurations
+nist/sp800-53@5.2.0	CM-2(6)	Development and Test Environments
+nist/sp800-53@5.2.0	CM-2(7)	Configure Systems and Components for High-risk Areas
+nist/sp800-53@5.2.0	CM-3	Configuration Change Control
+nist/sp800-53@5.2.0	CM-3(1)	Automated Documentation, Notification, and Prohibition of Changes
+nist/sp800-53@5.2.0	CM-3(2)	Testing, Validation, and Documentation of Changes
+nist/sp800-53@5.2.0	CM-3(3)	Automated Change Implementation
+nist/sp800-53@5.2.0	CM-3(4)	Security and Privacy Representatives
+nist/sp800-53@5.2.0	CM-3(5)	Automated Security Response
+nist/sp800-53@5.2.0	CM-3(6)	Cryptography Management
+nist/sp800-53@5.2.0	CM-3(7)	Review System Changes
+nist/sp800-53@5.2.0	CM-3(8)	Prevent or Restrict Configuration Changes
+nist/sp800-53@5.2.0	CM-4	Impact Analyses
+nist/sp800-53@5.2.0	CM-4(1)	Separate Test Environments
+nist/sp800-53@5.2.0	CM-4(2)	Verification of Controls
+nist/sp800-53@5.2.0	CM-5	Access Restrictions for Change
+nist/sp800-53@5.2.0	CM-5(1)	Automated Access Enforcement and Audit Records
+nist/sp800-53@5.2.0	CM-5(4)	Dual Authorization
+nist/sp800-53@5.2.0	CM-5(5)	Privilege Limitation for Production and Operation
+nist/sp800-53@5.2.0	CM-5(6)	Limit Library Privileges
+nist/sp800-53@5.2.0	CM-6	Configuration Settings
+nist/sp800-53@5.2.0	CM-6(1)	Automated Management, Application, and Verification
+nist/sp800-53@5.2.0	CM-6(2)	Respond to Unauthorized Changes
+nist/sp800-53@5.2.0	CM-7	Least Functionality
+nist/sp800-53@5.2.0	CM-7(1)	Periodic Review
+nist/sp800-53@5.2.0	CM-7(2)	Prevent Program Execution
+nist/sp800-53@5.2.0	CM-7(3)	Registration Compliance
+nist/sp800-53@5.2.0	CM-7(4)	Unauthorized Software — Deny-by-exception
+nist/sp800-53@5.2.0	CM-7(5)	Authorized Software — Allow-by-exception
+nist/sp800-53@5.2.0	CM-7(6)	Confined Environments with Limited Privileges
+nist/sp800-53@5.2.0	CM-7(7)	Code Execution in Protected Environments
+nist/sp800-53@5.2.0	CM-7(8)	Binary or Machine Executable Code
+nist/sp800-53@5.2.0	CM-7(9)	Prohibiting The Use of Unauthorized Hardware
+nist/sp800-53@5.2.0	CM-8	System Component Inventory
+nist/sp800-53@5.2.0	CM-8(1)	Updates During Installation and Removal
+nist/sp800-53@5.2.0	CM-8(2)	Automated Maintenance
+nist/sp800-53@5.2.0	CM-8(3)	Automated Unauthorized Component Detection
+nist/sp800-53@5.2.0	CM-8(4)	Accountability Information
+nist/sp800-53@5.2.0	CM-8(6)	Assessed Configurations and Approved Deviations
+nist/sp800-53@5.2.0	CM-8(7)	Centralized Repository
+nist/sp800-53@5.2.0	CM-8(8)	Automated Location Tracking
+nist/sp800-53@5.2.0	CM-8(9)	Assignment of Components to Systems
+nist/sp800-53@5.2.0	CM-9	Configuration Management Plan
+nist/sp800-53@5.2.0	CM-9(1)	Assignment of Responsibility
+nist/sp800-53@5.2.0	CM-10	Software Usage Restrictions
+nist/sp800-53@5.2.0	CM-10(1)	Open-source Software
+nist/sp800-53@5.2.0	CM-11	User-installed Software
+nist/sp800-53@5.2.0	CM-11(2)	Software Installation with Privileged Status
+nist/sp800-53@5.2.0	CM-11(3)	Automated Enforcement and Monitoring
+nist/sp800-53@5.2.0	CM-12	Information Location
+nist/sp800-53@5.2.0	CM-12(1)	Automated Tools to Support Information Location
+nist/sp800-53@5.2.0	CM-13	Data Action Mapping
+nist/sp800-53@5.2.0	CM-14	Signed Components
+nist/sp800-53@5.2.0	CP-1	Policy and Procedures
+nist/sp800-53@5.2.0	CP-2	Contingency Plan
+nist/sp800-53@5.2.0	CP-2(1)	Coordinate with Related Plans
+nist/sp800-53@5.2.0	CP-2(2)	Capacity Planning
+nist/sp800-53@5.2.0	CP-2(3)	Resume Mission and Business Functions
+nist/sp800-53@5.2.0	CP-2(5)	Continue Mission and Business Functions
+nist/sp800-53@5.2.0	CP-2(6)	Alternate Processing and Storage Sites
+nist/sp800-53@5.2.0	CP-2(7)	Coordinate with External Service Providers
+nist/sp800-53@5.2.0	CP-2(8)	Identify Critical Assets
+nist/sp800-53@5.2.0	CP-3	Contingency Training
+nist/sp800-53@5.2.0	CP-3(1)	Simulated Events
+nist/sp800-53@5.2.0	CP-3(2)	Mechanisms Used in Training Environments
+nist/sp800-53@5.2.0	CP-4	Contingency Plan Testing
+nist/sp800-53@5.2.0	CP-4(1)	Coordinate with Related Plans
+nist/sp800-53@5.2.0	CP-4(2)	Alternate Processing Site
+nist/sp800-53@5.2.0	CP-4(3)	Automated Testing
+nist/sp800-53@5.2.0	CP-4(4)	Full Recovery and Reconstitution
+nist/sp800-53@5.2.0	CP-4(5)	Self-challenge
+nist/sp800-53@5.2.0	CP-6	Alternate Storage Site
+nist/sp800-53@5.2.0	CP-6(1)	Separation from Primary Site
+nist/sp800-53@5.2.0	CP-6(2)	Recovery Time and Recovery Point Objectives
+nist/sp800-53@5.2.0	CP-6(3)	Accessibility
+nist/sp800-53@5.2.0	CP-7	Alternate Processing Site
+nist/sp800-53@5.2.0	CP-7(1)	Separation from Primary Site
+nist/sp800-53@5.2.0	CP-7(2)	Accessibility
+nist/sp800-53@5.2.0	CP-7(3)	Priority of Service
+nist/sp800-53@5.2.0	CP-7(4)	Preparation for Use
+nist/sp800-53@5.2.0	CP-7(6)	Inability to Return to Primary Site
+nist/sp800-53@5.2.0	CP-8	Telecommunications Services
+nist/sp800-53@5.2.0	CP-8(1)	Priority of Service Provisions
+nist/sp800-53@5.2.0	CP-8(2)	Single Points of Failure
+nist/sp800-53@5.2.0	CP-8(3)	Separation of Primary and Alternate Providers
+nist/sp800-53@5.2.0	CP-8(4)	Provider Contingency Plan
+nist/sp800-53@5.2.0	CP-8(5)	Alternate Telecommunication Service Testing
+nist/sp800-53@5.2.0	CP-9	System Backup
+nist/sp800-53@5.2.0	CP-9(1)	Testing for Reliability and Integrity
+nist/sp800-53@5.2.0	CP-9(2)	Test Restoration Using Sampling
+nist/sp800-53@5.2.0	CP-9(3)	Separate Storage for Critical Information
+nist/sp800-53@5.2.0	CP-9(5)	Transfer to Alternate Storage Site
+nist/sp800-53@5.2.0	CP-9(6)	Redundant Secondary System
+nist/sp800-53@5.2.0	CP-9(7)	Dual Authorization for Deletion or Destruction
+nist/sp800-53@5.2.0	CP-9(8)	Cryptographic Protection
+nist/sp800-53@5.2.0	CP-10	System Recovery and Reconstitution
+nist/sp800-53@5.2.0	CP-10(2)	Transaction Recovery
+nist/sp800-53@5.2.0	CP-10(4)	Restore Within Time Period
+nist/sp800-53@5.2.0	CP-10(6)	Component Protection
+nist/sp800-53@5.2.0	CP-11	Alternate Communications Protocols
+nist/sp800-53@5.2.0	CP-12	Safe Mode
+nist/sp800-53@5.2.0	CP-13	Alternative Security Mechanisms
+nist/sp800-53@5.2.0	IA-1	Policy and Procedures
+nist/sp800-53@5.2.0	IA-2	Identification and Authentication (Organizational Users)
+nist/sp800-53@5.2.0	IA-2(1)	Multi-factor Authentication to Privileged Accounts
+nist/sp800-53@5.2.0	IA-2(2)	Multi-factor Authentication to Non-privileged Accounts
+nist/sp800-53@5.2.0	IA-2(5)	Individual Authentication with Group Authentication
+nist/sp800-53@5.2.0	IA-2(6)	Access to Accounts —separate Device
+nist/sp800-53@5.2.0	IA-2(8)	Access to Accounts — Replay Resistant
+nist/sp800-53@5.2.0	IA-2(10)	Single Sign-on
+nist/sp800-53@5.2.0	IA-2(12)	Acceptance of PIV Credentials
+nist/sp800-53@5.2.0	IA-2(13)	Out-of-band Authentication
+nist/sp800-53@5.2.0	IA-3	Device Identification and Authentication
+nist/sp800-53@5.2.0	IA-3(1)	Cryptographic Bidirectional Authentication
+nist/sp800-53@5.2.0	IA-3(3)	Dynamic Address Allocation
+nist/sp800-53@5.2.0	IA-3(4)	Device Attestation
+nist/sp800-53@5.2.0	IA-4	Identifier Management
+nist/sp800-53@5.2.0	IA-4(1)	Prohibit Account Identifiers as Public Identifiers
+nist/sp800-53@5.2.0	IA-4(4)	Identify User Status
+nist/sp800-53@5.2.0	IA-4(5)	Dynamic Management
+nist/sp800-53@5.2.0	IA-4(6)	Cross-organization Management
+nist/sp800-53@5.2.0	IA-4(8)	Pairwise Pseudonymous Identifiers
+nist/sp800-53@5.2.0	IA-4(9)	Attribute Maintenance and Protection
+nist/sp800-53@5.2.0	IA-5	Authenticator Management
+nist/sp800-53@5.2.0	IA-5(1)	Password-based Authentication
+nist/sp800-53@5.2.0	IA-5(2)	Public Key-based Authentication
+nist/sp800-53@5.2.0	IA-5(5)	Change Authenticators Prior to Delivery
+nist/sp800-53@5.2.0	IA-5(6)	Protection of Authenticators
+nist/sp800-53@5.2.0	IA-5(7)	No Embedded Unencrypted Static Authenticators
+nist/sp800-53@5.2.0	IA-5(8)	Multiple System Accounts
+nist/sp800-53@5.2.0	IA-5(9)	Federated Credential Management
+nist/sp800-53@5.2.0	IA-5(10)	Dynamic Credential Binding
+nist/sp800-53@5.2.0	IA-5(12)	Biometric Authentication Performance
+nist/sp800-53@5.2.0	IA-5(13)	Expiration of Cached Authenticators
+nist/sp800-53@5.2.0	IA-5(14)	Managing Content of PKI Trust Stores
+nist/sp800-53@5.2.0	IA-5(15)	GSA-approved Products and Services
+nist/sp800-53@5.2.0	IA-5(16)	In-person or Trusted External Party Authenticator Issuance
+nist/sp800-53@5.2.0	IA-5(17)	Presentation Attack Detection for Biometric Authenticators
+nist/sp800-53@5.2.0	IA-5(18)	Password Managers
+nist/sp800-53@5.2.0	IA-6	Authentication Feedback
+nist/sp800-53@5.2.0	IA-7	Cryptographic Module Authentication
+nist/sp800-53@5.2.0	IA-8	Identification and Authentication (Non-organizational Users)
+nist/sp800-53@5.2.0	IA-8(1)	Acceptance of PIV Credentials from Other Agencies
+nist/sp800-53@5.2.0	IA-8(2)	Acceptance of External Authenticators
+nist/sp800-53@5.2.0	IA-8(4)	Use of Defined Profiles
+nist/sp800-53@5.2.0	IA-8(5)	Acceptance of PIV-I Credentials
+nist/sp800-53@5.2.0	IA-8(6)	Disassociability
+nist/sp800-53@5.2.0	IA-9	Service Identification and Authentication
+nist/sp800-53@5.2.0	IA-10	Adaptive Authentication
+nist/sp800-53@5.2.0	IA-11	Re-authentication
+nist/sp800-53@5.2.0	IA-12	Identity Proofing
+nist/sp800-53@5.2.0	IA-12(1)	Supervisor Authorization
+nist/sp800-53@5.2.0	IA-12(2)	Identity Evidence
+nist/sp800-53@5.2.0	IA-12(3)	Identity Evidence Validation and Verification
+nist/sp800-53@5.2.0	IA-12(4)	In-person Validation and Verification
+nist/sp800-53@5.2.0	IA-12(5)	Address Confirmation
+nist/sp800-53@5.2.0	IA-12(6)	Accept Externally-proofed Identities
+nist/sp800-53@5.2.0	IA-13	Identity Providers and Authorization Servers
+nist/sp800-53@5.2.0	IA-13(1)	Protection of Cryptographic Keys
+nist/sp800-53@5.2.0	IA-13(2)	Verification of Identity Assertions and Access Tokens
+nist/sp800-53@5.2.0	IA-13(3)	Token Management
+nist/sp800-53@5.2.0	IR-1	Policy and Procedures
+nist/sp800-53@5.2.0	IR-2	Incident Response Training
+nist/sp800-53@5.2.0	IR-2(1)	Simulated Events
+nist/sp800-53@5.2.0	IR-2(2)	Automated Training Environments
+nist/sp800-53@5.2.0	IR-2(3)	Breach
+nist/sp800-53@5.2.0	IR-3	Incident Response Testing
+nist/sp800-53@5.2.0	IR-3(1)	Automated Testing
+nist/sp800-53@5.2.0	IR-3(2)	Coordination with Related Plans
+nist/sp800-53@5.2.0	IR-3(3)	Continuous Improvement
+nist/sp800-53@5.2.0	IR-4	Incident Handling
+nist/sp800-53@5.2.0	IR-4(1)	Automated Incident Handling Processes
+nist/sp800-53@5.2.0	IR-4(2)	Dynamic Reconfiguration
+nist/sp800-53@5.2.0	IR-4(3)	Continuity of Operations
+nist/sp800-53@5.2.0	IR-4(4)	Information Correlation
+nist/sp800-53@5.2.0	IR-4(5)	Automatic Disabling of System
+nist/sp800-53@5.2.0	IR-4(6)	Insider Threats
+nist/sp800-53@5.2.0	IR-4(7)	Insider Threats — Intra-organization Coordination
+nist/sp800-53@5.2.0	IR-4(8)	Correlation with External Organizations
+nist/sp800-53@5.2.0	IR-4(9)	Dynamic Response Capability
+nist/sp800-53@5.2.0	IR-4(10)	Supply Chain Coordination
+nist/sp800-53@5.2.0	IR-4(11)	Integrated Incident Response Team
+nist/sp800-53@5.2.0	IR-4(12)	Malicious Code and Forensic Analysis
+nist/sp800-53@5.2.0	IR-4(13)	Behavior Analysis
+nist/sp800-53@5.2.0	IR-4(14)	Security Operations Center
+nist/sp800-53@5.2.0	IR-4(15)	Public Relations and Reputation Repair
+nist/sp800-53@5.2.0	IR-5	Incident Monitoring
+nist/sp800-53@5.2.0	IR-5(1)	Automated Tracking, Data Collection, and Analysis
+nist/sp800-53@5.2.0	IR-6	Incident Reporting
+nist/sp800-53@5.2.0	IR-6(1)	Automated Reporting
+nist/sp800-53@5.2.0	IR-6(2)	Vulnerabilities Related to Incidents
+nist/sp800-53@5.2.0	IR-6(3)	Supply Chain Coordination
+nist/sp800-53@5.2.0	IR-7	Incident Response Assistance
+nist/sp800-53@5.2.0	IR-7(1)	Automation Support for Availability of Information and Support
+nist/sp800-53@5.2.0	IR-7(2)	Coordination with External Providers
+nist/sp800-53@5.2.0	IR-8	Incident Response Plan
+nist/sp800-53@5.2.0	IR-8(1)	Breaches
+nist/sp800-53@5.2.0	IR-9	Information Spillage Response
+nist/sp800-53@5.2.0	IR-9(2)	Training
+nist/sp800-53@5.2.0	IR-9(3)	Post-spill Operations
+nist/sp800-53@5.2.0	IR-9(4)	Exposure to Unauthorized Personnel
+nist/sp800-53@5.2.0	MA-1	Policy and Procedures
+nist/sp800-53@5.2.0	MA-2	Controlled Maintenance
+nist/sp800-53@5.2.0	MA-2(2)	Automated Maintenance Activities
+nist/sp800-53@5.2.0	MA-3	Maintenance Tools
+nist/sp800-53@5.2.0	MA-3(1)	Inspect Tools
+nist/sp800-53@5.2.0	MA-3(2)	Inspect Media
+nist/sp800-53@5.2.0	MA-3(3)	Prevent Unauthorized Removal
+nist/sp800-53@5.2.0	MA-3(4)	Restricted Tool Use
+nist/sp800-53@5.2.0	MA-3(5)	Execution with Privilege
+nist/sp800-53@5.2.0	MA-3(6)	Software Updates and Patches
+nist/sp800-53@5.2.0	MA-4	Nonlocal Maintenance
+nist/sp800-53@5.2.0	MA-4(1)	Logging and Review
+nist/sp800-53@5.2.0	MA-4(3)	Comparable Security and Sanitization
+nist/sp800-53@5.2.0	MA-4(4)	Authentication and Separation of Maintenance Sessions
+nist/sp800-53@5.2.0	MA-4(5)	Approvals and Notifications
+nist/sp800-53@5.2.0	MA-4(6)	Cryptographic Protection
+nist/sp800-53@5.2.0	MA-4(7)	Disconnect Verification
+nist/sp800-53@5.2.0	MA-5	Maintenance Personnel
+nist/sp800-53@5.2.0	MA-5(1)	Individuals Without Appropriate Access
+nist/sp800-53@5.2.0	MA-5(2)	Security Clearances for Classified Systems
+nist/sp800-53@5.2.0	MA-5(3)	Citizenship Requirements for Classified Systems
+nist/sp800-53@5.2.0	MA-5(4)	Foreign Nationals
+nist/sp800-53@5.2.0	MA-5(5)	Non-system Maintenance
+nist/sp800-53@5.2.0	MA-6	Timely Maintenance
+nist/sp800-53@5.2.0	MA-6(1)	Preventive Maintenance
+nist/sp800-53@5.2.0	MA-6(2)	Predictive Maintenance
+nist/sp800-53@5.2.0	MA-6(3)	Automated Support for Predictive Maintenance
+nist/sp800-53@5.2.0	MA-7	Field Maintenance
+nist/sp800-53@5.2.0	MP-1	Policy and Procedures
+nist/sp800-53@5.2.0	MP-2	Media Access
+nist/sp800-53@5.2.0	MP-3	Media Marking
+nist/sp800-53@5.2.0	MP-4	Media Storage
+nist/sp800-53@5.2.0	MP-4(2)	Automated Restricted Access
+nist/sp800-53@5.2.0	MP-5	Media Transport
+nist/sp800-53@5.2.0	MP-5(3)	Custodians
+nist/sp800-53@5.2.0	MP-6	Media Sanitization
+nist/sp800-53@5.2.0	MP-6(1)	Review, Approve, Track, Document, and Verify
+nist/sp800-53@5.2.0	MP-6(2)	Equipment Testing
+nist/sp800-53@5.2.0	MP-6(3)	Nondestructive Techniques
+nist/sp800-53@5.2.0	MP-6(7)	Dual Authorization
+nist/sp800-53@5.2.0	MP-6(8)	Remote Purging or Wiping of Information
+nist/sp800-53@5.2.0	MP-7	Media Use
+nist/sp800-53@5.2.0	MP-7(2)	Prohibit Use of Sanitization-resistant Media
+nist/sp800-53@5.2.0	MP-8	Media Downgrading
+nist/sp800-53@5.2.0	MP-8(1)	Documentation of Process
+nist/sp800-53@5.2.0	MP-8(2)	Equipment Testing
+nist/sp800-53@5.2.0	MP-8(3)	Controlled Unclassified Information
+nist/sp800-53@5.2.0	MP-8(4)	Classified Information
+nist/sp800-53@5.2.0	PE-1	Policy and Procedures
+nist/sp800-53@5.2.0	PE-2	Physical Access Authorizations
+nist/sp800-53@5.2.0	PE-2(1)	Access by Position or Role
+nist/sp800-53@5.2.0	PE-2(2)	Two Forms of Identification
+nist/sp800-53@5.2.0	PE-2(3)	Restrict Unescorted Access
+nist/sp800-53@5.2.0	PE-3	Physical Access Control
+nist/sp800-53@5.2.0	PE-3(1)	System Access
+nist/sp800-53@5.2.0	PE-3(2)	Facility and Systems
+nist/sp800-53@5.2.0	PE-3(3)	Continuous Guards
+nist/sp800-53@5.2.0	PE-3(4)	Lockable Casings
+nist/sp800-53@5.2.0	PE-3(5)	Tamper Protection
+nist/sp800-53@5.2.0	PE-3(7)	Physical Barriers
+nist/sp800-53@5.2.0	PE-3(8)	Access Control Vestibules
+nist/sp800-53@5.2.0	PE-4	Access Control for Transmission
+nist/sp800-53@5.2.0	PE-5	Access Control for Output Devices
+nist/sp800-53@5.2.0	PE-5(2)	Link to Individual Identity
+nist/sp800-53@5.2.0	PE-6	Monitoring Physical Access
+nist/sp800-53@5.2.0	PE-6(1)	Intrusion Alarms and Surveillance Equipment
+nist/sp800-53@5.2.0	PE-6(2)	Automated Intrusion Recognition and Responses
+nist/sp800-53@5.2.0	PE-6(3)	Video Surveillance
+nist/sp800-53@5.2.0	PE-6(4)	Monitoring Physical Access to Systems
+nist/sp800-53@5.2.0	PE-8	Visitor Access Records
+nist/sp800-53@5.2.0	PE-8(1)	Automated Records Maintenance and Review
+nist/sp800-53@5.2.0	PE-8(3)	Limit Personally Identifiable Information Elements
+nist/sp800-53@5.2.0	PE-9	Power Equipment and Cabling
+nist/sp800-53@5.2.0	PE-9(1)	Redundant Cabling
+nist/sp800-53@5.2.0	PE-9(2)	Automatic Voltage Controls
+nist/sp800-53@5.2.0	PE-10	Emergency Shutoff
+nist/sp800-53@5.2.0	PE-11	Emergency Power
+nist/sp800-53@5.2.0	PE-11(1)	Alternate Power Supply — Minimal Operational Capability
+nist/sp800-53@5.2.0	PE-11(2)	Alternate Power Supply — Self-contained
+nist/sp800-53@5.2.0	PE-12	Emergency Lighting
+nist/sp800-53@5.2.0	PE-12(1)	Essential Mission and Business Functions
+nist/sp800-53@5.2.0	PE-13	Fire Protection
+nist/sp800-53@5.2.0	PE-13(1)	Detection Systems — Automatic Activation and Notification
+nist/sp800-53@5.2.0	PE-13(2)	Suppression Systems — Automatic Activation and Notification
+nist/sp800-53@5.2.0	PE-13(4)	Inspections
+nist/sp800-53@5.2.0	PE-14	Environmental Controls
+nist/sp800-53@5.2.0	PE-14(1)	Automatic Controls
+nist/sp800-53@5.2.0	PE-14(2)	Monitoring with Alarms and Notifications
+nist/sp800-53@5.2.0	PE-15	Water Damage Protection
+nist/sp800-53@5.2.0	PE-15(1)	Automation Support
+nist/sp800-53@5.2.0	PE-16	Delivery and Removal
+nist/sp800-53@5.2.0	PE-17	Alternate Work Site
+nist/sp800-53@5.2.0	PE-18	Location of System Components
+nist/sp800-53@5.2.0	PE-19	Information Leakage
+nist/sp800-53@5.2.0	PE-19(1)	National Emissions Policies and Procedures
+nist/sp800-53@5.2.0	PE-20	Asset Monitoring and Tracking
+nist/sp800-53@5.2.0	PE-21	Electromagnetic Pulse Protection
+nist/sp800-53@5.2.0	PE-22	Component Marking
+nist/sp800-53@5.2.0	PE-23	Facility Location
+nist/sp800-53@5.2.0	PL-1	Policy and Procedures
+nist/sp800-53@5.2.0	PL-2	System Security and Privacy Plans
+nist/sp800-53@5.2.0	PL-4	Rules of Behavior
+nist/sp800-53@5.2.0	PL-4(1)	Social Media and External Site/Application Usage Restrictions
+nist/sp800-53@5.2.0	PL-7	Concept of Operations
+nist/sp800-53@5.2.0	PL-8	Security and Privacy Architectures
+nist/sp800-53@5.2.0	PL-8(1)	Defense in Depth
+nist/sp800-53@5.2.0	PL-8(2)	Supplier Diversity
+nist/sp800-53@5.2.0	PL-9	Central Management
+nist/sp800-53@5.2.0	PL-10	Baseline Selection
+nist/sp800-53@5.2.0	PL-11	Baseline Tailoring
+nist/sp800-53@5.2.0	PM-1	Information Security Program Plan
+nist/sp800-53@5.2.0	PM-2	Information Security Program Leadership Role
+nist/sp800-53@5.2.0	PM-3	Information Security and Privacy Resources
+nist/sp800-53@5.2.0	PM-4	Plan of Action and Milestones Process
+nist/sp800-53@5.2.0	PM-5	System Inventory
+nist/sp800-53@5.2.0	PM-5(1)	Inventory of Personally Identifiable Information
+nist/sp800-53@5.2.0	PM-6	Measures of Performance
+nist/sp800-53@5.2.0	PM-7	Enterprise Architecture
+nist/sp800-53@5.2.0	PM-7(1)	Offloading
+nist/sp800-53@5.2.0	PM-8	Critical Infrastructure Plan
+nist/sp800-53@5.2.0	PM-9	Risk Management Strategy
+nist/sp800-53@5.2.0	PM-10	Authorization Process
+nist/sp800-53@5.2.0	PM-11	Mission and Business Process Definition
+nist/sp800-53@5.2.0	PM-12	Insider Threat Program
+nist/sp800-53@5.2.0	PM-13	Security and Privacy Workforce
+nist/sp800-53@5.2.0	PM-14	Testing, Training, and Monitoring
+nist/sp800-53@5.2.0	PM-15	Security and Privacy Groups and Associations
+nist/sp800-53@5.2.0	PM-16	Threat Awareness Program
+nist/sp800-53@5.2.0	PM-16(1)	Automated Means for Sharing Threat Intelligence
+nist/sp800-53@5.2.0	PM-17	Protecting Controlled Unclassified Information on External Systems
+nist/sp800-53@5.2.0	PM-18	Privacy Program Plan
+nist/sp800-53@5.2.0	PM-19	Privacy Program Leadership Role
+nist/sp800-53@5.2.0	PM-20	Dissemination of Privacy Program Information
+nist/sp800-53@5.2.0	PM-20(1)	Privacy Policies on Websites, Applications, and Digital Services
+nist/sp800-53@5.2.0	PM-21	Accounting of Disclosures
+nist/sp800-53@5.2.0	PM-22	Personally Identifiable Information Quality Management
+nist/sp800-53@5.2.0	PM-23	Data Governance Body
+nist/sp800-53@5.2.0	PM-24	Data Integrity Board
+nist/sp800-53@5.2.0	PM-25	Minimization of Personally Identifiable Information Used in Testing, Training, and Research
+nist/sp800-53@5.2.0	PM-26	Complaint Management
+nist/sp800-53@5.2.0	PM-27	Privacy Reporting
+nist/sp800-53@5.2.0	PM-28	Risk Framing
+nist/sp800-53@5.2.0	PM-29	Risk Management Program Leadership Roles
+nist/sp800-53@5.2.0	PM-30	Supply Chain Risk Management Strategy
+nist/sp800-53@5.2.0	PM-30(1)	Suppliers of Critical or Mission-essential Items
+nist/sp800-53@5.2.0	PM-31	Continuous Monitoring Strategy
+nist/sp800-53@5.2.0	PM-32	Purposing
+nist/sp800-53@5.2.0	PS-1	Policy and Procedures
+nist/sp800-53@5.2.0	PS-2	Position Risk Designation
+nist/sp800-53@5.2.0	PS-3	Personnel Screening
+nist/sp800-53@5.2.0	PS-3(1)	Classified Information
+nist/sp800-53@5.2.0	PS-3(2)	Formal Indoctrination
+nist/sp800-53@5.2.0	PS-3(3)	Information Requiring Special Protective Measures
+nist/sp800-53@5.2.0	PS-3(4)	Citizenship Requirements
+nist/sp800-53@5.2.0	PS-4	Personnel Termination
+nist/sp800-53@5.2.0	PS-4(1)	Post-employment Requirements
+nist/sp800-53@5.2.0	PS-4(2)	Automated Actions
+nist/sp800-53@5.2.0	PS-5	Personnel Transfer
+nist/sp800-53@5.2.0	PS-6	Access Agreements
+nist/sp800-53@5.2.0	PS-6(2)	Classified Information Requiring Special Protection
+nist/sp800-53@5.2.0	PS-6(3)	Post-employment Requirements
+nist/sp800-53@5.2.0	PS-7	External Personnel Security
+nist/sp800-53@5.2.0	PS-8	Personnel Sanctions
+nist/sp800-53@5.2.0	PS-9	Position Descriptions
+nist/sp800-53@5.2.0	PT-1	Policy and Procedures
+nist/sp800-53@5.2.0	PT-2	Authority to Process Personally Identifiable Information
+nist/sp800-53@5.2.0	PT-2(1)	Data Tagging
+nist/sp800-53@5.2.0	PT-2(2)	Automation
+nist/sp800-53@5.2.0	PT-3	Personally Identifiable Information Processing Purposes
+nist/sp800-53@5.2.0	PT-3(1)	Data Tagging
+nist/sp800-53@5.2.0	PT-3(2)	Automation
+nist/sp800-53@5.2.0	PT-4	Consent
+nist/sp800-53@5.2.0	PT-4(1)	Tailored Consent
+nist/sp800-53@5.2.0	PT-4(2)	Just-in-time Consent
+nist/sp800-53@5.2.0	PT-4(3)	Revocation
+nist/sp800-53@5.2.0	PT-5	Privacy Notice
+nist/sp800-53@5.2.0	PT-5(1)	Just-in-time Notice
+nist/sp800-53@5.2.0	PT-5(2)	Privacy Act Statements
+nist/sp800-53@5.2.0	PT-6	System of Records Notice
+nist/sp800-53@5.2.0	PT-6(1)	Routine Uses
+nist/sp800-53@5.2.0	PT-6(2)	Exemption Rules
+nist/sp800-53@5.2.0	PT-7	Specific Categories of Personally Identifiable Information
+nist/sp800-53@5.2.0	PT-7(1)	Social Security Numbers
+nist/sp800-53@5.2.0	PT-7(2)	First Amendment Information
+nist/sp800-53@5.2.0	PT-8	Computer Matching Requirements
+nist/sp800-53@5.2.0	RA-1	Policy and Procedures
+nist/sp800-53@5.2.0	RA-2	Security Categorization
+nist/sp800-53@5.2.0	RA-2(1)	Impact-level Prioritization
+nist/sp800-53@5.2.0	RA-3	Risk Assessment
+nist/sp800-53@5.2.0	RA-3(1)	Supply Chain Risk Assessment
+nist/sp800-53@5.2.0	RA-3(2)	Use of All-source Intelligence
+nist/sp800-53@5.2.0	RA-3(3)	Dynamic Threat Awareness
+nist/sp800-53@5.2.0	RA-3(4)	Predictive Cyber Analytics
+nist/sp800-53@5.2.0	RA-5	Vulnerability Monitoring and Scanning
+nist/sp800-53@5.2.0	RA-5(2)	Update Vulnerabilities to Be Scanned
+nist/sp800-53@5.2.0	RA-5(3)	Breadth and Depth of Coverage
+nist/sp800-53@5.2.0	RA-5(4)	Discoverable Information
+nist/sp800-53@5.2.0	RA-5(5)	Privileged Access
+nist/sp800-53@5.2.0	RA-5(6)	Automated Trend Analyses
+nist/sp800-53@5.2.0	RA-5(8)	Review Historic Audit Logs
+nist/sp800-53@5.2.0	RA-5(10)	Correlate Scanning Information
+nist/sp800-53@5.2.0	RA-5(11)	Public Disclosure Program
+nist/sp800-53@5.2.0	RA-6	Technical Surveillance Countermeasures Survey
+nist/sp800-53@5.2.0	RA-7	Risk Response
+nist/sp800-53@5.2.0	RA-8	Privacy Impact Assessments
+nist/sp800-53@5.2.0	RA-9	Criticality Analysis
+nist/sp800-53@5.2.0	RA-10	Threat Hunting
+nist/sp800-53@5.2.0	SA-1	Policy and Procedures
+nist/sp800-53@5.2.0	SA-2	Allocation of Resources
+nist/sp800-53@5.2.0	SA-3	System Development Life Cycle
+nist/sp800-53@5.2.0	SA-3(1)	Manage Preproduction Environment
+nist/sp800-53@5.2.0	SA-3(2)	Use of Live or Operational Data
+nist/sp800-53@5.2.0	SA-3(3)	Technology Refresh
+nist/sp800-53@5.2.0	SA-4	Acquisition Process
+nist/sp800-53@5.2.0	SA-4(1)	Functional Properties of Controls
+nist/sp800-53@5.2.0	SA-4(2)	Design and Implementation Information for Controls
+nist/sp800-53@5.2.0	SA-4(3)	Development Methods, Techniques, and Practices
+nist/sp800-53@5.2.0	SA-4(5)	System, Component, and Service Configurations
+nist/sp800-53@5.2.0	SA-4(6)	Use of Information Assurance Products
+nist/sp800-53@5.2.0	SA-4(7)	NIAP-approved Protection Profiles 
+nist/sp800-53@5.2.0	SA-4(8)	Continuous Monitoring Plan for Controls
+nist/sp800-53@5.2.0	SA-4(9)	Functions, Ports, Protocols, and Services in Use
+nist/sp800-53@5.2.0	SA-4(10)	Use of Approved PIV Products
+nist/sp800-53@5.2.0	SA-4(11)	System of Records
+nist/sp800-53@5.2.0	SA-4(12)	Data Ownership
+nist/sp800-53@5.2.0	SA-5	System Documentation
+nist/sp800-53@5.2.0	SA-8	Security and Privacy Engineering Principles
+nist/sp800-53@5.2.0	SA-8(1)	Clear Abstractions
+nist/sp800-53@5.2.0	SA-8(2)	Least Common Mechanism
+nist/sp800-53@5.2.0	SA-8(3)	Modularity and Layering
+nist/sp800-53@5.2.0	SA-8(4)	Partially Ordered Dependencies
+nist/sp800-53@5.2.0	SA-8(5)	Efficiently Mediated Access
+nist/sp800-53@5.2.0	SA-8(6)	Minimized Sharing
+nist/sp800-53@5.2.0	SA-8(7)	Reduced Complexity
+nist/sp800-53@5.2.0	SA-8(8)	Secure Evolvability
+nist/sp800-53@5.2.0	SA-8(9)	Trusted Components
+nist/sp800-53@5.2.0	SA-8(10)	Hierarchical Trust
+nist/sp800-53@5.2.0	SA-8(11)	Inverse Modification Threshold
+nist/sp800-53@5.2.0	SA-8(12)	Hierarchical Protection
+nist/sp800-53@5.2.0	SA-8(13)	Minimized Security Elements
+nist/sp800-53@5.2.0	SA-8(14)	Least Privilege
+nist/sp800-53@5.2.0	SA-8(15)	Predicate Permission
+nist/sp800-53@5.2.0	SA-8(16)	Self-reliant Trustworthiness
+nist/sp800-53@5.2.0	SA-8(17)	Secure Distributed Composition
+nist/sp800-53@5.2.0	SA-8(18)	Trusted Communications Channels
+nist/sp800-53@5.2.0	SA-8(19)	Continuous Protection
+nist/sp800-53@5.2.0	SA-8(20)	Secure Metadata Management
+nist/sp800-53@5.2.0	SA-8(21)	Self-analysis
+nist/sp800-53@5.2.0	SA-8(22)	Accountability and Traceability
+nist/sp800-53@5.2.0	SA-8(23)	Secure Defaults
+nist/sp800-53@5.2.0	SA-8(24)	Secure Failure and Recovery
+nist/sp800-53@5.2.0	SA-8(25)	Economic Security
+nist/sp800-53@5.2.0	SA-8(26)	Performance Security
+nist/sp800-53@5.2.0	SA-8(27)	Human Factored Security
+nist/sp800-53@5.2.0	SA-8(28)	Acceptable Security
+nist/sp800-53@5.2.0	SA-8(29)	Repeatable and Documented Procedures
+nist/sp800-53@5.2.0	SA-8(30)	Procedural Rigor
+nist/sp800-53@5.2.0	SA-8(31)	Secure System Modification
+nist/sp800-53@5.2.0	SA-8(32)	Sufficient Documentation
+nist/sp800-53@5.2.0	SA-8(33)	Minimization
+nist/sp800-53@5.2.0	SA-9	External System Services
+nist/sp800-53@5.2.0	SA-9(1)	Risk Assessments and Organizational Approvals
+nist/sp800-53@5.2.0	SA-9(2)	Identification of Functions, Ports, Protocols, and Services
+nist/sp800-53@5.2.0	SA-9(3)	Establish and Maintain Trust Relationship with Providers
+nist/sp800-53@5.2.0	SA-9(4)	Consistent Interests of Consumers and Providers
+nist/sp800-53@5.2.0	SA-9(5)	Processing, Storage, and Service Location
+nist/sp800-53@5.2.0	SA-9(6)	Organization-controlled Cryptographic Keys
+nist/sp800-53@5.2.0	SA-9(7)	Organization-controlled Integrity Checking
+nist/sp800-53@5.2.0	SA-9(8)	Processing and Storage Location — U.S. Jurisdiction
+nist/sp800-53@5.2.0	SA-10	Developer Configuration Management
+nist/sp800-53@5.2.0	SA-10(1)	Software and Firmware Integrity Verification
+nist/sp800-53@5.2.0	SA-10(2)	Alternative Configuration Management Processes
+nist/sp800-53@5.2.0	SA-10(3)	Hardware Integrity Verification
+nist/sp800-53@5.2.0	SA-10(4)	Trusted Generation
+nist/sp800-53@5.2.0	SA-10(5)	Mapping Integrity for Version Control
+nist/sp800-53@5.2.0	SA-10(6)	Trusted Distribution
+nist/sp800-53@5.2.0	SA-10(7)	Security and Privacy Representatives
+nist/sp800-53@5.2.0	SA-11	Developer Testing and Evaluation
+nist/sp800-53@5.2.0	SA-11(1)	Static Code Analysis
+nist/sp800-53@5.2.0	SA-11(2)	Threat Modeling and Vulnerability Analyses
+nist/sp800-53@5.2.0	SA-11(3)	Independent Verification of Assessment Plans and Evidence
+nist/sp800-53@5.2.0	SA-11(4)	Manual Code Reviews
+nist/sp800-53@5.2.0	SA-11(5)	Penetration Testing
+nist/sp800-53@5.2.0	SA-11(6)	Attack Surface Reviews
+nist/sp800-53@5.2.0	SA-11(7)	Verify Scope of Testing and Evaluation
+nist/sp800-53@5.2.0	SA-11(8)	Dynamic Code Analysis
+nist/sp800-53@5.2.0	SA-11(9)	Interactive Application Security Testing
+nist/sp800-53@5.2.0	SA-15	Development Process, Standards, and Tools
+nist/sp800-53@5.2.0	SA-15(1)	Quality Metrics
+nist/sp800-53@5.2.0	SA-15(2)	Security and Privacy Tracking Tools
+nist/sp800-53@5.2.0	SA-15(3)	Criticality Analysis
+nist/sp800-53@5.2.0	SA-15(5)	Attack Surface Reduction
+nist/sp800-53@5.2.0	SA-15(6)	Continuous Improvement
+nist/sp800-53@5.2.0	SA-15(7)	Automated Vulnerability Analysis
+nist/sp800-53@5.2.0	SA-15(8)	Reuse of Threat and Vulnerability Information
+nist/sp800-53@5.2.0	SA-15(10)	Incident Response Plan
+nist/sp800-53@5.2.0	SA-15(11)	Archive System or Component
+nist/sp800-53@5.2.0	SA-15(12)	Minimize Personally Identifiable Information
+nist/sp800-53@5.2.0	SA-15(13)	Logging Syntax
+nist/sp800-53@5.2.0	SA-16	Developer-provided Training
+nist/sp800-53@5.2.0	SA-17	Developer Security and Privacy Architecture and Design
+nist/sp800-53@5.2.0	SA-17(1)	Formal Policy Model
+nist/sp800-53@5.2.0	SA-17(2)	Security-relevant Components
+nist/sp800-53@5.2.0	SA-17(3)	Formal Correspondence
+nist/sp800-53@5.2.0	SA-17(4)	Informal Correspondence
+nist/sp800-53@5.2.0	SA-17(5)	Conceptually Simple Design
+nist/sp800-53@5.2.0	SA-17(6)	Structure for Testing
+nist/sp800-53@5.2.0	SA-17(7)	Structure for Least Privilege
+nist/sp800-53@5.2.0	SA-17(8)	Orchestration
+nist/sp800-53@5.2.0	SA-17(9)	Design Diversity
+nist/sp800-53@5.2.0	SA-20	Customized Development of Critical Components
+nist/sp800-53@5.2.0	SA-21	Developer Screening
+nist/sp800-53@5.2.0	SA-22	Unsupported System Components
+nist/sp800-53@5.2.0	SA-23	Specialization
+nist/sp800-53@5.2.0	SA-24	Design For Cyber Resiliency
+nist/sp800-53@5.2.0	SC-1	Policy and Procedures
+nist/sp800-53@5.2.0	SC-2	Separation of System and User Functionality
+nist/sp800-53@5.2.0	SC-2(1)	Interfaces for Non-privileged Users
+nist/sp800-53@5.2.0	SC-2(2)	Disassociability
+nist/sp800-53@5.2.0	SC-3	Security Function Isolation
+nist/sp800-53@5.2.0	SC-3(1)	Hardware Separation
+nist/sp800-53@5.2.0	SC-3(2)	Access and Flow Control Functions
+nist/sp800-53@5.2.0	SC-3(3)	Minimize Nonsecurity Functionality
+nist/sp800-53@5.2.0	SC-3(4)	Module Coupling and Cohesiveness
+nist/sp800-53@5.2.0	SC-3(5)	Layered Structures
+nist/sp800-53@5.2.0	SC-4	Information in Shared System Resources
+nist/sp800-53@5.2.0	SC-4(2)	Multilevel or Periods Processing
+nist/sp800-53@5.2.0	SC-5	Denial-of-service Protection
+nist/sp800-53@5.2.0	SC-5(1)	Restrict Ability to Attack Other Systems
+nist/sp800-53@5.2.0	SC-5(2)	Capacity, Bandwidth, and Redundancy
+nist/sp800-53@5.2.0	SC-5(3)	Detection and Monitoring
+nist/sp800-53@5.2.0	SC-6	Resource Availability
+nist/sp800-53@5.2.0	SC-7	Boundary Protection
+nist/sp800-53@5.2.0	SC-7(3)	Access Points
+nist/sp800-53@5.2.0	SC-7(4)	External Telecommunications Services
+nist/sp800-53@5.2.0	SC-7(5)	Deny by Default — Allow by Exception
+nist/sp800-53@5.2.0	SC-7(7)	Split Tunneling for Remote Devices
+nist/sp800-53@5.2.0	SC-7(8)	Route Traffic to Authenticated Proxy Servers
+nist/sp800-53@5.2.0	SC-7(9)	Restrict Threatening Outgoing Communications Traffic
+nist/sp800-53@5.2.0	SC-7(10)	Prevent Exfiltration
+nist/sp800-53@5.2.0	SC-7(11)	Restrict Incoming Communications Traffic
+nist/sp800-53@5.2.0	SC-7(12)	Host-based Protection
+nist/sp800-53@5.2.0	SC-7(13)	Isolation of Security Tools, Mechanisms, and Support Components
+nist/sp800-53@5.2.0	SC-7(14)	Protect Against Unauthorized Physical Connections
+nist/sp800-53@5.2.0	SC-7(15)	Networked Privileged Accesses
+nist/sp800-53@5.2.0	SC-7(16)	Prevent Discovery of System Components
+nist/sp800-53@5.2.0	SC-7(17)	Automated Enforcement of Protocol Formats
+nist/sp800-53@5.2.0	SC-7(18)	Fail Secure
+nist/sp800-53@5.2.0	SC-7(19)	Block Communication from Non-organizationally Configured Hosts
+nist/sp800-53@5.2.0	SC-7(20)	Dynamic Isolation and Segregation
+nist/sp800-53@5.2.0	SC-7(21)	Isolation of System Components
+nist/sp800-53@5.2.0	SC-7(22)	Separate Subnets for Connecting to Different Security Domains
+nist/sp800-53@5.2.0	SC-7(23)	Disable Sender Feedback on Protocol Validation Failure
+nist/sp800-53@5.2.0	SC-7(24)	Personally Identifiable Information
+nist/sp800-53@5.2.0	SC-7(25)	Unclassified National Security System Connections
+nist/sp800-53@5.2.0	SC-7(26)	Classified National Security System Connections
+nist/sp800-53@5.2.0	SC-7(27)	Unclassified Non-national Security System Connections
+nist/sp800-53@5.2.0	SC-7(28)	Connections to Public Networks
+nist/sp800-53@5.2.0	SC-7(29)	Separate Subnets to Isolate Functions
+nist/sp800-53@5.2.0	SC-8	Transmission Confidentiality and Integrity
+nist/sp800-53@5.2.0	SC-8(1)	Cryptographic Protection
+nist/sp800-53@5.2.0	SC-8(2)	Pre- and Post-transmission Handling
+nist/sp800-53@5.2.0	SC-8(3)	Cryptographic Protection for Message Externals
+nist/sp800-53@5.2.0	SC-8(4)	Conceal or Randomize Communications
+nist/sp800-53@5.2.0	SC-8(5)	Protected Distribution System
+nist/sp800-53@5.2.0	SC-10	Network Disconnect
+nist/sp800-53@5.2.0	SC-11	Trusted Path
+nist/sp800-53@5.2.0	SC-11(1)	Irrefutable Communications Path
+nist/sp800-53@5.2.0	SC-12	Cryptographic Key Establishment and Management
+nist/sp800-53@5.2.0	SC-12(1)	Availability
+nist/sp800-53@5.2.0	SC-12(2)	Symmetric Keys
+nist/sp800-53@5.2.0	SC-12(3)	Asymmetric Keys
+nist/sp800-53@5.2.0	SC-12(6)	Physical Control of Keys
+nist/sp800-53@5.2.0	SC-13	Cryptographic Protection
+nist/sp800-53@5.2.0	SC-15	Collaborative Computing Devices and Applications
+nist/sp800-53@5.2.0	SC-15(1)	Physical or Logical Disconnect
+nist/sp800-53@5.2.0	SC-15(3)	Disabling and Removal in Secure Work Areas
+nist/sp800-53@5.2.0	SC-15(4)	Explicitly Indicate Current Participants
+nist/sp800-53@5.2.0	SC-16	Transmission of Security and Privacy Attributes
+nist/sp800-53@5.2.0	SC-16(1)	Integrity Verification
+nist/sp800-53@5.2.0	SC-16(2)	Anti-spoofing Mechanisms
+nist/sp800-53@5.2.0	SC-16(3)	Cryptographic Binding
+nist/sp800-53@5.2.0	SC-17	Public Key Infrastructure Certificates
+nist/sp800-53@5.2.0	SC-18	Mobile Code
+nist/sp800-53@5.2.0	SC-18(1)	Identify Unacceptable Code and Take Corrective Actions
+nist/sp800-53@5.2.0	SC-18(2)	Acquisition, Development, and Use
+nist/sp800-53@5.2.0	SC-18(3)	Prevent Downloading and Execution
+nist/sp800-53@5.2.0	SC-18(4)	Prevent Automatic Execution
+nist/sp800-53@5.2.0	SC-18(5)	Allow Execution Only in Confined Environments
+nist/sp800-53@5.2.0	SC-20	Secure Name/Address Resolution Service (Authoritative Source)
+nist/sp800-53@5.2.0	SC-20(2)	Data Origin and Integrity
+nist/sp800-53@5.2.0	SC-21	Secure Name/Address Resolution Service (Recursive or Caching Resolver)
+nist/sp800-53@5.2.0	SC-22	Architecture and Provisioning for Name/Address Resolution Service
+nist/sp800-53@5.2.0	SC-23	Session Authenticity
+nist/sp800-53@5.2.0	SC-23(1)	Invalidate Session Identifiers at Logout
+nist/sp800-53@5.2.0	SC-23(3)	Unique System-generated Session Identifiers
+nist/sp800-53@5.2.0	SC-23(5)	Allowed Certificate Authorities
+nist/sp800-53@5.2.0	SC-24	Fail in Known State
+nist/sp800-53@5.2.0	SC-25	Thin Nodes
+nist/sp800-53@5.2.0	SC-26	Decoys
+nist/sp800-53@5.2.0	SC-27	Platform-independent Applications
+nist/sp800-53@5.2.0	SC-28	Protection of Information at Rest
+nist/sp800-53@5.2.0	SC-28(1)	Cryptographic Protection
+nist/sp800-53@5.2.0	SC-28(2)	Offline Storage
+nist/sp800-53@5.2.0	SC-28(3)	Cryptographic Keys
+nist/sp800-53@5.2.0	SC-29	Heterogeneity
+nist/sp800-53@5.2.0	SC-29(1)	Virtualization Techniques
+nist/sp800-53@5.2.0	SC-30	Concealment and Misdirection
+nist/sp800-53@5.2.0	SC-30(2)	Randomness
+nist/sp800-53@5.2.0	SC-30(3)	Change Processing and Storage Locations
+nist/sp800-53@5.2.0	SC-30(4)	Misleading Information
+nist/sp800-53@5.2.0	SC-30(5)	Concealment of System Components
+nist/sp800-53@5.2.0	SC-31	Covert Channel Analysis
+nist/sp800-53@5.2.0	SC-31(1)	Test Covert Channels for Exploitability
+nist/sp800-53@5.2.0	SC-31(2)	Maximum Bandwidth
+nist/sp800-53@5.2.0	SC-31(3)	Measure Bandwidth in Operational Environments
+nist/sp800-53@5.2.0	SC-32	System Partitioning
+nist/sp800-53@5.2.0	SC-32(1)	Separate Physical Domains for Privileged Functions
+nist/sp800-53@5.2.0	SC-34	Non-modifiable Executable Programs
+nist/sp800-53@5.2.0	SC-34(1)	No Writable Storage
+nist/sp800-53@5.2.0	SC-34(2)	Integrity Protection on Read-only Media
+nist/sp800-53@5.2.0	SC-35	External Malicious Code Identification
+nist/sp800-53@5.2.0	SC-36	Distributed Processing and Storage
+nist/sp800-53@5.2.0	SC-36(1)	Polling Techniques
+nist/sp800-53@5.2.0	SC-36(2)	Synchronization
+nist/sp800-53@5.2.0	SC-37	Out-of-band Channels
+nist/sp800-53@5.2.0	SC-37(1)	Ensure Delivery and Transmission
+nist/sp800-53@5.2.0	SC-38	Operations Security
+nist/sp800-53@5.2.0	SC-39	Process Isolation
+nist/sp800-53@5.2.0	SC-39(1)	Hardware Separation
+nist/sp800-53@5.2.0	SC-39(2)	Separate Execution Domain Per Thread
+nist/sp800-53@5.2.0	SC-40	Wireless Link Protection
+nist/sp800-53@5.2.0	SC-40(1)	Electromagnetic Interference
+nist/sp800-53@5.2.0	SC-40(2)	Reduce Detection Potential
+nist/sp800-53@5.2.0	SC-40(3)	Imitative or Manipulative Communications Deception
+nist/sp800-53@5.2.0	SC-40(4)	Signal Parameter Identification
+nist/sp800-53@5.2.0	SC-41	Port and I/O Device Access
+nist/sp800-53@5.2.0	SC-42	Sensor Capability and Data
+nist/sp800-53@5.2.0	SC-42(1)	Reporting to Authorized Individuals or Roles
+nist/sp800-53@5.2.0	SC-42(2)	Authorized Use
+nist/sp800-53@5.2.0	SC-42(4)	Notice of Collection
+nist/sp800-53@5.2.0	SC-42(5)	Collection Minimization
+nist/sp800-53@5.2.0	SC-43	Usage Restrictions
+nist/sp800-53@5.2.0	SC-44	Detonation Chambers
+nist/sp800-53@5.2.0	SC-45	System Time Synchronization
+nist/sp800-53@5.2.0	SC-45(1)	Synchronization with Authoritative Time Source
+nist/sp800-53@5.2.0	SC-45(2)	Secondary Authoritative Time Source
+nist/sp800-53@5.2.0	SC-46	Cross Domain Policy Enforcement
+nist/sp800-53@5.2.0	SC-47	Alternate Communications Paths
+nist/sp800-53@5.2.0	SC-48	Sensor Relocation
+nist/sp800-53@5.2.0	SC-48(1)	Dynamic Relocation of Sensors or Monitoring Capabilities
+nist/sp800-53@5.2.0	SC-49	Hardware-enforced Separation and Policy Enforcement
+nist/sp800-53@5.2.0	SC-50	Software-enforced Separation and Policy Enforcement
+nist/sp800-53@5.2.0	SC-51	Hardware-based Protection
+nist/sp800-53@5.2.0	SI-1	Policy and Procedures
+nist/sp800-53@5.2.0	SI-2	Flaw Remediation
+nist/sp800-53@5.2.0	SI-2(2)	Automated Flaw Remediation Status
+nist/sp800-53@5.2.0	SI-2(3)	Time to Remediate Flaws and Benchmarks for Corrective Actions
+nist/sp800-53@5.2.0	SI-2(4)	Automated Patch Management Tools
+nist/sp800-53@5.2.0	SI-2(5)	Automatic Software and Firmware Updates
+nist/sp800-53@5.2.0	SI-2(6)	Removal of Previous Versions of Software and Firmware
+nist/sp800-53@5.2.0	SI-2(7)	Root Cause Analysis
+nist/sp800-53@5.2.0	SI-3	Malicious Code Protection
+nist/sp800-53@5.2.0	SI-3(4)	Updates Only by Privileged Users
+nist/sp800-53@5.2.0	SI-3(6)	Testing and Verification
+nist/sp800-53@5.2.0	SI-3(8)	Detect Unauthorized Commands
+nist/sp800-53@5.2.0	SI-3(10)	Malicious Code Analysis
+nist/sp800-53@5.2.0	SI-4	System Monitoring
+nist/sp800-53@5.2.0	SI-4(1)	System-wide Intrusion Detection System
+nist/sp800-53@5.2.0	SI-4(2)	Automated Tools and Mechanisms for Real-time Analysis
+nist/sp800-53@5.2.0	SI-4(3)	Automated Tool and Mechanism Integration
+nist/sp800-53@5.2.0	SI-4(4)	Inbound and Outbound Communications Traffic
+nist/sp800-53@5.2.0	SI-4(5)	System-generated Alerts
+nist/sp800-53@5.2.0	SI-4(7)	Automated Response to Suspicious Events
+nist/sp800-53@5.2.0	SI-4(9)	Testing of Monitoring Tools and Mechanisms
+nist/sp800-53@5.2.0	SI-4(10)	Visibility of Encrypted Communications
+nist/sp800-53@5.2.0	SI-4(11)	Analyze Communications Traffic Anomalies
+nist/sp800-53@5.2.0	SI-4(12)	Automated Organization-generated Alerts
+nist/sp800-53@5.2.0	SI-4(13)	Analyze Traffic and Event Patterns
+nist/sp800-53@5.2.0	SI-4(14)	Wireless Intrusion Detection
+nist/sp800-53@5.2.0	SI-4(15)	Wireless to Wireline Communications
+nist/sp800-53@5.2.0	SI-4(16)	Correlate Monitoring Information
+nist/sp800-53@5.2.0	SI-4(17)	Integrated Situational Awareness
+nist/sp800-53@5.2.0	SI-4(18)	Analyze Traffic and Covert Exfiltration
+nist/sp800-53@5.2.0	SI-4(19)	Risk for Individuals
+nist/sp800-53@5.2.0	SI-4(20)	Privileged Users
+nist/sp800-53@5.2.0	SI-4(21)	Probationary Periods
+nist/sp800-53@5.2.0	SI-4(22)	Unauthorized Network Services
+nist/sp800-53@5.2.0	SI-4(23)	Host-based Devices
+nist/sp800-53@5.2.0	SI-4(24)	Indicators of Compromise
+nist/sp800-53@5.2.0	SI-4(25)	Optimize Network Traffic Analysis
+nist/sp800-53@5.2.0	SI-5	Security Alerts, Advisories, and Directives
+nist/sp800-53@5.2.0	SI-5(1)	Automated Alerts and Advisories
+nist/sp800-53@5.2.0	SI-6	Security and Privacy Function Verification
+nist/sp800-53@5.2.0	SI-6(2)	Automation Support for Distributed Testing
+nist/sp800-53@5.2.0	SI-6(3)	Report Verification Results
+nist/sp800-53@5.2.0	SI-7	Software, Firmware, and Information Integrity
+nist/sp800-53@5.2.0	SI-7(1)	Integrity Checks
+nist/sp800-53@5.2.0	SI-7(2)	Automated Notifications of Integrity Violations
+nist/sp800-53@5.2.0	SI-7(3)	Centrally Managed Integrity Tools
+nist/sp800-53@5.2.0	SI-7(5)	Automated Response to Integrity Violations
+nist/sp800-53@5.2.0	SI-7(6)	Cryptographic Protection
+nist/sp800-53@5.2.0	SI-7(7)	Integration of Detection and Response
+nist/sp800-53@5.2.0	SI-7(8)	Auditing Capability for Significant Events
+nist/sp800-53@5.2.0	SI-7(9)	Verify Boot Process
+nist/sp800-53@5.2.0	SI-7(10)	Protection of Boot Firmware
+nist/sp800-53@5.2.0	SI-7(12)	Integrity Verification
+nist/sp800-53@5.2.0	SI-7(15)	Code Authentication
+nist/sp800-53@5.2.0	SI-7(16)	Time Limit on Process Execution Without Supervision
+nist/sp800-53@5.2.0	SI-7(17)	Runtime Application Self-protection
+nist/sp800-53@5.2.0	SI-8	Spam Protection
+nist/sp800-53@5.2.0	SI-8(2)	Automatic Updates
+nist/sp800-53@5.2.0	SI-8(3)	Continuous Learning Capability
+nist/sp800-53@5.2.0	SI-10	Information Input Validation
+nist/sp800-53@5.2.0	SI-10(1)	Manual Override Capability
+nist/sp800-53@5.2.0	SI-10(2)	Review and Resolve Errors
+nist/sp800-53@5.2.0	SI-10(3)	Predictable Behavior
+nist/sp800-53@5.2.0	SI-10(4)	Timing Interactions
+nist/sp800-53@5.2.0	SI-10(5)	Restrict Inputs to Trusted Sources and Approved Formats
+nist/sp800-53@5.2.0	SI-10(6)	Injection Prevention
+nist/sp800-53@5.2.0	SI-11	Error Handling
+nist/sp800-53@5.2.0	SI-12	Information Management and Retention
+nist/sp800-53@5.2.0	SI-12(1)	Limit Personally Identifiable Information Elements
+nist/sp800-53@5.2.0	SI-12(2)	Minimize Personally Identifiable Information in Testing, Training, and Research
+nist/sp800-53@5.2.0	SI-12(3)	Information Disposal
+nist/sp800-53@5.2.0	SI-13	Predictable Failure Prevention
+nist/sp800-53@5.2.0	SI-13(1)	Transferring Component Responsibilities
+nist/sp800-53@5.2.0	SI-13(3)	Manual Transfer Between Components
+nist/sp800-53@5.2.0	SI-13(4)	Standby Component Installation and Notification
+nist/sp800-53@5.2.0	SI-13(5)	Failover Capability
+nist/sp800-53@5.2.0	SI-14	Non-persistence
+nist/sp800-53@5.2.0	SI-14(1)	Refresh from Trusted Sources
+nist/sp800-53@5.2.0	SI-14(2)	Non-persistent Information
+nist/sp800-53@5.2.0	SI-14(3)	Non-persistent Connectivity
+nist/sp800-53@5.2.0	SI-15	Information Output Filtering
+nist/sp800-53@5.2.0	SI-16	Memory Protection
+nist/sp800-53@5.2.0	SI-17	Fail-safe Procedures
+nist/sp800-53@5.2.0	SI-18	Personally Identifiable Information Quality Operations
+nist/sp800-53@5.2.0	SI-18(1)	Automation Support
+nist/sp800-53@5.2.0	SI-18(2)	Data Tags
+nist/sp800-53@5.2.0	SI-18(3)	Collection
+nist/sp800-53@5.2.0	SI-18(4)	Individual Requests
+nist/sp800-53@5.2.0	SI-18(5)	Notice of Correction or Deletion
+nist/sp800-53@5.2.0	SI-19	De-identification
+nist/sp800-53@5.2.0	SI-19(1)	Collection
+nist/sp800-53@5.2.0	SI-19(2)	Archiving
+nist/sp800-53@5.2.0	SI-19(3)	Release
+nist/sp800-53@5.2.0	SI-19(4)	Removal, Masking, Encryption, Hashing, or Replacement of Direct Identifiers
+nist/sp800-53@5.2.0	SI-19(5)	Statistical Disclosure Control
+nist/sp800-53@5.2.0	SI-19(6)	Differential Privacy
+nist/sp800-53@5.2.0	SI-19(7)	Validated Algorithms and Software
+nist/sp800-53@5.2.0	SI-19(8)	Motivated Intruder
+nist/sp800-53@5.2.0	SI-20	Tainting
+nist/sp800-53@5.2.0	SI-21	Information Refresh
+nist/sp800-53@5.2.0	SI-22	Information Diversity
+nist/sp800-53@5.2.0	SI-23	Information Fragmentation
+nist/sp800-53@5.2.0	SR-1	Policy and Procedures
+nist/sp800-53@5.2.0	SR-2	Supply Chain Risk Management Plan
+nist/sp800-53@5.2.0	SR-2(1)	Establish SCRM Team
+nist/sp800-53@5.2.0	SR-3	Supply Chain Controls and Processes
+nist/sp800-53@5.2.0	SR-3(1)	Diverse Supply Base
+nist/sp800-53@5.2.0	SR-3(2)	Limitation of Harm
+nist/sp800-53@5.2.0	SR-3(3)	Sub-tier Flow Down
+nist/sp800-53@5.2.0	SR-4	Provenance
+nist/sp800-53@5.2.0	SR-4(1)	Identity
+nist/sp800-53@5.2.0	SR-4(2)	Track and Trace
+nist/sp800-53@5.2.0	SR-4(3)	Validate as Genuine and Not Altered
+nist/sp800-53@5.2.0	SR-4(4)	Supply Chain Integrity — Pedigree
+nist/sp800-53@5.2.0	SR-5	Acquisition Strategies, Tools, and Methods
+nist/sp800-53@5.2.0	SR-5(1)	Adequate Supply
+nist/sp800-53@5.2.0	SR-5(2)	Assessments Prior to Selection, Acceptance, Modification, or Update
+nist/sp800-53@5.2.0	SR-6	Supplier Assessments and Reviews
+nist/sp800-53@5.2.0	SR-6(1)	Testing and Analysis
+nist/sp800-53@5.2.0	SR-7	Supply Chain Operations Security
+nist/sp800-53@5.2.0	SR-8	Notification Agreements
+nist/sp800-53@5.2.0	SR-9	Tamper Resistance and Detection
+nist/sp800-53@5.2.0	SR-9(1)	Multiple Stages of System Development Life Cycle
+nist/sp800-53@5.2.0	SR-10	Inspection of Systems or Components
+nist/sp800-53@5.2.0	SR-11	Component Authenticity
+nist/sp800-53@5.2.0	SR-11(1)	Anti-counterfeit Training
+nist/sp800-53@5.2.0	SR-11(2)	Configuration Control for Component Service and Repair
+nist/sp800-53@5.2.0	SR-11(3)	Anti-counterfeit Scanning
+nist/sp800-53@5.2.0	SR-12	Component Disposal
+nist/ssdf@1.1	PO.1.1	Security requirements for development infrastructure
+nist/ssdf@1.1	PO.1.2	Security requirements for the software
+nist/ssdf@1.1	PO.1.3	Security requirements passed to component suppliers
+nist/ssdf@1.1	PO.2.1	Secure development roles and responsibilities
+nist/ssdf@1.1	PO.2.2	Role-based secure development training
+nist/ssdf@1.1	PO.2.3	Management commitment to secure development
+nist/ssdf@1.1	PO.3.1	Required toolchain specified
+nist/ssdf@1.1	PO.3.2	Toolchain deployed and maintained securely
+nist/ssdf@1.1	PO.3.3	Tools produce evidence of secure practices
+nist/ssdf@1.1	PO.4.1	Criteria for software security checks defined
+nist/ssdf@1.1	PO.4.2	Information supporting the criteria kept
+nist/ssdf@1.1	PO.5.1	Development environments separated and protected
+nist/ssdf@1.1	PO.5.2	Development endpoints hardened
+nist/ssdf@1.1	PS.1.1	Code stored under least-privilege access
+nist/ssdf@1.1	PS.2.1	Release integrity information provided
+nist/ssdf@1.1	PS.3.1	Each release archived with its data
+nist/ssdf@1.1	PS.3.2	Provenance of release components recorded
+nist/ssdf@1.1	PW.1.1	Risk modelling such as threat modelling
+nist/ssdf@1.1	PW.1.2	Security requirements, risks and design decisions tracked
+nist/ssdf@1.1	PW.1.3	Standard security features reused
+nist/ssdf@1.1	PW.2.1	Design reviewed against requirements and risks
+nist/ssdf@1.1	PW.4.1	Well-secured third-party components acquired
+nist/ssdf@1.1	PW.4.2	Well-secured in-house components maintained
+nist/ssdf@1.1	PW.4.4	Third-party components verified over their life
+nist/ssdf@1.1	PW.5.1	Secure coding practices followed
+nist/ssdf@1.1	PW.6.1	Build tools with security features used
+nist/ssdf@1.1	PW.6.2	Secure build tool settings applied
+nist/ssdf@1.1	PW.7.1	Code review or analysis approach decided
+nist/ssdf@1.1	PW.7.2	Code reviewed or analysed, issues recorded
+nist/ssdf@1.1	PW.8.1	Executable testing approach decided
+nist/ssdf@1.1	PW.8.2	Executable code tested, issues recorded
+nist/ssdf@1.1	PW.9.1	Secure baseline for security settings defined
+nist/ssdf@1.1	PW.9.2	Secure defaults implemented and documented
+nist/ssdf@1.1	RV.1.1	Vulnerability reports gathered and investigated
+nist/ssdf@1.1	RV.1.2	Code reviewed for undetected vulnerabilities
+nist/ssdf@1.1	RV.1.3	Vulnerability disclosure and remediation policy
+nist/ssdf@1.1	RV.2.1	Vulnerability risk analysed
+nist/ssdf@1.1	RV.2.2	Vulnerability risk responses carried out
+nist/ssdf@1.1	RV.3.1	Root cause of each vulnerability found
+nist/ssdf@1.1	RV.3.2	Root causes analysed for patterns
+nist/ssdf@1.1	RV.3.3	Similar vulnerabilities sought and fixed
+nist/ssdf@1.1	RV.3.4	Development process updated against root causes
+owasp/asvs@5.0.0	V1.1.1	
+owasp/asvs@5.0.0	V1.1.2	
+owasp/asvs@5.0.0	V1.2.1	
+owasp/asvs@5.0.0	V1.2.2	
+owasp/asvs@5.0.0	V1.2.3	
+owasp/asvs@5.0.0	V1.2.4	
+owasp/asvs@5.0.0	V1.2.5	
+owasp/asvs@5.0.0	V1.2.6	
+owasp/asvs@5.0.0	V1.2.7	
+owasp/asvs@5.0.0	V1.2.8	
+owasp/asvs@5.0.0	V1.2.9	
+owasp/asvs@5.0.0	V1.2.10	
+owasp/asvs@5.0.0	V1.3.1	
+owasp/asvs@5.0.0	V1.3.2	
+owasp/asvs@5.0.0	V1.3.3	
+owasp/asvs@5.0.0	V1.3.4	
+owasp/asvs@5.0.0	V1.3.5	
+owasp/asvs@5.0.0	V1.3.6	
+owasp/asvs@5.0.0	V1.3.7	
+owasp/asvs@5.0.0	V1.3.8	
+owasp/asvs@5.0.0	V1.3.9	
+owasp/asvs@5.0.0	V1.3.10	
+owasp/asvs@5.0.0	V1.3.11	
+owasp/asvs@5.0.0	V1.3.12	
+owasp/asvs@5.0.0	V1.4.1	
+owasp/asvs@5.0.0	V1.4.2	
+owasp/asvs@5.0.0	V1.4.3	
+owasp/asvs@5.0.0	V1.5.1	
+owasp/asvs@5.0.0	V1.5.2	
+owasp/asvs@5.0.0	V1.5.3	
+owasp/asvs@5.0.0	V2.1.1	
+owasp/asvs@5.0.0	V2.1.2	
+owasp/asvs@5.0.0	V2.1.3	
+owasp/asvs@5.0.0	V2.2.1	
+owasp/asvs@5.0.0	V2.2.2	
+owasp/asvs@5.0.0	V2.2.3	
+owasp/asvs@5.0.0	V2.3.1	
+owasp/asvs@5.0.0	V2.3.2	
+owasp/asvs@5.0.0	V2.3.3	
+owasp/asvs@5.0.0	V2.3.4	
+owasp/asvs@5.0.0	V2.3.5	
+owasp/asvs@5.0.0	V2.4.1	
+owasp/asvs@5.0.0	V2.4.2	
+owasp/asvs@5.0.0	V3.1.1	
+owasp/asvs@5.0.0	V3.2.1	
+owasp/asvs@5.0.0	V3.2.2	
+owasp/asvs@5.0.0	V3.2.3	
+owasp/asvs@5.0.0	V3.3.1	
+owasp/asvs@5.0.0	V3.3.2	
+owasp/asvs@5.0.0	V3.3.3	
+owasp/asvs@5.0.0	V3.3.4	
+owasp/asvs@5.0.0	V3.3.5	
+owasp/asvs@5.0.0	V3.4.1	
+owasp/asvs@5.0.0	V3.4.2	
+owasp/asvs@5.0.0	V3.4.3	
+owasp/asvs@5.0.0	V3.4.4	
+owasp/asvs@5.0.0	V3.4.5	
+owasp/asvs@5.0.0	V3.4.6	
+owasp/asvs@5.0.0	V3.4.7	
+owasp/asvs@5.0.0	V3.4.8	
+owasp/asvs@5.0.0	V3.5.1	
+owasp/asvs@5.0.0	V3.5.2	
+owasp/asvs@5.0.0	V3.5.3	
+owasp/asvs@5.0.0	V3.5.4	
+owasp/asvs@5.0.0	V3.5.5	
+owasp/asvs@5.0.0	V3.5.6	
+owasp/asvs@5.0.0	V3.5.7	
+owasp/asvs@5.0.0	V3.5.8	
+owasp/asvs@5.0.0	V3.6.1	
+owasp/asvs@5.0.0	V3.7.1	
+owasp/asvs@5.0.0	V3.7.2	
+owasp/asvs@5.0.0	V3.7.3	
+owasp/asvs@5.0.0	V3.7.4	
+owasp/asvs@5.0.0	V3.7.5	
+owasp/asvs@5.0.0	V4.1.1	
+owasp/asvs@5.0.0	V4.1.2	
+owasp/asvs@5.0.0	V4.1.3	
+owasp/asvs@5.0.0	V4.1.4	
+owasp/asvs@5.0.0	V4.1.5	
+owasp/asvs@5.0.0	V4.2.1	
+owasp/asvs@5.0.0	V4.2.2	
+owasp/asvs@5.0.0	V4.2.3	
+owasp/asvs@5.0.0	V4.2.4	
+owasp/asvs@5.0.0	V4.2.5	
+owasp/asvs@5.0.0	V4.3.1	
+owasp/asvs@5.0.0	V4.3.2	
+owasp/asvs@5.0.0	V4.4.1	
+owasp/asvs@5.0.0	V4.4.2	
+owasp/asvs@5.0.0	V4.4.3	
+owasp/asvs@5.0.0	V4.4.4	
+owasp/asvs@5.0.0	V5.1.1	
+owasp/asvs@5.0.0	V5.2.1	
+owasp/asvs@5.0.0	V5.2.2	
+owasp/asvs@5.0.0	V5.2.3	
+owasp/asvs@5.0.0	V5.2.4	
+owasp/asvs@5.0.0	V5.2.5	
+owasp/asvs@5.0.0	V5.2.6	
+owasp/asvs@5.0.0	V5.3.1	
+owasp/asvs@5.0.0	V5.3.2	
+owasp/asvs@5.0.0	V5.3.3	
+owasp/asvs@5.0.0	V5.4.1	
+owasp/asvs@5.0.0	V5.4.2	
+owasp/asvs@5.0.0	V5.4.3	
+owasp/asvs@5.0.0	V6.1.1	
+owasp/asvs@5.0.0	V6.1.2	
+owasp/asvs@5.0.0	V6.1.3	
+owasp/asvs@5.0.0	V6.2.1	
+owasp/asvs@5.0.0	V6.2.2	
+owasp/asvs@5.0.0	V6.2.3	
+owasp/asvs@5.0.0	V6.2.4	
+owasp/asvs@5.0.0	V6.2.5	
+owasp/asvs@5.0.0	V6.2.6	
+owasp/asvs@5.0.0	V6.2.7	
+owasp/asvs@5.0.0	V6.2.8	
+owasp/asvs@5.0.0	V6.2.9	
+owasp/asvs@5.0.0	V6.2.10	
+owasp/asvs@5.0.0	V6.2.11	
+owasp/asvs@5.0.0	V6.2.12	
+owasp/asvs@5.0.0	V6.3.1	
+owasp/asvs@5.0.0	V6.3.2	
+owasp/asvs@5.0.0	V6.3.3	
+owasp/asvs@5.0.0	V6.3.4	
+owasp/asvs@5.0.0	V6.3.5	
+owasp/asvs@5.0.0	V6.3.6	
+owasp/asvs@5.0.0	V6.3.7	
+owasp/asvs@5.0.0	V6.3.8	
+owasp/asvs@5.0.0	V6.4.1	
+owasp/asvs@5.0.0	V6.4.2	
+owasp/asvs@5.0.0	V6.4.3	
+owasp/asvs@5.0.0	V6.4.4	
+owasp/asvs@5.0.0	V6.4.5	
+owasp/asvs@5.0.0	V6.4.6	
+owasp/asvs@5.0.0	V6.5.1	
+owasp/asvs@5.0.0	V6.5.2	
+owasp/asvs@5.0.0	V6.5.3	
+owasp/asvs@5.0.0	V6.5.4	
+owasp/asvs@5.0.0	V6.5.5	
+owasp/asvs@5.0.0	V6.5.6	
+owasp/asvs@5.0.0	V6.5.7	
+owasp/asvs@5.0.0	V6.5.8	
+owasp/asvs@5.0.0	V6.6.1	
+owasp/asvs@5.0.0	V6.6.2	
+owasp/asvs@5.0.0	V6.6.3	
+owasp/asvs@5.0.0	V6.6.4	
+owasp/asvs@5.0.0	V6.7.1	
+owasp/asvs@5.0.0	V6.7.2	
+owasp/asvs@5.0.0	V6.8.1	
+owasp/asvs@5.0.0	V6.8.2	
+owasp/asvs@5.0.0	V6.8.3	
+owasp/asvs@5.0.0	V6.8.4	
+owasp/asvs@5.0.0	V7.1.1	
+owasp/asvs@5.0.0	V7.1.2	
+owasp/asvs@5.0.0	V7.1.3	
+owasp/asvs@5.0.0	V7.2.1	
+owasp/asvs@5.0.0	V7.2.2	
+owasp/asvs@5.0.0	V7.2.3	
+owasp/asvs@5.0.0	V7.2.4	
+owasp/asvs@5.0.0	V7.3.1	
+owasp/asvs@5.0.0	V7.3.2	
+owasp/asvs@5.0.0	V7.4.1	
+owasp/asvs@5.0.0	V7.4.2	
+owasp/asvs@5.0.0	V7.4.3	
+owasp/asvs@5.0.0	V7.4.4	
+owasp/asvs@5.0.0	V7.4.5	
+owasp/asvs@5.0.0	V7.5.1	
+owasp/asvs@5.0.0	V7.5.2	
+owasp/asvs@5.0.0	V7.5.3	
+owasp/asvs@5.0.0	V7.6.1	
+owasp/asvs@5.0.0	V7.6.2	
+owasp/asvs@5.0.0	V8.1.1	
+owasp/asvs@5.0.0	V8.1.2	
+owasp/asvs@5.0.0	V8.1.3	
+owasp/asvs@5.0.0	V8.1.4	
+owasp/asvs@5.0.0	V8.2.1	
+owasp/asvs@5.0.0	V8.2.2	
+owasp/asvs@5.0.0	V8.2.3	
+owasp/asvs@5.0.0	V8.2.4	
+owasp/asvs@5.0.0	V8.3.1	
+owasp/asvs@5.0.0	V8.3.2	
+owasp/asvs@5.0.0	V8.3.3	
+owasp/asvs@5.0.0	V8.4.1	
+owasp/asvs@5.0.0	V8.4.2	
+owasp/asvs@5.0.0	V9.1.1	
+owasp/asvs@5.0.0	V9.1.2	
+owasp/asvs@5.0.0	V9.1.3	
+owasp/asvs@5.0.0	V9.2.1	
+owasp/asvs@5.0.0	V9.2.2	
+owasp/asvs@5.0.0	V9.2.3	
+owasp/asvs@5.0.0	V9.2.4	
+owasp/asvs@5.0.0	V10.1.1	
+owasp/asvs@5.0.0	V10.1.2	
+owasp/asvs@5.0.0	V10.2.1	
+owasp/asvs@5.0.0	V10.2.2	
+owasp/asvs@5.0.0	V10.2.3	
+owasp/asvs@5.0.0	V10.3.1	
+owasp/asvs@5.0.0	V10.3.2	
+owasp/asvs@5.0.0	V10.3.3	
+owasp/asvs@5.0.0	V10.3.4	
+owasp/asvs@5.0.0	V10.3.5	
+owasp/asvs@5.0.0	V10.4.1	
+owasp/asvs@5.0.0	V10.4.2	
+owasp/asvs@5.0.0	V10.4.3	
+owasp/asvs@5.0.0	V10.4.4	
+owasp/asvs@5.0.0	V10.4.5	
+owasp/asvs@5.0.0	V10.4.6	
+owasp/asvs@5.0.0	V10.4.7	
+owasp/asvs@5.0.0	V10.4.8	
+owasp/asvs@5.0.0	V10.4.9	
+owasp/asvs@5.0.0	V10.4.10	
+owasp/asvs@5.0.0	V10.4.11	
+owasp/asvs@5.0.0	V10.4.12	
+owasp/asvs@5.0.0	V10.4.13	
+owasp/asvs@5.0.0	V10.4.14	
+owasp/asvs@5.0.0	V10.4.15	
+owasp/asvs@5.0.0	V10.4.16	
+owasp/asvs@5.0.0	V10.5.1	
+owasp/asvs@5.0.0	V10.5.2	
+owasp/asvs@5.0.0	V10.5.3	
+owasp/asvs@5.0.0	V10.5.4	
+owasp/asvs@5.0.0	V10.5.5	
+owasp/asvs@5.0.0	V10.6.1	
+owasp/asvs@5.0.0	V10.6.2	
+owasp/asvs@5.0.0	V10.7.1	
+owasp/asvs@5.0.0	V10.7.2	
+owasp/asvs@5.0.0	V10.7.3	
+owasp/asvs@5.0.0	V11.1.1	
+owasp/asvs@5.0.0	V11.1.2	
+owasp/asvs@5.0.0	V11.1.3	
+owasp/asvs@5.0.0	V11.1.4	
+owasp/asvs@5.0.0	V11.2.1	
+owasp/asvs@5.0.0	V11.2.2	
+owasp/asvs@5.0.0	V11.2.3	
+owasp/asvs@5.0.0	V11.2.4	
+owasp/asvs@5.0.0	V11.2.5	
+owasp/asvs@5.0.0	V11.3.1	
+owasp/asvs@5.0.0	V11.3.2	
+owasp/asvs@5.0.0	V11.3.3	
+owasp/asvs@5.0.0	V11.3.4	
+owasp/asvs@5.0.0	V11.3.5	
+owasp/asvs@5.0.0	V11.4.1	
+owasp/asvs@5.0.0	V11.4.2	
+owasp/asvs@5.0.0	V11.4.3	
+owasp/asvs@5.0.0	V11.4.4	
+owasp/asvs@5.0.0	V11.5.1	
+owasp/asvs@5.0.0	V11.5.2	
+owasp/asvs@5.0.0	V11.6.1	
+owasp/asvs@5.0.0	V11.6.2	
+owasp/asvs@5.0.0	V11.7.1	
+owasp/asvs@5.0.0	V11.7.2	
+owasp/asvs@5.0.0	V12.1.1	
+owasp/asvs@5.0.0	V12.1.2	
+owasp/asvs@5.0.0	V12.1.3	
+owasp/asvs@5.0.0	V12.1.4	
+owasp/asvs@5.0.0	V12.1.5	
+owasp/asvs@5.0.0	V12.2.1	
+owasp/asvs@5.0.0	V12.2.2	
+owasp/asvs@5.0.0	V12.3.1	
+owasp/asvs@5.0.0	V12.3.2	
+owasp/asvs@5.0.0	V12.3.3	
+owasp/asvs@5.0.0	V12.3.4	
+owasp/asvs@5.0.0	V12.3.5	
+owasp/asvs@5.0.0	V13.1.1	
+owasp/asvs@5.0.0	V13.1.2	
+owasp/asvs@5.0.0	V13.1.3	
+owasp/asvs@5.0.0	V13.1.4	
+owasp/asvs@5.0.0	V13.2.1	
+owasp/asvs@5.0.0	V13.2.2	
+owasp/asvs@5.0.0	V13.2.3	
+owasp/asvs@5.0.0	V13.2.4	
+owasp/asvs@5.0.0	V13.2.5	
+owasp/asvs@5.0.0	V13.2.6	
+owasp/asvs@5.0.0	V13.3.1	
+owasp/asvs@5.0.0	V13.3.2	
+owasp/asvs@5.0.0	V13.3.3	
+owasp/asvs@5.0.0	V13.3.4	
+owasp/asvs@5.0.0	V13.4.1	
+owasp/asvs@5.0.0	V13.4.2	
+owasp/asvs@5.0.0	V13.4.3	
+owasp/asvs@5.0.0	V13.4.4	
+owasp/asvs@5.0.0	V13.4.5	
+owasp/asvs@5.0.0	V13.4.6	
+owasp/asvs@5.0.0	V13.4.7	
+owasp/asvs@5.0.0	V14.1.1	
+owasp/asvs@5.0.0	V14.1.2	
+owasp/asvs@5.0.0	V14.2.1	
+owasp/asvs@5.0.0	V14.2.2	
+owasp/asvs@5.0.0	V14.2.3	
+owasp/asvs@5.0.0	V14.2.4	
+owasp/asvs@5.0.0	V14.2.5	
+owasp/asvs@5.0.0	V14.2.6	
+owasp/asvs@5.0.0	V14.2.7	
+owasp/asvs@5.0.0	V14.2.8	
+owasp/asvs@5.0.0	V14.3.1	
+owasp/asvs@5.0.0	V14.3.2	
+owasp/asvs@5.0.0	V14.3.3	
+owasp/asvs@5.0.0	V15.1.1	
+owasp/asvs@5.0.0	V15.1.2	
+owasp/asvs@5.0.0	V15.1.3	
+owasp/asvs@5.0.0	V15.1.4	
+owasp/asvs@5.0.0	V15.1.5	
+owasp/asvs@5.0.0	V15.2.1	
+owasp/asvs@5.0.0	V15.2.2	
+owasp/asvs@5.0.0	V15.2.3	
+owasp/asvs@5.0.0	V15.2.4	
+owasp/asvs@5.0.0	V15.2.5	
+owasp/asvs@5.0.0	V15.3.1	
+owasp/asvs@5.0.0	V15.3.2	
+owasp/asvs@5.0.0	V15.3.3	
+owasp/asvs@5.0.0	V15.3.4	
+owasp/asvs@5.0.0	V15.3.5	
+owasp/asvs@5.0.0	V15.3.6	
+owasp/asvs@5.0.0	V15.3.7	
+owasp/asvs@5.0.0	V15.4.1	
+owasp/asvs@5.0.0	V15.4.2	
+owasp/asvs@5.0.0	V15.4.3	
+owasp/asvs@5.0.0	V15.4.4	
+owasp/asvs@5.0.0	V16.1.1	
+owasp/asvs@5.0.0	V16.2.1	
+owasp/asvs@5.0.0	V16.2.2	
+owasp/asvs@5.0.0	V16.2.3	
+owasp/asvs@5.0.0	V16.2.4	
+owasp/asvs@5.0.0	V16.2.5	
+owasp/asvs@5.0.0	V16.3.1	
+owasp/asvs@5.0.0	V16.3.2	
+owasp/asvs@5.0.0	V16.3.3	
+owasp/asvs@5.0.0	V16.3.4	
+owasp/asvs@5.0.0	V16.4.1	
+owasp/asvs@5.0.0	V16.4.2	
+owasp/asvs@5.0.0	V16.4.3	
+owasp/asvs@5.0.0	V16.5.1	
+owasp/asvs@5.0.0	V16.5.2	
+owasp/asvs@5.0.0	V16.5.3	
+owasp/asvs@5.0.0	V16.5.4	
+owasp/asvs@5.0.0	V17.1.1	
+owasp/asvs@5.0.0	V17.1.2	
+owasp/asvs@5.0.0	V17.2.1	
+owasp/asvs@5.0.0	V17.2.2	
+owasp/asvs@5.0.0	V17.2.3	
+owasp/asvs@5.0.0	V17.2.4	
+owasp/asvs@5.0.0	V17.2.5	
+owasp/asvs@5.0.0	V17.2.6	
+owasp/asvs@5.0.0	V17.2.7	
+owasp/asvs@5.0.0	V17.2.8	
+owasp/asvs@5.0.0	V17.3.1	
+owasp/asvs@5.0.0	V17.3.2	

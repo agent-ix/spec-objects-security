@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparisonRecord.json",
+  "type": "string",
+  "pattern": "^(?!\\s*[Nn][Oo][Nn][Ee]\\s*\\.?\\s*$)(?=[\\s\\S]*\\S)",
+  "description": "Where the record of an independent comparison is. A blank text and the word\n\"none\" are refused. The pattern cannot judge whether other text names a record."
+}

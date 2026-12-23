@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClauseSourceId.json",
+  "type": "string",
+  "pattern": "^[!-~]{1,64}$",
+  "description": "An id of the source, in the spelling the clause pack uses for its clauses."
+}

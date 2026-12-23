@@ -29,6 +29,9 @@ declaration of conformity. The profile identifies those items as client provided
   Annex VII material or other manufacturer evidence that those records alone do not provide.
   The SOUP list supports component review; the manufacturer supplies the machine-readable
   SBOM.
+- One section SHALL hold Article 13(21)–(23): correction, withdrawal or recall of a product that
+  does not conform, answers to market surveillance authorities, and the notice before operations
+  end. Its evidence is client provided.
 - Class-specific conformity routes SHALL have separate sections so a selected class marks
   only the relevant class routes as applicable.
 - The submission profile SHALL NOT declare that a requirement is satisfied. With the
