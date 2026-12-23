@@ -4,6 +4,8 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use ix_trace_rs::implements;
+
 /// Every file under `dir`, relative to it, in path order.
 pub fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -23,6 +25,7 @@ pub fn files(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// Copy every file under `from` to the same relative path under `to`.
+#[implements("FR-066-AC-6")]
 pub fn copy_tree(from: &Path, to: &Path) {
     for path in files(from) {
         let target = to.join(&path);
@@ -41,6 +44,7 @@ pub fn scratch_dir(name: &str) -> PathBuf {
 }
 
 /// `--module <dir>` for each `spec-*` module installed in `dir`, in name order.
+#[implements("FR-066-AC-1")]
 pub fn installed_module_args(dir: &Path) -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", dir.display()))

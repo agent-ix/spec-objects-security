@@ -20,6 +20,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use agent_ix_clause_pack_test_support::Pack;
+pub use agent_ix_clause_pack_test_support::{copy_tree, files};
+
 pub const ALLOWED: [&str; 2] = [
     "[archetype-matches-nothing]",
     "[unowned-quality-characteristic]",
@@ -35,10 +38,7 @@ pub fn fixtures() -> PathBuf {
 
 /// The npm package name without its scope, such as `spec-objects-governance`.
 pub fn own_name() -> String {
-    let package = fs::read_to_string(root().join("package.json")).expect("package.json");
-    let start = package.find("\"@agent-ix/").expect("package name") + "\"@agent-ix/".len();
-    let end = start + package[start..].find('"').expect("package name end");
-    package[start..end].to_string()
+    Pack::new(root()).own_name()
 }
 
 pub fn quire() -> PathBuf {
@@ -135,37 +135,8 @@ pub fn corpus_findings(lines: &[String], corpus: &Path) -> Vec<String> {
         .collect()
 }
 
-/// Every file under `dir`, relative to it.
-pub fn files(dir: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let mut stack = vec![dir.to_path_buf()];
-    while let Some(next) = stack.pop() {
-        for entry in fs::read_dir(&next).expect("read dir") {
-            let path = entry.expect("entry").path();
-            if path.is_dir() {
-                stack.push(path);
-            } else {
-                out.push(path.strip_prefix(dir).expect("relative").to_path_buf());
-            }
-        }
-    }
-    out.sort();
-    out
-}
-
-pub fn copy_tree(from: &Path, to: &Path) {
-    for path in files(from) {
-        let target = to.join(&path);
-        fs::create_dir_all(target.parent().expect("parent")).expect("create dir");
-        fs::copy(from.join(&path), target).expect("copy");
-    }
-}
-
 pub fn scratch(name: &str) -> PathBuf {
-    let dir = env::temp_dir().join(format!("{}-{name}-{}", own_name(), std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).expect("scratch dir");
-    dir
+    Pack::new(root()).scratch(name)
 }
 
 /// The typed record Quire extracts from one corpus document, as JSON.

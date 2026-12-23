@@ -3,6 +3,8 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+use ix_trace_rs::implements;
 use std::process::Command;
 
 use crate::corpus::{installed_module_args, scratch_dir};
@@ -70,6 +72,7 @@ pub struct Pack {
 impl Pack {
     /// The pack whose repository is at `root`, which is
     /// `env!("CARGO_MANIFEST_DIR")` for a pack's own tests.
+    #[implements("FR-066-AC-1")]
     pub fn new(root: impl Into<PathBuf>) -> Pack {
         Pack { root: root.into() }
     }
@@ -80,11 +83,13 @@ impl Pack {
     }
 
     /// `tests/fixtures` of the repository.
+    #[implements("FR-066-AC-1")]
     pub fn fixtures(&self) -> PathBuf {
         self.root.join("tests").join("fixtures")
     }
 
     /// The npm package name without its scope.
+    #[implements("FR-066-AC-1")]
     pub fn own_name(&self) -> String {
         let path = self.root.join("package.json");
         let package =
@@ -95,6 +100,7 @@ impl Pack {
     }
 
     /// The module directory: the npm package name with `_` for `-`.
+    #[implements("FR-066-AC-1")]
     pub fn package(&self) -> PathBuf {
         self.root.join(self.own_name().replace('-', "_"))
     }
@@ -131,6 +137,7 @@ impl Pack {
     }
 
     /// `--module <dir>` for each installed `spec-*` module, then this one.
+    #[implements("FR-066-AC-1")]
     pub fn module_args(&self) -> Vec<String> {
         let mut args = installed_module_args(&self.modules_dir());
         args.push("--module".to_string());
@@ -161,6 +168,7 @@ impl Pack {
 
     /// The file name and `authority/id@version` of every clause-set file under
     /// `clauses/`, in name order.
+    #[implements("FR-066-AC-1")]
     pub fn clause_set_files(&self) -> Vec<(String, String)> {
         let dir = self.package().join("clauses");
         let mut out: Vec<(String, String)> = fs::read_dir(&dir)

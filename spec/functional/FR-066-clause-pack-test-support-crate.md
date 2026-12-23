@@ -29,7 +29,8 @@ of this repository, so that no pack keeps a copy.
 |------|---------|
 | `Pack`, `bind_pack!` | The paths, module arguments, CLI calls and clause-set list of one pack repository |
 | `files`, `copy_tree`, `scratch_dir`, `installed_module_args` | Helpers for a corpus that a test composes, bound to no pack |
-| `check_module` | The clause sets of a module, or every disagreement between its manifest, its files and its output catalogs |
+| `check_module` | The clause sets of a module, or every disagreement between its manifest, its files and each set's output catalog |
+| `check_output_names` | The output names to which two sets of a module give a different kind or description |
 | `ClauseIndex`, `ClauseRef` | The clauses that a list of modules holds, and whether a target is among them |
 
 ## Behavior
@@ -38,10 +39,20 @@ of this repository, so that no pack keeps a copy.
   gives, and none from its own location.
 - `check_module` SHALL report each of these, naming the file or the output: a
   manifest without a name or without a list of clause sets; a listed file that
-  cannot be read as a clause set; a JSON file under `clauses/` that the manifest
-  does not list; a file listed twice; two files with the same authority, id and
-  version; a clause that expects an output its set's catalog lacks; and two sets
-  that give one output name a different kind or description.
+  cannot be read as a clause set; a JSON or YAML file under `clauses/` that the
+  manifest does not list; a file listed twice; two files with the same
+  authority, id and version; and a clause that expects an output its set's
+  catalog lacks.
+- `check_module` SHALL NOT compare the catalogs of two sets. In `clause-set-v1`
+  a catalog belongs to one set, so one name may mean different things in two
+  sets.
+- `check_output_names` SHALL report each output name to which two sets give a
+  different kind or description. A pack that keeps one catalog for all its sets
+  calls it.
+- The crate SHALL read JSON clause sets only, and SHALL report a listed file
+  with another extension. Quire also reads YAML clause sets. No pack ships one,
+  and the types of `quire-rs` would add the engine and its parsers to the test
+  build of every pack.
 - `check_module` SHALL report every disagreement that it finds, not only the
   first.
 - `ClauseIndex` SHALL tell a target whose clause set no module holds from a
@@ -66,7 +77,9 @@ of this repository, so that no pack keeps a copy.
 | FR-066-AC-4 | A crosswalk target in an installed invented dependency module resolves. A target in a set that no module holds, and a target of a clause that its set lacks, are each reported as such. | Test |
 | FR-066-AC-5 | A dependency module that lists a clause set which cannot be read gives an error and no index. | Test |
 | FR-066-AC-6 | A copy of a directory tree holds every file of the source, at the same relative path and with the same bytes. | Test |
-| FR-066-AC-7 | The crate is not publishable, is no part of the npm package, and its sources and tests hold no record of a clause pack. | Inspection |
+| FR-066-AC-7 | The crate is not publishable, is no part of the npm package, and its sources and its tests of invented modules hold no record of a clause pack. | Inspection |
+| FR-066-AC-8 | `check_output_names` reports two sets that give one output name a different kind, and two that give it a different description, and accepts sets that agree. `check_module` accepts all of them. | Test |
+| FR-066-AC-9 | `check_module` accepts the module of this repository and gives every clause set that its manifest lists. | Test |
 
 ## Dependencies
 

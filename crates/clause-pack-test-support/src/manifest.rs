@@ -1,11 +1,14 @@
 //! Whether a module's manifest, its clause-set files and its output catalogs
 //! agree.
+//!
+//! Only JSON clause sets are read. Quire also reads YAML ones; a pack lists none,
+//! and a listed one is reported.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
 use std::fs;
 use std::path::Path;
 
+use ix_trace_rs::implements;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 
@@ -13,22 +16,27 @@ use crate::corpus::files;
 use crate::crosswalk::ClauseRef;
 
 /// One disagreement of a module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Problem {
     /// `manifest.yaml` cannot be read, or lacks a name or its clause sets.
+    #[error("manifest.yaml: {0}")]
     Manifest(String),
     /// A listed file cannot be read as a clause set.
+    #[error("{file}: {reason}")]
     Unreadable {
         /// The path as the manifest lists it.
         file: String,
         /// What is wrong with it.
         reason: String,
     },
-    /// A JSON file under `clauses/` that the manifest does not list.
+    /// A JSON or YAML file under `clauses/` that the manifest does not list.
+    #[error("{0}: not listed in manifest.yaml")]
     Unlisted(String),
     /// A file that the manifest lists more than once.
+    #[error("{0}: listed twice in manifest.yaml")]
     ListedTwice(String),
     /// Two files with the same authority, id and version.
+    #[error("{file}: a second set {key}")]
     DuplicateSet {
         /// `authority/id@version`.
         key: String,
@@ -36,6 +44,7 @@ pub enum Problem {
         file: String,
     },
     /// A clause expects an output that its set's catalog lacks.
+    #[error("{file}: clause {clause} expects `{output}`, which the catalog lacks")]
     UncataloguedOutput {
         /// The clause set file.
         file: String,
@@ -44,7 +53,9 @@ pub enum Problem {
         /// The output name.
         output: String,
     },
-    /// Two sets give one output name a different kind or description.
+    /// Two sets give one output name a different kind or description. Only
+    /// [`check_output_names`] reports it.
+    #[error("`{output}` differs between {first} and {second}")]
     CatalogConflict {
         /// The output name.
         output: String,
@@ -55,29 +66,14 @@ pub enum Problem {
     },
 }
 
-impl fmt::Display for Problem {
-    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Problem::Manifest(reason) => write!(out, "manifest.yaml: {reason}"),
-            Problem::Unreadable { file, reason } => write!(out, "{file}: {reason}"),
-            Problem::Unlisted(file) => write!(out, "{file}: not listed in manifest.yaml"),
-            Problem::ListedTwice(file) => write!(out, "{file}: listed twice in manifest.yaml"),
-            Problem::DuplicateSet { key, file } => write!(out, "{file}: a second set {key}"),
-            Problem::UncataloguedOutput {
-                file,
-                clause,
-                output,
-            } => write!(
-                out,
-                "{file}: clause {clause} expects `{output}`, which the catalog lacks"
-            ),
-            Problem::CatalogConflict {
-                output,
-                first,
-                second,
-            } => write!(out, "`{output}` differs between {first} and {second}"),
-        }
-    }
+/// Every disagreement that a check found. It displays one per line.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{}", lines(.0))]
+pub struct Problems(pub Vec<Problem>);
+
+fn lines(problems: &[Problem]) -> String {
+    let lines: Vec<String> = problems.iter().map(ToString::to_string).collect();
+    lines.join("\n")
 }
 
 /// One clause set that a manifest lists.
@@ -176,6 +172,9 @@ pub(crate) fn read_set(module: &Path, file: &str) -> Result<ClauseSetFile, Probl
         file: file.to_string(),
         reason,
     };
+    if Path::new(file).extension().is_none_or(|ext| ext != "json") {
+        return Err(unreadable("only JSON clause sets are read".to_string()));
+    }
     let text = fs::read_to_string(module.join(file)).map_err(|e| unreadable(e.to_string()))?;
     let document: Value = serde_json::from_str(&text).map_err(|e| unreadable(e.to_string()))?;
     let field = |name: &str| {
@@ -201,12 +200,16 @@ pub(crate) fn read_set(module: &Path, file: &str) -> Result<ClauseSetFile, Probl
 }
 
 /// The clause sets of the module at `dir`, or every disagreement between its
-/// manifest, its files and its output catalogs.
-pub fn check_module(dir: &Path) -> Result<ClauseModule, Vec<Problem>> {
-    let (name, listed) = read_manifest(dir).map_err(|problem| vec![problem])?;
+/// manifest, its files and each set's output catalog.
+#[implements("FR-066-AC-2", "FR-066-AC-3", "FR-066-AC-9")]
+pub fn check_module(dir: &Path) -> Result<ClauseModule, Problems> {
+    let (name, listed) = read_manifest(dir).map_err(|problem| Problems(vec![problem]))?;
     let listed = match listed {
         Some(listed) if !listed.is_empty() => listed,
-        _ => return Err(vec![Problem::Manifest("no `clause_sets`".to_string())]),
+        _ => {
+            let problem = Problem::Manifest("no `clause_sets`".to_string());
+            return Err(Problems(vec![problem]));
+        }
     };
 
     let mut problems = Vec::new();
@@ -235,24 +238,50 @@ pub fn check_module(dir: &Path) -> Result<ClauseModule, Vec<Problem>> {
     if clauses.is_dir() {
         for path in files(&clauses) {
             let file = format!("clauses/{}", path.display());
-            if path.extension().is_some_and(|ext| ext == "json") && !seen.contains(file.as_str()) {
+            let is_set = path
+                .extension()
+                .is_some_and(|ext| ext == "json" || ext == "yaml" || ext == "yml");
+            if is_set && !seen.contains(file.as_str()) {
                 problems.push(Problem::Unlisted(file));
             }
         }
     }
 
-    check_catalogs(&sets, &mut problems);
+    check_expected_outputs(&sets, &mut problems);
 
     if problems.is_empty() {
         Ok(ClauseModule { name, sets })
     } else {
-        Err(problems)
+        Err(Problems(problems))
     }
 }
 
-fn check_catalogs(sets: &[ClauseSetFile], problems: &mut Vec<Problem>) {
-    let mut declared: BTreeMap<&str, (&str, &Value, &Value)> = BTreeMap::new();
+fn check_expected_outputs(sets: &[ClauseSetFile], problems: &mut Vec<Problem>) {
     for set in sets {
+        let catalog = set.document["outputCatalog"].as_object();
+        for clause in set.document["clauses"].as_array().into_iter().flatten() {
+            for output in clause["expectedOutputs"].as_array().into_iter().flatten() {
+                let output = output.as_str().unwrap_or_default();
+                if !catalog.is_some_and(|catalog| catalog.contains_key(output)) {
+                    problems.push(Problem::UncataloguedOutput {
+                        file: set.file.clone(),
+                        clause: clause["id"].as_str().unwrap_or_default().to_string(),
+                        output: output.to_string(),
+                    });
+                }
+            }
+        }
+    }
+}
+
+/// Whether every set of `module` that declares an output name gives it the same
+/// kind and description. `clause-set-v1` does not ask for this: a catalog
+/// belongs to one set. A pack with one catalog for all its sets calls it.
+#[implements("FR-066-AC-8")]
+pub fn check_output_names(module: &ClauseModule) -> Result<(), Problems> {
+    let mut declared: BTreeMap<&str, (&str, &Value, &Value)> = BTreeMap::new();
+    let mut problems = Vec::new();
+    for set in &module.sets {
         let catalog = set.document["outputCatalog"].as_object();
         for (output, entry) in catalog.into_iter().flatten() {
             let (kind, description) = (&entry["kind"], &entry["description"]);
@@ -268,17 +297,10 @@ fn check_catalogs(sets: &[ClauseSetFile], problems: &mut Vec<Problem>) {
                 });
             }
         }
-        for clause in set.document["clauses"].as_array().into_iter().flatten() {
-            for output in clause["expectedOutputs"].as_array().into_iter().flatten() {
-                let output = output.as_str().unwrap_or_default();
-                if !catalog.is_some_and(|catalog| catalog.contains_key(output)) {
-                    problems.push(Problem::UncataloguedOutput {
-                        file: set.file.clone(),
-                        clause: clause["id"].as_str().unwrap_or_default().to_string(),
-                        output: output.to_string(),
-                    });
-                }
-            }
-        }
+    }
+    if problems.is_empty() {
+        Ok(())
+    } else {
+        Err(Problems(problems))
     }
 }

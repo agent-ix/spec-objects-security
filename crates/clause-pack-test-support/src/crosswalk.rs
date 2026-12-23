@@ -1,14 +1,17 @@
 //! Whether installed modules hold the clause that a crosswalk names.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
 use std::path::Path;
 
+use ix_trace_rs::implements;
 use serde_json::Value;
 
-use crate::manifest::{Problem, read_manifest, read_set};
+use crate::manifest::{Problems, read_manifest, read_set};
 
 /// One clause of one clause set: the `target` of a crosswalk.
+///
+/// It is flat and reads a JSON value. The crate does not take the types of
+/// `quire-rs`, which would add the engine to the test build of every pack.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClauseRef {
     /// Authority of the set.
@@ -41,26 +44,19 @@ impl ClauseRef {
 }
 
 /// Why a target does not resolve.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Absent {
     /// No module holds the clause set.
+    #[error("no installed module holds {0}")]
     Set(String),
     /// The set is held and lacks the clause.
+    #[error("{set} has no clause {clause}")]
     Clause {
         /// `authority/id@version` of the set.
         set: String,
         /// The clause id that it lacks.
         clause: String,
     },
-}
-
-impl fmt::Display for Absent {
-    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Absent::Set(set) => write!(out, "no installed module holds {set}"),
-            Absent::Clause { set, clause } => write!(out, "{set} has no clause {clause}"),
-        }
-    }
 }
 
 /// The clause ids of each clause set that some modules hold.
@@ -73,7 +69,8 @@ impl ClauseIndex {
     /// Index the clause sets of each module directory. A module without clause
     /// sets adds nothing. A module or a listed set that cannot be read is an
     /// error, so that it is never taken for an absent target.
-    pub fn load<P: AsRef<Path>>(modules: &[P]) -> Result<ClauseIndex, Vec<Problem>> {
+    #[implements("FR-066-AC-4", "FR-066-AC-5")]
+    pub fn load<P: AsRef<Path>>(modules: &[P]) -> Result<ClauseIndex, Problems> {
         let mut index = ClauseIndex::default();
         let mut problems = Vec::new();
         for module in modules {
@@ -99,11 +96,12 @@ impl ClauseIndex {
         if problems.is_empty() {
             Ok(index)
         } else {
-            Err(problems)
+            Err(Problems(problems))
         }
     }
 
     /// Whether `target` is held, and if not, what is absent.
+    #[implements("FR-066-AC-4")]
     pub fn resolve(&self, target: &ClauseRef) -> Result<(), Absent> {
         let set = target.set_key();
         match self.sets.get(&set) {

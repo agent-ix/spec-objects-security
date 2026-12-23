@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use agent_ix_clause_pack_test_support::{
-    Absent, ClauseIndex, ClauseRef, Pack, Problem, check_module, copy_tree, files, scratch_dir,
+    Absent, ClauseIndex, ClauseRef, Pack, Problem, check_module, check_output_names, copy_tree,
+    files, installed_module_args, scratch_dir,
 };
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
@@ -48,7 +49,7 @@ fn work(name: &str) -> PathBuf {
 }
 
 fn problems(dir: &Path) -> Vec<Problem> {
-    check_module(dir).expect_err("the module is inconsistent")
+    check_module(dir).expect_err("the module is inconsistent").0
 }
 
 #[test]
@@ -77,14 +78,20 @@ fn a_pack_takes_its_paths_from_the_given_root() {
             ("b.json".to_string(), "example.invalid/b@1".to_string()),
         ]
     );
-    // `MODULES_DIR` replaces the installed modules when it is set.
-    if std::env::var_os("MODULES_DIR").is_none() {
-        let expected: Vec<String> = [installed.join("spec-one"), installed.join("spec-two"), own]
-            .iter()
+    let args = |dirs: &[PathBuf]| -> Vec<String> {
+        dirs.iter()
             .flat_map(|dir| ["--module".to_string(), dir.display().to_string()])
-            .collect();
-        assert_eq!(pack.module_args(), expected);
-    }
+            .collect()
+    };
+    assert_eq!(
+        installed_module_args(&installed),
+        args(&[installed.join("spec-one"), installed.join("spec-two")])
+    );
+    // `MODULES_DIR` replaces the installed modules when it is set.
+    let modules = std::env::var_os("MODULES_DIR").map_or(installed, PathBuf::from);
+    let mut expected = installed_module_args(&modules);
+    expected.extend(args(&[own]));
+    assert_eq!(pack.module_args(), expected);
 }
 
 #[test]
@@ -102,25 +109,41 @@ fn a_consistent_module_gives_its_clause_sets() {
 #[trace("FR-066-AC-3")]
 fn each_disagreement_of_a_module_is_reported() {
     let dir = work("manifest");
+    let manifest = |reason: &str| vec![Problem::Manifest(reason.to_string())];
     write(&dir.join("manifest.yaml"), "clause_sets: []\n");
-    assert!(matches!(&problems(&dir)[..], [Problem::Manifest(_)]));
+    assert_eq!(problems(&dir), manifest("no `name`"));
     write(&dir.join("manifest.yaml"), "name: invented\n");
-    assert!(matches!(&problems(&dir)[..], [Problem::Manifest(_)]));
+    assert_eq!(problems(&dir), manifest("no `clause_sets`"));
+    write(&dir.join("manifest.yaml"), "name: invented\nclause_sets: []\n");
+    assert_eq!(problems(&dir), manifest("no `clause_sets`"));
 
     let dir = work("files");
-    module(
-        &dir,
-        &["a", "gone"],
-        &[("a", set("a")), ("extra", set("x"))],
-    );
+    module(&dir, &["a", "gone"], &[("a", set("a")), ("extra", set("x"))]);
+    write(&dir.join("clauses/more.yaml"), "id: more\n");
     let found = problems(&dir);
     assert!(
         matches!(
             &found[..],
-            [Problem::Unreadable { file, .. }, Problem::Unlisted(unlisted)]
-                if file == "clauses/gone.json" && unlisted == "clauses/extra.json"
+            [Problem::Unreadable { file, .. }, Problem::Unlisted(extra), Problem::Unlisted(more)]
+                if file == "clauses/gone.json"
+                    && extra == "clauses/extra.json"
+                    && more == "clauses/more.yaml"
         ),
         "{found:?}"
+    );
+
+    let dir = work("yaml");
+    write(
+        &dir.join("manifest.yaml"),
+        "name: invented\nclause_sets:\n  - clauses/a.yaml\n",
+    );
+    write(&dir.join("clauses/a.yaml"), "id: a\n");
+    assert_eq!(
+        problems(&dir),
+        [Problem::Unreadable {
+            file: "clauses/a.yaml".to_string(),
+            reason: "only JSON clause sets are read".to_string(),
+        }]
     );
 
     let dir = work("twice");
@@ -140,26 +163,59 @@ fn each_disagreement_of_a_module_is_reported() {
         ]
     );
 
-    let dir = work("catalog");
+    let dir = work("uncatalogued");
     let mut other = set("b");
-    other["outputCatalog"]["ledger"]["description"] = json!("Another ledger.");
     other["clauses"][1]["expectedOutputs"] = json!(["journal"]);
     module(&dir, &["a", "b"], &[("a", set("a")), ("b", other)]);
     assert_eq!(
         problems(&dir),
-        [
-            Problem::CatalogConflict {
-                output: "ledger".to_string(),
-                first: "clauses/a.json".to_string(),
-                second: "clauses/b.json".to_string(),
-            },
-            Problem::UncataloguedOutput {
-                file: "clauses/b.json".to_string(),
-                clause: "2".to_string(),
-                output: "journal".to_string(),
-            },
-        ]
+        [Problem::UncataloguedOutput {
+            file: "clauses/b.json".to_string(),
+            clause: "2".to_string(),
+            output: "journal".to_string(),
+        }]
     );
+}
+
+#[test]
+#[trace("FR-066-AC-8")]
+fn output_names_are_compared_only_when_asked() {
+    let conflict = Problem::CatalogConflict {
+        output: "ledger".to_string(),
+        first: "clauses/a.json".to_string(),
+        second: "clauses/b.json".to_string(),
+    };
+    for (name, member, value) in [
+        ("kind", "kind", "document"),
+        ("description", "description", "Another ledger."),
+    ] {
+        let dir = work(name);
+        let mut other = set("b");
+        other["outputCatalog"]["ledger"][member] = json!(value);
+        module(&dir, &["a", "b"], &[("a", set("a")), ("b", other)]);
+        let checked = check_module(&dir).expect("each set is consistent");
+        let found = check_output_names(&checked).expect_err("the sets differ");
+        assert_eq!(found.0, std::slice::from_ref(&conflict), "{name}");
+    }
+
+    let dir = work("agree");
+    module(&dir, &["a", "b"], &[("a", set("a")), ("b", set("b"))]);
+    let checked = check_module(&dir).expect("consistent");
+    assert_eq!(check_output_names(&checked), Ok(()));
+}
+
+#[test]
+#[trace("FR-066-AC-9")]
+fn the_module_of_this_repository_is_consistent() {
+    let own = Path::new(env!("CARGO_MANIFEST_DIR")).join("spec_objects_security");
+    let checked = check_module(&own).unwrap_or_else(|problems| panic!("{problems}"));
+    let manifest = fs::read_to_string(own.join("manifest.yaml")).expect("manifest");
+    let listed = manifest
+        .lines()
+        .filter(|line| line.starts_with("- clauses/"))
+        .count();
+    assert!(listed > 0);
+    assert_eq!(checked.sets.len(), listed);
 }
 
 fn target(id: &str, clause: &str) -> ClauseRef {
@@ -211,7 +267,7 @@ fn an_unreadable_dependency_set_gives_no_index() {
     let dir = work("unreadable");
     module(&dir, &["base"], &[]);
     write(&dir.join("clauses/base.json"), "{");
-    let found = ClauseIndex::load(&[&dir]).expect_err("unreadable");
+    let found = ClauseIndex::load(&[&dir]).expect_err("unreadable").0;
     assert!(
         matches!(&found[..], [Problem::Unreadable { file, .. }] if file == "clauses/base.json"),
         "{found:?}"

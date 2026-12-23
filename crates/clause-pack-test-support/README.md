@@ -16,10 +16,13 @@ agent-ix-clause-pack-test-support = { git = "https://github.com/agent-ix/spec-ob
 `quoin`, `modules_dir`, `module_named`, `module_args`, `evaluate`,
 `publish_check`, `clause_set_files` and `scratch` for the repository that calls
 it, and re-exports `Outcome`, `Query`, `run`, `files` and `copy_tree`. A pack
-needs one file, `tests/support/mod.rs`:
+calls it in `tests/support/mod.rs`:
 
-```rust,ignore
-agent_ix_clause_pack_test_support::bind_pack!();
+```rust,no_run
+mod support {
+    agent_ix_clause_pack_test_support::bind_pack!();
+}
+# fn main() {}
 ```
 
 The layout it expects: `package.json` named `@agent-ix/<name>`, the module in
@@ -29,14 +32,32 @@ under `tools/node_modules/`. `QUIRE`, `QUOIN` and `MODULES_DIR` override them.
 ## Manifest and catalog
 
 `check_module(dir)` gives the clause sets of a module, or every disagreement
-between its manifest, its files and its output catalogs.
+between its manifest, its files and each set's output catalog. It reads JSON
+clause sets only.
+
+A catalog belongs to one set. A pack that keeps one catalog for all its sets
+also calls `check_output_names`.
 
 ## Crosswalk targets
 
-```rust,ignore
-let index = ClauseIndex::load(&[module_named("spec-objects-security")])?;
-let target = ClauseRef::from_json(&crosswalk["target"]);
-index.resolve(&target.expect("target"))?;
+```rust,no_run
+use agent_ix_clause_pack_test_support::{ClauseIndex, ClauseRef, Pack, check_module};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let pack = Pack::new(".");
+    let index = ClauseIndex::load(&[pack.module_named("spec-invented")])?;
+    for set in check_module(&pack.package())?.sets {
+        for (_source, target) in set.crosswalks() {
+            index.resolve(&target)?;
+        }
+    }
+    // A target held in another field is read the same way.
+    let row = serde_json::json!({"target": {}});
+    if let Some(target) = ClauseRef::from_json(&row["target"]) {
+        index.resolve(&target)?;
+    }
+    Ok(())
+}
 ```
 
 `resolve` tells a missing clause set from a missing clause.
