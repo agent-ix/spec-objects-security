@@ -43,6 +43,10 @@ reported `unresolved`.
 
 The NIS2 profile leaves the entity type and sector or service unset. The
 repository declares the applicable context for its scope.
+The US device profile leaves `hipaa_role`, `clearinghouse_in_larger_organization` and
+`business_associate_arrangement` unset, with the other facts its sets ask for. The repository supplies them in its
+selection `context`, and the module's README names them.
+
 The OT profile leaves the impact level unset. The selecting repository supplies it as specified in
 [FR-042](./FR-042-nist-sp800-82r3-ot-overlay-profile.md).
 
@@ -54,6 +58,8 @@ The OT profile leaves the impact level unset. The selecting repository supplies 
 - A shipped profile SHALL list only keys whose declaring module the engine's publishability check (`check_publishable`, run by `quire publish-check`) accepts, with no further rights test of its own.
 - A shipped profile SHALL NOT name a pack whose standard text is licensed.
 - A shipped profile's `context` SHALL hold no entry that describes a particular product.
+- `us-device-cybersecurity-hipaa` SHALL name, for each of its keys, a set version that the US health-law pack declares at the commit `make modules` installs.
+- The README SHALL name every classification dimension of those sets.
 
 ## Acceptance Criteria
 
@@ -66,6 +72,7 @@ The OT profile leaves the impact level unset. The selecting repository supplies 
 | FR-021-AC-5 | The set of `name` values in direct `profiles/*.yaml` files is a subset of the names in the table. | Inspection |
 | FR-021-AC-6 | The module's published files contain no name of a licensed pack. | Inspection |
 | FR-021-AC-7 | While a published module in the reference module set declares a clause set for an intended source whose key the matching profile omits, review reports the omission. | Inspection |
+| FR-021-AC-8 | Each key of `us-device-cybersecurity-hipaa` is a set of the US health-law pack that `make modules` installs, and the README names every classification dimension those sets declare. A key with another version fails. | Test |
 
 Amended 2026-12-20: FR-021-AC-1, AC-2, AC-3 and AC-5 were pytest checks (the FR-020 profile test, a Quoin-built reference module set and `quire publish-check` per declaring module) removed with the Python tooling; they are verified by inspection. `cargo test` still runs `quire publish-check` on this module (FR-017-AC-3).
 
