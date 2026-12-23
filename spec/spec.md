@@ -8,8 +8,6 @@ tags:
   - security
   - identity
   - filament-module
-depends_on:
-  - filament-core-service
 standards_alignment:
   - iso-iec-ieee-29148
 security_critical: true
@@ -49,7 +47,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### Out of Scope
 
-- The implementation of filament-core-service itself, referenced here only by relationship.
+- The implementation of the service that activates the module manifest.
 - Deployment topology and infrastructure, which live in the operating environment rather than this specification.
 - Generated-language fixtures for the security types: the Rust, TypeScript and
   Python backends are `agent-ix/filament-core-data#21`, `#22` and `#23` over

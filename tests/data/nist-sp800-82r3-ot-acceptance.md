@@ -9,9 +9,9 @@ context:
   baseline: low
 ```
 
-Use a Dossier build that accepts `source-profile-ot-v1`. `dossier profile evaluate` produces the
-applicability input for `dossier generate --submission nist-sp800-82r3-ot`.
-Commit the generated documents before `dossier export --submission
+Use a package consumer that accepts `source-profile-ot-v1`. Its `profile evaluate` command produces the
+applicability input for `generate --submission nist-sp800-82r3-ot`.
+Commit the generated documents before `export --submission
 nist-sp800-82r3-ot --to docx`. Pass the same applicability file and generation
 options to both commands. An incomplete package still exports and exits `1`.
 
@@ -21,8 +21,8 @@ must name the exact change assurance record IDs in `approvalRecords`.
 
 ## Run the acceptance test
 
-Use the Dossier binary described above and Quoin `0.45.1` for local module installation
-and the legacy refusal checks. Set `DOSSIER` and `QUOIN` to their absolute executable
+Use the package consumer described above and Quoin `0.45.1` for local module installation
+and the legacy refusal checks. Set `PACKAGE_CONSUMER` and `QUOIN` to their absolute executable
 paths. Set `OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and
 Engineering Assurance `0.12.1`.
 

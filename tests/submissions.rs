@@ -34,7 +34,7 @@ const SHIPPED_OT_SOURCE_PROFILE: &str =
 const SHIPPED_OT_SUBMISSION_PROFILE: &str =
     include_str!("../spec_objects_security/submissions/nist-sp800-82r3-ot.yaml");
 
-// Dossier document kinds used by the OT submission profile.
+// Document kinds of the dossier used by the OT submission profile.
 const REGISTERED_DOSSIER_DOCUMENT_KINDS: &[&str] = &[
     "anomalies",
     "incidents",

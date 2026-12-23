@@ -12,7 +12,7 @@ producer_identity:
 
 # NIST SP 800-82 Rev. 3 OT overlay evidence
 
-Evidence routing for the Table 22 base control IDs in the NIST SP 800-82 Rev. 3 OT overlay. SA, CM, SI and SR controls are grouped with software evidence; other overlay families are client-supplied. Dossier evaluates the repository's selected low, moderate or high baseline and applies the Table 22 additions and removals.
+Evidence routing for the Table 22 base control IDs in the NIST SP 800-82 Rev. 3 OT overlay. SA, CM, SI and SR controls are grouped with software evidence; other overlay families are client-supplied. The package consumer evaluates the repository's selected low, moderate or high baseline and applies the Table 22 additions and removals.
 
 ## Sections
 

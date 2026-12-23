@@ -11,7 +11,7 @@ scope: "agent-ix/spec-objects-security; spec/functional/FR-003-semantic-manifest
 ## Summary
 
 Ticket: PLAT-350. `quire validate --scope .` passes on all five changed spec
-files. Removing the `ix://agent-ix/filament-core-service/FR-035` links leaves no
+files. Removing the `activation-service FR-035` links leaves no
 dangling reference: `git grep FR-035` finds no hit under `spec/`.
 
 The ownership change is accurate. `filament-core-data` publishes

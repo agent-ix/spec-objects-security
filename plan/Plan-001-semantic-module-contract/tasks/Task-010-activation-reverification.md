@@ -33,7 +33,7 @@ relationships:
 
 ## Scope
 
-The criteria that need a running filament-core-service or a human, now that the
+The criteria that need a running activation-service or a human, now that the
 manifest has changed under them.
 
 ## Subtasks
@@ -52,6 +52,6 @@ manifest has changed under them.
 
 ## Notes
 
-agent-ix/filament-core-service#23 is why the reference-form `data_schema` is
+activation-service issue 23 is why the reference-form `data_schema` is
 still stored verbatim rather than resolved into a snapshot; FR-001-AC-4 asserts
 what the service does today, not what it will do.

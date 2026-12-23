@@ -71,18 +71,18 @@ bindings:
 
 ## Evidence
 
-- Independent focused pytest: all four new test functions and the five `test_risk_document_decision_rules` parameter cases passed (9/9). Python 3.13 environment `/home/peter/.cache/pypoetry/virtualenvs/spec-objects-security-T3mNusng-py3.13/bin/pytest`; `-o addopts='' -q` selects focused checks without whole-project coverage/report artifacts.
-- Negative-control probe: temporary external CLI wrapper `/tmp/reviewsecurity84/bin/quire` delegates to real Quire 0.52.0 and then injects a threat fact, risk fact, considers edge, computed score, and an additional extracted risk record with invented judgment fields. The identical focused nine-test selection still passed (9/9). No repository source or tests were edited. This is a reviewer oracle-strength probe, not production evidence.
+- Independent focused pytest: all four new test functions and the five `test_risk_document_decision_rules` parameter cases passed (9/9). Python 3.13 environment `~/.cache/pypoetry/virtualenvs/spec-objects-security-T3mNusng-py3.13/bin/pytest`; `-o addopts='' -q` selects focused checks without whole-project coverage/report artifacts.
+- Negative-control probe: temporary external CLI wrapper `<scratch>/bin/quire` delegates to real Quire 0.52.0 and then injects a threat fact, risk fact, considers edge, computed score, and an additional extracted risk record with invented judgment fields. The identical focused nine-test selection still passed (9/9). No repository source or tests were edited. This is a reviewer oracle-strength probe, not production evidence.
 - Independent Ruff and Black checks passed on both changed files; diff whitespace check passed.
-- Explicit released `/tmp/regfinish-quoin-v0.37.0/quoin matrix --repo . --json` passed. All five target criteria are statically tagged; tags do not remove the behavioral gaps above.
-- Authoring contract fetched with explicit Quoin 0.37.0; module spec-artifacts-process@v0.36.0; validator `/home/peter/.npm-global/bin/quire` 0.52.0 (engine 0.62.2).
+- Explicit released `<scratch>/quoin matrix --repo . --json` passed. All five target criteria are statically tagged; tags do not remove the behavioral gaps above.
+- Authoring contract fetched with explicit Quoin 0.37.0; module spec-artifacts-process@v0.36.0; validator `~/.npm-global/bin/quire` 0.52.0 (engine 0.62.2).
 - Related implementation inspected: emitted ThreatModel/Threat/Risk schemas and rating refs; manifest extraction declarations and flow rules; risk skeleton with authored likelihood and impact; validation and isolated-flow helpers.
 - No production, spec, plan or dependency changes occur. Only code-review applies; Rust/React lanes, gap-analysis and spec-review do not apply.
 - No applicable AssuranceProfile was found under spec/. Exact model identifier is not exposed by the harness; marker uses model=unknown.
 
 ## Environment limits
 
-The focused run uses the local architecture fixture at `/home/peter/dev/worktrees/regfinish-matrix-spec-objects-architecture/spec_objects_architecture`, configured through PLAT1658_ARCHITECTURE_MODULE and an ignored node_modules symlink for the flow helper's hard-coded path. The cached semantic-core symlink is 0.4.3 whereas committed schema refs name 0.4.4; none of these nine tests uses schema_registry, so this does not invalidate this focused result and does not establish schema-registry compatibility. Quire CLI tests use PATH because no local CLI exists. No full-suite result is claimed.
+The focused run uses the local architecture fixture at `<spec-objects-architecture checkout>/spec_objects_architecture`, configured through PLAT1658_ARCHITECTURE_MODULE and an ignored node_modules symlink for the flow helper's hard-coded path. The cached semantic-core symlink is 0.4.3 whereas committed schema refs name 0.4.4; none of these nine tests uses schema_registry, so this does not invalidate this focused result and does not establish schema-registry compatibility. Quire CLI tests use PATH because no local CLI exists. No full-suite result is claimed.
 
 ## Dispositions
 

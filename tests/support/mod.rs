@@ -70,7 +70,7 @@ pub fn fixtures() -> PathBuf {
     root().join("tests").join("fixtures")
 }
 
-/// The npm package name without its scope, such as `spec-objects-governance`.
+/// The npm package name without its scope, such as `spec-objects-security`.
 pub fn own_name() -> String {
     let package = fs::read_to_string(root().join("package.json")).expect("package.json");
     let start = package.find("\"@agent-ix/").expect("package name") + "\"@agent-ix/".len();
