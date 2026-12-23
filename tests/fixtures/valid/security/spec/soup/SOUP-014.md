@@ -14,6 +14,7 @@ integrity_checks:
       signer: "Example Release Signing <release@example.invalid>"
       key_fingerprint: 0123456789ABCDEF0123456789ABCDEF01234567
       signature_digest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      digest_algorithm: sha512
   - change_ref: CHG-004
     method: ssh_signature
     source_ref: https://example.invalid/keys/release.pub
@@ -23,6 +24,7 @@ integrity_checks:
       signer: "Example Release Signing"
       key_fingerprint: "SHA256:0123456789abcdefghijABCDEFGHIJ0123456789+/a"
       signature_digest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      digest_algorithm: sha512
 ---
 # [SOUP-014] ExampleGatewayFirmware
 

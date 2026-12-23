@@ -1220,7 +1220,7 @@ fn a_supplier_signature_check_names_the_signer_and_the_key() {
     };
     let signature = |fingerprint: &str| {
         json!({"signer": "Example Release Signing", "key_fingerprint": fingerprint,
-            "signature_digest": digest})
+            "signature_digest": digest, "digest_algorithm": "sha512"})
     };
     let (openpgp, openpgp_v5) = ("0123456789ABCDEF0123456789ABCDEF01234567", "AB".repeat(32));
     let ssh = format!("SHA256:{}", "a+/9".repeat(11).split_at(43).0);
@@ -1231,6 +1231,21 @@ fn a_supplier_signature_check_names_the_signer_and_the_key() {
     ] {
         let value = entry(method, signature(fingerprint));
         assert!(validator.is_valid(&value), "{value}");
+        let mut dated = value.clone();
+        dated["signature"]["signed_at"] = json!("2026-01-01T00:00:00Z");
+        // An SSH signature states no time and is made over SHA-256 or SHA-512.
+        let ssh_entry = method == "ssh_signature";
+        assert_eq!(validator.is_valid(&dated), !ssh_entry, "{dated}");
+        for (algorithm, accepted) in [
+            ("sha1", false),
+            ("sha224", !ssh_entry),
+            ("sha256", true),
+            ("sha384", !ssh_entry),
+        ] {
+            let mut hashed = value.clone();
+            hashed["signature"]["digest_algorithm"] = json!(algorithm);
+            assert_eq!(validator.is_valid(&hashed), accepted, "{hashed}");
+        }
         let with = |change: &dyn Fn(&mut Value)| {
             let mut changed = value.clone();
             change(&mut changed);
@@ -1242,6 +1257,13 @@ fn a_supplier_signature_check_names_the_signer_and_the_key() {
             }),
             with(&|check| check["signature"]["signer"] = json!(" ")),
             with(&|check| check["signature"]["signature_digest"] = json!("AA")),
+            with(&|check| check["signature"]["digest_algorithm"] = json!("md5")),
+            with(&|check| {
+                let signature = check["signature"].as_object_mut().expect("signature");
+                signature.remove("digest_algorithm");
+            }),
+            with(&|check| check["signature"]["signed_at"] = json!("2026-01-01")),
+            with(&|check| check["signature"]["signed_at"] = json!("2026-99-99T99:99:99Z")),
             with(&|check| check["signature"]["trusted"] = json!(true)),
             with(&|check| check["outcome"] = json!("mismatched")),
             with(&|check| check["expected_digest"] = json!(digest)),
@@ -1321,6 +1343,13 @@ fn soup_integrity_check_history_accepts_empty_and_singleton_entries() {
         }
         fs::remove_dir_all(corpus).expect("remove history variant");
     }
+}
+
+/// Implements: FR-032-AC-11.
+#[trace("FR-032-AC-11")]
+#[test]
+fn the_vulnerability_skeleton_states_a_status() {
+    assert_eq!(record("vulnerability.md")["status"], "open");
 }
 
 /// Implements: FR-032-AC-4, FR-032-AC-6.

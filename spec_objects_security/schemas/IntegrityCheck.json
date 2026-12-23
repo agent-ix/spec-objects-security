@@ -89,7 +89,18 @@
           "properties": {
             "key_fingerprint": {
               "pattern": "^SHA256:"
+            },
+            "digest_algorithm": {
+              "enum": [
+                "sha256",
+                "sha512"
+              ]
             }
+          },
+          "not": {
+            "required": [
+              "signed_at"
+            ]
           }
         }
       }
