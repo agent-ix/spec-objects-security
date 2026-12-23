@@ -39,11 +39,19 @@ fn parse(text: &str) -> Yaml<'static> {
     docs.into_iter().next().unwrap()
 }
 
-fn ids(section: &Yaml, key: &str) -> BTreeSet<String> {
-    section[key]
-        .as_sequence()
+/// The members of an optional sequence. None when the key is missing.
+fn members<'a, 'input>(
+    node: &'a Yaml<'input>,
+    key: &str,
+) -> impl Iterator<Item = &'a Yaml<'input>> {
+    node.as_mapping_get(key)
+        .and_then(Yaml::as_sequence)
         .into_iter()
         .flatten()
+}
+
+fn ids(section: &Yaml, key: &str) -> BTreeSet<String> {
+    members(section, key)
         .map(|item| {
             item.as_str()
                 .or_else(|| item["id"].as_str())
@@ -257,7 +265,7 @@ fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<Stri
     let mut referenced = BTreeSet::new();
     let mut findings = Vec::new();
     for section in submission["sections"].as_sequence().expect("sections") {
-        for reference in section["clauses"].as_sequence().into_iter().flatten() {
+        for reference in members(section, "clauses") {
             let named = reference_key(&reference["set"]);
             if named != key {
                 findings.push(format!("names {named}, not {key}"));

@@ -631,6 +631,8 @@ fn nerc_scope_states_the_applicable_systems_and_the_exemption() {
         "does not apply the impact rating of a system or its external routable connectivity",
         "neither high nor medium impact systems is exempt from all four standards",
         "duties for low impact systems are in CIP-003",
+        "must also name a CIP Senior Manager (CIP-003-9 R3)",
+        "document any delegation of that authority (R4)",
     ] {
         assert!(selection.contains(condition), "{condition}: {selection}");
     }

@@ -308,7 +308,15 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
                 "risk assessment decides which points of Annex I Part I(2) apply",
             ][..],
         ),
-        ("CRA Article 4", reason(&cra, "Art4"), &["visible sign"]),
+        (
+            "CRA Article 4",
+            reason(&cra, "Art4"),
+            &[
+                "visible sign",
+                "limited test period",
+                "does not cover safety components",
+            ],
+        ),
         (
             "CRA Article 11",
             reason(&cra, "Art11"),
@@ -451,7 +459,11 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
         (
             "Regulation 2024/2690 Annex heading 10",
             title(&nis2, "2690.Annex.10"),
-            &["direct suppliers", "background", "disciplinary process"],
+            &[
+                "direct suppliers and service providers",
+                "background",
+                "disciplinary process",
+            ],
         ),
         (
             "Regulation 2024/2690 Annex heading 12",
