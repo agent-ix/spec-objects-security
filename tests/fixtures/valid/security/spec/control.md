@@ -19,6 +19,8 @@ relationships:
      - Frontmatter MUST carry id, title, type: control, object: control.
      - Optional safeguards are the seven values in the Safeguard vocabulary.
      - Optional option_type is one of design, protective, information.
+     - Optional verification_interval_days is a whole number of days, 1 or more:
+       the longest time before the control is verified again.
      - "## Mappings" (H2, optional): a Set / Clause table, one row per clause
        of a clause set this control answers. Set is the key
        authority/id@version; no standard text belongs here. Threats and risks

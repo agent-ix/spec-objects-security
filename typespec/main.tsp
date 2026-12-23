@@ -212,6 +212,9 @@ model ControlFrontmatter {
   @minItems(1)
   @uniqueItems
   verification_evidence_refs?: SemanticId[];
+  /** The longest time, in days, before the control is verified again. */
+  @minValue(1)
+  verification_interval_days?: int32;
 }
 
 /** Field bindings used to extract records-access audit events. */
@@ -1303,6 +1306,9 @@ model Control {
   @minItems(1)
   @uniqueItems
   verification_evidence_refs?: SemanticId[];
+  /** The longest time, in days, before the control is verified again. */
+  @minValue(1)
+  verification_interval_days?: int32;
   mitigates?: SemanticId[];
   mappings?: ControlMapping[];
   ...Record<never>;
