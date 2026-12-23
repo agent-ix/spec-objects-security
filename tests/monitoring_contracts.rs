@@ -8,14 +8,14 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-use agent_ix_flow_monitor::{KINDS, watches};
+use agent_ix_flow_monitor::{CATEGORIES, KINDS, watches};
 use agent_ix_monitoring_contracts::{
     Counts, ENDED, EXAMPLES, Example, REQUEST, RULE, SINK_EXAMPLES, Verdict,
 };
 use ix_trace_rs::trace;
 use jsonschema::Validator;
 use serde_json::{Value, json};
-use support::flow::{RULES, committed};
+use support::flow::{REGULATED, RULES, committed};
 use support::monitoring::{
     BASE, EVENT, SINK_EVENT, example, lines, monitoring, read_json, schemas, sink_contract,
     sink_example, validator,
@@ -919,15 +919,29 @@ fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
 
 #[test]
 #[trace("FR-061-AC-20")]
-fn a_rule_without_a_watches_line_says_nothing_of_what_it_watches() {
-    let of_access = [(RULE, REQUEST)];
-    let of_sinks = SINK_EXAMPLES.iter().map(|sink| (sink.rule, sink.request));
-    for (rule, request) in of_access.into_iter().chain(of_sinks) {
-        let request: Value = serde_json::from_str(request).expect("a request");
+fn a_rule_says_what_it_watches_in_its_watches_line_alone() {
+    let (health, regulated): (&[&str], &[&str]) = (&["health"], &["health", "personal"]);
+    let mut rules = vec![(RULE.to_owned(), REQUEST.to_owned(), health)];
+    for name in RULES {
+        let files = committed(name);
+        let watched = if name == REGULATED { regulated } else { health };
+        rules.push((files.rule, files.request, watched));
+    }
+    for (rule, request, watched) in rules {
+        let request: Value = serde_json::from_str(&request).expect("a request");
         let clause = request["request"]["clauses"][0]["name"].as_str();
         let clause = clause.expect("a clause");
-        let stated = watches(rule, clause).expect("a well-formed line");
-        assert!(stated.expect("a line").is_watched(&["health"]), "{clause}");
+        let stated = watches(&rule, clause).expect("a well-formed line");
+        let stated = stated.expect("a line");
+        for category in CATEGORIES {
+            let is_watched = stated.is_watched(&[category]);
+            assert_eq!(
+                is_watched,
+                watched.contains(&category),
+                "{clause}: {category}"
+            );
+        }
+        assert!(!stated.is_watched(&[]), "{clause}: no category");
         let without: String = rule
             .lines()
             .filter(|line| !line.starts_with("// watches "))
