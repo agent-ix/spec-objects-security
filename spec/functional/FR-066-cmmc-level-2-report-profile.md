@@ -24,7 +24,7 @@ identical to the requirements of NIST SP 800-171 Rev. 2. Both texts are works of
 United States Government in the public domain.
 
 The module ships the practices as the clause set `dod/cmmc-level-2@2024-12-16`, a source
-profile and a submission profile, both named `cmmc-level-2`. The version is the date on
+profile and a submission profile, all named `dod-cmmc-level-2`. The version is the date on
 which 32 CFR Part 170 took effect. With them a supplier generates one report that shows
 each practice as covered by linked evidence, open, or not applicable with a reason.
 
@@ -50,8 +50,10 @@ evidence, and names the other evidence.
   SHALL have no such dimension. Its absence is what the practice asks for and has to be
   shown.
 - A practice that software development evidence can support SHALL expect
-  `implementation-evidence`. Every other practice SHALL expect one of the outputs that the
-  organization supplies, and these outputs SHALL NOT accept a test run.
+  `implementation-evidence` and also `other-systems-evidence`, because the practice covers
+  every system in the assessment scope and not only the software. Every other practice
+  SHALL expect one of the outputs that the organization supplies. Only
+  `implementation-evidence` SHALL accept a test run.
 
 ### Relation to NIST SP 800-53
 
@@ -63,23 +65,27 @@ evidence, and names the other evidence.
 - The `rationale` of each entry SHALL say that the entry is this module's own mapping and
   not a mapping by NIST or the DoD. The mapping was made for Release 5.2.0. Appendix D of
   NIST SP 800-171 Rev. 2, which maps to Revision 4, was read for it.
+- `docs/cmmc-level-2.md` SHALL list the relation of each practice and mark it as an own
+  mapping.
 
 ### Profiles
 
 - The source profile SHALL select this set alone and give `present` for every dimension. A
   practice is then open until evidence covers it or the repository states `absent`.
 - The submission profile SHALL reference each practice exactly once.
-- Its first section SHALL hold the requirements mapping matrix, which gives the state of each
-  practice, and SHALL ask the supplier for the assessment scope and for the reason of each
-  practice that does not apply.
+- Its first section SHALL hold the requirements mapping matrix, which gives the state of
+  each practice and, for one that does not apply, the reason that Quire reports. It SHALL
+  ask the supplier for the assessment scope and for the reason of each practice that does
+  not apply.
 - The title of each section with practices SHALL start with `Development evidence:` or
   `Other evidence:`. A `Development evidence:` section SHALL name documents generated from
   development records and one item for the systems in the scope that those records do not
   describe. An `Other evidence:` section SHALL name no document and at least one item that
   the supplier provides.
 - The description SHALL say that the report gives no score, that it is no assessment, and
-  that a certification comes only from an authorized assessor. It SHALL say that the relation
-  to NIST SP 800-53 is this module's own mapping.
+  that a certification comes only from an authorized assessor. It SHALL say what the word
+  `compliant` in the matrix means, and that the relation to NIST SP 800-53 is this module's
+  own mapping.
 - The profile SHALL NOT state or suggest that a practice is met.
 
 ## Acceptance Criteria
@@ -87,11 +93,11 @@ evidence, and names the other evidence.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-066-AC-1 | The set holds exactly the 110 ids of the source list, each `mandatory` with its domain, a title of at most 60 characters and no text. | Test |
-| FR-066-AC-2 | With the context of the source profile all 110 practices are binding. With one dimension `absent`, exactly the practices of that dimension are not binding and each carries a reason. Without context, exactly the practices with a dimension are unresolved. | Test |
-| FR-066-AC-3 | Every practice has a crosswalk entry, every target is a control of `nist/sp800-53@5.2.0`, no entry is `equivalent`, no pair is repeated, and every rationale marks the entry as this module's own mapping. | Test |
-| FR-066-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence`. A practice moved to a section of the other kind is found. | Test |
-| FR-066-AC-5 | The description of the submission profile holds the statements on score, assessment, certification and mapping. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
-| FR-066-AC-6 | From an example repository, the generated package holds the matrix with a covered practice that names its evidence, an open practice, and a practice that does not apply with its reason, and all 110 practices appear in it. | Test |
+| FR-066-AC-2 | With the context of the source profile all 110 practices are binding. With one dimension `absent`, exactly the practices of that dimension are not binding. Without context, exactly the practices with a dimension are unresolved. | Test |
+| FR-066-AC-3 | Every practice has a crosswalk entry, every target is a control of `nist/sp800-53@5.2.0`, no entry is `equivalent`, no pair is repeated, and every rationale marks the entry as this module's own mapping. The table in `docs/cmmc-level-2.md` lists the same pairs. | Test |
+| FR-066-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence` and `other-systems-evidence`. A practice moved to a section of the other kind is found. | Test |
+| FR-066-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping and the word `compliant`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
+| FR-066-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
 
 ## Dependencies
 
