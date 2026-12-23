@@ -70,4 +70,7 @@ description: "Index of artifacts in this directory."
 * [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
 * [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)
 * [FR-065: A clause pack states its scope, its omissions and its comparison with the source](./FR-065-clause-pack-scope.md)
-* [FR-066: The module ships the CMMC Level 2 practices and a report profile](./FR-066-cmmc-level-2-report-profile.md)
+* [FR-066: Submission profiles show the recorded incidents](./FR-066-submission-profiles-show-incidents.md)
+* [FR-067: Number the readings of a source for a monitoring session](./FR-067-numbered-reading-event.md)
+* [FR-068: The CRA pack records from when its clauses apply and shows it](./FR-068-cra-application-dates.md)
+* [FR-069: The module ships the CMMC Level 2 practices and a report profile](./FR-069-cmmc-level-2-report-profile.md)

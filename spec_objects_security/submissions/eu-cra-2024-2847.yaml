@@ -10,9 +10,18 @@ description: >-
   regulatory records and the signed declaration. The class selects the
   conformity routes to assess; conditions within those routes and other
   requirements still require the manufacturer's judgment.
+  Article 14, the reporting of actively exploited vulnerabilities and severe
+  incidents, applies from 11 September 2026. Everything else in this package
+  applies from 11 December 2027 (Article 71). Each section title names its
+  date. "applies" in the package says that a section belongs in the
+  manufacturer's assessment, not that its date has been reached. A product
+  placed on the market before 11 December 2027 is subject to the requirements
+  only if it is substantially modified from that date (Article 69(2)). Article
+  14 applies to all products in scope, also to those placed on the market
+  before that date (Article 69(3)).
 sections:
   - id: product-description
-    title: Product identity and user information
+    title: Product identity and user information (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-VII.1(a), Annex-VII.1(b), Annex-VII.1(c), Annex-VII.1(d), Art13(15), Art13(16), Art13(18), Art13(19)]
@@ -27,7 +36,7 @@ sections:
           other identifying element, the manufacturer's name and contact
           details, and where each of them is shown.
   - id: risk-assessment
-    title: Cybersecurity risk assessment and applicability
+    title: Cybersecurity risk assessment and applicability (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-I.I.1, Art13(2), Art13(3), Art13(4), Art13(7), Annex-VII.3]
@@ -41,7 +50,7 @@ sections:
           a reasoned record of any inapplicable requirement and assessment
           updates.
   - id: product-security
-    title: Essential product security requirements
+    title: Essential product security requirements (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(1), Annex-I.I.2(b), Annex-I.I.2(d), Annex-I.I.2(e), Annex-I.I.2(f), Annex-I.I.2(g), Annex-I.I.2(h), Annex-I.I.2(i), Annex-I.I.2(j), Annex-I.I.2(k), Annex-I.I.2(l), Annex-I.I.2(m)]
@@ -54,7 +63,7 @@ sections:
           Record relevant exceptions and user controls, including safe
           defaults, monitoring choices and erasure or transfer.
   - id: design
-    title: Design and development records
+    title: Design and development records (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-VII.2(a)]
@@ -65,7 +74,7 @@ sections:
           Any remaining schematics, design records and component
           integration descriptions required to understand the product.
   - id: components
-    title: Component inventory and vulnerability findings
+    title: Component inventory and vulnerability findings (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-I.I.2(a), Annex-I.II.1, Art13(5), Annex-VII.8]
@@ -84,7 +93,7 @@ sections:
           that the product is free of known exploitable vulnerabilities at
           market placement.
   - id: vulnerability-handling
-    title: Vulnerability processes and coordinated disclosure
+    title: Vulnerability processes and coordinated disclosure (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-I.II.2, Annex-I.II.4, Annex-I.II.5, Annex-I.II.6, Art13(6), Art13(17), Annex-VII.2(b)]
@@ -99,7 +108,7 @@ sections:
           disclosure delay, the machine-readable SBOM and the method of
           securely distributing updates.
   - id: security-updates
-    title: Patch availability and delivery
+    title: Patch availability and delivery (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-I.I.2(c), Annex-I.II.7, Annex-I.II.8, Art13(9)]
@@ -113,7 +122,7 @@ sections:
           and evidence that issued updates remain available for the
           required duration.
   - id: support-period
-    title: Support duration and vulnerability service
+    title: Support duration and vulnerability service (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(8), Annex-VII.4]
@@ -125,7 +134,7 @@ sections:
           expected use, components and other relevant factors; evidence of
           vulnerability handling through that period.
   - id: production
-    title: Production, monitoring and change records
+    title: Production, monitoring and change records (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(14), Annex-VII.2(c)]
@@ -136,7 +145,7 @@ sections:
           Documented production and monitoring processes, validation results
           and review of changes affecting ongoing conformity.
   - id: testing
-    title: Product and process security tests
+    title: Product and process security tests (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Annex-I.II.3, Annex-VII.6]
@@ -147,11 +156,11 @@ sections:
           Regular product security tests and reviews, including test evidence
           for the applicable vulnerability management processes.
   - id: vulnerability-reporting
-    title: Active exploitation reporting
+    title: Active exploitation reporting (applies from 11 September 2026)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(1), Art14(2)(a), Art14(2)(b), Art14(2)(c)]
-    documents: [vulnerability-management-plan, anomalies]
+    documents: [vulnerability-management-plan, anomalies, incidents]
     clientProvided:
       - id: actively-exploited-vulnerability-notices
         description: >-
@@ -165,10 +174,11 @@ sections:
           available, with required content.
           Supply the trigger assessment if no report was due.
   - id: incident-reporting
-    title: Severe incident reporting
+    title: Severe incident reporting (applies from 11 September 2026)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c), Art14(5)]
+    documents: [incidents]
     clientProvided:
       - id: severe-incident-notices
         description: >-
@@ -179,10 +189,11 @@ sections:
           of the incident notification, and required report content.
           Supply the trigger assessment if no report was due.
   - id: reporting-coordination
-    title: Reporting coordination and user communications
+    title: Reporting coordination and user communications (applies from 11 September 2026)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(6), Art14(7), Art14(8)]
+    documents: [incidents]
     clientProvided:
       - id: reporting-channel-and-user-notices
         description: >-
@@ -190,7 +201,7 @@ sections:
           status reports, and evidence of affected-user notices with
           mitigation information when warranted.
   - id: corrective-action-and-authorities
-    title: Corrective action, authority requests and end of operations
+    title: Corrective action, authority requests and end of operations (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(21), Art13(22), Art13(23)]
@@ -204,7 +215,7 @@ sections:
           authorities and users before the manufacturer ceases operations and
           can no longer comply. State when none of these occurred.
   - id: technical-file
-    title: Assembly and maintenance of the technical file
+    title: Assembly and maintenance of the technical file (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(12), Art13(13), Art31(1), Art31(2), Art31(3), Art31(4), Annex-VII.5]
@@ -221,7 +232,7 @@ sections:
           certification schemes with the parts and versions used, or
           descriptions of alternative solutions and technical specifications.
   - id: conformity-assessment
-    title: Conformity assessment and product category decision
+    title: Conformity assessment and product category decision (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art32(1)]
@@ -233,7 +244,7 @@ sections:
           the product and vulnerability handling processes, taking account
           of applicable special provisions.
   - id: class-i
-    title: Important product Class I assessment route
+    title: Important product Class I assessment route (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art32(2)]
@@ -245,7 +256,7 @@ sections:
           Article 32(2) requires it, or a documented basis for another
           applicable route.
   - id: class-ii
-    title: Important product Class II assessment route
+    title: Important product Class II assessment route (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art32(3)]
@@ -256,7 +267,7 @@ sections:
           applicable European cybersecurity certification at the required
           assurance level, or a documented applicable exception.
   - id: critical
-    title: Critical product assessment route
+    title: Critical product assessment route (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art32(4)]
@@ -266,7 +277,7 @@ sections:
           Evidence of certification under Article 8(1) when required,
           otherwise the applicable Article 32(3) assessment route.
   - id: open-source-route
-    title: Important free and open-source product route option
+    title: Important free and open-source product route option (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art32(5)]
@@ -277,7 +288,7 @@ sections:
           evidence that the technical documentation was publicly available
           at market placement; otherwise record that this option is unused.
   - id: declaration
-    title: EU declaration of conformity
+    title: EU declaration of conformity (applies from 11 December 2027)
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art13(20), Art28(1), Art28(2), Art28(3), Art28(4), Annex-V.1, Annex-V.2, Annex-V.3, Annex-V.4, Annex-V.5, Annex-V.6, Annex-V.7, Annex-V.8, Annex-VII.7]

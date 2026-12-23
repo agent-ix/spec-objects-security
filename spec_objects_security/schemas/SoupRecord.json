@@ -75,7 +75,7 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/IntegrityCheck.json"
       },
-      "description": "Historical published digest checks; absence and an empty list mean no check is recorded."
+      "description": "Historical checks of a published digest or a supplier's signature; absence and an empty list mean no check is recorded."
     }
   },
   "required": [

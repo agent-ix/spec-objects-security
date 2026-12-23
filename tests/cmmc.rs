@@ -1,4 +1,4 @@
-//! The CMMC Level 2 clause set and report profile (FR-066).
+//! The CMMC Level 2 clause set and report profile (FR-069).
 
 mod support;
 
@@ -145,7 +145,7 @@ fn default_context() -> BTreeMap<String, String> {
         .collect()
 }
 
-#[trace("FR-066-AC-1")]
+#[trace("FR-069-AC-1")]
 #[test]
 fn the_set_holds_each_requirement_with_its_domain_and_an_own_summary() {
     let set = set(NAME);
@@ -163,7 +163,7 @@ fn the_set_holds_each_requirement_with_its_domain_and_an_own_summary() {
     }
 }
 
-#[trace("FR-066-AC-2")]
+#[trace("FR-069-AC-2")]
 #[test]
 fn a_practice_leaves_the_report_only_when_the_scope_lacks_its_subject() {
     let module = module("cmmc-applicability");
@@ -197,7 +197,7 @@ fn a_practice_leaves_the_report_only_when_the_scope_lacks_its_subject() {
     assert_eq!(with_outcome(&none, "unresolved"), conditional);
 }
 
-#[trace("FR-066-AC-3")]
+#[trace("FR-069-AC-3")]
 #[test]
 fn every_practice_relates_to_the_shipped_controls_by_an_own_mapping() {
     let set = set(NAME);
@@ -275,7 +275,7 @@ fn split_findings(profile: &Yaml<'_>, set: &Value) -> Vec<String> {
     findings
 }
 
-#[trace("FR-066-AC-4")]
+#[trace("FR-069-AC-4")]
 #[test]
 fn the_profile_separates_development_evidence_from_other_evidence() {
     let set = set(NAME);
@@ -309,7 +309,7 @@ fn the_profile_separates_development_evidence_from_other_evidence() {
     }
 }
 
-#[trace("FR-066-AC-5")]
+#[trace("FR-069-AC-5")]
 #[test]
 fn the_profile_gives_no_score_and_leaves_certification_to_the_assessor() {
     let submission = text(&format!("submissions/{NAME}.yaml"));
@@ -365,7 +365,7 @@ fn documented_mapping() -> BTreeMap<String, [BTreeSet<String>; 2]> {
         .collect()
 }
 
-#[trace("FR-066-AC-3")]
+#[trace("FR-069-AC-3")]
 #[test]
 fn the_page_lists_the_mapping_of_the_set() {
     let set = set(NAME);
@@ -455,7 +455,7 @@ fn matrix_rows(matrix: &str) -> BTreeMap<String, Vec<String>> {
         .collect()
 }
 
-#[trace("FR-066-AC-6")]
+#[trace("FR-069-AC-6")]
 #[test]
 fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     let work = scratch("cmmc-package");

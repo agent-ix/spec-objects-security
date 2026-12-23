@@ -8,8 +8,20 @@
       "pattern": "\\S"
     },
     "method": {
-      "type": "string",
-      "const": "published_sha256"
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "published_sha256"
+        },
+        {
+          "type": "string",
+          "const": "openpgp_signature"
+        },
+        {
+          "type": "string",
+          "const": "ssh_signature"
+        }
+      ]
     },
     "source_ref": {
       "type": "string",
@@ -34,18 +46,81 @@
           "const": "mismatched"
         }
       ]
+    },
+    "signature": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SupplierSignature.json"
     }
   },
   "required": [
     "change_ref",
     "method",
     "source_ref",
-    "expected_digest",
     "observed_digest",
     "outcome"
   ],
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A recorded integrity check over a component revision. `change_ref` identifies\nthe change under review and `source_ref` identifies the published source of\nthe expected digest. The record states both digests and the check result;\nreaders require `outcome` to be `matched` exactly when the two digest values\nare equal. This model records evidence only and makes no trust or acceptance\ndecision."
+  "description": "A recorded integrity check over a component revision. `change_ref` identifies\nthe change under review, `source_ref` the place where the supplier publishes\nthe expected digest or the key, and `observed_digest` the checked file. A\n`published_sha256` entry states both digests; readers require `outcome` to be\n`matched` exactly when they are equal. A signature entry names the signer and\nthe key, and exists only for a signature that was verified. This model records\nevidence only and makes no trust or acceptance decision.",
+  "else": {
+    "required": [
+      "signature"
+    ],
+    "not": {
+      "required": [
+        "expected_digest"
+      ]
+    },
+    "properties": {
+      "outcome": {
+        "const": "matched"
+      }
+    },
+    "if": {
+      "properties": {
+        "method": {
+          "const": "ssh_signature"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "signature": {
+          "properties": {
+            "key_fingerprint": {
+              "pattern": "^SHA256:"
+            }
+          }
+        }
+      }
+    },
+    "else": {
+      "properties": {
+        "signature": {
+          "properties": {
+            "key_fingerprint": {
+              "pattern": "^[0-9A-F]+$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "expected_digest"
+    ],
+    "not": {
+      "required": [
+        "signature"
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "method": {
+        "const": "published_sha256"
+      }
+    }
+  }
 }

@@ -1,5 +1,5 @@
 ---
-id: FR-066
+id: FR-069
 title: "The module ships the CMMC Level 2 practices and a report profile"
 type: FR
 relationships:
@@ -14,7 +14,7 @@ relationships:
   - target: "ix://agent-ix/quire-rs/FR-073"
     type: depends_on
 ---
-# FR-066: The module ships the CMMC Level 2 practices and a report profile
+# FR-069: The module ships the CMMC Level 2 practices and a report profile
 
 ## Description
 
@@ -92,12 +92,12 @@ evidence, and names the other evidence.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-066-AC-1 | The set holds exactly the 110 ids of the source list, each `mandatory` with its domain, a title of at most 60 characters and no text. | Test |
-| FR-066-AC-2 | With the context of the source profile all 110 practices are binding. With one dimension `absent`, exactly the practices of that dimension are not binding. Without context, exactly the practices with a dimension are unresolved. | Test |
-| FR-066-AC-3 | Every practice has a crosswalk entry, every target is a control of `nist/sp800-53@5.2.0`, no entry is `equivalent`, no pair is repeated, and every rationale marks the entry as this module's own mapping. The table in `docs/cmmc-level-2.md` lists the same pairs. | Test |
-| FR-066-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence` and `other-systems-evidence`. A practice moved to a section of the other kind is found. | Test |
-| FR-066-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping and the word `compliant`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
-| FR-066-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
+| FR-069-AC-1 | The set holds exactly the 110 ids of the source list, each `mandatory` with its domain, a title of at most 60 characters and no text. | Test |
+| FR-069-AC-2 | With the context of the source profile all 110 practices are binding. With one dimension `absent`, exactly the practices of that dimension are not binding. Without context, exactly the practices with a dimension are unresolved. | Test |
+| FR-069-AC-3 | Every practice has a crosswalk entry, every target is a control of `nist/sp800-53@5.2.0`, no entry is `equivalent`, no pair is repeated, and every rationale marks the entry as this module's own mapping. The table in `docs/cmmc-level-2.md` lists the same pairs. | Test |
+| FR-069-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence` and `other-systems-evidence`. A practice moved to a section of the other kind is found. | Test |
+| FR-069-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping and the word `compliant`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
+| FR-069-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
 
 ## Dependencies
 

@@ -161,7 +161,7 @@ fn attestation_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/cisa-ssd-attestation-1.0.json");
 }
 
-#[trace("FR-065-AC-2", "FR-066-AC-1")]
+#[trace("FR-065-AC-2", "FR-069-AC-1")]
 #[test]
 fn cmmc_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/dod-cmmc-level-2.json");

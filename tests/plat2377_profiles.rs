@@ -312,7 +312,7 @@ fn selection_findings(source: &Yaml<'_>, set: &serde_json::Value) -> Vec<String>
     }
 }
 
-#[trace("FR-041-AC-1", "FR-049-AC-5", "FR-066-AC-4")]
+#[trace("FR-041-AC-1", "FR-049-AC-5", "FR-069-AC-4")]
 #[test]
 fn legal_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
     for LegalProfile { name, key } in LEGAL_PROFILES {
@@ -1233,4 +1233,17 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             &expected_gaps,
         );
     }
+}
+
+#[trace("FR-021-AC-2")]
+#[test]
+fn the_us_device_profile_lists_the_current_hipaa_clause_set() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("spec_objects_security/profiles/us-device-cybersecurity-hipaa.yaml");
+    let profile = parse(&fs::read_to_string(path).expect("source profile"));
+    let hipaa: Vec<_> = members(&profile, "clauseSets")
+        .filter(|set| set["authority"].as_str() == Some("us-hhs"))
+        .map(|set| set["version"].as_str().expect("version"))
+        .collect();
+    assert_eq!(hipaa, ["2026-12-21"]);
 }

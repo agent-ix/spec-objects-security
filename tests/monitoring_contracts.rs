@@ -1,4 +1,4 @@
-//! FR-061 and FR-063: the shipped schemas of the two numbered events and of the
+//! FR-061, FR-063 and FR-067: the shipped schemas of the three numbered events and of the
 //! monitoring session result, applied to the fixtures in
 //! `tests/fixtures/monitoring/`. The schemas of semantic-core come from the
 //! package that `make install` installs.
@@ -10,19 +10,20 @@ use std::fs;
 
 use agent_ix_flow_monitor::{CATEGORIES, KINDS, watches};
 use agent_ix_monitoring_contracts::{
-    Counts, ENDED, EXAMPLES, Example, REQUEST, RULE, SINK_EXAMPLES, Verdict,
+    Counts, ENDED, EXAMPLES, Example, READING_EXAMPLES, READING_REQUEST, READING_RULE, REQUEST,
+    RULE, SINK_EXAMPLES, Verdict,
 };
 use ix_trace_rs::trace;
 use jsonschema::Validator;
 use serde_json::{Value, json};
 use support::flow::{REGULATED, RULES, committed};
 use support::monitoring::{
-    BASE, EVENT, SINK_EVENT, example, lines, monitoring, read_json, schemas, sink_contract,
-    sink_example, validator,
+    BASE, EVENT, READING_EVENT, SINK_EVENT, example, lines, monitoring, read_json, reading_example,
+    schemas, sink_contract, sink_example, validator,
 };
 use support::root;
 use support::session::{
-    Asked, Contract, Event, Kind, Line, Recorded, Session, Time, Window, session,
+    Asked, Contract, Event, Kind, Line, Recorded, Session, Stated, Time, Window, session,
 };
 
 const RESULT: &str = "MonitoringSessionResultV2";
@@ -120,6 +121,12 @@ fn assert_reader_rules(name: &str, document: &Value) {
     }
     let (windows, seen) = (number("/windows"), number("/events/seen"));
     assert!(number("/lines/count") >= windows + seen, "{name}");
+    // Every event seen in a window is a reading, and each cause took a line of its own.
+    if document["record"] == "numbered-reading-event/v1" {
+        assert_eq!(number("/subjects/seen"), number("/events/seen"), "{name}");
+        let causes = document["faults"].as_array().expect("a list").len() as u64;
+        assert!(number("/lines/count") >= windows + seen + causes, "{name}");
+    }
     for path in ["/watched/count", "/watched/unclassified"] {
         assert!(number(path) <= number("/subjects/seen"), "{name}: {path}");
     }
@@ -430,11 +437,15 @@ fn assert_session(
     assert_eq!(found.period, period, "{name}");
     let covered_until = Time::parse(expected.covered_until);
     assert_eq!(found.covered_until, covered_until, "{name}");
+    let first_sequence = found.span.as_ref().map(|((first, _), _)| *first);
+    assert_eq!(first_sequence, expected.first_sequence, "{name}");
     assert_eq!(found.windows as u64, expected.windows, "{name}");
     assert_eq!(counts(found.events), expected.events, "{name}");
     assert_eq!(counts(found.subjects), expected.subjects, "{name}");
     assert_eq!(found.gaps, expected.gaps, "{name}");
     assert_eq!(found.violations, expected.violations, "{name}");
+    let faults: Vec<&str> = found.faults.iter().map(String::as_str).collect();
+    assert_eq!(faults, expected.faults, "{name}");
     let document = found.document(Recorded {
         source: example.source,
         contract,
@@ -547,7 +558,7 @@ fn set_categories(line: &mut Line, categories: &[&'static str]) {
     if let Line::Event(event) = line
         && event.kind == Kind::Subject(0)
     {
-        event.categories = categories.to_vec();
+        event.stated = Some(Stated::Categories(categories.to_vec()));
     }
 }
 
@@ -847,23 +858,380 @@ fn a_sink_event_has_a_listed_kind_and_listed_categories() {
 }
 
 #[test]
-#[trace("FR-063-AC-6")]
-fn neither_event_schema_accepts_the_other_event() {
-    let (accesses, sinks) = (validator(EVENT), validator(SINK_EVENT));
-    for access in first_window() {
-        assert_accepted(&accesses, "an access event", &access);
-        assert_refused(
-            &sinks,
-            "an access event",
-            &access,
-            "/schema",
-            "was expected",
+#[trace("FR-063-AC-6", "FR-067-AC-2")]
+fn no_event_schema_accepts_another_event() {
+    let schemas = [EVENT, SINK_EVENT, READING_EVENT];
+    let events = [first_window(), sink_window(), reading_events()];
+    for (of, events) in schemas.into_iter().zip(events) {
+        for event in events {
+            assert_accepted(&validator(of), of, &event);
+            for other in schemas.into_iter().filter(|other| *other != of) {
+                let refused = validator(other);
+                assert_refused(&refused, of, &event, "/schema", "was expected");
+            }
+        }
+    }
+}
+
+/// The reading, the window close and the fault that FR-067 has as examples.
+fn reading_events() -> [Value; 3] {
+    let path = root().join("spec/functional/FR-067-numbered-reading-event.md");
+    let events: Vec<Value> = fs::read_to_string(path)
+        .expect("the requirement")
+        .lines()
+        .filter(|line| line.starts_with(r#"{"schema":"#))
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    events.try_into().expect("three events")
+}
+
+const SAMPLE: &str = "/observation/sample";
+
+#[test]
+#[trace("FR-067-AC-1")]
+fn a_reading_event_has_named_integers_and_booleans_and_nothing_else() {
+    let events = validator(READING_EVENT);
+    let [reading, close, fault] = reading_events();
+    for event in [&reading, &close, &fault] {
+        assert_accepted(&events, "an example of the requirement", event);
+    }
+    let of_reading = |name: &str, value: Value| with(&reading, SAMPLE, name, value);
+    let of_close = |name: &str, value: Value| with(&close, SAMPLE, name, value);
+    let bare = |event: &Value| {
+        let event = without(event, SAMPLE, "alarm");
+        without(&event, SAMPLE, "temperature_c")
+    };
+    let window = || close["window"].clone();
+    let cause = || fault["fault"].clone();
+    // Each case is an accepted event with one change.
+    for (name, event, at) in [
+        (
+            "a text",
+            of_reading("note", json!({"kind": "string", "text": "a"})),
+            SAMPLE,
+        ),
+        ("a reading without a value", bare(&reading), SAMPLE),
+        (
+            "a capital letter",
+            of_reading("Kind", json!({"integer": "1"})),
+            SAMPLE,
+        ),
+        (
+            "a name of 65 characters",
+            of_reading(&"a".repeat(65), json!({"integer": "1"})),
+            SAMPLE,
+        ),
+        (
+            "a kind of 3",
+            of_reading("kind", json!({"integer": "3"})),
+            "/observation/sample/kind/integer",
+        ),
+        (
+            "an unknown cause",
+            with(&fault, "/fault", "cause", json!("asleep")),
+            "/fault/cause",
+        ),
+        (
+            "a window on a reading",
+            with(&reading, "", "window", window()),
+            "/window",
+        ),
+        (
+            "a window on a fault",
+            with(&fault, "", "window", window()),
+            "/window",
+        ),
+        (
+            "a fault on a reading",
+            with(&reading, "", "fault", cause()),
+            "/fault",
+        ),
+        (
+            "a fault on a window close",
+            with(&close, "", "fault", cause()),
+            "/fault",
+        ),
+        (
+            "a value on a fault",
+            with(&fault, SAMPLE, "temperature_c", json!({"integer": "0"})),
+            SAMPLE,
+        ),
+        ("a window close without a value", bare(&close), SAMPLE),
+        (
+            "a window close with a number",
+            of_close("temperature_c", json!({"integer": "9"})),
+            "/observation/sample/temperature_c/integer",
+        ),
+        (
+            "a window close with true",
+            of_close("alarm", json!({"boolean": true})),
+            "/observation/sample/alarm/boolean",
+        ),
+        (
+            "a reading in no event",
+            with(&close, "/window", "events", json!(0)),
+            "/window/readings",
+        ),
+        (
+            "a value of two forms",
+            of_reading("alarm", json!({"boolean": true, "integer": "1"})),
+            SAMPLE,
+        ),
+    ] {
+        let found = refusals(&events, &event);
+        assert!(
+            found.iter().any(|line| line.starts_with(at)),
+            "{name}: no refusal at {at:?} in {found:#?}"
         );
     }
-    for sink in sink_window() {
-        assert_accepted(&sinks, "a sink event", &sink);
-        assert_refused(&accesses, "a sink event", &sink, "/schema", "was expected");
+    for (event, object, member) in [
+        (&close, "", "window"),
+        (&close, "/window", "opened"),
+        (&close, "/window", "events"),
+        (&close, "/window", "readings"),
+        (&fault, "", "fault"),
+        (&fault, "/fault", "cause"),
+    ] {
+        let message = format!("\"{member}\" is a required property");
+        let event = without(event, object, member);
+        assert_refused(&events, member, &event, object, &message);
     }
+    for event in [&reading, &close, &fault] {
+        for (object, _) in objects(event) {
+            let event = with(event, &object, "person", json!("x1"));
+            let found = refusals(&events, &event);
+            assert!(!found.is_empty(), "an unknown member at {object:?}");
+        }
+    }
+    let empty = with(&close, "/window", "events", json!(0));
+    let empty = with(&empty, "/window", "readings", json!(0));
+    assert_accepted(&events, "a window without a reading", &empty);
+    assert_accepted(
+        &events,
+        "a name of 64 characters",
+        &of_reading(&"a".repeat(64), json!({"integer": "1"})),
+    );
+}
+
+#[test]
+#[trace("FR-067-AC-1")]
+fn an_integer_of_a_reading_has_one_spelling_and_a_range() {
+    const LARGEST: i64 = 9_007_199_254_740_991;
+    let events = validator(READING_EVENT);
+    let [reading, ..] = reading_events();
+    let is_accepted = |integer: &str| {
+        let value = json!({"integer": integer});
+        events.is_valid(&with(&reading, SAMPLE, "temperature_c", value))
+    };
+    // Up to each length and around the largest one, digit by digit.
+    let mut near = vec![0, 1, LARGEST - 1, LARGEST, LARGEST + 1];
+    for power in 1..=16 {
+        let ten = 10_i64.pow(power);
+        near.extend([
+            ten - 1,
+            ten,
+            LARGEST - ten,
+            LARGEST + ten,
+            LARGEST / ten * ten,
+        ]);
+    }
+    for number in near {
+        for number in [number, -number] {
+            let is_in_range = (-LARGEST..=LARGEST).contains(&number);
+            assert_eq!(is_accepted(&number.to_string()), is_in_range, "{number}");
+        }
+    }
+    for text in [
+        "", "-", "-0", "00", "09", "-09", "+9", "9.0", "9e0", " 9", "9\n", "x",
+    ] {
+        assert!(!is_accepted(text), "{text:?}");
+    }
+}
+
+#[test]
+#[trace("FR-067-AC-3", "FR-067-AC-4", "FR-067-AC-5")]
+fn each_example_of_readings_gives_the_expected_session() {
+    let events = validator(READING_EVENT);
+    let files = (READING_RULE, READING_REQUEST);
+    for example in READING_EXAMPLES {
+        assert_session(&events, example, &Contract::Reading, files);
+    }
+    // What each stream that the requirement names has to give.
+    let expected: [(&str, &str, &[&str]); 12] = [
+        ("alarm-when-warm", "pass", &[]),
+        ("no-alarm", "violation", &["rule_violated"]),
+        ("no-reading", "nothing_observed", &["no_subject_event"]),
+        ("lost-reading", "incomplete", &["sequence_gap"]),
+        ("late-reading", "incomplete", &["window_mismatch"]),
+        ("missing-value", "incomplete", &["monitor_failed"]),
+        ("cancelled", "incomplete", &["stream_cut"]),
+        ("killed-before-reading", "incomplete", &["stream_cut"]),
+        ("late-last-reading", "incomplete", &["window_mismatch"]),
+        ("fault-in-window", "incomplete", &["window_mismatch"]),
+        ("only-fault", "incomplete", &["no_window", "stream_cut"]),
+        (
+            "no-alarm-after-fault",
+            "violation",
+            &["rule_violated", "window_mismatch"],
+        ),
+    ];
+    for (name, outcome, reasons) in expected {
+        let found = reading_example(name).expected;
+        assert_eq!((found.outcome, found.reasons), (outcome, reasons), "{name}");
+    }
+    // The window of the fault 8 has the close 9.
+    let run = reading_example("fault-in-window").verdicts;
+    assert!(run.iter().all(|it| it.window_sequence != 9));
+}
+
+#[test]
+#[trace("FR-067-AC-3")]
+fn a_result_counts_the_readings_that_the_rule_had_to_check() {
+    let events = validator(READING_EVENT);
+    let document = |name: &str| {
+        let example = reading_example(name);
+        let found = replay(&events, example, &Contract::Reading);
+        found.document(Recorded {
+            source: example.source,
+            contract: &Contract::Reading,
+            rule: READING_RULE,
+            request: READING_REQUEST,
+        })
+    };
+    let warm = document("alarm-when-warm");
+    assert_eq!(warm["record"], "numbered-reading-event/v1");
+    let watched = json!({
+        "count": 2, "unclassified": 0,
+        "first": "2026-03-02T08:02:00+01:00", "last": "2026-03-02T08:06:00+01:00",
+    });
+    assert_eq!(warm["watched"], watched);
+    let cold = document("never-warm");
+    assert_eq!(cold["outcome"], "pass");
+    assert_eq!(cold["watched"], json!({"count": 0, "unclassified": 0}));
+    let several = document("several-faults");
+    let faults = json!(["limit", "no_end", "out_of_order"]);
+    assert_eq!(several["faults"], faults);
+}
+
+/// The events with a fault before the one at `place`, numbered again.
+fn with_fault(stream: &[Value], place: usize, cause: &str) -> Vec<Value> {
+    let [_, _, fault] = reading_events();
+    let mut fault = with(&fault, "/fault", "cause", json!(cause));
+    let beside = stream.get(place).or(stream.last()).expect("an event");
+    fault["time"] = beside["time"].clone();
+    let mut stream = stream.to_vec();
+    stream.insert(place, fault);
+    for (number, event) in (7..).zip(&mut stream) {
+        event["sequence"] = json!(number);
+    }
+    stream
+}
+
+#[test]
+#[trace("FR-067-AC-4")]
+fn a_fault_with_any_cause_at_any_place_gives_no_pass() {
+    let events = validator(READING_EVENT);
+    let clean = reading_example("alarm-when-warm");
+    let read = |stream: &[Value]| {
+        let lines: Vec<Line> = stream
+            .iter()
+            .map(|event| {
+                let text = event.to_string();
+                Line::read(text.as_bytes(), clean.source, &Contract::Reading, |event| {
+                    events.is_valid(event)
+                })
+            })
+            .collect();
+        assert!(lines.iter().all(|line| matches!(line, Line::Event(_))));
+        session(&lines, None, &Time::parse(ENDED), |_| Verdict::Holds)
+    };
+    let stream: Vec<Value> = clean
+        .stream
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    assert_eq!(read(&stream).outcome, "pass");
+    // After the window close 9, and after the last event.
+    let (between, end) = (3, stream.len());
+    for cause in [
+        "cancelled",
+        "killed",
+        "late",
+        "limit",
+        "monitor_stopped",
+        "no_end",
+        "out_of_order",
+        "refused",
+        "repeated",
+        "unclear",
+    ] {
+        for place in 0..=end {
+            let found = read(&with_fault(&stream, place, cause));
+            let name = format!("{cause} at {place}: {found:#?}");
+            assert_eq!(found.outcome, "incomplete", "{name}");
+            assert_eq!(found.faults, BTreeSet::from([cause.to_owned()]), "{name}");
+            if place < end {
+                assert_eq!(found.reasons, BTreeSet::from(["window_mismatch"]), "{name}");
+            } else {
+                assert_eq!(found.reasons, BTreeSet::from(["stream_cut"]), "{name}");
+            }
+            // Between two windows, or after them, it keeps no window from being run.
+            if place == between || place == end {
+                assert_eq!(found.run.len(), 2, "{name}");
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-067-AC-4")]
+fn a_fault_after_the_window_close_that_ends_a_period_is_part_of_the_session() {
+    let events = validator(READING_EVENT);
+    let clean = reading_example("alarm-when-warm");
+    let stream: Vec<Value> = clean
+        .stream
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("event line"))
+        .collect();
+    let start = Time::parse("2026-03-02T08:00:00+01:00");
+    let read = |stream: &[Value], end: &str| {
+        let lines: Vec<Line> = stream
+            .iter()
+            .map(|event| {
+                let text = event.to_string();
+                Line::read(text.as_bytes(), clean.source, &Contract::Reading, |event| {
+                    events.is_valid(event)
+                })
+            })
+            .collect();
+        let period = asked(start.clone(), Time::parse(end));
+        session(&lines, Some(period), &Time::parse(ENDED), |_| {
+            Verdict::Holds
+        })
+    };
+    let (first, last) = ("2026-03-02T08:05:00+01:00", "2026-03-02T08:10:00+01:00");
+    assert_eq!(read(&stream, first).outcome, "pass");
+    for cause in ["late", "repeated", "out_of_order", "refused", "killed"] {
+        for (place, end) in [(3, first), (stream.len(), last)] {
+            let found = read(&with_fault(&stream, place, cause), end);
+            let name = format!("{cause} at {place}: {found:#?}");
+            assert_eq!(found.outcome, "incomplete", "{name}");
+            assert_eq!(found.reasons, BTreeSet::from(["stream_cut"]), "{name}");
+            assert_eq!(found.faults, BTreeSet::from([cause.to_owned()]), "{name}");
+        }
+    }
+    // The fault about the last reading of the first window is lost.
+    let mut lost = with_fault(&stream, 3, "late");
+    lost.remove(3);
+    let found = read(&lost, first);
+    assert_eq!(found.outcome, "incomplete", "{found:#?}");
+    assert_eq!(
+        found.reasons,
+        BTreeSet::from(["sequence_gap"]),
+        "{found:#?}"
+    );
+    assert_eq!(found.gaps, vec![(10, 10)], "{found:#?}");
+    assert_eq!(found.covered_until, start, "{found:#?}");
 }
 
 /// The members of a record in a rule file.
@@ -1045,8 +1413,11 @@ fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
     let sinks = SINK_EXAMPLES
         .iter()
         .map(|it| (&it.example, sink_contract(it.request), SINK_EVENT));
+    let readings = READING_EXAMPLES
+        .iter()
+        .map(|it| (it, Contract::Reading, READING_EVENT));
     let mut compared = 0;
-    for (example, contract, schema) in access.chain(sinks) {
+    for (example, contract, schema) in access.chain(sinks).chain(readings) {
         let lines = lines(&validator(schema), example, &contract);
         // The closes that are received, and the start of the first window.
         let (mut newest, mut start, mut latest) = (0, None::<Time>, None::<Time>);
@@ -1078,7 +1449,11 @@ fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
                     }
                 })
             };
-            let so_far = read(&lines[..=index]);
+            // The session also takes the faults that directly follow the close.
+            let after = lines[index + 1..].iter();
+            let faults =
+                after.take_while(|line| matches!(line, Line::Event(next) if next.fault.is_some()));
+            let so_far = read(&lines[..=index + faults.count()]);
             assert_eq!(so_far, read(&lines), "{} {newest}", example.name);
             assert_eq!(so_far.period.1, event.time, "{} {newest}", example.name);
             compared += 1;
@@ -1313,7 +1688,9 @@ fn send(windows: &[Sent]) -> (Vec<Event>, Asked) {
                 number: events.len() as u64 + 1,
                 time: minute(clock),
                 kind,
-                categories: Vec::new(),
+                stated: matches!(kind, Kind::Subject(_)).then(|| Stated::Categories(Vec::new())),
+                fault: None,
+                is_reading: false,
                 observation: Value::Null,
                 window: (kind == Kind::Close).then(|| Window {
                     opened: opened.clone(),
@@ -1545,6 +1922,9 @@ fn a_result_of_each_outcome_is_accepted() {
         assert_accepted(&results, name, &result);
         assert_reader_rules(name, &result);
     }
+    // The source of this one counted its windows as FR-067 says.
+    let readings = result("incomplete-readings");
+    assert_eq!(readings["subjects"], readings["events"]);
     let incomplete = result("incomplete");
     let whole = with(&incomplete, "", "gaps", json!({"count": 0, "ranges": []}));
     for reason in [

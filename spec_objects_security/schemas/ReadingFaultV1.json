@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingFaultV1.json",
+  "type": "object",
+  "properties": {
+    "cause": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringFaultV1.json"
+    }
+  },
+  "required": [
+    "cause"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What the source states about its readings beside their values."
+}

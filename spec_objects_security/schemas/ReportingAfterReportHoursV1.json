@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingAfterReportHoursV1.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "after_report_hours"
+    },
+    "stage": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "occurrence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingOccurrenceV1.json"
+    },
+    "hours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    }
+  },
+  "required": [
+    "kind",
+    "stage",
+    "occurrence",
+    "hours"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Hours after the instant at which the report of `stage` was sent."
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingWindowCountsV1.json",
+  "type": "object",
+  "properties": {
+    "opened": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "The time from which the source counted."
+    },
+    "events": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "readings": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    }
+  },
+  "required": [
+    "opened",
+    "events",
+    "readings"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What the source sent in the window that a close ends. `events` leaves out the close\nitself. Source rule: `readings` equals `events`, because a fault is in no window.",
+  "then": {
+    "properties": {
+      "readings": {
+        "const": 0
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "events": {
+        "const": 0
+      }
+    }
+  }
+}

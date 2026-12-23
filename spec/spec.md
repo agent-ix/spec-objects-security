@@ -31,11 +31,12 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - Person-authored DPIA records linked to processing activities and data-flow model elements ([FR-048](./functional/FR-048-dpia-record.md)).
 - Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
-- Three JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), and a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
+- Four JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)), and a numbered event over a reading ([FR-067](./functional/FR-067-numbered-reading-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
 - A Rust crate that generates a run-time monitor rule from a declared flow rule about data sinks ([FR-064](./functional/FR-064-monitor-rule-from-flow-rule.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The scope of each clause set: what it holds of its source, what it leaves out and whether that was compared ([FR-065](./functional/FR-065-clause-pack-scope.md)).
+- Submission profiles whose sections on incidents show the recorded incidents ([FR-066](./functional/FR-066-submission-profiles-show-incidents.md)).
 - The semantic-module contract (issue #13): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_security/schemas/`, the manifest `semantic`

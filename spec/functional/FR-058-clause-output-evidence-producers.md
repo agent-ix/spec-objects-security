@@ -26,4 +26,4 @@ retained kind alone does not establish a direct result.
 - FR-035
 - FR-037
 - FR-051
-- FR-066
+- FR-069

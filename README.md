@@ -158,16 +158,19 @@ supported links, reuse limits, and a synthetic example corpus.
 
 ### Run-time monitoring contracts
 
-Four of the schemas are JSON contracts for programs, not Markdown object types.
+Five of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
 [FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
-about a write to a data sink.
+about a write to a data sink, and
+[FR-067](spec/functional/FR-067-numbered-reading-event.md) what it states about a
+reading, such as the temperature of a cold store.
 
 | Schema | `schema` member | Content |
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
+| `schemas/NumberedReadingEventV1.json` | `numbered-reading-event/v1` | One reading: named integers and true or false values that a source took at one moment. A window close also has the source's count of its readings. A fault says why the source could not state all of them. |
 | `schemas/MonitoringSessionResultV2.json` | `monitoring-session-result/v2` | What one monitoring session covered and for which criterion: period, event numbers, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
 | `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | The first version, without the criterion and the event numbers. It stays so that a stored result can be read. |
 
@@ -183,7 +186,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.3.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.0" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -199,7 +202,9 @@ and controls of the model into the rule, so the module ships no finished one:
 generate the rule again when the model changes. Of the starter rules, the four about
 sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
-what the generator refuses and what a pass does not prove.
+what the generator refuses and what a pass does not prove. The crate also reads the
+`watches` lines of any rule file. A rule about readings states there which readings it
+is about ([FR-067](spec/functional/FR-067-numbered-reading-event.md)).
 
 ## Verification status
 
@@ -230,6 +235,32 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
 | `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
 
+### When the CRA duties apply
+
+An evaluation of `eu/cra-2024-2847@2024-11-20` does not apply dates. So
+`binding` from an evaluation and `applies` in a package do not say that a date
+has been reached. From Regulation (EU) 2024/2847, published text:
+
+- Article 14, the reporting of actively exploited vulnerabilities and severe
+  incidents (`Art14(1)` to `Art14(8)`), applies from 11 September 2026.
+- Every other clause of the set applies from 11 December 2027 (Article 71).
+
+The transition for products already on the market:
+
+- A product placed on the market before 11 December 2027 is subject to the
+  requirements only if it is substantially modified from that date
+  (Article 69(2)).
+- Article 14 applies to all products in scope, also to those placed on the market
+  before that date (Article 69(3)).
+
+You decide whether the Regulation applies to a product (Article 2), when it was
+placed on the market and whether a change is substantial. The clause set holds
+the dates in `source.applicationDates` and the transition in
+`source.applicationExceptions`
+([FR-068](spec/functional/FR-068-cra-application-dates.md)). The submission
+profile `eu-cra-2024-2847` names the date in each section title and in its
+description, which the generated package prints.
+
 ### Clauses with a corrected title
 
 Many clause titles are summaries written for this module. When a title said less than
@@ -249,6 +280,22 @@ provision in the source. "After 0.30.0" is the first release later than 0.30.0.
 A set that got a new version is not listed. Facts recorded under its old version do not
 count for the new one, so its evidence has to be recorded again.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
+
+### Reporting deadlines
+
+The CRA, NIS2 and NERC CIP sets carry the rules from which a reporting clock
+computes when a report is due: CRA Article 14, NIS2 Article 23(4) and CIP-008-6 R4.
+Status: `not independently verified; authored and reviewed by AI agents`. The rules do
+not decide whether an incident is reportable. The month of the CRA and NIS2 final
+reports counts from the notification that was sent, not from the early warning.
+[FR-051](spec/functional/FR-051-reporting-obligations-in-source-clause-packs.md)
+defines the format.
+
+**You need an updated reporting clock.** Each rule has a new required member,
+`recipientKinds`, and the form `after_report_months` replaces
+`after_notification_month`. An older clock that reads all installed packs refuses
+them together and shows no deadline of any law. A new clock refuses an older release of
+this pack in the same way. Update both together.
 
 ### Submission profiles
 
@@ -276,7 +323,7 @@ count for the new one, so its evidence has to be recorded again.
 | `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
 
 ## Development
@@ -314,7 +361,7 @@ schemas that `make install` installs, and the recorded verdicts of the crate.
 checks what the generator refuses. When the files are to change, copy the new ones
 from the directory that the failed comparison names.
 `make monitor-integration` compares the recorded verdicts with the `fsl` named by
-`FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
+`FSL_BIN`, for the rule about readings too, and runs the generated rules with it. It needs `make modules`. It is run by
 hand; no workflow runs it. Run it after a change of a rule file, of the generator or
 of a recorded verdict, because the other tests cannot see that a recorded verdict is
 stale. `monitoring_crate` checks that the crate exports each file.

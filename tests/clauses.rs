@@ -17,9 +17,6 @@ use ix_trace_rs::trace;
 use serde_json::Value;
 use support::{quire, root, scratch};
 
-#[path = "reporting_obligations.rs"]
-mod reporting_obligations;
-
 const NIST: (&str, &str, &str) = ("nist", "sp800-53", "5.2.0");
 const ASVS: (&str, &str, &str) = ("owasp", "asvs", "5.0.0");
 const CSF: (&str, &str, &str) = ("nist", "csf", "2.0");

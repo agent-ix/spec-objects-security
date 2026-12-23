@@ -76,7 +76,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [21.2.b, "23.1", "23.2", "23.3", 23.4(a), 23.4(b), 23.4(c), 23.4(d), 23.4(e)]
-    documents: [anomalies, release-record]
+    documents: [incidents, anomalies, release-record]
     clientProvided:
       - id: incident-assessment-and-submission
         description: >-
@@ -123,7 +123,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [2690.Annex.1, 2690.Annex.2, 2690.Annex.3, 2690.Annex.4, 2690.Annex.5, 2690.Annex.6, 2690.Annex.7, 2690.Annex.8, 2690.Annex.9, 2690.Annex.10, 2690.Annex.11, 2690.Annex.12, 2690.Annex.13]
-    documents: [threat-model, soup, anomalies, release-record, verification-report, vulnerability-management-plan]
+    documents: [threat-model, soup, anomalies, incidents, release-record, verification-report, vulnerability-management-plan]
     clientProvided:
       - id: implementing-regulation-assessment
         description: >-
@@ -135,6 +135,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [2690.Art3, 2690.Art4]
+    documents: [incidents]
     clientProvided:
       - id: common-significance-assessment
         description: >-
