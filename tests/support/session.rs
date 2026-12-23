@@ -230,6 +230,8 @@ pub struct Event {
     pub stated: Option<Stated>,
     /// The cause that a fault states.
     pub fault: Option<String>,
+    /// Whether it is an event of `numbered-reading-event/v1`.
+    pub is_reading: bool,
     /// What the event holds for the monitor.
     pub observation: Value,
     /// On a close only.
@@ -249,6 +251,7 @@ impl Event {
             kind,
             stated: is_subject.then(|| contract.stated_by(&event["observation"])),
             fault: event.get("fault").map(|fault| text(&fault["cause"])),
+            is_reading: matches!(contract, Contract::Reading),
             observation: event["observation"].clone(),
             window: event.get("window").map(|window| Window {
                 opened: Time::parse(&text(&window["opened"])),
@@ -379,19 +382,42 @@ pub struct Recorded<'a> {
     pub request: &'a str,
 }
 
-/// The events of `lines` that FR-061 counts as received, by number, and the
-/// numbers of the conflicting events, each with the last number before it, and the
-/// number of lines taken. The session ends at the first window close received that is
-/// not before `end`.
+/// What a session takes from the lines of a stream.
+struct Received<'a> {
+    /// The events that FR-061 counts as received, by number.
+    events: BTreeMap<u64, &'a Event>,
+    /// The numbers of the conflicting events, each with the last number before it.
+    conflicts: Vec<(u64, u64)>,
+    /// The number of lines taken.
+    taken: usize,
+    /// The numbers missing before the event that shows that no further fault follows
+    /// the close that ended a session over readings (FR-067).
+    lost_after_end: Option<(u64, u64)>,
+}
+
+/// The session ends at the first window close received that is not before `end`. Over
+/// readings it also takes the faults that directly follow that close.
 fn receive<'a>(
     lines: &'a [Line],
     end: Option<&Time>,
     reasons: &mut BTreeSet<&'static str>,
-) -> (BTreeMap<u64, &'a Event>, Vec<(u64, u64)>, usize) {
+) -> Received<'a> {
     let mut received: BTreeMap<u64, &Event> = BTreeMap::new();
     let mut conflicts = Vec::new();
     let mut taken = 0;
+    let mut ended = false;
+    let mut lost_after_end = None;
     for line in lines {
+        if ended && let Line::Event(event) = line {
+            let last = received.last_key_value().map_or(0, |(number, _)| *number);
+            if event.number > last && event.kind != Kind::Fault {
+                if event.number > last + 1 {
+                    reasons.insert("sequence_gap");
+                    lost_after_end = Some((last + 1, event.number - 1));
+                }
+                break;
+            }
+        }
         taken += 1;
         let Line::Event(event) = line else {
             reasons.insert("event_refused");
@@ -401,14 +427,22 @@ fn receive<'a>(
         if event.number > last {
             received.insert(event.number, event);
             if event.window.is_some() && end.is_some_and(|end| event.time >= *end) {
-                break;
+                if !event.is_reading {
+                    break;
+                }
+                ended = true;
             }
         } else if received.get(&event.number) != Some(&event) {
             reasons.insert("sequence_conflict");
             conflicts.push((event.number, last));
         }
     }
-    (received, conflicts, taken)
+    Received {
+        events: received,
+        conflicts,
+        taken,
+        lost_after_end,
+    }
 }
 
 /// The missing numbers from `first` to the last one received.
@@ -436,7 +470,12 @@ pub fn session(
 ) -> Session {
     let mut reasons = BTreeSet::new();
     let end = asked.as_ref().map(|asked| &asked.end);
-    let (received, conflicts, taken) = receive(lines, end, &mut reasons);
+    let Received {
+        events: received,
+        conflicts,
+        taken,
+        lost_after_end,
+    } = receive(lines, end, &mut reasons);
     let closes: Vec<(&Event, &Window)> = received
         .values()
         .filter_map(|event| Some((*event, event.window.as_ref()?)))
@@ -466,6 +505,7 @@ pub fn session(
             span = Some(((start, last.number), times));
         }
     }
+    found.extend(lost_after_end);
     if !found.is_empty() {
         reasons.insert("sequence_gap");
     }
@@ -523,7 +563,11 @@ pub fn session(
                 run.push(close.number);
                 let of_window: Vec<&Event> = range.into_iter().chain([*close]).collect();
                 match verdict(&of_window) {
-                    Verdict::Holds | Verdict::Refused => {}
+                    Verdict::Holds => {}
+                    Verdict::Refused => {
+                        reasons.insert("monitor_failed");
+                        decided = false;
+                    }
                     Verdict::Violated { event_sequence } => {
                         violations.push((close.number, event_sequence.unwrap_or(close.number)));
                     }
@@ -537,7 +581,16 @@ pub fn session(
         if !sound {
             reasons.insert("window_mismatch");
         }
-        unbroken &= sound && decided;
+        // Over readings, a fault about a reading of this window follows its close, and
+        // a missing next number can have been one.
+        let next = close.number + 1;
+        let doubted_after = close.is_reading
+            && (received
+                .range(next..)
+                .next()
+                .is_some_and(|(number, event)| *number != next || event.kind == Kind::Fault)
+                || lost_after_end.is_some_and(|(first, _)| first == next));
+        unbroken &= sound && decided && !doubted_after;
         if unbroken {
             covered = Some(&close.time);
         }

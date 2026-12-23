@@ -125,7 +125,11 @@ fn assert_reader_rules(name: &str, document: &Value) {
     if document["record"] == "numbered-reading-event/v1" {
         for count in ["expected", "seen"] {
             let subjects = number(&format!("/subjects/{count}"));
-            assert_eq!(subjects, number(&format!("/events/{count}")), "{name}: {count}");
+            assert_eq!(
+                subjects,
+                number(&format!("/events/{count}")),
+                "{name}: {count}"
+            );
         }
         let causes = document["faults"].as_array().expect("a list").len() as u64;
         assert!(number("/lines/count") >= windows + seen + causes, "{name}");
@@ -1208,7 +1212,9 @@ fn a_fault_after_the_window_close_that_ends_a_period_is_part_of_the_session() {
             })
             .collect();
         let period = asked(start.clone(), Time::parse(end));
-        session(&lines, Some(period), &Time::parse(ENDED), |_| Verdict::Holds)
+        session(&lines, Some(period), &Time::parse(ENDED), |_| {
+            Verdict::Holds
+        })
     };
     let (first, last) = ("2026-03-02T08:05:00+01:00", "2026-03-02T08:10:00+01:00");
     assert_eq!(read(&stream, first).outcome, "pass");
@@ -1226,7 +1232,11 @@ fn a_fault_after_the_window_close_that_ends_a_period_is_part_of_the_session() {
     lost.remove(3);
     let found = read(&lost, first);
     assert_eq!(found.outcome, "incomplete", "{found:#?}");
-    assert_eq!(found.reasons, BTreeSet::from(["sequence_gap"]), "{found:#?}");
+    assert_eq!(
+        found.reasons,
+        BTreeSet::from(["sequence_gap"]),
+        "{found:#?}"
+    );
     assert_eq!(found.gaps, vec![(10, 10)], "{found:#?}");
     assert_eq!(found.covered_until, start, "{found:#?}");
 }
@@ -1448,9 +1458,8 @@ fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
             };
             // The session also takes the faults that directly follow the close.
             let after = lines[index + 1..].iter();
-            let faults = after.take_while(|line| {
-                matches!(line, Line::Event(next) if next.fault.is_some())
-            });
+            let faults =
+                after.take_while(|line| matches!(line, Line::Event(next) if next.fault.is_some()));
             let so_far = read(&lines[..=index + faults.count()]);
             assert_eq!(so_far, read(&lines), "{} {newest}", example.name);
             assert_eq!(so_far.period.1, event.time, "{} {newest}", example.name);
