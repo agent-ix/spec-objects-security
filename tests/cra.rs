@@ -104,7 +104,7 @@ fn cra_manifest_and_source_profile_select_pinned_official_set() {
 
 #[trace("FR-040-AC-2")]
 #[test]
-fn cra_annexes_and_reporting_provisions_are_covered() {
+fn cra_set_holds_exactly_the_selected_provisions() {
     let set = clause_set();
     let actual = ids(&set);
     let mut required = vec!["Annex-I.I.1".to_owned()];
@@ -114,13 +114,20 @@ fn cra_annexes_and_reporting_provisions_are_covered() {
     required.extend(('a'..='d').map(|letter| format!("Annex-VII.1({letter})")));
     required.extend(('a'..='c').map(|letter| format!("Annex-VII.2({letter})")));
     required.extend((3..=8).map(|number| format!("Annex-VII.{number}")));
-    required.extend([1, 3, 6, 7, 8].map(|number| format!("Art14({number})")));
+    required.extend(
+        (1..=9)
+            .chain(12..=23)
+            .map(|number| format!("Art13({number})")),
+    );
+    required.extend([1, 3, 5, 6, 7, 8].map(|number| format!("Art14({number})")));
+    for (article, last) in [(28, 4), (31, 4), (32, 5)] {
+        required.extend((1..=last).map(|number| format!("Art{article}({number})")));
+    }
     for paragraph in [2, 4] {
         required.extend(('a'..='c').map(|letter| format!("Art14({paragraph})({letter})")));
     }
-    for id in required {
-        assert!(actual.contains(id.as_str()), "missing {id}");
-    }
+    let required: BTreeSet<_> = required.iter().map(String::as_str).collect();
+    assert_eq!(actual, required);
     let catalog = set["outputCatalog"].as_object().expect("output catalog");
     for clause in set["clauses"].as_array().expect("clauses") {
         let id = clause["id"].as_str().expect("id");

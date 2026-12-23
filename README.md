@@ -154,8 +154,19 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/schemas/` holds the JSON Schemas the official
   `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
   them by hand; `make schemas-check` fails when they drift from the source.
+  Three of their rules, each "at most one link", use `maxContains`, because JSON
+  Schema has no other way to say it: `Permission.json` at
+  `/allOf/1/then/properties/relationships/maxContains` (`acts_on`), and
+  `ClassReclassificationFrontmatter.json` at
+  `/allOf/0/properties/relationships/allOf/0/anyOf/1/maxContains`
+  (`reclassifies_from`) and
+  `/allOf/0/properties/relationships/allOf/1/anyOf/1/maxContains`
+  (`reclassifies_to`). A validator must support `maxContains` (JSON Schema draft
+  2019-09 or later) before its answer can be relied on. One that does not know the
+  keyword refuses no valid record there, but accepts an invalid record with two
+  such links.
 - `spec_objects_security/manifest.yaml` is written by hand: the semantic
-  block, the twenty-eight exported object types, the vulnerability-management
+  block, the thirty-one exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact
@@ -218,6 +229,14 @@ reviewed by AI agents. Status date: 2026-12-22. The edition and date identify
 the source declared by the artifact; this status does not record an
 independent comparison with that source.
 
+A clause set can be a selection of its source. Its `scope` member states what was
+selected, every id that was left out with the reason, and how and when its ids were
+compared with the source. The comparisons were made by an AI agent of the maintainer
+of this module. When every clause of a set is covered, the omitted ids are still
+open: read `scope.omissions`. `scope.selection` names the conditions of the source that
+the set does not apply, such as the impact rating of a system in the NERC CIP standards.
+[FR-065](spec/functional/FR-065-clause-pack-scope.md) defines the member.
+
 ### Clause sets
 
 | Set key | Declared source edition and date |
@@ -225,11 +244,31 @@ independent comparison with that source.
 | `cisa/ssd-attestation@1.0` | [Secure Software Development Attestation Form, Version 1.0](https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form), released 2024-03-11; OMB Control No. 1670-0052, expiration 2027-03-31 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
-| `nerc/cip-software@2026-12-21` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-21 |
+| `nerc/cip-software@2026-12-22` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-22 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
 | `owasp/asvs@5.0.0` | [OWASP ASVS 5.0.0](https://asvs.owasp.org/), released 2025-05-30 |
+
+### Clauses with a corrected title
+
+Many clause titles are summaries written for this module. When a title said less than
+its provision, or something else, a later release corrects it. The version of the set
+names the edition of the source, so it stays the same, and evidence recorded for the
+clause still counts. No report warns you that this evidence can be too narrow.
+
+If you recorded evidence for one of these clauses before the release in the first
+column, look at the evidence again. Compare it with the new title and with the
+provision in the source. "After 0.30.0" is the first release later than 0.30.0.
+
+| Release | Set key | Clauses |
+| --- | --- | --- |
+| after 0.30.0 | `eu/cra-2024-2847@2024-11-20` | `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| after 0.30.0 | `eu/nis2-2024-2690@2024-10-17` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
+
+A set that got a new version is not listed. Facts recorded under its old version do not
+count for the new one, so its evidence has to be recorded again.
+[FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
 
 ### Submission profiles
 
@@ -237,7 +276,7 @@ independent comparison with that source.
 | --- | --- |
 | `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0, released 2024-03-11; OMB expiration 2027-03-31 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-21 |
+| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, published 2024-02-26 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
@@ -252,7 +291,7 @@ independent comparison with that source.
 | --- | --- |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1 (July 2020); GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-21 |
+| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
 | `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |

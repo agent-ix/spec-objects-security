@@ -318,15 +318,26 @@ model ReclassificationFacts {
         relationships: #{
           `type`: "array",
           allOf: #[
+            // At most one link of each kind: none, or exactly one. The count
+            // needs `maxContains`; a validator that does not know it accepts
+            // two, and never refuses a record with none or one (FR-006).
             #{
-              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] },
-              minContains: 0,
-              maxContains: 1,
+              anyOf: #[
+                #{ not: #{ contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] } } },
+                #{
+                  contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] },
+                  maxContains: 1,
+                },
+              ],
             },
             #{
-              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] },
-              minContains: 0,
-              maxContains: 1,
+              anyOf: #[
+                #{ not: #{ contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] } } },
+                #{
+                  contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] },
+                  maxContains: 1,
+                },
+              ],
             },
           ],
         },
@@ -1628,6 +1639,91 @@ model ReportingObligationV1 {
   @minItems(1) citations?: NonBlankText[];
   @minItems(1) conditions?: ReportingConditionV1[];
   @pattern("\\S") note?: string;
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// The scope of a clause pack (FR-065): what a clause set holds of its source,
+// what it leaves out, and whether that was compared with the source.
+// ---------------------------------------------------------------------------
+
+/** An id of the source, in the spelling the clause pack uses for its clauses. */
+@pattern("^[!-~]{1,64}$")
+scalar ClauseSourceId extends string;
+
+/** A calendar date, `YYYY-MM-DD`. The pattern accepts a day that the month does not have. */
+@pattern("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$")
+scalar ClausePackDate extends string;
+
+/**
+ * Ids of the source that are no clause of the pack, with one reason for all of
+ * them. `heldBy` names the clauses of the pack that hold their content. Source
+ * rule: an id is a clause of the pack or is omitted once, never both.
+ */
+model ClausePackOmissionV1 {
+  /** The short form for a reader, for example a range. `ids` has the full list. */
+  what: NonWhitespaceText;
+  @minItems(1) @uniqueItems ids: ClauseSourceId[];
+  reason: NonWhitespaceText;
+  @minItems(1) @uniqueItems heldBy?: ClauseSourceId[];
+  ...Record<never>;
+}
+
+/** Nobody compared the pack with its source. */
+model ClausePackNotComparedV1 {
+  status: "not_compared";
+  reason: NonWhitespaceText;
+  ...Record<never>;
+}
+
+/** The maintainer of the pack compared its ids with the source. This is no independent verification. */
+model ClausePackComparedByMaintainerV1 {
+  status: "compared_by_maintainer";
+  /** The edition that was read. */
+  edition: NonWhitespaceText;
+  /** What was compared and how, and what was not. */
+  method: NonWhitespaceText;
+  date: ClausePackDate;
+  /** Who or what compared, for example that it was an AI agent. */
+  comparedBy: NonWhitespaceText;
+  /** The number of ids in the source: the clauses of the pack and the omitted ids. */
+  @minValue(1) sourceIds: int32;
+  ...Record<never>;
+}
+
+/**
+ * Where the record of an independent comparison is. A blank text and the word
+ * "none" are refused. The pattern cannot judge whether other text names a record.
+ */
+@pattern("^(?!\\s*[Nn][Oo][Nn][Ee]\\s*\\.?\\s*$)(?=[\\s\\S]*\\S)")
+scalar ClausePackComparisonRecord extends string;
+
+/** Someone other than the maintainer of the pack compared its ids with the source. */
+model ClausePackComparedIndependentlyV1 {
+  status: "compared_independently";
+  edition: NonWhitespaceText;
+  method: NonWhitespaceText;
+  date: ClausePackDate;
+  comparedBy: NonWhitespaceText;
+  @minValue(1) sourceIds: int32;
+  record: ClausePackComparisonRecord;
+  ...Record<never>;
+}
+
+union ClausePackComparisonV1 {
+  notCompared: ClausePackNotComparedV1,
+  comparedByMaintainer: ClausePackComparedByMaintainerV1,
+  comparedIndependently: ClausePackComparedIndependentlyV1,
+}
+
+/** The `scope` member of a clause set. */
+model ClausePackScopeV1 {
+  schema: "clause-pack-scope/v1";
+  /** What was selected, by which rule, and the unit in which ids are counted. */
+  selection: NonWhitespaceText;
+  /** Empty when the pack holds every id of its source. */
+  omissions: ClausePackOmissionV1[];
+  comparison: ClausePackComparisonV1;
   ...Record<never>;
 }
 

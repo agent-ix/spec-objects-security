@@ -17,6 +17,19 @@
     "identifier": "OWASP ASVS 5.0.0",
     "officialUrl": "https://owasp.org/www-project-application-security-verification-standard/"
   },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "Complete: every requirement of all levels. Counted are requirements. Chapters and sections are headings over them.",
+    "omissions": [],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "OWASP ASVS 5.0.0, English JSON edition (OWASP/ASVS, tag v5.0.0)",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. The pack holds no text of the requirements, so there was no text to compare.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 345
+    }
+  },
   "classificationDimensions": {
     "chapter": {
       "values": [

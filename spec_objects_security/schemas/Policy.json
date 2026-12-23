@@ -6,26 +6,26 @@
     "clauses": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
       },
       "minItems": 1
     },
     "fields": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/FieldDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       }
     },
     "relations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/RelationDecl.json"
       }
     },
     "governs": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
       }
     }
   },

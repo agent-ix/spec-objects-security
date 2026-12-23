@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparedIndependentlyV1.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "const": "compared_independently"
+    },
+    "edition": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "method": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackDate.json"
+    },
+    "comparedBy": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "sourceIds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "record": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparisonRecord.json"
+    }
+  },
+  "required": [
+    "status",
+    "edition",
+    "method",
+    "date",
+    "comparedBy",
+    "sourceIds",
+    "record"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Someone other than the maintainer of the pack compared its ids with the source."
+}

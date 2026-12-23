@@ -341,7 +341,7 @@ fn asset_inventory_record_is_an_optional_semantic_id() {
                 .expect("parse Asset schema");
         assert_eq!(
             schema["properties"]["inventory_record"]["$ref"],
-            "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json",
+            "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json",
             "{path}"
         );
         assert!(

@@ -6,20 +6,20 @@
     "operations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/OperationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/OperationDecl.json"
       },
       "minItems": 1
     },
     "fields": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/FieldDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       }
     },
     "clauses": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
       }
     },
     "steps": {

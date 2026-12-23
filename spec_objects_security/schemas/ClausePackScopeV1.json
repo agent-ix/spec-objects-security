@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackScopeV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "clause-pack-scope/v1"
+    },
+    "selection": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "What was selected, by which rule, and the unit in which ids are counted."
+    },
+    "omissions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackOmissionV1.json"
+      },
+      "description": "Empty when the pack holds every id of its source."
+    },
+    "comparison": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparisonV1.json"
+    }
+  },
+  "required": [
+    "schema",
+    "selection",
+    "omissions",
+    "comparison"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The `scope` member of a clause set."
+}

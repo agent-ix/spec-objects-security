@@ -112,6 +112,8 @@ fn nis2_clause_set_has_cited_original_summaries() {
     assert_eq!(set["rights"]["text"], "original");
     let clauses = set["clauses"].as_array().expect("clauses");
     for id in [
+        "20.1",
+        "20.2",
         "21.1",
         "21.2",
         "21.2.d",
@@ -311,6 +313,10 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
                     .iter()
                     .map(|item| item["id"].as_str().expect("client evidence id")),
             );
+        }
+        if section_clauses.contains("20.1") {
+            assert!(section_clauses.contains("20.2"));
+            assert!(section_items.contains("entity-registration-and-governance"));
         }
         if section_clauses.contains("21.2.e") {
             for kind in [

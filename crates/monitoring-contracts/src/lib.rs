@@ -88,4 +88,4 @@ pub const SCHEMAS: &[(&str, &str)] = &[
 /// The `$id` of each schema that [`SCHEMAS`] refer to and that this crate does not
 /// hold.
 pub const EXTERNAL_SCHEMA_IDS: &[&str] =
-    &["https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json"];
+    &["https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"];

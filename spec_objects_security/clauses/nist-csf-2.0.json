@@ -15,6 +15,19 @@
     "identifier": "NIST CSWP 29",
     "officialUrl": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
   },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "Complete: every Subcategory of the Core. Counted are Subcategories. Functions and Categories are headings over them.",
+    "omissions": [],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "The NIST Cybersecurity Framework (CSF) 2.0, NIST CSWP 29, 26 February 2024",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. Whether each summary matches the text was not compared.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 106
+    }
+  },
   "classificationDimensions": {
     "function": {
       "values": [
