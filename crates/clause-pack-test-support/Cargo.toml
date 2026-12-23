@@ -1,0 +1,19 @@
+# The test support of clause packs (FR-066). Raise the version when the public
+# interface changes. A user pins a revision of this repository.
+[package]
+name = "agent-ix-clause-pack-test-support"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+description = "Test support for Agent IX clause pack modules"
+repository = "https://github.com/agent-ix/spec-objects-security"
+publish = false
+
+[dependencies]
+saphyr = { version = "=0.0.12", default-features = false }
+serde_json = "1"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

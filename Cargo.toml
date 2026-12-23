@@ -2,9 +2,13 @@
 # It has no library or binary, is never published, and is not in the npm
 # package (see package.json `files`).
 [workspace]
-# The crates of FR-062 and FR-064. Without `--workspace`, Cargo works on the tests
-# here.
-members = ["crates/flow-monitor", "crates/monitoring-contracts"]
+# The crates of FR-062, FR-064 and FR-066. Without `--workspace`, Cargo works on
+# the tests here.
+members = [
+    "crates/clause-pack-test-support",
+    "crates/flow-monitor",
+    "crates/monitoring-contracts",
+]
 # A worktree of another branch is not part of this workspace.
 exclude = [".worktrees"]
 
@@ -24,6 +28,7 @@ ot-export = []
 monitor-integration = []
 
 [dev-dependencies]
+agent-ix-clause-pack-test-support = { path = "crates/clause-pack-test-support" }
 agent-ix-flow-monitor = { path = "crates/flow-monitor" }
 agent-ix-monitoring-contracts = { path = "crates/monitoring-contracts", features = ["examples"] }
 ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.3" }
@@ -89,3 +94,7 @@ path = "tests/policy_questions.rs"
 name = "ot_export"
 path = "tests/ot_export.rs"
 required-features = ["ot-export"]
+
+[[test]]
+name = "clause_pack_support"
+path = "tests/clause_pack_support.rs"

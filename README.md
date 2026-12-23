@@ -182,6 +182,14 @@ sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
 what the generator refuses and what a pass does not prove.
 
+### Test support for clause packs
+
+The crate `agent-ix-clause-pack-test-support` in `crates/clause-pack-test-support/`
+gives a clause pack the helpers of its tests, a check that its manifest and output
+catalogs agree, and a check that installed modules hold a crosswalk target
+([FR-066](spec/functional/FR-066-clause-pack-test-support-crate.md)). Pin it by
+revision; its [README](crates/clause-pack-test-support/README.md) shows the use.
+
 ## Verification status
 
 Status for every artifact below: not independently verified; authored and
@@ -268,6 +276,8 @@ from the directory that the failed comparison names.
 hand; no workflow runs it. Run it after a change of a rule file, of the generator or
 of a recorded verdict, because the other tests cannot see that a recorded verdict is
 stale. `monitoring_crate` checks that the crate exports each file.
+`clause_pack_support` checks the clause pack test support crate over invented
+records.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
