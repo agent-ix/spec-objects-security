@@ -6,11 +6,13 @@ use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use support::{copy_tree, module_args, quire, root, scratch};
+use support::consumer::{
+    Workspace, client_gaps, document, docx_row, gaps, incomplete, index_row, succeed, text,
+};
+use support::{docx, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const CLAUSE_PATH: &str = "clauses/nis2-2024-2690.json";
@@ -374,153 +376,43 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
     }
 }
 
-fn quoin_command(quoin: &Path, repo: &Path, config: &Path) -> Command {
-    let mut command = Command::new(quoin);
-    command.current_dir(repo).arg("--config-root").arg(config);
-    isolate_git(&mut command);
-    command
-}
-
-fn isolate_git(command: &mut Command) {
-    command
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_CONFIG_COUNT", "0");
-    for name in [
-        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-        "GIT_CONFIG",
-        "GIT_CONFIG_PARAMETERS",
-        "GIT_OBJECT_DIRECTORY",
-        "GIT_DIR",
-        "GIT_WORK_TREE",
-        "GIT_IMPLICIT_WORK_TREE",
-        "GIT_GRAFT_FILE",
-        "GIT_INDEX_FILE",
-        "GIT_NO_REPLACE_OBJECTS",
-        "GIT_REPLACE_REF_BASE",
-        "GIT_PREFIX",
-        "GIT_INTERNAL_SUPER_PREFIX",
-        "GIT_SHALLOW_FILE",
-        "GIT_COMMON_DIR",
-        "GIT_QUARANTINE_PATH",
-        "GIT_NAMESPACE",
-        "GIT_CONFIG_SYSTEM",
-        "GIT_TEMPLATE_DIR",
-        "GIT_CEILING_DIRECTORIES",
-    ] {
-        command.env_remove(name);
-    }
-}
-
-fn git(repo: &Path, args: &[&str]) {
-    let mut command = Command::new("git");
-    command.current_dir(repo).args(args);
-    isolate_git(&mut command);
-    require_success(command.output().expect("run Git"), "Git fixture setup");
-}
-
-fn install_modules(quoin: &Path, work: &Path, config: &Path) -> Vec<String> {
-    // Install the exact shipped module in the isolated consumer.
-    let staged = work.join("security-module");
-    copy_tree(&root().join(MODULE), &staged);
-    let mut modules = module_args();
-    *modules.last_mut().expect("security root") = staged.display().to_string();
-    let (pairs, remainder) = modules.as_chunks::<2>();
-    assert!(remainder.is_empty(), "module arguments are flag/path pairs");
-    let mut install_roots: Vec<_> = pairs.iter().map(|pair| &pair[1]).collect();
-    // Install the artifact contracts before modules importing them.
-    install_roots.sort_by_key(|path| {
-        match Path::new(path).file_name().and_then(|name| name.to_str()) {
-            Some("spec-artifacts-iso") => 0,
-            Some("spec-artifacts-process") => 1,
-            _ => 2,
-        }
-    });
-    for path in install_roots {
-        require_success(
-            quoin_command(quoin, work, config)
-                .args(["module", "install", &format!("path:{path}")])
-                .output()
-                .expect("install fixture module"),
-            "install isolated module",
-        );
-    }
-    modules
-}
-
-fn assert_row(body: &str, id: &str, title: &str, applicability: &str) {
-    let row = body
-        .lines()
-        .find(|line| line.starts_with(&format!("| {id} |")))
-        .expect("package section row");
-    assert!(
-        row.contains(&format!("| {title} | {applicability} |")),
-        "{row}"
-    );
-}
-
+/// The gaps of a repository that has no evidence.
 fn assert_gaps(report: &Value) {
-    let controls = report["documents"]
-        .as_array()
-        .expect("document report")
-        .iter()
-        .find(|doc| doc["id"] == "DOS-SEC")
-        .expect("security-controls report");
+    let controls = document(report, "DOS-SEC");
     assert_eq!(controls["kind"], "security-controls");
     assert_eq!(controls["status"], "incomplete");
-    let control_gaps = controls["gaps"].as_array().expect("controls gaps");
-    assert!(
-        control_gaps
+    let subjects = |kind: &str| -> BTreeSet<&str> {
+        gaps(controls)
             .iter()
-            .any(|gap| gap["gap_kind"] == "no_security_control")
-    );
-    let unmapped: BTreeSet<&str> = control_gaps
-        .iter()
-        .filter(|gap| gap["gap_kind"] == "clause_without_control")
-        .map(|gap| gap["subject"].as_str().expect("clause gap subject"))
-        .collect();
+            .filter(|gap| gap["gap_kind"] == kind)
+            .map(|gap| gap["subject"].as_str().expect("gap subject"))
+            .collect()
+    };
+    assert!(!subjects("no_security_control").is_empty(), "{controls}");
     assert_eq!(
-        unmapped,
+        subjects("clause_without_control"),
         BTreeSet::from([
             "eu/nis2-2024-2690@2024-10-17 21.2",
             "eu/nis2-2024-2690@2024-10-17 21.2.f",
             "eu/nis2-2024-2690@2024-10-17 21.4",
         ])
     );
-    let package = report["documents"]
-        .as_array()
-        .expect("document report")
-        .iter()
-        .find(|doc| doc["id"] == "DOS-PKG")
-        .expect("package report");
+
+    let package = document(report, "DOS-PKG");
     assert_eq!(package["status"], "incomplete");
-    let gaps = package["gaps"].as_array().expect("package gaps");
-    assert!(
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
-                && gap["subject"] == "product-and-system-risk"
-                && gap["detail"].as_str().unwrap().contains("DOS-SEC")),
-        "missing security-controls gap: {gaps:?}"
-    );
-    assert!(
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
-                && gap["detail"].as_str().unwrap().contains("DOS-TM")),
-        "missing threat model gap: {gaps:?}"
-    );
-    assert!(
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
-                && gap["detail"].as_str().unwrap().contains("DOS-SOUP")),
-        "missing component inventory gap: {gaps:?}"
-    );
-    assert!(
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "section_document_incomplete"
-                && gap["detail"].as_str().unwrap().contains("DOS-REL")),
-        "missing release record gap: {gaps:?}"
-    );
     for (section, id) in [
+        ("product-and-system-risk", "DOS-SEC"),
+        ("product-and-system-risk", "DOS-TM"),
+        ("software-inventory", "DOS-SOUP"),
+        ("software-inventory", "DOS-REL"),
+    ] {
+        assert!(
+            incomplete(package, section).contains(&id),
+            "{section} has no gap for {id}: {package}"
+        );
+    }
+    let missing = client_gaps(package);
+    for gap in [
         ("software-inventory", "machine-readable-sbom"),
         ("software-inventory", "vulnerability-findings"),
         ("software-inventory", "change-records"),
@@ -533,272 +425,105 @@ fn assert_gaps(report: &Value) {
         ("product-and-system-risk", "all-hazards-protection"),
         ("incident-management", "incident-assessment-and-submission"),
     ] {
-        assert!(
-            gaps.iter()
-                .any(|gap| gap["gap_kind"] == "client_item_unconfirmed"
-                    && gap["subject"] == section
-                    && gap["detail"].as_str().unwrap().contains(id)),
-            "missing client evidence gap {id}: {gaps:?}"
-        );
+        assert!(missing.contains(&gap), "no gap {gap:?}: {package}");
     }
     assert!(
-        !gaps.iter().any(|gap| matches!(
+        !gaps(package).iter().any(|gap| matches!(
             gap["gap_kind"].as_str(),
             Some("clause_not_in_package" | "section_applicability_undecided")
         )),
-        "clause coverage failed: {gaps:?}"
+        "{package}"
     );
 }
 
-fn assert_service_gaps(report: &Value, covered: bool) {
-    let package = report["documents"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|doc| doc["id"] == "DOS-PKG")
-        .unwrap();
-    let gaps = package["gaps"].as_array().unwrap();
-    let has_gap = |id: &str| {
-        gaps.iter()
-            .any(|gap| gap["gap_kind"] == "client_item_unconfirmed" && gap["subject"] == id)
-    };
-    assert_eq!(has_gap("implementing-technical-measures"), covered);
-    assert_eq!(has_gap("implementing-incident-significance"), covered);
-    assert_eq!(has_gap("cloud-significance"), covered);
-    assert!(!has_gap("dns-significance"));
-}
-
-fn consume(
-    quoin: &Path,
-    repo: &Path,
-    config: &Path,
-    modules: &[String],
-    applicability: &Path,
-    export: Option<&Path>,
-) -> Value {
-    let mut command = quoin_command(quoin, repo, config);
-    command
-        .args([
-            "dossier",
-            if export.is_some() {
-                "export"
-            } else {
-                "generate"
-            },
-            "--submission",
-            NAME,
-            "--version",
-            "1.0",
-            "--applicability",
-        ])
-        .arg(applicability)
-        .args(modules)
-        .arg("--json");
-    if let Some(path) = export {
-        command
-            .args(["--to", "docx", "--output"])
-            .arg(path)
-            .arg("--quire")
-            .arg(quire());
-    }
-    let output = command.output().expect("consume NIS2 profile");
-    assert_eq!(
-        output.status.code(),
-        Some(1),
-        "expected deliberately incomplete package: {}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let report = serde_json::from_slice(&output.stdout).expect("dossier report");
-    assert_gaps(&report);
-    report
-}
-
-/// Requires a Quoin executable with FR-244–FR-246 and a process module with
-/// the submission-package document kind. See the consumer acceptance procedure.
 #[trace("FR-043-AC-2", "FR-043-AC-4")]
 #[test]
-#[ignore = "requires the submission-capable Quoin and compatible process module"]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn declared_nis2_repository_exports_applicability_and_gaps() {
-    let quoin =
-        PathBuf::from(env::var_os("QUOIN").expect("set QUOIN to an absolute executable path"));
     let work = scratch("nis2-consumer");
-    let repo = work.join("repo");
-    let config = work.join("config");
-    fs::create_dir_all(repo.join("spec")).expect("scope");
-    fs::create_dir_all(repo.join(".ix")).expect("project selection directory");
-    git(&repo, &["init", "-q"]);
-    git(&repo, &["config", "user.name", "NIS2 Fixture"]);
-    git(&repo, &["config", "user.email", "nis2@example.invalid"]);
-    fs::write(
-        repo.join("spec/README.md"),
-        "# Fictional NIS2 evidence scope\n",
-    )
-    .unwrap();
-    let modules = install_modules(&quoin, &work, &config);
+    let workspace = Workspace::new(&work, |repository| {
+        fs::create_dir(repository.join("spec")).expect("scope");
+        fs::write(
+            repository.join("spec/README.md"),
+            "# Fictional NIS2 evidence scope\n",
+        )
+        .expect("write the scope");
+    });
 
-    let undeclared = require_success(
-        quoin_command(&quoin, &repo, &config)
-            .args(["profile", "evaluate"])
-            .output()
-            .unwrap(),
-        "evaluate undeclared repository",
-    );
-    assert!(String::from_utf8_lossy(&undeclared.stdout).contains("no source profile is selected"));
+    let undeclared = succeed(workspace.consumer().args(["profile", "evaluate"]));
+    assert!(text(&undeclared).contains("no source profile is selected"));
 
-    for selection in [
-        format!("profile: {NAME}\ncontext:\n  sector: cloud-computing\n"),
-        format!("profile: {NAME}\ncontext:\n  entity-type: unknown\n  sector: cloud-computing\n"),
-    ] {
-        fs::write(repo.join(".ix/source-profile.yaml"), selection).unwrap();
-        let evaluation = require_success(
-            quoin_command(&quoin, &repo, &config)
-                .args(["profile", "evaluate"])
-                .output()
-                .unwrap(),
-            "evaluate incomplete entity context",
-        );
-        let parsed: Value = serde_json::from_slice(&evaluation.stdout).unwrap();
-        let binding = binding_outcomes(&parsed["sets"][0]["report"]);
+    for context in ["", "  entity-type: unknown\n"] {
+        let (evaluation, _) = workspace.evaluate(&format!(
+            "profile: {NAME}\ncontext:\n{context}  sector: cloud-computing\n"
+        ));
+        let binding = binding_outcomes(&evaluation["sets"][0]["report"]);
         assert!(binding.values().all(|outcome| outcome != "binding"));
         assert_eq!(binding["21.1"], "unresolved");
         assert_eq!(binding["2690.Art7"], "unresolved");
     }
 
-    for (entity, sector, expected) in [
-        ("important", "other", "does not apply"),
-        ("essential", "cloud-computing", "applies"),
+    for (entity, sector, covered) in [
+        ("important", "other", false),
+        ("essential", "cloud-computing", true),
     ] {
-        fs::write(
-            repo.join(".ix/source-profile.yaml"),
-            format!("profile: {NAME}\ncontext:\n  entity-type: {entity}\n  sector: {sector}\n"),
-        )
-        .unwrap();
-        let evaluation = require_success(
-            quoin_command(&quoin, &repo, &config)
-                .args(["profile", "evaluate"])
-                .output()
-                .unwrap(),
-            "evaluate source profile",
-        );
-        let parsed: Value =
-            serde_json::from_slice(&evaluation.stdout).expect("source-profile evaluation");
-        assert_eq!(parsed["schemaVersion"], "source-profile-evaluation-v1");
-        assert_eq!(parsed["profile"], NAME);
+        let (evaluation, applicability) = workspace.evaluate(&format!(
+            "profile: {NAME}\ncontext:\n  entity-type: {entity}\n  sector: {sector}\n"
+        ));
+        assert_eq!(evaluation["schemaVersion"], "source-profile-evaluation-v1");
+        assert_eq!(evaluation["profile"], NAME);
         assert_eq!(
-            parsed["context"],
+            evaluation["context"],
             serde_json::json!({"entity-type":entity,"sector":sector})
         );
-        let sets = parsed["sets"].as_array().unwrap();
+        let sets = evaluation["sets"].as_array().expect("evaluated sets");
         assert_eq!(sets.len(), 1);
         assert_eq!(sets[0]["status"], "evaluated");
         let binding = binding_outcomes(&sets[0]["report"]);
         assert_eq!(binding["21.2.a"], "binding");
-        assert_eq!(
-            binding["2690.Annex.6"],
-            if sector == "other" {
-                "not_binding"
-            } else {
-                "binding"
-            }
-        );
         assert_eq!(binding["2690.Art5"], "not_binding");
-        let applicability = work.join("applicability.json");
-        fs::write(&applicability, evaluation.stdout).unwrap();
-        let generated = consume(&quoin, &repo, &config, &modules, &applicability, None);
-        assert_service_gaps(&generated, sector == "cloud-computing");
-        let body = fs::read_to_string(repo.join("dossier/DOS-PKG.md")).unwrap();
-        assert_row(
-            &body,
-            "governance-and-scope",
-            "Entity scope and organisation-wide governance",
-            "applies",
-        );
-        assert_row(
-            &body,
-            "implementing-technical-measures",
-            "Implementing Regulation technical and methodological measures",
-            expected,
-        );
-        assert_row(
-            &body,
-            "cloud-significance",
-            "Cloud service significance",
-            expected,
-        );
-        assert_row(
-            &body,
-            "dns-significance",
-            "DNS service significance",
-            "does not apply",
-        );
-        if sector == "cloud-computing" {
-            git(&repo, &["add", ".ix", "spec", "dossier"]);
-            git(
-                &repo,
-                &[
-                    "-c",
-                    "commit.gpgsign=false",
-                    "commit",
-                    "-qm",
-                    "Record fictional NIS2 dossier",
-                ],
+        let service = if covered { "binding" } else { "not_binding" };
+        assert_eq!(binding["2690.Annex.6"], service);
+
+        let (report, index) = workspace.generate(NAME, &applicability);
+        assert_gaps(&report);
+        let missing: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
+            .into_iter()
+            .map(|(section, _)| section)
+            .collect();
+        let sections = [
+            ("governance-and-scope", true),
+            ("implementing-technical-measures", covered),
+            ("implementing-incident-significance", covered),
+            ("cloud-significance", covered),
+            ("dns-significance", false),
+        ];
+        let status = |applies| if applies { "applies" } else { "does not apply" };
+        for (section, applies) in sections {
+            assert_eq!(index_row(&index, section)[2], status(applies), "{section}");
+            assert_eq!(missing.contains(section), applies, "{section}: {report}");
+        }
+
+        let docx = workspace.export(NAME, &applicability);
+        for (section, applies) in sections {
+            assert_eq!(docx_row(&docx, section)[2], status(applies), "{section}");
+        }
+        let exported = docx::client_gaps(&docx);
+        let expected: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
+            .into_iter()
+            .map(|(section, item)| (section.to_owned(), item.to_owned()))
+            .collect();
+        assert_eq!(exported, expected, "client gaps in the DOCX");
+        for (section, id) in [
+            ("product-and-system-risk", "DOS-SEC"),
+            ("product-and-system-risk", "DOS-TM"),
+            ("software-inventory", "DOS-SOUP"),
+            ("software-inventory", "DOS-REL"),
+        ] {
+            assert!(
+                docx_row(&docx, section)[4].contains(&format!("{id} incomplete")),
+                "{section} in the DOCX has no gap for {id}"
             );
-            let archive = work.join("nis2.docx");
-            let exported = consume(
-                &quoin,
-                &repo,
-                &config,
-                &modules,
-                &applicability,
-                Some(&archive),
-            );
-            assert_service_gaps(&exported, true);
-            let xml = require_success(
-                Command::new("unzip")
-                    .args(["-p"])
-                    .arg(&archive)
-                    .arg("word/document.xml")
-                    .output()
-                    .unwrap(),
-                "read exported document",
-            );
-            let document = String::from_utf8(xml.stdout).unwrap();
-            for (title, applicability) in [
-                (
-                    "Implementing Regulation technical and methodological measures",
-                    "applies",
-                ),
-                ("Cloud service significance", "applies"),
-                ("DNS service significance", "does not apply"),
-            ] {
-                let row = document
-                    .split("</w:tr>")
-                    .find(|cell| cell.contains(title))
-                    .expect("exported section row");
-                assert!(
-                    row.contains(&format!(">{applicability}</w:t>")),
-                    "exported applicability for {title}: {row}"
-                );
-            }
-            for expected in [
-                "Implementing Regulation technical and methodological measures",
-                "Cloud service significance",
-                "DNS service significance",
-                "does not apply",
-                "DOS-TM",
-                "DOS-SOUP",
-                "DOS-REL",
-                "machine-readable-sbom",
-                "DOS-SEC",
-                "all-hazards-protection",
-                "vulnerability-findings",
-                "change-records",
-                "supplier-risk-programme",
-                "entity-registration-and-governance",
-            ] {
-                assert!(document.contains(expected), "export lacks {expected}");
-            }
         }
     }
     fs::remove_dir_all(work).expect("remove consumer scratch");

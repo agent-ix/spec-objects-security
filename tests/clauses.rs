@@ -15,7 +15,8 @@ use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
 use serde_json::Value;
-use support::{quire, root, scratch};
+use support::consumer::package_consumer;
+use support::{quire, quoin, root, scratch};
 
 #[path = "reporting_obligations.rs"]
 mod reporting_obligations;
@@ -645,7 +646,9 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
 
 #[trace("FR-058-AC-2")]
 #[test]
-fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn discharge_accepts_declared_kind_and_refuses_wrong_kind() {
+    let consumer = package_consumer();
     let module = clause_only_module("clauses-producer-discharge");
     let binding = evaluate(&module, ("eu", "cra-2024-2847", "2024-11-20"), None);
     let work = scratch("producer-discharge");
@@ -672,13 +675,13 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
         "name: test-security-producers\nversion: 0.1.0\nclause_sets:\n  - clauses/cra.json\n  - clauses/nis2.json\n  - clauses/csf.json\n  - clauses/sp800-53.json\n",
     )
     .expect("module manifest");
-    let quoin = root().join("tools/node_modules/.bin/quoin");
+    let quoin = quoin();
     let installed = Command::new(&quoin)
         .args(["module", "install"])
         .arg(format!("path:{}", set_module.display()))
         .env("IX_HOME", &home)
         .output()
-        .expect("pinned Quoin 0.46.0 runs");
+        .expect("run Quoin");
     assert!(
         installed.status.success(),
         "{}",
@@ -758,7 +761,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
             }]).to_string(),
         )
         .expect("write discharge facts");
-        let output = Command::new(&quoin)
+        let output = Command::new(&consumer)
             .args(["discharge", "--binding"])
             .arg(&binding_path)
             .args(["--repo"])
@@ -768,7 +771,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
             .args(["--as-of", "2026-12-15T00:00:00Z", "--json"])
             .env("IX_HOME", &home)
             .output()
-            .expect("run Quoin discharge");
+            .expect("run the discharge");
         assert!(
             output.status.success(),
             "{}",
@@ -816,7 +819,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
             }]).to_string(),
         )
         .expect("write policy facts");
-        let output = Command::new(&quoin)
+        let output = Command::new(&consumer)
             .args(["discharge", "--binding"])
             .arg(&policy_binding_path)
             .args(["--repo"])
@@ -826,7 +829,7 @@ fn quoin_discharge_accepts_declared_kind_and_refuses_wrong_kind() {
             .args(["--as-of", "2026-12-15T00:00:00Z", "--json"])
             .env("IX_HOME", &home)
             .output()
-            .expect("run Quoin policy discharge");
+            .expect("run the policy discharge");
         assert!(
             output.status.success(),
             "{}",

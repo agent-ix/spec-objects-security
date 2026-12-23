@@ -10,6 +10,7 @@ use std::process::{Command, Output};
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
+use support::consumer::package_consumer;
 use support::{module_args, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
@@ -629,7 +630,7 @@ fn require_success(output: Output, action: &str) -> Output {
 }
 
 #[expect(clippy::too_many_arguments, reason = "one row of a case table")]
-fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
+fn consumer_accepts_profile_and_rejects_unknown_block_list_kind(
     name: &str,
     profile_path: &str,
     shipped_profile: &str,
@@ -639,15 +640,14 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
     expected_client_items: &[(&str, &str)],
     expected_approval_scope: Option<(&str, &str)>,
 ) {
-    let quoin = std::env::var_os("QUOIN").expect("set QUOIN to an absolute executable path");
+    let consumer = package_consumer();
     let work = scratch(work_name);
-    fs::create_dir(work.join("spec")).expect("Quoin scope has a spec directory");
+    fs::create_dir(work.join("spec")).expect("the scope has a spec directory");
     let mut modules = module_args();
     let run = |modules: &[String], out: &Path, submission: &str, trail: Option<&Path>| {
-        let mut command = Command::new(&quoin);
+        let mut command = Command::new(&consumer);
         command
             .args([
-                "dossier",
                 "generate",
                 "--submission",
                 submission,
@@ -663,9 +663,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         if let Some(trail) = trail {
             command.arg("--approval-trail").arg(trail);
         }
-        command
-            .output()
-            .expect("run Quoin submission profile consumer")
+        command.output().expect("run the package consumer")
     };
     let accepted = run(&modules, &work.join("accepted"), name, None);
     assert!(
@@ -679,7 +677,7 @@ fn quoin_validates_profile_and_rejects_unknown_block_list_kind(
         "the shipped profile should produce its package index"
     );
     let report: Value =
-        serde_json::from_slice(&accepted.stdout).expect("Quoin submission generation report JSON");
+        serde_json::from_slice(&accepted.stdout).expect("submission generation report JSON");
     let documents = report["documents"].as_array().expect("generated documents");
     let package = documents
         .iter()
@@ -955,14 +953,12 @@ fn the_npm_archive_contains_the_shipped_profile() {
     fs::remove_dir_all(work).expect("remove pack scratch directory");
 }
 
-/// Run against Quoin with the security-controls and approval-trail registry entries.
-/// See tests/data/ssdf-submission-acceptance.md.
 #[trace("FR-036-AC-2")]
 #[trace("FR-036-AC-6")]
 #[test]
-#[ignore = "consumer acceptance requires Quoin FR-249 and FR-250; see tests/data/ssdf-submission-acceptance.md"]
-fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds() {
-    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn consumer_accepts_the_ssdf_profile_and_rejects_unknown_block_list_kinds() {
+    consumer_accepts_profile_and_rejects_unknown_block_list_kind(
         SSDF_NAME,
         SSDF_PROFILE,
         SHIPPED_SSDF_PROFILE,
@@ -977,12 +973,11 @@ fn quoin_validates_the_actual_ssdf_profile_and_rejects_unknown_block_list_kinds(
     );
 }
 
-/// Run against Quoin with the security-controls, approval-trail and incidents generators.
 #[trace("FR-038-AC-2")]
 #[test]
-#[ignore = "consumer acceptance requires Quoin FR-249, FR-250 and FR-251"]
-fn quoin_validates_the_actual_cisa_profile_and_rejects_unknown_block_list_kinds() {
-    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn consumer_accepts_the_cisa_profile_and_rejects_unknown_block_list_kinds() {
+    consumer_accepts_profile_and_rejects_unknown_block_list_kind(
         CISA_NAME,
         CISA_PROFILE,
         SHIPPED_CISA_PROFILE,
@@ -997,13 +992,11 @@ fn quoin_validates_the_actual_cisa_profile_and_rejects_unknown_block_list_kinds(
     );
 }
 
-/// Run against Quoin with the security-controls registry entry.
-/// See tests/data/csf-submission-acceptance.md.
 #[trace("FR-034-AC-2")]
 #[test]
-#[ignore = "consumer acceptance requires a Quoin binary with FR-249; set QUOIN"]
-fn quoin_validates_the_actual_profile_and_rejects_unknown_document_kinds() {
-    quoin_validates_profile_and_rejects_unknown_block_list_kind(
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn consumer_accepts_the_csf_profile_and_rejects_unknown_document_kinds() {
+    consumer_accepts_profile_and_rejects_unknown_block_list_kind(
         NAME,
         PROFILE,
         SHIPPED_PROFILE,

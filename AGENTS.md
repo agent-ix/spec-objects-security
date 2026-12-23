@@ -6,8 +6,9 @@
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
 make schemas-check  # fail when the committed schemas differ from the source
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
-make test           # cargo test: Quire over tests/fixtures, the skeletons and clause sets
+make modules        # the pinned Quire CLI, Quoin and upstream modules, in tools/
+make test           # cargo test: Quire, Quoin and fsl (FSL_BIN or PATH) over the module
+make consumer-acceptance  # the ignored tests, with the PACKAGE_CONSUMER executable
 make lint           # schemas-check, cargo fmt --check, clippy
 make format         # cargo fmt
 ```

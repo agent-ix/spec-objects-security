@@ -45,15 +45,16 @@ applies their declared relation vocabulary to the same corpus.
      Business among them.
 2. Run `quire validate --okf` on a copy of `examples/corporate-governance/`.
    - IT-003-SC-02: it exits zero and reports nothing about the six synthetic
-     documents.
+     documents. With `--strict` it reports only that it does not check their two `ocl`
+     clauses.
 3. Run `quire extract` for each of `policy.md`, `control.md`, `risk.md` and
    `audit_finding.md`.
    - IT-003-SC-03: each extraction contains its authored record and edges:
      policy `governs`, control `implements` and `mitigates`, risk `arises_from`,
      and finding `traces_to` and `references`.
 4. Replace the example `policy.md` in the copy of the corpus with the negative
-   fixture and run `quire validate --okf`.
-   - IT-003-SC-04: validation reports `disallowed-edge-target` for a policy
+   fixture and run `quire validate --okf --strict`.
+   - IT-003-SC-04: validation reports the error `disallowed-edge-target` for a policy
      `governs` edge to a `threat` and exits non-zero.
 
 ## Expected Results
