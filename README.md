@@ -125,8 +125,19 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/schemas/` holds the JSON Schemas the official
   `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
   them by hand; `make schemas-check` fails when they drift from the source.
+  Three of their rules, each "at most one link", use `maxContains`, because JSON
+  Schema has no other way to say it: `Permission.json` at
+  `/allOf/1/then/properties/relationships/maxContains` (`acts_on`), and
+  `ClassReclassificationFrontmatter.json` at
+  `/allOf/0/properties/relationships/allOf/0/anyOf/1/maxContains`
+  (`reclassifies_from`) and
+  `/allOf/0/properties/relationships/allOf/1/anyOf/1/maxContains`
+  (`reclassifies_to`). A validator must support `maxContains` (JSON Schema draft
+  2019-09 or later) before its answer can be relied on. One that does not know the
+  keyword refuses no valid record there, but accepts an invalid record with two
+  such links.
 - `spec_objects_security/manifest.yaml` is written by hand: the semantic
-  block, the twenty-eight exported object types, the vulnerability-management
+  block, the thirty-one exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact

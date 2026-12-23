@@ -313,15 +313,26 @@ model ReclassificationFacts {
         relationships: #{
           `type`: "array",
           allOf: #[
+            // At most one link of each kind: none, or exactly one. The count
+            // needs `maxContains`; a validator that does not know it accepts
+            // two, and never refuses a record with none or one (FR-006).
             #{
-              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] },
-              minContains: 0,
-              maxContains: 1,
+              anyOf: #[
+                #{ not: #{ contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] } } },
+                #{
+                  contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_from" } }, required: #["type"] },
+                  maxContains: 1,
+                },
+              ],
             },
             #{
-              contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] },
-              minContains: 0,
-              maxContains: 1,
+              anyOf: #[
+                #{ not: #{ contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] } } },
+                #{
+                  contains: #{ `properties`: #{ `type`: #{ `const`: "reclassifies_to" } }, required: #["type"] },
+                  maxContains: 1,
+                },
+              ],
             },
           ],
         },
