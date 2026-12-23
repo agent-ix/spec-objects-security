@@ -251,9 +251,10 @@ fn conditions(rule: &Value) -> Vec<&Value> {
 }
 
 #[test]
-#[trace("FR-025-AC-1")]
+#[trace("FR-025-AC-1", "FR-025-AC-2")]
 fn health_data_over_an_untrusted_boundary_is_one_denial_that_names_its_parts() {
-    let report = Corpus::with("health", &["flow-health-across-untrusted-boundary"]).flow();
+    let corpus = Corpus::with("health", &["flow-health-across-untrusted-boundary"]);
+    let report = corpus.flow();
     let check = STARTER[0];
     assert_eq!(denied(&report, check), ["CONN-HEALTH"]);
     let denial = denial(&report, check);
@@ -262,6 +263,9 @@ fn health_data_over_an_untrusted_boundary_is_one_denial_that_names_its_parts() {
     assert_eq!(matched("trust_boundary"), "BOUND-001");
     let offered = denial["remediations"].as_array().expect("remediations");
     assert_eq!(names(offered), ["encrypt-in-transit"]);
+
+    corpus.control("CTRL-FIX", "encrypt-in-transit", "protects", "CONN-HEALTH");
+    assert_eq!(denials(&corpus.flow()).len(), 0);
 }
 
 /// Each remediation that a denial offers is applied, one at a time.
@@ -357,7 +361,7 @@ fn feed(corpus: &Corpus, classification: &str, sink: &str) {
 }
 
 #[test]
-#[trace("FR-025-AC-3", "FR-025-AC-13")]
+#[trace("FR-025-AC-3", "FR-025-AC-4", "FR-025-AC-13")]
 fn a_sink_is_judged_by_what_reaches_it_and_by_its_agreement() {
     let both = [STARTER[2], STARTER[3]];
     let prompt = Corpus::with("prompt", &["flow-health-in-llm-prompt"]);
@@ -378,7 +382,14 @@ fn a_sink_is_judged_by_what_reaches_it_and_by_its_agreement() {
             "{check}, by a connection"
         );
     }
-
+    prompt.edit(document, "not_covered", "unknown");
+    assert_eq!(denied(&prompt.flow(), STARTER[3]), ["SINK-NEW-LLM"]);
+    prompt.edit(
+        document,
+        "processor_agreement: unknown",
+        "processor_agreement: covered",
+    );
+    assert_eq!(denied(&prompt.flow(), STARTER[3]), [""; 0]);
     let log = Corpus::with("log", &["flow-health-in-log"]);
     let document = "sinks/SINK-NEW-LOG.md";
     log.edit(document, "target: RC-003", "target: RC-PERSONAL");
@@ -871,7 +882,7 @@ fn an_activity_scopes_a_connection_a_sink_or_a_part() {
 }
 
 #[test]
-#[trace("FR-008-AC-2", "FR-008-AC-5", "FR-008-AC-6")]
+#[trace("FR-008-AC-1", "FR-008-AC-2", "FR-008-AC-5", "FR-008-AC-6")]
 fn a_security_requirement_that_mitigates_nothing_is_one_warning() {
     let check = "unjustified-security-nfr";
     let corpus = Corpus::with("nfr", &["nfr-security-without-mitigates"]);
@@ -899,7 +910,21 @@ fn a_security_requirement_that_mitigates_nothing_is_one_warning() {
         "{found:#?}"
     );
 
-    assert_eq!(relation(&manifest(), "risk-has-treatment")["to"], json!([]));
+    let manifest = manifest();
+    let declared = json!({
+        "name": "security-nfr-has-mitigation-target",
+        "from": "NFR",
+        "where": { "field": "quality_attribute", "values": ["security"] },
+        "edges": ["mitigates"],
+        "to": ["threat", "risk"],
+        "direction": "outgoing",
+        "check": check,
+    });
+    assert_eq!(
+        relation(&manifest, "security-nfr-has-mitigation-target"),
+        &declared
+    );
+    assert_eq!(relation(&manifest, "risk-has-treatment")["to"], json!([]));
 }
 
 /// The edges that Quire extracts from a document of the corpus.
@@ -972,6 +997,25 @@ fn the_serves_key_alone_is_a_reference_to_the_requirement() {
         }),
         "{edges:?}"
     );
+}
+
+/// Each record states its target in `serves` only.
+#[test]
+#[trace("FR-013-AC-4", "FR-013-AC-7")]
+fn the_serves_key_counts_for_a_requirement_that_is_loaded() {
+    let check = "soup-serves-no-requirement";
+    let corpus = Corpus::with("serves-target", &[]);
+    let served = "ix://example-org/security-kb/FR-001";
+    for (target, count) in [
+        ("ix://example-org/shared-kb/FR-100", 0),
+        ("ix://example-org/security-kb/THREAT-001", 1),
+        ("ix://example-org/security-kb/FR-404", 1),
+    ] {
+        let text = replace(&component(true, false), served, target);
+        corpus.write("soup_record.md", &text);
+        let found = corpus.findings(check);
+        assert_eq!(found.len(), count, "{target}: {found:#?}");
+    }
 }
 
 /// The rows of one relation, as `id` and `state`, with the ids that satisfy it.
@@ -1119,6 +1163,19 @@ fn a_served_functional_requirement_needs_a_statement_on_its_component() {
     let output = corpus.run(&["validate", "--okf"], &[]);
     assert_eq!(tagged(&corpus, &output, FR_CHECK), [""; 0]);
     assert_eq!(tagged(&corpus, &output, "disallowed-edge-type"), [""; 0]);
+}
+
+#[test]
+#[trace("FR-030-AC-10")]
+fn a_link_in_the_text_of_a_component_asks_for_a_statement_too() {
+    let corpus = Corpus::with("link", &[]);
+    let listed = "[FR-001](ix://example-org/security-kb/FR-001)";
+    let other = "[FR-003](ix://example-org/security-kb/FR-003)";
+    let text = component(true, true).replace(listed, other);
+    assert!(text.contains(other) && !text.contains("  - ix://example-org/security-kb/FR-003"));
+    corpus.write("soup_record.md", &text);
+    let report = corpus.json(&["relations", "--json"]);
+    assert_eq!(row(&report, FR_ROWS, "FR-003"), uncovered());
 }
 
 #[test]

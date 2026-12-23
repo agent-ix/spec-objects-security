@@ -129,13 +129,14 @@ fn every_exported_type_ships_a_skeleton_and_each_alternate_has_a_table_form() {
 }
 
 #[trace(
-    "FR-005-AC-1",
-    "FR-054-AC-1",
-    "FR-054-AC-10",
     "FR-003-AC-4",
+    "FR-005-AC-1",
+    "FR-005-CON-2",
     "FR-009-AC-1",
     "FR-024-AC-6",
-    "FR-028-AC-7"
+    "FR-028-AC-7",
+    "FR-054-AC-1",
+    "FR-054-AC-10"
 )]
 #[test]
 fn every_skeleton_validates_alone_with_no_error() {

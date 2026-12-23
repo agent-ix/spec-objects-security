@@ -80,6 +80,7 @@ fn base(model: &str) -> Value {
             let model = with(&identified(&[]), "method", json!("stride_per_element"));
             with(&model, "reviewed_by", json!("A. Person"))
         }
+        "ControlFrontmatter" | "AuditEventFrontmatter" => json!({}),
         _ => identified(&[]),
     }
 }

@@ -353,6 +353,67 @@ fn a_controller_states_what_a_processor_does_not() {
 }
 
 #[test]
+#[trace(
+    "FR-026-AC-1",
+    "FR-026-AC-2",
+    "FR-026-AC-3",
+    "FR-026-AC-4",
+    "FR-026-AC-6"
+)]
+fn a_threat_model_states_its_method_its_reviewer_and_its_limits() {
+    let models = support::shipped::models();
+    assert_eq!(
+        models["ThreatModelMethod"]["enum"],
+        json!(["stride_per_element", "stride_per_interaction"])
+    );
+    let good = replace(
+        &valid("threat_model.md"),
+        "method: stride_per_interaction",
+        "method: stride_per_element",
+    );
+    let by = "reviewed_by: \"A. Person\"";
+    let scopes = "  - target: CONN-001\n    type: scopes\n  - target: part_api\n    type: scopes\n  - target: BOUND-001\n    type: scopes\n";
+    let sink = format!("{scopes}  - target: SINK-LLM-COVERED\n    type: scopes\n");
+    Corpus::check(
+        "threat_model.md",
+        &[
+            ("complete", good.clone(), &[]),
+            ("four kinds in scope", replace(&good, scopes, &sink), &[]),
+            (
+                "nothing in scope",
+                replace(&good, scopes, ""),
+                &["[threat-model-scopes-nothing]"],
+            ),
+            (
+                "another method",
+                replace(&good, "method: stride_per_element", "method: guesswork"),
+                &["at method: \"guesswork\""],
+            ),
+            (
+                "no reviewer",
+                drop_key(&good, "reviewed_by"),
+                &["reviewed_by"],
+            ),
+            (
+                "an empty reviewer",
+                replace(&good, by, "reviewed_by: \"\""),
+                &["reviewed_by"],
+            ),
+            (
+                "no assumptions",
+                drop_section(&good, "Assumptions"),
+                &["(section_body(Assumptions)) is missing"],
+            ),
+            (
+                "nothing out of scope",
+                set_section(&good, "Out of scope", ""),
+                &["(section_body(Out of scope)) is empty"],
+            ),
+        ],
+    );
+}
+
+#[test]
 #[trace("FR-032-AC-1", "FR-032-AC-2", "FR-032-AC-3", "FR-032-AC-4")]
 fn a_vulnerability_document_states_its_lifecycle_or_leaves_it_out() {
     let good = valid("threats/VULN-LIFECYCLE.md");
@@ -539,12 +600,14 @@ fn regulated_categories_come_from_the_frontmatter_only() {
 
 #[test]
 #[trace(
+    "FR-009-AC-4",
     "FR-009-AC-5",
     "FR-009-AC-6",
     "FR-009-AC-7",
     "FR-010-AC-1",
     "FR-010-AC-2",
     "FR-010-AC-3",
+    "FR-011-AC-1",
     "FR-011-AC-3",
     "FR-011-AC-5",
     "FR-012-AC-4"
@@ -566,6 +629,10 @@ fn a_soup_document_states_facts_and_no_judgment() {
             "support_status: community_supported",
             &format!("support_status: {value}"),
         )
+    };
+    let disposition = |value: &str| {
+        let bare = drop_key(&good, "disposition_clause");
+        add(&bare, &format!("disposition_clause: {value}"))
     };
     let bare = drop_key(&good, "known_anomalies");
     let mut cases: Vec<Case> = vec![
@@ -596,8 +663,20 @@ fn a_soup_document_states_facts_and_no_judgment() {
         ("end soon", until("soon"), &["end_of_support"]),
         ("end empty", until("\"\""), &["end_of_support"]),
         ("no disposition", drop_key(&good, "disposition_clause"), &[]),
+        (
+            "an empty disposition",
+            disposition("\"\""),
+            &["disposition_clause"],
+        ),
+        (
+            "a blank disposition",
+            disposition("\"  \""),
+            &["disposition_clause"],
+        ),
+        ("another component", replace(&good, "@2.3.1", "@2.3.2"), &[]),
     ];
     let forbidden = [
+        ("digest", "digest: \"sha256:0000\""),
         ("decision", "decision: accepted"),
         ("rationale", "rationale: \"A reason.\""),
         ("approvalRef", "approvalRef: APPROVAL-001"),
@@ -753,7 +832,7 @@ fn extract_alone(name: &str, text: &str) -> Option<Value> {
 
 /// Each section that is not there gives one finding, and nothing else does.
 #[test]
-#[trace("FR-031-AC-2", "FR-031-AC-3", "FR-031-AC-6")]
+#[trace("FR-031-AC-1", "FR-031-AC-2", "FR-031-AC-3", "FR-031-AC-6")]
 fn a_plan_has_six_sections_and_each_missing_one_is_a_finding() {
     let good = valid("VMP-001.md");
     let bare = PLAN_SECTIONS
@@ -770,6 +849,20 @@ fn a_plan_has_six_sections_and_each_missing_one_is_a_finding() {
         cases.push((name, drop_section(&good, name), expected));
     }
     let corpus = Corpus::check("VMP-001.md", &cases);
+    let manifest = support::shipped::manifest();
+    let artifacts = manifest["artifact_types"].as_array().expect("artifacts");
+    let plan = artifacts
+        .iter()
+        .find(|artifact| artifact["name"] == "vulnerability_management_plan")
+        .expect("the plan is an artifact type");
+    let sections: Vec<&str> = support::shipped::locators(plan)
+        .values()
+        .filter(|locator| locator["from"] == "section_body" && locator["required"] == true)
+        .filter_map(|locator| locator["after_heading"].as_str())
+        .collect();
+    assert_eq!(sections.len(), PLAN_SECTIONS.len());
+    assert!(PLAN_SECTIONS.iter().all(|name| sections.contains(name)));
+
     let findings = |label: &str| corpus.document(label).findings.len();
     assert_eq!(findings("none"), PLAN_SECTIONS.len());
 
