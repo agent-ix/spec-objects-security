@@ -97,5 +97,6 @@ sections:
       - id: qualifying-incident-decisions-and-notices
         description: >-
           The responsible entity supplies the incident determination, required
-          reporting destinations, submitted notices and receipts. Deadline
-          clock behavior is outside this profile and is tracked separately.
+          reporting destinations, submitted notices and receipts. The incident
+          document shows the deadlines that the reporting clock computes from
+          the recorded times.

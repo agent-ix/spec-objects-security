@@ -113,6 +113,7 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
             "eu/cra-2024-2847/2024-11-20#Art14(4)(c)",
             "eu/cra-2024-2847/2024-11-20#Art14(6)",
             "eu/cra-2024-2847/2024-11-20#Art14(8)",
+            "eu/nis2-2024-2690/2024-10-17#23.1",
             "eu/nis2-2024-2690/2024-10-17#23.4(a)",
             "eu/nis2-2024-2690/2024-10-17#23.4(b)",
             "eu/nis2-2024-2690/2024-10-17#23.4(c)",
@@ -249,6 +250,22 @@ fn nis2_final_report_branches_are_mutually_exclusive_at_the_regular_due_time() {
     );
 }
 
+#[trace("FR-051-AC-3")]
+#[test]
+fn nis2_asks_for_a_notice_to_service_recipients_without_a_fixed_period() {
+    let [_, set, _] = all_reporting_sets();
+    let rule = obligation(
+        clause(&set, "23.1"),
+        "nis2-significant-incident",
+        "NIS2 recipient notice",
+    );
+    assert_eq!(rule["deadline"], json!({"kind":"no_deadline"}));
+    assert_eq!(rule["recipientKinds"], json!(["customer"]));
+    let note = rule["note"].as_str().unwrap();
+    assert!(note.contains("Where appropriate"));
+    assert!(note.contains("without undue delay"));
+}
+
 #[trace("FR-051-AC-4")]
 #[test]
 fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
@@ -257,7 +274,7 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
     assert_eq!(set["id"], "cip-software");
     assert_eq!(set["version"], "2026-12-22");
     let source_clause = clause(&set, "CIP-008-6-R4");
-    assert_eq!(obligations(source_clause).len(), 4);
+    assert_eq!(obligations(source_clause).len(), 8);
 
     let reportable = obligation(
         source_clause,
@@ -279,6 +296,26 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
         json!(["R4 Part 4.1", "R4 Part 4.2"])
     );
     assert_eq!(attempt["citations"], json!(["R4 Part 4.1", "R4 Part 4.2"]));
+    // Each recipient is owed its own notice, so each has its own stage.
+    for regime in ["cip008-reportable", "cip008-attempt"] {
+        for (stage, nccic_stage) in [
+            (
+                "CIP-008 initial notification",
+                "CIP-008 NCCIC initial notification",
+            ),
+            ("CIP-008 update", "CIP-008 NCCIC update"),
+        ] {
+            let eisac = obligation(source_clause, regime, stage);
+            let nccic = obligation(source_clause, regime, nccic_stage);
+            for member in ["deadline", "contents", "citations", "conditions"] {
+                assert_eq!(eisac[member], nccic[member], "{regime}/{stage} {member}");
+            }
+            assert_eq!(eisac["recipient"], "E-ISAC or its successors");
+            assert_eq!(nccic["recipient"], "NCCIC or its successors");
+            let note = nccic["note"].as_str().unwrap();
+            assert!(note.contains("only to an entity subject to United States jurisdiction"));
+        }
+    }
     for regime in ["cip008-reportable", "cip008-attempt"] {
         let update = obligation(source_clause, regime, "CIP-008 update");
         assert_eq!(
@@ -479,7 +516,9 @@ fn a_rule_names_the_kinds_of_notice_that_answer_it() {
         for clause in set["clauses"].as_array().expect("clauses") {
             for rule in obligations(clause) {
                 assert!(schema.is_valid(rule), "{rule}");
-                let expected = if rule["stage"] == "CRA user notice" {
+                let expected = if rule["stage"] == "CRA user notice"
+                    || rule["stage"] == "NIS2 recipient notice"
+                {
                     to_customers += 1;
                     json!(["customer"])
                 } else {
@@ -489,7 +528,7 @@ fn a_rule_names_the_kinds_of_notice_that_answer_it() {
             }
         }
     }
-    assert_eq!(to_customers, 2);
+    assert_eq!(to_customers, 3);
 }
 
 #[trace("FR-051-AC-9")]
