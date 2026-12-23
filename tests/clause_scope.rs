@@ -178,7 +178,7 @@ fn cmmc_pack_accounts_for_every_id_of_its_source() {
 #[test]
 fn every_declared_pack_has_a_list_of_source_ids_and_a_silent_gap_is_found() {
     let declared = declared();
-    assert_eq!(declared.len(), 9, "{declared:?}");
+    assert_eq!(declared.len(), 10, "{declared:?}");
     for path in &declared {
         let source = source_ids(path);
         let mut set = pack(path);
@@ -676,7 +676,7 @@ fn outcomes(name: &str, with_scope: bool) -> BTreeMap<String, Value> {
 #[test]
 fn scope_leaves_the_clause_outcomes_unchanged() {
     let with = outcomes("scope-with", true);
-    assert_eq!(with.len(), 9);
+    assert_eq!(with.len(), 10);
     assert_eq!(with, outcomes("scope-without", false));
 }
 

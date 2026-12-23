@@ -102,7 +102,7 @@ evidence, and names the other evidence.
 | FR-069-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence` and `other-systems-evidence`. A practice moved to a section of the other kind is found. | Test |
 | FR-069-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping, test runs and scans, and the word `attested`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
 | FR-069-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice shown as `attested` that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
-| FR-069-AC-7 | For every practice, the package consumer (FR-070) refuses a lone test run and a lone scan as evidence of a kind that is not expected, and shows the practice as attested with a recorded customer artifact. | Test |
+| FR-069-AC-7 | For every practice, the package consumer (FR-070) refuses a lone test run and a lone scan as evidence of a kind that is not expected, and shows the practice as attested with a recorded customer artifact. A practice with two expected outputs stays open until the fact names the artifact for each in `evidenceFor`. | Test |
 
 ## Dependencies
 

@@ -220,7 +220,7 @@ struct LegalProfile {
 const LEGAL_PROFILES: [LegalProfile; 4] = [
     LegalProfile {
         name: "dod-cmmc-level-2",
-        key: ["dod", "cmmc-level-2", "2024-12-16"],
+        sets: &[("dod-cmmc-level-2", ["dod", "cmmc-level-2", "2024-12-16"])],
     },
     LegalProfile {
         name: "eu-cra-2024-2847",
