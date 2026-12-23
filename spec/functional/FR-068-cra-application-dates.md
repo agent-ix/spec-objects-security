@@ -51,6 +51,26 @@ The exceptions SHALL be:
   only whether a section belongs in the assessment and not whether its date has been reached, and
   SHALL state the transition of Article 69(2) and (3).
 
+## Amendment
+
+Regulation (EU) 2025/327 on the European Health Data Space (OJ L, 2025/327, 5 March 2025, CELEX
+32025R0327, English text), Article 104, replaces Article 13(4) and Article 31(3) and inserts Article
+32(5a). It applies from 26 March 2027 (Article 105, second subparagraph), before the date from which
+these three provisions bind a manufacturer, 11 December 2027.
+
+- The set SHALL record the amendment in `source.amendments` with the amending act, its identifier and
+  official address, the amending article, the date `2027-03-26`, the citation of that date and the
+  clauses `Art13(4)`, `Art31(3)` and `Art32(5a)`.
+- The titles of these three clauses SHALL be original summaries of the amended provisions: that the
+  risk assessment of a product of Article 12 or Article 32(5a) may be part of the assessment another
+  Union act requires, that such a product has one set of technical documentation, and that an EHR
+  system is assessed by the procedure of Regulation (EU) 2025/327.
+- The three clauses SHALL keep the date of the table above in `source.applicationDates`.
+- The submission profile SHALL hold `Art32(5a)` in its own section. Its description and the README
+  SHALL name the amending act, the three provisions and the date 26 March 2027.
+- The README SHALL say that the amending act gives later dates to some of its own provisions on EHR
+  systems (Article 105), which the pack does not apply.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -59,6 +79,8 @@ The exceptions SHALL be:
 | FR-068-AC-2 | The set states the exceptions of Article 69(2) and (3) with their citations; no date is an applicability dimension or part of a clause expression, and Quire gives the same outcomes with and without the dates. | Test |
 | FR-068-AC-3 | Each section title of the submission profile ends with the date of its clauses, and the description names both dates, the Article 69 transition and what `applies` means. A section whose title has no date or another date fails the test. | Test |
 | FR-068-AC-4 | The README names both dates with what applies from them and states the transition of Article 69(2) and (3). | Test |
+| FR-068-AC-5 | The set records the amendment as stated, holds `Art32(5a)` and titles the three amended clauses after the amended text. A missing, changed or uncited member of the record fails the test. | Test |
+| FR-068-AC-6 | The description of the submission profile and the README name the amending act, the three provisions and 26 March 2027. | Test |
 
 ## Dependencies
 
@@ -66,4 +88,4 @@ The exceptions SHALL be:
 - The source is the published text of Articles 69 and 71. On 2026-12-23 the Publications Office
   lists the English corrigenda of 5 December 2024, 2 July 2025 and 17 October 2025 and the amendment
   by Regulation (EU) 2025/327; none of them changes Article 69 or 71. A later amendment or
-  corrigendum of these articles requires reviewed metadata.
+  corrigendum of these articles, or of the amended provisions, requires reviewed metadata.

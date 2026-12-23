@@ -412,7 +412,7 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
         (
             "CRA Article 31(3)",
             title(&cra, "Art31(3)"),
-            &["Article 12", "other Union acts"],
+            &["Article 12", "32(5a)"],
         ),
         (
             "CRA Article 31(4)",

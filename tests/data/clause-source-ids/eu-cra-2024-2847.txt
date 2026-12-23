@@ -2,6 +2,8 @@
 # Origin: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng (CELEX 32024R2847, read from the
 # Publications Office copy https://publications.europa.eu/resource/celex/32024R2847)
 # Read: 2026-12-22
+# Art32(5a) is inserted by Regulation (EU) 2025/327, Article 104 (CELEX 32025R0327, read
+# 2026-12-23 from https://publications.europa.eu/resource/celex/32025R0327).
 # Unit: a paragraph or its lettered points in Articles 13, 14, 28, 31 and 32, a point in
 # Annexes I, V and VII, and the whole article or annex everywhere else.
 Art1
@@ -85,6 +87,7 @@ Art32(2)
 Art32(3)
 Art32(4)
 Art32(5)
+Art32(5a)
 Art32(6)
 Art33
 Art34
