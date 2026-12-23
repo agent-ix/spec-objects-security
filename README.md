@@ -161,7 +161,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.1.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.1.1" }
 ```
 
 Its feature `examples`, for tests, adds the access-logging rule and each example
