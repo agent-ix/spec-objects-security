@@ -36,8 +36,9 @@ Always:
 
 | Item | Content |
 |------|---------|
-| `EVENT_SCHEMA_ID`, `SINK_EVENT_SCHEMA_ID`, `RESULT_SCHEMA_ID` | The `$id` of the schema of the numbered event, of the numbered sink event and of the session result |
-| `SCHEMAS` | The `$id` and text of these three schemas and of every schema of this module that they refer to, directly or not |
+| `EVENT_SCHEMA_ID`, `SINK_EVENT_SCHEMA_ID`, `RESULT_SCHEMA_ID` | The `$id` of the schema of the numbered event, of the numbered sink event and of the session result, version 2 |
+| `RESULT_V1_SCHEMA_ID` | The `$id` of the schema of the first version of the session result, for a program that reads a stored one |
+| `SCHEMAS` | The `$id` and text of these four schemas and of every schema of this module that they refer to, directly or not |
 | `EXTERNAL_SCHEMA_IDS` | The `$id` of each schema that `SCHEMAS` refer to and that the crate does not hold |
 
 With the feature `examples`:
@@ -49,7 +50,7 @@ With the feature `examples`:
 | `SINK_EXAMPLES` | For each example of sink events: the same, and the text of the generated rule and of its monitor request |
 | `ENDED` | The time at which every example session ends |
 | `FSL_VERSION` | The release of `fsl` that gave the verdicts |
-| `RESULTS_VALID`, `RESULTS_REFUSED` | The name and text of each example result that the schema accepts or refuses |
+| `RESULTS_VALID`, `RESULTS_REFUSED` | The name and text of each example result that the schema of version 2 accepts or refuses |
 
 ## Behavior
 
@@ -73,8 +74,8 @@ With the feature `examples`:
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-062-AC-1 | Each key of `SCHEMAS` is the `$id` of its text, each text equals the shipped schema file, and the three ids are those of the two events and the result. | Test |
-| FR-062-AC-2 | `SCHEMAS` are the schemas of this module that the three contracts reach through `$ref`, all of them and no other. The other schemas they reach are those in `EXTERNAL_SCHEMA_IDS`, and semantic-core has each of them. | Test |
+| FR-062-AC-1 | Each key of `SCHEMAS` is the `$id` of its text, each text equals the shipped schema file, and the four ids are those of the two events and of the two versions of the result. | Test |
+| FR-062-AC-2 | `SCHEMAS` are the schemas of this module that these four schemas reach through `$ref`, all of them and no other. The other schemas they reach are those in `EXTERNAL_SCHEMA_IDS`, and semantic-core has each of them. | Test |
 | FR-062-AC-3 | Every example stream and every example result in the repository is exported once under its file name, with the text of the file. An example with a period asked for uses one of those streams. No two examples of both lists have the same name. `RULE` and `REQUEST` equal the shipped files, and the rule and request of each sink example equal files that FR-064-AC-1 compares with the generator. | Test |
 | FR-062-AC-4 | For each example of both lists, `fsl monitor` gives the recorded verdicts, on the same windows and in the same order. | Test |
 | FR-062-AC-5 | The crate has no dependency, no build script and no code that evaluates a rule, and `examples` is no default feature. A change of what it exports comes with a new version. | Inspection |
