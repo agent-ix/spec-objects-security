@@ -7,13 +7,15 @@ document_kind: "soup"
 generated_by: quoin dossier
 producer_identity:
   name: quoin
-  version: "0.46.0"
+  version: "0.54.0"
 as_of: "2026-01-01T00:00:00Z"
 ---
 
 # SOUP list
 
 As of: 2026-01-01T00:00:00Z
+
+No SOUP record was read: no `--soup-binding` was supplied.
 
 ## Gaps
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringLinesV1.json",
+  "type": "object",
+  "properties": {
+    "count": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorCount.json"
+    },
+    "digest": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Sha256Digest.json"
+    }
+  },
+  "required": [
+    "count",
+    "digest"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The lines that a session took. FR-061 says how to make the digest."
+}

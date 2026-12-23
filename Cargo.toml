@@ -20,7 +20,7 @@ autobenches = false
 
 [features]
 ot-export = []
-# The tests of FR-055 and FR-064 that need the `fsl` executable named by `FSL_BIN`.
+# The tests of FR-055, FR-064 and FR-067 that need the `fsl` executable named by `FSL_BIN`.
 monitor-integration = []
 
 [dev-dependencies]
@@ -54,6 +54,11 @@ path = "tests/sink_monitor.rs"
 required-features = ["monitor-integration"]
 
 [[test]]
+name = "reading_monitor"
+path = "tests/reading_monitor.rs"
+required-features = ["monitor-integration"]
+
+[[test]]
 name = "monitoring_contracts"
 path = "tests/monitoring_contracts.rs"
 
@@ -72,6 +77,10 @@ path = "tests/clauses.rs"
 [[test]]
 name = "manifest"
 path = "tests/manifest.rs"
+
+[[test]]
+name = "schema_keywords"
+path = "tests/schema_keywords.rs"
 
 [[test]]
 name = "severity"

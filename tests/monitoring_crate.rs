@@ -8,13 +8,15 @@ use std::fs;
 
 use agent_ix_flow_monitor::MonitorRule;
 use agent_ix_monitoring_contracts::{
-    EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, REQUEST, RESULT_SCHEMA_ID,
-    RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS, SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
+    EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, READING_EVENT_SCHEMA_ID,
+    READING_EXAMPLES, READING_REQUEST, READING_RULE, REQUEST, RESULT_SCHEMA_ID,
+    RESULT_V1_SCHEMA_ID, RESULTS_REFUSED, RESULTS_V1, RESULTS_VALID, RULE, SCHEMAS,
+    SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
 use support::flow::{RULES, committed};
-use support::monitoring::{BASE, EVENT, SINK_EVENT, monitoring, schemas};
+use support::monitoring::{BASE, EVENT, READING_EVENT, SINK_EVENT, monitoring, schemas};
 use support::root;
 
 /// Every `$ref` in a schema.
@@ -62,14 +64,15 @@ fn exported(entries: &[(&str, &str)]) -> BTreeMap<String, String> {
 }
 
 #[test]
-#[trace("FR-062-AC-1")]
+#[trace("FR-062-AC-1", "FR-067-AC-7")]
 fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
     assert_eq!(EVENT_SCHEMA_ID, format!("{BASE}{EVENT}.json"));
     assert_eq!(SINK_EVENT_SCHEMA_ID, format!("{BASE}{SINK_EVENT}.json"));
-    assert_eq!(
-        RESULT_SCHEMA_ID,
-        format!("{BASE}MonitoringSessionResultV1.json")
-    );
+    let of_readings = format!("{BASE}{READING_EVENT}.json");
+    assert_eq!(READING_EVENT_SCHEMA_ID, of_readings);
+    for (id, version) in [(RESULT_V1_SCHEMA_ID, 1), (RESULT_SCHEMA_ID, 2)] {
+        assert_eq!(id, format!("{BASE}MonitoringSessionResultV{version}.json"));
+    }
     for (id, text) in exported(SCHEMAS) {
         let schema: Value = serde_json::from_str(&text).expect("a JSON schema");
         assert_eq!(schema["$id"], id);
@@ -81,12 +84,18 @@ fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
 
 #[test]
 #[trace("FR-062-AC-2")]
-fn the_schemas_are_those_the_three_contracts_reach() {
+fn the_schemas_are_those_the_contracts_reach() {
     let held: BTreeMap<&str, Value> = SCHEMAS
         .iter()
         .map(|(id, text)| (*id, serde_json::from_str(text).expect("a JSON schema")))
         .collect();
-    let mut open = vec![EVENT_SCHEMA_ID, SINK_EVENT_SCHEMA_ID, RESULT_SCHEMA_ID];
+    let mut open = vec![
+        EVENT_SCHEMA_ID,
+        SINK_EVENT_SCHEMA_ID,
+        READING_EVENT_SCHEMA_ID,
+        RESULT_SCHEMA_ID,
+        RESULT_V1_SCHEMA_ID,
+    ];
     let (mut reached, mut external) = (BTreeSet::new(), BTreeSet::new());
     while let Some(id) = open.pop() {
         let Some(schema) = held.get(id) else {
@@ -110,18 +119,20 @@ fn the_schemas_are_those_the_three_contracts_reach() {
 }
 
 #[test]
-#[trace("FR-062-AC-3")]
+#[trace("FR-062-AC-3", "FR-067-AC-7")]
 fn every_example_file_is_exported_under_its_name() {
     assert_eq!(exported(RESULTS_VALID), files("results/valid"));
     assert_eq!(exported(RESULTS_REFUSED), files("results/refused"));
+    assert_eq!(exported(RESULTS_V1), files("results/v1"));
 
     let of_sinks = SINK_EXAMPLES.iter().map(|sink| &sink.example);
     let names: BTreeSet<&str> = EXAMPLES
         .iter()
         .chain(of_sinks.clone())
+        .chain(READING_EXAMPLES)
         .map(|example| example.name)
         .collect();
-    let count = EXAMPLES.len() + SINK_EXAMPLES.len();
+    let count = EXAMPLES.len() + SINK_EXAMPLES.len() + READING_EXAMPLES.len();
     assert_eq!(names.len(), count, "a name is there twice");
     let (asked, plain): (Vec<&Example>, Vec<&Example>) =
         EXAMPLES.iter().partition(|example| example.asked.is_some());
@@ -146,9 +157,20 @@ fn every_example_file_is_exported_under_its_name() {
         assert!(generated.iter().any(is_pair), "{}", sink.example.name);
     }
 
+    let of_readings = READING_EXAMPLES.iter();
+    assert!(of_readings.clone().all(|example| example.asked.is_none()));
+    let of_readings: Vec<(&str, &str)> = of_readings.map(|it| (it.name, it.stream)).collect();
+    assert_eq!(exported(&of_readings), files("reading-streams"));
+
     let monitors = root().join("spec_objects_security/monitors");
-    for (name, text) in [("access_logging.fsl", RULE), ("request.json", REQUEST)] {
-        let shipped = fs::read_to_string(monitors.join(name)).expect("monitor file");
-        assert_eq!(text, shipped, "{name}");
+    let of_readings = monitoring("reading-rule");
+    for (directory, name, text) in [
+        (&monitors, "access_logging.fsl", RULE),
+        (&monitors, "request.json", REQUEST),
+        (&of_readings, "rule.fsl", READING_RULE),
+        (&of_readings, "request.json", READING_REQUEST),
+    ] {
+        let file = fs::read_to_string(directory.join(name)).expect("monitor file");
+        assert_eq!(text, file, "{name}");
     }
 }

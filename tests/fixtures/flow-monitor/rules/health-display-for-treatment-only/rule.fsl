@@ -34,6 +34,7 @@ function Denied using v(o: SinkObservation): Boolean pure {
   and not (o.purpose = "treatment")
 }
 
+// watches HealthDisplayForTreatmentOnly_kinds_1: categories health
 temporal HealthDisplayForTreatmentOnly_kinds_1 using t over (o: SinkObservation) clock "observations"
   on each (a: SinkObservation) when (not (a.kind = 0)) {
   holds(not Denied(o))

@@ -1015,3 +1015,16 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
         );
     }
 }
+
+#[trace("FR-021-AC-2")]
+#[test]
+fn the_us_device_profile_lists_the_current_hipaa_clause_set() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("spec_objects_security/profiles/us-device-cybersecurity-hipaa.yaml");
+    let profile = parse(&fs::read_to_string(path).expect("source profile"));
+    let hipaa: Vec<_> = members(&profile, "clauseSets")
+        .filter(|set| set["authority"].as_str() == Some("us-hhs"))
+        .map(|set| set["version"].as_str().expect("version"))
+        .collect();
+    assert_eq!(hipaa, ["2026-12-21"]);
+}

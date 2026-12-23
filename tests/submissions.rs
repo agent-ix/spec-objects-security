@@ -37,6 +37,7 @@ const SHIPPED_OT_SUBMISSION_PROFILE: &str =
 // Dossier document kinds used by the OT submission profile.
 const REGISTERED_DOSSIER_DOCUMENT_KINDS: &[&str] = &[
     "anomalies",
+    "incidents",
     "release-record",
     "security-controls",
     "soup",
@@ -63,7 +64,9 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
         let mapping = section.as_mapping().ok_or("section must be a mapping")?;
         let has_documents = mapping.contains_key(&Yaml::value_from_str("documents"));
         let has_client = mapping.contains_key(&Yaml::value_from_str("clientProvided"));
-        if has_documents != software || has_client == software {
+        // Incident records are repository evidence; the rest of IR is the client's.
+        let incident = family == "ir";
+        if has_documents != (software || incident) || has_client == software {
             return Err(format!(
                 "section {id} has evidence fields in the wrong direction"
             ));
@@ -78,6 +81,12 @@ fn check_ot_evidence_routes(profile: &str) -> Result<(), String> {
             }
         } else if asset_fields.is_some() {
             return Err(format!("section {id} is outside the asset inventory scope"));
+        }
+        if incident
+            && section["documents"].as_sequence().map(Vec::as_slice)
+                != Some([Yaml::value_from_str("incidents")].as_slice())
+        {
+            return Err("incident response must name the incidents document".to_owned());
         }
         if software {
             let docs = section["documents"]
@@ -536,7 +545,7 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         let mapping = section.as_mapping().expect("section mapping");
         assert_eq!(
             mapping.contains_key(&Yaml::value_from_str("documents")),
-            has_software_docs,
+            has_software_docs || family == "ir",
             "{id}"
         );
         assert_eq!(

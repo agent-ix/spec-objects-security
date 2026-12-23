@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingObservation.json",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingKind.json"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "unevaluatedProperties": {
+    "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingValue.json"
+  },
+  "description": "The values that a source took at one moment, by name, in the JSON form in which\n`fsl monitor` reads a record. The rule names the values.",
+  "propertyNames": {
+    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+  }
+}

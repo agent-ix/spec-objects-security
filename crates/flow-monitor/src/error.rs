@@ -1,4 +1,4 @@
-/// Why no rule was generated.
+/// Why no rule was generated, or a rule file not read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ErrorCode {
@@ -20,9 +20,11 @@ pub enum ErrorCode {
     UnsafeText,
     /// A document lacks a value that the rule needs, or has a wrong one.
     Document,
+    /// A `watches` line of a rule file does not have its form.
+    Watches,
 }
 
-/// Why no rule was generated, and for which value or document.
+/// Why no rule was generated or read, and for which value, document or line.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 #[error("{message}")]
 pub struct Error {

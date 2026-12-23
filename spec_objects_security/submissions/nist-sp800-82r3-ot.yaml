@@ -85,6 +85,7 @@ sections:
     clauses:
       - set: {authority: nist, id: sp800-53, version: "5.2.0"}
         ids: [IR-1, IR-2, IR-3, IR-4, IR-5, IR-6, IR-7, IR-8]
+    documents: [incidents]
     clientProvided:
       - id: control-implementation
         description: >-

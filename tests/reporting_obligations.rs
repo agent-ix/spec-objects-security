@@ -1,9 +1,12 @@
 //! Versioned source-clause reporting obligation data (FR-051).
 
+mod support;
+
 use std::collections::BTreeSet;
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
+use support::monitoring::validator;
 
 fn pack(text: &str) -> Value {
     serde_json::from_str(text).expect("source clause set is valid JSON")
@@ -110,6 +113,7 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
             "eu/cra-2024-2847/2024-11-20#Art14(4)(c)",
             "eu/cra-2024-2847/2024-11-20#Art14(6)",
             "eu/cra-2024-2847/2024-11-20#Art14(8)",
+            "eu/nis2-2024-2690/2024-10-17#23.1",
             "eu/nis2-2024-2690/2024-10-17#23.4(a)",
             "eu/nis2-2024-2690/2024-10-17#23.4(b)",
             "eu/nis2-2024-2690/2024-10-17#23.4(c)",
@@ -150,7 +154,7 @@ fn cra_reporting_stages_are_attached_to_their_article_14_clauses() {
     );
     assert_eq!(
         obligation(clause(&set, "Art14(4)(c)"), severe, "CRA final report")["deadline"]["kind"],
-        "after_notification_month"
+        "after_report_months"
     );
     assert_eq!(
         obligations(clause(&set, "Art14(6)")).len(),
@@ -216,7 +220,7 @@ fn nis2_final_report_branches_are_mutually_exclusive_at_the_regular_due_time() {
     );
     assert_eq!(
         obligation(clause(&set, "23.4(e)"), regime, "NIS2 progress report")["deadline"]["kind"],
-        "after_notification_month"
+        "after_report_months"
     );
     assert_eq!(
         obligation(
@@ -246,6 +250,22 @@ fn nis2_final_report_branches_are_mutually_exclusive_at_the_regular_due_time() {
     );
 }
 
+#[trace("FR-051-AC-3")]
+#[test]
+fn nis2_asks_for_a_notice_to_service_recipients_without_a_fixed_period() {
+    let [_, set, _] = all_reporting_sets();
+    let rule = obligation(
+        clause(&set, "23.1"),
+        "nis2-significant-incident",
+        "NIS2 recipient notice",
+    );
+    assert_eq!(rule["deadline"], json!({"kind":"no_deadline"}));
+    assert_eq!(rule["recipientKinds"], json!(["customer"]));
+    let note = rule["note"].as_str().unwrap();
+    assert!(note.contains("Where appropriate"));
+    assert!(note.contains("without undue delay"));
+}
+
 #[trace("FR-051-AC-4")]
 #[test]
 fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
@@ -254,7 +274,7 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
     assert_eq!(set["id"], "cip-software");
     assert_eq!(set["version"], "2026-12-22");
     let source_clause = clause(&set, "CIP-008-6-R4");
-    assert_eq!(obligations(source_clause).len(), 4);
+    assert_eq!(obligations(source_clause).len(), 8);
 
     let reportable = obligation(
         source_clause,
@@ -276,6 +296,26 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
         json!(["R4 Part 4.1", "R4 Part 4.2"])
     );
     assert_eq!(attempt["citations"], json!(["R4 Part 4.1", "R4 Part 4.2"]));
+    // Each recipient is owed its own notice, so each has its own stage.
+    for regime in ["cip008-reportable", "cip008-attempt"] {
+        for (stage, nccic_stage) in [
+            (
+                "CIP-008 initial notification",
+                "CIP-008 NCCIC initial notification",
+            ),
+            ("CIP-008 update", "CIP-008 NCCIC update"),
+        ] {
+            let eisac = obligation(source_clause, regime, stage);
+            let nccic = obligation(source_clause, regime, nccic_stage);
+            for member in ["deadline", "contents", "citations", "conditions"] {
+                assert_eq!(eisac[member], nccic[member], "{regime}/{stage} {member}");
+            }
+            assert_eq!(eisac["recipient"], "E-ISAC or its successors");
+            assert_eq!(nccic["recipient"], "NCCIC or its successors");
+            let note = nccic["note"].as_str().unwrap();
+            assert!(note.contains("only to an entity subject to United States jurisdiction"));
+        }
+    }
     for regime in ["cip008-reportable", "cip008-attempt"] {
         let update = obligation(source_clause, regime, "CIP-008 update");
         assert_eq!(
@@ -309,7 +349,14 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
         "../spec_objects_security/schemas/ReportingDeadlineV1.json"
     ))
     .expect("reporting deadline schema");
-    for field in ["regime", "stage", "deadline", "recipient", "contents"] {
+    for field in [
+        "regime",
+        "stage",
+        "deadline",
+        "recipient",
+        "recipientKinds",
+        "contents",
+    ] {
         assert!(
             obligation_schema["required"]
                 .as_array()
@@ -345,22 +392,21 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
             .iter()
             .map(|field| field.as_str().unwrap().to_owned())
             .collect();
-        let parameters: BTreeSet<&str> = match tag {
-            "aware_hours" | "determination_hours" => ["hours"].into_iter().collect(),
-            "fix_days" | "information_days" => ["days"].into_iter().collect(),
-            "trust_aware_hours" => ["ordinaryHours", "trustHours"].into_iter().collect(),
-            "after_notification_month"
-            | "handled_month"
-            | "on_request"
-            | "no_deadline"
-            | "cip_attempt_next_day" => BTreeSet::new(),
+        let (numbers, names): (&[&str], &[&str]) = match tag {
+            "aware_hours" | "determination_hours" => (&["hours"], &[]),
+            "aware_days" | "fix_days" | "information_days" => (&["days"], &[]),
+            "trust_aware_hours" => (&["ordinaryHours", "trustHours"], &[]),
+            "determination_hours_within_awareness" => (&["hours", "awareHours"], &[]),
+            "after_report_hours" => (&["hours"], &["stage", "occurrence"]),
+            "after_report_months" => (&["months"], &["stage", "occurrence"]),
+            "handled_month" | "on_request" | "no_deadline" | "cip_attempt_next_day" => (&[], &[]),
             other => panic!("unsupported deadline tag {other}"),
         };
         let expected_required: BTreeSet<_> = std::iter::once("kind".to_owned())
-            .chain(parameters.iter().map(|field| (*field).to_owned()))
+            .chain(numbers.iter().chain(names).map(|field| (*field).to_owned()))
             .collect();
         assert_eq!(required, expected_required);
-        for parameter in parameters {
+        for parameter in numbers {
             assert_eq!(schema["properties"][parameter]["type"], "integer");
             assert_eq!(schema["properties"][parameter]["minimum"], 1);
         }
@@ -369,11 +415,14 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
         tags,
         [
             "aware_hours",
+            "aware_days",
             "determination_hours",
+            "determination_hours_within_awareness",
+            "after_report_hours",
+            "after_report_months",
             "fix_days",
             "information_days",
             "trust_aware_hours",
-            "after_notification_month",
             "handled_month",
             "on_request",
             "no_deadline",
@@ -384,4 +433,139 @@ fn emitted_reporting_schemas_are_sealed_and_cover_the_deadline_union() {
         .collect()
     );
     assert_eq!(obligation_schema["unevaluatedProperties"]["not"], json!({}));
+}
+
+/// `base` with one member set to `value`, or removed when `value` is null.
+fn changed(base: &Value, member: &str, value: Value) -> Value {
+    let mut record = base.clone();
+    let members = record.as_object_mut().expect("deadline object");
+    if value.is_null() {
+        members.remove(member);
+    } else {
+        members.insert(member.to_owned(), value);
+    }
+    record
+}
+
+#[trace("FR-051-AC-7")]
+#[test]
+fn deadlines_after_awareness_and_after_an_earlier_report_have_closed_forms() {
+    let schema = validator("ReportingDeadlineV1");
+    let forms = [
+        (json!({"kind": "aware_days", "days": 15}), vec!["days"]),
+        (
+            json!({"kind": "determination_hours_within_awareness", "hours": 4, "awareHours": 24}),
+            vec!["hours", "awareHours"],
+        ),
+        (
+            json!({"kind": "after_report_hours", "stage": "First report",
+                   "occurrence": "first", "hours": 72}),
+            vec!["hours"],
+        ),
+        (
+            json!({"kind": "after_report_months", "stage": "Second report",
+                   "occurrence": "latest", "months": 1}),
+            vec!["months"],
+        ),
+    ];
+    for (form, numbers) in &forms {
+        assert!(schema.is_valid(form), "{form}");
+        for member in form.as_object().expect("deadline object").keys() {
+            let missing = changed(form, member, Value::Null);
+            assert!(!schema.is_valid(&missing), "{missing}");
+        }
+        for number in numbers {
+            for value in [json!(0), json!(-1), json!("4")] {
+                let wrong = changed(form, number, value);
+                assert!(!schema.is_valid(&wrong), "{wrong}");
+            }
+        }
+        let extra = changed(form, "warningHours", json!(1));
+        assert!(!schema.is_valid(&extra), "{extra}");
+    }
+    for (form, _) in forms.iter().filter(|(form, _)| form.get("stage").is_some()) {
+        for (member, value) in [("occurrence", "any"), ("occurrence", ""), ("stage", " ")] {
+            let wrong = changed(form, member, json!(value));
+            assert!(!schema.is_valid(&wrong), "{wrong}");
+        }
+    }
+}
+
+#[trace("FR-051-AC-8")]
+#[test]
+fn a_rule_names_the_kinds_of_notice_that_answer_it() {
+    let schema = validator("ReportingObligationV1");
+    let base = json!({"regime": "r", "stage": "s", "deadline": {"kind": "no_deadline"},
+        "recipient": "An authority", "recipientKinds": ["authority"], "contents": ["facts"]});
+    assert!(schema.is_valid(&base));
+    let all = json!(["authority", "regulator", "customer", "supplier", "other"]);
+    assert!(schema.is_valid(&changed(&base, "recipientKinds", all)));
+    for wrong in [
+        Value::Null,
+        json!([]),
+        json!(["authority", "authority"]),
+        json!(["internal"]),
+        json!(["csirt"]),
+        json!("authority"),
+    ] {
+        let record = changed(&base, "recipientKinds", wrong);
+        assert!(!schema.is_valid(&record), "{record}");
+    }
+    let mut to_customers = 0;
+    for set in all_reporting_sets() {
+        for clause in set["clauses"].as_array().expect("clauses") {
+            for rule in obligations(clause) {
+                assert!(schema.is_valid(rule), "{rule}");
+                let expected = if rule["stage"] == "CRA user notice"
+                    || rule["stage"] == "NIS2 recipient notice"
+                {
+                    to_customers += 1;
+                    json!(["customer"])
+                } else {
+                    json!(["authority", "regulator"])
+                };
+                assert_eq!(rule["recipientKinds"], expected, "{rule}");
+            }
+        }
+    }
+    assert_eq!(to_customers, 3);
+}
+
+#[trace("FR-051-AC-9")]
+#[test]
+fn a_month_after_the_notification_counts_from_the_report_that_was_sent() {
+    let [cra, nis2, _] = all_reporting_sets();
+    for (set, clause_id, regime, stage, start) in [
+        (
+            &cra,
+            "Art14(4)(c)",
+            "cra-severe-incident",
+            "CRA final report",
+            "CRA notification",
+        ),
+        (
+            &nis2,
+            "23.4(d)",
+            "nis2-significant-incident",
+            "NIS2 final report",
+            "NIS2 notification",
+        ),
+        (
+            &nis2,
+            "23.4(e)",
+            "nis2-significant-incident",
+            "NIS2 progress report",
+            "NIS2 notification",
+        ),
+    ] {
+        assert_eq!(
+            obligation(clause(set, clause_id), regime, stage)["deadline"],
+            json!({"kind": "after_report_months", "stage": start, "occurrence": "first",
+                "months": 1}),
+            "{stage}"
+        );
+    }
+    for set in all_reporting_sets() {
+        assert!(!set.to_string().contains("after_notification_month"));
+    }
 }

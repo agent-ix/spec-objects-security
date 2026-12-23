@@ -1,0 +1,2 @@
+{"schema":"numbered-reading-event/v1","source":"cold-store-2","sequence":7,"time":"2026-03-02T08:00:00+01:00","observation":{"sample":{"kind":{"integer":"0"},"temperature_c":{"integer":"0"},"alarm":{"boolean":false}}},"window":{"opened":"2026-03-02T08:00:00+01:00","events":0,"readings":0}}
+{"schema":"numbered-reading-event/v1","source":"cold-store-2","sequence":8,"time":"2026-03-02T08:00:00+01:00","observation":{"sample":{"kind":{"integer":"2"}}},"fault":{"cause":"killed"}}

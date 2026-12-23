@@ -12,8 +12,10 @@ purl: "pkg:cargo/example-http-client@1.4.2"
        its identity. name, version, supplier and license are optional
        and take the SBOM's value or the literal `unknown`; a value nobody has stated is
        left out, never defaulted. `integrity_checks` is an optional 0..N history
-       of generic digest checks; the reader compares each stated outcome with
-       its expected and observed digests.
+       of integrity checks. For a published digest the reader compares each
+       stated outcome with its expected and observed digests; a supplier
+       signature check states its signer, key fingerprint and signature
+       digest instead.
      - "## Properties" (H2): the typed declaration. SoupRecord.json requires
        an identity field and a `purl` row, and refuses a defaulted field. -->
 # [SOUP-001] ExampleHttpClient

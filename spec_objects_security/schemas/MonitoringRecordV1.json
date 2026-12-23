@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringRecordV1.json",
+  "type": "string",
+  "enum": [
+    "numbered-monitor-event/v1",
+    "numbered-sink-event/v1",
+    "numbered-reading-event/v1"
+  ],
+  "description": "The contract of the events that a session read."
+}

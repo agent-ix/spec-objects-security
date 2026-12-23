@@ -18,6 +18,14 @@
       "type": "string",
       "pattern": "\\S"
     },
+    "recipientKinds": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReportingRecipientKindV1.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "contents": {
       "type": "array",
       "items": {
@@ -49,6 +57,7 @@
     "stage",
     "deadline",
     "recipient",
+    "recipientKinds",
     "contents"
   ],
   "unevaluatedProperties": {

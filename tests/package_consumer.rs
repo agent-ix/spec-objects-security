@@ -225,7 +225,7 @@ fn row_status(report: &Value, requirement: &str) -> String {
         .to_owned()
 }
 
-#[trace("FR-066-AC-3")]
+#[trace("FR-068-AC-3")]
 #[test]
 fn only_a_package_consumer_from_0_2_0_on_is_accepted() {
     for version in [

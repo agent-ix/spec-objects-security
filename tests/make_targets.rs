@@ -61,7 +61,7 @@ fn assert_needs(target: &str, variables: &[&str], arguments: &str) {
     }
 }
 
-#[trace("FR-066-AC-1")]
+#[trace("FR-068-AC-1")]
 #[test]
 fn make_test_needs_fsl_and_runs_the_monitor_suites() {
     assert_needs(
@@ -71,7 +71,7 @@ fn make_test_needs_fsl_and_runs_the_monitor_suites() {
     );
 }
 
-#[trace("FR-066-AC-2")]
+#[trace("FR-068-AC-2")]
 #[test]
 fn make_consumer_acceptance_needs_its_programs_and_runs_the_ignored_tests() {
     assert_needs(

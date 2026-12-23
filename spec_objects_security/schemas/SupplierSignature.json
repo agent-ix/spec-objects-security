@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SupplierSignature.json",
+  "type": "object",
+  "properties": {
+    "signer": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "key_fingerprint": {
+      "type": "string",
+      "pattern": "^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$"
+    },
+    "signature_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "signer",
+    "key_fingerprint",
+    "signature_digest"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The supplier's signature that a check verified. `signer` is the name that the\nkey or the person who recorded the check states; the record does not prove\nthat the key belongs to that name. `signature_digest` is the SHA-256 digest of\nthe signature file."
+}

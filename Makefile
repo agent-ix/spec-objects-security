@@ -13,7 +13,7 @@ CARGO ?= cargo
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
-# The programs that `make modules` does not install (FR-066).
+# The programs that `make modules` does not install (FR-068).
 FSL_BIN ?= $(shell command -v fsl)
 PANDOC ?= $(shell command -v pandoc)
 ENGINEERING_ASSURANCE ?= $(shell command -v engineering-assurance)
@@ -72,7 +72,7 @@ consumer-acceptance:
 .PHONY: monitor-integration
 monitor-integration:
 	@$(call need,FSL_BIN,fsl)
-	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor -j 4 -- --test-threads=4
+	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test reading_monitor -j 4 -- --test-threads=4
 
 .PHONY: lint
 lint: schemas-check

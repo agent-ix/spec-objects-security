@@ -35,14 +35,14 @@ assessment from a FedRAMP-certified or agency-approved 3PAO; the agency decides 
 - The profile SHALL NOT state that any item is met.
 - The profile SHALL list the completed, producer-supplied form as client evidence. Missing signature/3PAO-option
   evidence and missing component provenance SHALL appear as gaps in the exported package.
-- The profile names `security-controls`, `approval-trail` and `incidents`, so it needs a package consumer with those generators (FR-066).
+- The profile names `security-controls`, `approval-trail` and `incidents`, so it needs a package consumer with those generators (FR-068).
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-038-AC-1 | Every item of `cisa/ssd-attestation@1.0` is named by exactly one section, and every named id is declared by the set. | Test |
-| FR-038-AC-2 | The package consumer (FR-066) accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test |
+| FR-038-AC-2 | The package consumer (FR-068) accepts the shipped profile's document kinds and rejects an unregistered kind supplied in a YAML block list. | Test |
 | FR-038-AC-3 | The npm archive contains `submissions/cisa-ssd-attestation-1.0.yaml` at that path with content equal to the source profile. | Test |
 | FR-038-AC-4 | The profile lists separate producer-provided `component-provenance` and `signed-attestation` evidence; the completed form requires either a producer signature or a marked 3PAO option with a qualifying attached assessment. | Test and inspection |
 | FR-038-AC-5 | A declared source profile with missing component provenance and missing form signature/qualifying 3PAO evidence shows both as client-evidence gaps in the exported package. | Test |

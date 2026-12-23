@@ -1,0 +1,67 @@
+{
+  "schema": "monitoring-session-result/v2",
+  "criterion": "FR-9-AC-2",
+  "record": "numbered-reading-event/v1",
+  "source": "cold-store-2",
+  "period": {
+    "start": "2026-03-02T08:00:00+01:00",
+    "end": "2026-03-02T08:10:00+01:00"
+  },
+  "covered_until": "2026-03-02T08:05:00+01:00",
+  "span": {
+    "first_sequence": 41,
+    "last_sequence": 46,
+    "opened": "2026-03-02T08:00:00+01:00",
+    "closed": "2026-03-02T08:10:00+01:00"
+  },
+  "windows": 2,
+  "events": {
+    "expected": 4,
+    "seen": 3
+  },
+  "subjects": {
+    "expected": 4,
+    "seen": 3
+  },
+  "watched": {
+    "count": 2,
+    "unclassified": 0,
+    "first": "2026-03-02T08:01:12.250+01:00",
+    "last": "2026-03-02T08:06:30+01:00"
+  },
+  "gaps": {
+    "count": 1,
+    "ranges": [
+      {
+        "first": 45,
+        "last": 45
+      }
+    ]
+  },
+  "violations": {
+    "count": 0,
+    "positions": []
+  },
+  "faults": [
+    "killed"
+  ],
+  "lines": {
+    "count": 6,
+    "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "rule": {
+    "authority": "example-org",
+    "identity": "cold-store:alarm-when-warm",
+    "clause": "AlarmWhenWarm",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "request_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "replaces_rule": [],
+  "fsl_version": "0.3.1",
+  "ended": true,
+  "outcome": "incomplete",
+  "reasons": [
+    "sequence_gap",
+    "stream_cut"
+  ]
+}

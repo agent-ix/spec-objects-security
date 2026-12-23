@@ -130,8 +130,19 @@ supported links, reuse limits, and a synthetic example corpus.
 - `spec_objects_security/schemas/` holds the JSON Schemas the official
   `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
   them by hand; `make schemas-check` fails when they drift from the source.
+  Three of their rules, each "at most one link", use `maxContains`, because JSON
+  Schema has no other way to say it: `Permission.json` at
+  `/allOf/1/then/properties/relationships/maxContains` (`acts_on`), and
+  `ClassReclassificationFrontmatter.json` at
+  `/allOf/0/properties/relationships/allOf/0/anyOf/1/maxContains`
+  (`reclassifies_from`) and
+  `/allOf/0/properties/relationships/allOf/1/anyOf/1/maxContains`
+  (`reclassifies_to`). A validator must support `maxContains` (JSON Schema draft
+  2019-09 or later) before its answer can be relied on. One that does not know the
+  keyword refuses no valid record there, but accepts an invalid record with two
+  such links.
 - `spec_objects_security/manifest.yaml` is written by hand: the semantic
-  block, the twenty-eight exported object types, the vulnerability-management
+  block, the thirty-one exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact
@@ -142,20 +153,26 @@ supported links, reuse limits, and a synthetic example corpus.
   the default source profiles. Both ship in the npm package.
 - `spec_objects_security/monitors/` holds the access-logging rule in FSL and
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+  If you change the categories in `Watched`, change the `watches` line of the file with
+  them. A tool reads from that line whether the rule had anything to check.
 
 ### Run-time monitoring contracts
 
-Three of the schemas are JSON contracts for programs, not Markdown object types.
+Five of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
 [FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
-about a write to a data sink.
+about a write to a data sink, and
+[FR-067](spec/functional/FR-067-numbered-reading-event.md) what it states about a
+reading, such as the temperature of a cold store.
 
 | Schema | `schema` member | Content |
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
-| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/NumberedReadingEventV1.json` | `numbered-reading-event/v1` | One reading: named integers and true or false values that a source took at one moment. A window close also has the source's count of its readings. A fault says why the source could not state all of them. |
+| `schemas/MonitoringSessionResultV2.json` | `monitoring-session-result/v2` | What one monitoring session covered and for which criterion: period, event numbers, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | The first version, without the criterion and the event numbers. It stays so that a stored result can be read. |
 
 A lost event or a window without a count never gives a `pass`. A stream that ends
 early gives none either when it ends inside a window or when the session was
@@ -169,7 +186,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.0" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -185,7 +202,9 @@ and controls of the model into the rule, so the module ships no finished one:
 generate the rule again when the model changes. Of the starter rules, the four about
 sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
-what the generator refuses and what a pass does not prove.
+what the generator refuses and what a pass does not prove. The crate also reads the
+`watches` lines of any rule file. A rule about readings states there which readings it
+is about ([FR-067](spec/functional/FR-067-numbered-reading-event.md)).
 
 ## Verification status
 
@@ -235,6 +254,22 @@ A set that got a new version is not listed. Facts recorded under its old version
 count for the new one, so its evidence has to be recorded again.
 [FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
 
+### Reporting deadlines
+
+The CRA, NIS2 and NERC CIP sets carry the rules from which a reporting clock
+computes when a report is due: CRA Article 14, NIS2 Article 23(4) and CIP-008-6 R4.
+Status: `not independently verified; authored and reviewed by AI agents`. The rules do
+not decide whether an incident is reportable. The month of the CRA and NIS2 final
+reports counts from the notification that was sent, not from the early warning.
+[FR-051](spec/functional/FR-051-reporting-obligations-in-source-clause-packs.md)
+defines the format.
+
+**You need an updated reporting clock.** Each rule has a new required member,
+`recipientKinds`, and the form `after_report_months` replaces
+`after_notification_month`. An older clock that reads all installed packs refuses
+them together and shows no deadline of any law. A new clock refuses an older release of
+this pack in the same way. Update both together.
+
 ### Submission profiles
 
 | Profile | Declared source edition and date |
@@ -259,7 +294,7 @@ count for the new one, so its evidence has to be recorded again.
 | `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-11-12 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
 
 ## Development
@@ -289,7 +324,7 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.
-`monitoring_contracts` applies the three monitoring schemas to the streams and
+`monitoring_contracts` applies the monitoring schemas to the streams and
 results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
 schemas that `make install` installs, and the recorded verdicts of the crate.
@@ -298,9 +333,10 @@ schemas that `make install` installs, and the recorded verdicts of the crate.
 checks what the generator refuses. When the files are to change, copy the new ones
 from the directory that the failed comparison names.
 `make test` also compares the recorded verdicts with the `fsl` named by `FSL_BIN`, or
-the one on the `PATH`, and runs the generated rules with it. `make monitor-integration`
-runs only these suites. Run it after a change of a rule file, of the generator or of a
-recorded verdict, because the tests without `fsl` cannot see that a recorded verdict is
+the one on the `PATH`, for the rule about readings too, and runs the generated rules
+with it. `make monitor-integration` runs only these suites. Run it after a change of a
+rule file, of the generator or of a recorded verdict, because the tests without `fsl`
+cannot see that a recorded verdict is
 stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and

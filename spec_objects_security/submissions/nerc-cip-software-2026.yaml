@@ -92,10 +92,11 @@ sections:
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-22"}
         ids: [CIP-008-6-R1, CIP-008-6-R4]
-    documents: [anomalies, release-record]
+    documents: [incidents, anomalies, release-record]
     clientProvided:
       - id: qualifying-incident-decisions-and-notices
         description: >-
           The responsible entity supplies the incident determination, required
-          reporting destinations, submitted notices and receipts. Deadline
-          clock behavior is outside this profile and is tracked separately.
+          reporting destinations, submitted notices and receipts. The incident
+          document shows the deadlines that the reporting clock computes from
+          the recorded times.
