@@ -60,5 +60,7 @@ Program Management controls separately. The package consumer carries that evalua
 - **Upstream**: [FR-017](./FR-017-module-declares-nist-and-asvs-clause-sets.md), [FR-020](./FR-020-source-profile-format.md),
   and [FR-021](./FR-021-default-source-profiles.md).
 - **Consumer**: the package consumer (FR-070): source profile selection, OT evaluation, submission package
-  generation and export, including the security controls generator. The data formats are Quoin FR-181, FR-244,
-  FR-245, FR-246 and FR-249.
+  generation and export, including the security controls generator. The data formats are specified in Quoin v0.46.0: [FR-181](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-181-source-profile-evaluation.md),
+  [FR-244](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-244-submission-profile.md), [FR-245](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-245-submission-package-document.md),
+  [FR-246](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-246-submission-package-export.md) and
+  [FR-249, security controls, access and data flows](https://github.com/agent-ix/quoin/blob/v0.46.0/spec/functional/FR-249-dossier-security-controls.md).

@@ -63,7 +63,7 @@ flowchart LR
   fcs[(External: activation-service activation API)]
   quoin[(External: Quoin module installer)]
   quire[(External: Quire engine wheel 0.46.0)]
-  sc[(External: semantic-core 0.1.0 on npm.ix)]
+  sc[(External: semantic-core 0.1.0 on the local npm registry)]
   tsp[(External: TypeSpec toolchain 1.15.0)]
   iso[(External: spec-artifacts-iso edge vocabulary + FR-035 gate)]
   safety[(Sibling: spec-objects-safety)]
@@ -140,7 +140,7 @@ What the module explicitly disclaims (spec.md Out of Scope):
 
 Every named upstream blocker was checked against GitHub and every one exists,
 is open, and carries a title matching the use the spec makes of it:
-`quire-rs#392` (release the 0.46.0 wheel to internal-pypi), `#221` (unknown
+`quire-rs#392` (release the 0.46.0 wheel to the private package index), `#221` (unknown
 manifest key degrades to an empty model silently), `#394` (a `semantic.*` load
 failure empties the registry with no diagnostic), `#391` (`validate_document`
 validates the record as `{}` when a kind is unavailable);
@@ -163,7 +163,7 @@ review brief; the only defect is how `#21`/`#22`/`#23` are characterised
 | `semantic.unknown-constraint-keyword`, `semantic.properties-both-forms`, `semantic.dangling-clause-ref`, `semantic.invalid-type-token` | Diagnostic codes | Guaranteed | quire-rs FR-070-AC-3/AC-4/AC-6 and FR-071-AC-4 |
 | activation-service module-manifest schema (FR-035) | JSON Schema, vendored by spec-artifacts-iso, Quoin and Quire | Assumed | FR-003 Inputs; **no revision pinned** (FND-207) |
 | activation-service activation API | HTTP | Guaranteed | IT-001 (outside this review's scope) |
-| `@agent-ix/semantic-core` 0.1.0 (filament-core-data FR-031..FR-033) | npm package on npm.ix; bundle at `https://schemas.agent-ix.org/semantic-core/0.1.0/` | Assumed | Exact pin in `package.json`; `$ref` host/version check FR-002-AC-3 |
+| `@agent-ix/semantic-core` 0.1.0 (filament-core-data FR-031..FR-033) | npm package on the local npm registry; bundle at `https://schemas.agent-ix.org/semantic-core/0.1.0/` | Assumed | Exact pin in `package.json`; `$ref` host/version check FR-002-AC-3 |
 | `@typespec/compiler` / `@typespec/json-schema` 1.15.0 | npm devDependencies | Assumed | Exact pin, `package-lock.json`, recorded in `toolchain.json` (FR-002-AC-1) |
 | `spec-artifacts-iso` edge verb vocabulary (FR-004, 76 verbs incl. `mitigates`, `arises_from`) | Vendored vocabulary | Assumed | Not restated here; the freeze of FR-003-CON-3 preserves this module's use of it |
 | `agent-ix/spec-objects-safety` | Sibling Filament module in the same bundle | Assumed | FR-003-CON-3, NFR-001-AC-2 freeze this module's `traceability`/`allowed_links`; see FND-201, FND-202, FND-203 |
@@ -224,7 +224,7 @@ neighbour claims them:
 ## The spec-objects-safety coupling, verified
 
 The review brief asked this claim to be verified rather than accepted. It was
-checked against `/home/peter/dev/spec-objects-safety` at commit `5e1e016`
+checked against `spec-objects-safety` at commit `5e1e016`
 ("feat: declare bidirectional hazard coverage (spec-objects-security#5) (#1)")
 and against `agent-ix/spec-objects-safety#2`. The findings of fact:
 

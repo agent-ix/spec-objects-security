@@ -77,14 +77,14 @@ Read-only checks performed on 2026-09-04. "Stated" is what the spec names;
 
 | Dependency | Stated | Found | Status |
 |---|---|---|---|
-| `agent-ix/spec-artifacts-iso#36` | CR-012 manifest schema unreleased; pinned copy until it ships | OPEN; pinned fixture `sha256:52bddd1c…` equals `spec-artifacts-iso`'s shipped `module-manifest.schema.json`; `spec-artifacts-iso ^0.18.0` is a committed dependency from `internal-pypi` | exists, correctly directed; the pin is a superset of FR-035 (FND-220, FND-226) |
-| `agent-ix/quire-rs#392` | publish the 0.46.0 wheel so `quire` can be a committed dev dependency | OPEN; `make dev-quire` installs from `pypi.ix`; `poetry run python -c "import quire"` succeeds on Python 3.13 with `extract_semantic` present | exists, correctly directed; provisioning gap of the reference migration is closed here |
+| `agent-ix/spec-artifacts-iso#36` | CR-012 manifest schema unreleased; pinned copy until it ships | OPEN; pinned fixture `sha256:52bddd1c…` equals `spec-artifacts-iso`'s shipped `module-manifest.schema.json`; `spec-artifacts-iso ^0.18.0` is a committed dependency from the private package index | exists, correctly directed; the pin is a superset of FR-035 (FND-220, FND-226) |
+| `agent-ix/quire-rs#392` | publish the 0.46.0 wheel so `quire` can be a committed dev dependency | OPEN; `make dev-quire` installs from the local package index; `poetry run python -c "import quire"` succeeds on Python 3.13 with `extract_semantic` present | exists, correctly directed; provisioning gap of the reference migration is closed here |
 | `agent-ix/quire-rs#221`, `#394` | silent module-load refusals; FR-003-AC-6's naming half is an expected failure | both OPEN | exists, correctly directed |
 | `agent-ix/quire-rs#391` | record-validation contract for legacy forms; NFR-001-AC-4's neighbour | OPEN | exists, correctly directed |
 | `agent-ix/quoin#290`, `#291` | promotion and corpus-sweep gates, downstream | both OPEN | exists, correctly directed; named only in spec.md (FND-232) |
 | `agent-ix/quoin#335` | owns the mapping for the declared-but-unextracted keys | OPEN; body scopes to the ten `spec-objects-business` keys only | exists, **misdirected** (FND-228) |
 | `activation-service issue 23` | resolve reference-form `data_schema` at activation | OPEN | exists, correctly directed; does not cover the FR-035 release (FND-227) |
-| `agent-ix/filament-core-data#11` | semantic-core language packages; reason `@agent-ix/semantic-core` resolves from npm.ix | OPEN; `package.json` devDependency `0.1.0`, no repo `.npmrc`; publish workflow runs no `npm ci`, so FR-002-CON-4's local-only gate has no CI consequence | exists, correctly directed |
+| `agent-ix/filament-core-data#11` | semantic-core language packages; reason `@agent-ix/semantic-core` resolves from the local npm registry | OPEN; `package.json` devDependency `0.1.0`, no repo `.npmrc`; publish workflow runs no `npm ci`, so FR-002-CON-4's local-only gate has no CI consequence | exists, correctly directed |
 | `agent-ix/filament-core-data#19`, `#21`, `#22`, `#23` | generated-language backends, out of scope | all OPEN | exists, correctly directed; prose only (FND-232) |
 | `agent-ix/quire-contract-ir#52`, `filament-core-data#36` | read the schemas and skeletons as fixtures, downstream | both OPEN | exists, correctly directed |
 | merged prerequisites | `quoin#293`, `quire-rs#388`, `filament-core-data#34`, `#35` | all CLOSED | exists, correctly directed |
