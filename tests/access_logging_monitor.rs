@@ -565,8 +565,12 @@ fn the_shipped_fixture_logs_pass_and_do_not_pass() {
 /// The verdict of the monitor on one window of a stream of FR-061, given as its
 /// events and then its close.
 fn verdict(window: &[&Event]) -> Verdict {
+    verdict_of(&shipped_rule(), window)
+}
+
+fn verdict_of(rule: &str, window: &[&Event]) -> Verdict {
     let log = fsl::window_log(window);
-    let dir = sandbox(&shipped_rule(), &log);
+    let dir = sandbox(rule, &log);
     let run = read(&dir, &log).expect("the reader's check accepts the window");
     fsl::verdict(&run, window, is_pass(&log, &run))
 }
@@ -578,5 +582,71 @@ fn the_recorded_verdicts_are_those_of_the_monitor() {
     for example in EXAMPLES {
         let found = fsl::verdicts(&events, example, &Contract::Access, verdict);
         assert_eq!(found, example.verdicts, "{}", example.name);
+    }
+}
+
+/// The shipped rule with one text replaced.
+fn changed_rule(from: &str, to: &str) -> String {
+    let rule = shipped_rule();
+    assert_eq!(rule.matches(from).count(), 1, "{from}");
+    rule.replace(from, to)
+}
+
+#[test]
+#[trace("FR-062-AC-7")]
+fn each_change_of_a_condition_changes_the_verdict_on_an_example() {
+    const WATCHED: &str = "  classification = \"health\"";
+    const NO_CLOSE: &str = "not (o.kind = 2)";
+    let watched_too = |class: &str| format!("{WATCHED} or classification = \"{class}\"");
+    let mut changes: Vec<(&str, &str, String)> = [
+        // Which event starts the obligation.
+        ("audit-with-category", "a.kind = 0 and ", ""),
+        ("violation", "a.kind = 0", "a.kind = 1"),
+        ("audit-of-other-actor", WATCHED, "  false"),
+        ("unwatched-categories", WATCHED, "  true"),
+        // Which event settles it.
+        ("complete", "String = a.actor", "String = a.item"),
+        ("complete", "String = a.item", "String = a.action"),
+        ("violation", "o.kind = 1 and ", ""),
+        ("audit-of-other-actor", " and o.actor = actor", ""),
+        ("audit-of-other-item", " and o.item = item", ""),
+        ("audit-of-other-action", " and o.action = action", ""),
+        (
+            "two-open-accesses",
+            "String = a.action",
+            "String = \"read\"",
+        ),
+        // Until when.
+        ("violation", NO_CLOSE, "true"),
+        (
+            "two-open-accesses",
+            NO_CLOSE,
+            "not (o.kind = 2) and not (o.kind = 0 and not (o.actor = actor))",
+        ),
+        (
+            "two-open-accesses",
+            NO_CLOSE,
+            "not (o.kind = 2) and not (o.kind = 1)",
+        ),
+    ]
+    .map(|(example, from, to)| (example, from, to.to_owned()))
+    .into();
+    changes.extend(
+        CLASSIFICATIONS
+            .into_iter()
+            .filter(|class| *class != "health")
+            .map(|class| ("unwatched-categories", WATCHED, watched_too(class))),
+    );
+    let events = validator(EVENT);
+    for (name, from, to) in changes {
+        let example = EXAMPLES
+            .iter()
+            .find(|example| example.name == name)
+            .unwrap_or_else(|| panic!("no example {name}"));
+        let rule = changed_rule(from, &to);
+        let found = fsl::verdicts(&events, example, &Contract::Access, |window| {
+            verdict_of(&rule, window)
+        });
+        assert_ne!(found, example.verdicts, "{name}: {from:?} as {to:?}");
     }
 }

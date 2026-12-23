@@ -1,0 +1,2 @@
+flow rule 'permission-resource-without-tenant' denied 'example-org/security-kb::PERM-001'
+[permission-resource-without-tenant]

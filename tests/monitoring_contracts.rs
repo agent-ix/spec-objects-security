@@ -8,7 +8,7 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-use agent_ix_flow_monitor::KINDS;
+use agent_ix_flow_monitor::{CATEGORIES, KINDS};
 use agent_ix_monitoring_contracts::{
     Counts, ENDED, EXAMPLES, Example, REQUEST, SINK_EXAMPLES, Verdict,
 };
@@ -1476,4 +1476,49 @@ fn a_result_has_no_free_text_and_no_word_of_the_access_rule() {
             assert!(!word.contains(foreign), "{word} names {foreign}");
         }
     }
+}
+
+/// The members of two observations that differ.
+fn different_members(one: &Value, other: &Value) -> Vec<String> {
+    let [one, other] = [one, other].map(|event| {
+        let sample = &event["observation"]["sample"];
+        sample.as_object().expect("a sample").clone()
+    });
+    assert_eq!(one.len(), other.len());
+    one.into_iter()
+        .filter(|(member, value)| other[member] != *value)
+        .map(|(member, _)| member)
+        .collect()
+}
+
+#[test]
+#[trace("FR-062-AC-6")]
+fn each_unaudited_access_differs_from_a_sound_one_in_one_member() {
+    let sound = stream("complete");
+    let (access, audit) = (&sound[3], &sound[4]);
+    for member in ["actor", "item", "action"] {
+        let name = format!("audit-of-other-{member}");
+        let events = stream(&name);
+        assert_eq!(events.len(), sound.len(), "{name}");
+        assert_eq!(events[3], *access, "{name}");
+        assert_eq!(different_members(&events[4], audit), [member], "{name}");
+        assert_eq!(example(&name).expected.outcome, "violation", "{name}");
+    }
+
+    // The unaudited accesses, between the first window and the last close.
+    let name = "unwatched-categories";
+    let events = stream(name);
+    let accesses = &events[3..events.len() - 1];
+    let mut classes = BTreeSet::new();
+    for event in accesses {
+        assert_eq!(different_members(event, access), ["classification"]);
+        let class = &event["observation"]["sample"]["classification"]["text"];
+        classes.insert(class.as_str().expect("a category"));
+    }
+    let unwatched = CATEGORIES.iter().copied().chain([""]);
+    assert_eq!(
+        classes,
+        unwatched.filter(|class| *class != "health").collect()
+    );
+    assert_eq!(example(name).expected.outcome, "pass");
 }

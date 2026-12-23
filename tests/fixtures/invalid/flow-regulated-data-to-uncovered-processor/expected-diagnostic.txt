@@ -1,3 +1,4 @@
 flow rule 'regulated-data-to-uncovered-processor' denied 'example-org/security-kb::SINK-NEW-EXPORT'
 "name":"obtain-processor-agreement"
 "name":"anonymize"
+[regulated-data-to-uncovered-processor]

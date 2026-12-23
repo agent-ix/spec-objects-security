@@ -102,6 +102,51 @@ const ONE_WINDOW: Expected = Expected {
     ..PASS
 };
 
+/// One window with one write under the prompt rule.
+const fn one_prompt(name: &'static str, stream: &'static str) -> Example {
+    Example {
+        name,
+        stream,
+        verdicts: &[holds(12)],
+        expected: ONE_WINDOW,
+        ..COVERED.example
+    }
+}
+
+/// The write 11 of an example with one window is denied.
+const fn denied(example: Example) -> Example {
+    Example {
+        verdicts: &[violated(12, 11)],
+        expected: Expected {
+            outcome: "violation",
+            reasons: &["rule_violated"],
+            violations: &[(12, 11)],
+            ..example.expected
+        },
+        ..example
+    }
+}
+
+/// The write 11 of an example with one window has no kind that the rule names.
+const fn of_other_kind(example: Example) -> Example {
+    Example {
+        expected: Expected {
+            outcome: "nothing_observed",
+            reasons: &["no_subject_event"],
+            subjects: same(0),
+            ..example.expected
+        },
+        ..example
+    }
+}
+
+const fn under_the_purpose_rule(example: Example) -> SinkExample {
+    SinkExample {
+        example,
+        ..TREATMENT
+    }
+}
+
 const fn same(count: u64) -> Counts {
     Counts {
         expected: count,
@@ -213,6 +258,69 @@ pub const SINK_EXAMPLES: &[SinkExample] = &[
         stream: stream!("other-count-off"),
         ..COVERED.example
     }),
+    // Each example from here to the purpose rule turns on one condition of the prompt
+    // rule. This write is denied: health data, and no agreement with the provider.
+    under_the_prompt_rule(denied(one_prompt(
+        "uncovered-prompt",
+        stream!("uncovered-prompt"),
+    ))),
+    // The model does not have the sink, so only the event says what it is.
+    under_the_prompt_rule(denied(one_prompt(
+        "prompt-at-unknown-sink",
+        stream!("prompt-at-unknown-sink"),
+    ))),
+    under_the_prompt_rule(denied(one_prompt(
+        "tool-call-at-unknown-sink",
+        stream!("tool-call-at-unknown-sink"),
+    ))),
+    // The event calls the write a log. The model says that the sink is a prompt.
+    under_the_prompt_rule(denied(of_other_kind(one_prompt(
+        "prompt-sent-as-log",
+        stream!("prompt-sent-as-log"),
+    )))),
+    under_the_prompt_rule(denied(of_other_kind(one_prompt(
+        "tool-call-sent-as-log",
+        stream!("tool-call-sent-as-log"),
+    )))),
+    // A log in the event and in the model.
+    under_the_prompt_rule(of_other_kind(one_prompt(
+        "uncovered-log",
+        stream!("uncovered-log"),
+    ))),
+    // The data has each category except health.
+    under_the_prompt_rule(one_prompt(
+        "prompt-without-health",
+        stream!("prompt-without-health"),
+    )),
+    // The agreement at the sink is with another provider.
+    under_the_prompt_rule(denied(one_prompt(
+        "prompt-to-other-provider",
+        stream!("prompt-to-other-provider"),
+    ))),
+    // The agreement with the provider is at another sink.
+    under_the_prompt_rule(denied(one_prompt(
+        "prompt-to-provider-of-other-sink",
+        stream!("prompt-to-provider-of-other-sink"),
+    ))),
+    // The event states that there is no processor, and the model has one.
+    under_the_prompt_rule(denied(one_prompt(
+        "prompt-called-without-processor",
+        stream!("prompt-called-without-processor"),
+    ))),
+    // No agreement is needed.
+    under_the_prompt_rule(one_prompt(
+        "prompt-without-processor",
+        stream!("prompt-without-processor"),
+    )),
+    // A control with the safeguard protects the sink.
+    under_the_prompt_rule(one_prompt(
+        "pseudonymized-prompt",
+        stream!("pseudonymized-prompt"),
+    )),
+    under_the_prompt_rule(one_prompt(
+        "anonymized-prompt",
+        stream!("anonymized-prompt"),
+    )),
     TREATMENT,
     SinkExample {
         example: Example {
@@ -229,4 +337,26 @@ pub const SINK_EXAMPLES: &[SinkExample] = &[
         },
         ..TREATMENT
     },
+    // Only the event says that the sink is a screen, and then only the model.
+    under_the_purpose_rule(denied(Example {
+        name: "screen-at-unknown-sink",
+        stream: stream!("screen-at-unknown-sink"),
+        ..TREATMENT.example
+    })),
+    under_the_purpose_rule(denied(of_other_kind(Example {
+        name: "screen-sent-as-log",
+        stream: stream!("screen-sent-as-log"),
+        ..TREATMENT.example
+    }))),
+    under_the_purpose_rule(of_other_kind(Example {
+        name: "log-for-invoicing",
+        stream: stream!("log-for-invoicing"),
+        ..TREATMENT.example
+    })),
+    // The data has each category except health.
+    under_the_purpose_rule(Example {
+        name: "screen-without-health",
+        stream: stream!("screen-without-health"),
+        ..TREATMENT.example
+    }),
 ];

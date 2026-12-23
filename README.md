@@ -193,7 +193,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.1" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -277,8 +277,15 @@ make pack           # npm pack --dry-run
 to, named in `tests/fixtures/repos.txt`) with `quire validate --okf --strict`
 against the pinned ISO, Process, Architecture and Safety modules and expects no
 findings; each case in `invalid/<case>/` replaces or adds a few of those files
-and must raise every diagnostic its `expected-diagnostic.txt` names, so every
-schema refusal, flow rule, required relation and link-target rule has a case.
+and must raise every diagnostic its `expected-diagnostic.txt` names.
+`rule_cases` reads the flow rules and required relations from the manifest and fails
+when one has no case. The case of a rule that can deny something is an invalid case
+with the rule's check in brackets. The case of a rule that only puts facts into the
+flow report is a row in the suite: the facts must be in the report with the rule and
+not without it. Many schema refusals and link targets have a case too, but no test
+checks that each has one.
+`regulated_categories` checks what a carried classification without stated
+categories gives.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
@@ -296,7 +303,8 @@ from the directory that the failed comparison names.
 `FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
 hand; no workflow runs it. Run it after a change of a rule file, of the generator or
 of a recorded verdict, because the other tests cannot see that a recorded verdict is
-stale. `monitoring_crate` checks that the crate exports each file.
+stale. It also changes each condition of those rules and expects another verdict on an
+example. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
@@ -312,8 +320,11 @@ clause fences, which strict validation reports as unchecked, its corpus copy
 holds the same clauses as `filament` fences.
 
 To add a rule, add the document to `valid/` if it needs one, then one
-`invalid/<case>/` holding only the changed file and the diagnostic it must
-raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+`invalid/<case>/` holding only the changed file, the diagnostic it must raise and
+the rule's check in brackets on a line of its own. For a rule that only gives facts,
+add a row to `tests/rule_cases.rs`. To add a condition to a monitor rule, add an
+example that turns on it, and a row to the suite that runs the rule with `fsl`.
+CI (`.github/workflows/ci.yml`) runs the same targets and is
 dispatched manually.
 
 ## License

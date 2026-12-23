@@ -64,6 +64,9 @@ With the feature `examples`:
   require. A verdict in it is what `fsl monitor` gave.
 - An example SHALL have one verdict for each window that FR-061 lets the rule run
   on, in the order of the windows, and no other.
+- The examples SHALL show each condition of the rules that they are run with. When a condition is taken away, or accepts
+  more or less than it should, the verdict on at least one example changes. A change of the rule that changes no verdict on
+  any input is not such a condition.
 - A change of a schema, an example or an exported type SHALL raise the version of
   the crate in the same change. A user pins that version and a release tag.
 - The crate SHALL NOT be published to a registry, and is no part of the npm
@@ -78,6 +81,8 @@ With the feature `examples`:
 | FR-062-AC-3 | Every example stream and every example result in the repository is exported once under its file name, with the text of the file. An example with a period asked for uses one of those streams. No two examples of both lists have the same name. `RULE` and `REQUEST` equal the shipped files, and the rule and request of each sink example equal files that FR-064-AC-1 compares with the generator. | Test |
 | FR-062-AC-4 | For each example of both lists, `fsl monitor` gives the recorded verdicts, on the same windows and in the same order. | Test |
 | FR-062-AC-5 | The crate has no dependency, no build script and no code that evaluates a rule, and `examples` is no default feature. A change of what it exports comes with a new version. | Inspection |
+| FR-062-AC-6 | In one example each, the audit differs from the sound one in the actor, in the item, in the action, and in nothing else, and the access is not audited. The unaudited accesses of one more example differ from the watched one only in the category, and have every category of FR-023 except `health`, and none. | Test |
+| FR-062-AC-7 | For each condition of the access rule, and of the two generated rules that the sink examples use, `fsl monitor` gives another verdict on a named example when the condition is removed or widened. | Test |
 
 ## Dependencies
 

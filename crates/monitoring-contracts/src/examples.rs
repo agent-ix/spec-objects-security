@@ -229,6 +229,80 @@ pub const EXAMPLES: &[Example] = &[
         },
         ..COMPLETE
     },
+    // The audit 45 differs from the access 44 in the one member that the name says.
+    Example {
+        name: "audit-of-other-actor",
+        stream: stream!("audit-of-other-actor"),
+        verdicts: &[holds(43), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated"],
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "audit-of-other-item",
+        stream: stream!("audit-of-other-item"),
+        verdicts: &[holds(43), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated"],
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    Example {
+        name: "audit-of-other-action",
+        stream: stream!("audit-of-other-action"),
+        verdicts: &[holds(43), violated(46, 44)],
+        expected: Expected {
+            reasons: &["rule_violated"],
+            ..VIOLATION
+        },
+        ..COMPLETE
+    },
+    // The accesses 44 to 47 have no audit. None is of health data: they have no
+    // category, or one of the three others.
+    Example {
+        name: "unwatched-categories",
+        stream: stream!("unwatched-categories"),
+        verdicts: &[holds(43), holds(48)],
+        expected: Expected {
+            events: Counts {
+                expected: 6,
+                seen: 6,
+            },
+            subjects: Counts {
+                expected: 5,
+                seen: 5,
+            },
+            ..PASS
+        },
+        ..COMPLETE
+    },
+    // Two accesses with different actions, and then the audit of each.
+    Example {
+        name: "two-open-accesses",
+        stream: stream!("two-open-accesses"),
+        verdicts: &[holds(43), holds(48)],
+        expected: Expected {
+            events: Counts {
+                expected: 6,
+                seen: 6,
+            },
+            subjects: Counts {
+                expected: 3,
+                seen: 3,
+            },
+            ..PASS
+        },
+        ..COMPLETE
+    },
+    // The audit 45 states the category of the item as well.
+    Example {
+        name: "audit-with-category",
+        stream: stream!("audit-with-category"),
+        ..COMPLETE
+    },
     Example {
         name: "silent",
         stream: stream!("silent"),
