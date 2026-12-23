@@ -1,0 +1,17 @@
+language "ix:native" edition "1-draft";
+profile t = "filament.temporal.timed/v1";
+dimension Time;
+unit position : Time = rational(1, 1);
+
+// One reading of a cold store, or a window close, which has 0 and false.
+record StoreReading {
+  kind: Int[0, 1];
+  temperature_c: Int[-60, 60];
+  alarm: Boolean;
+}
+
+// watches AlarmWhenWarm: readings with temperature_c at least 8
+temporal AlarmWhenWarm using t over (o: StoreReading) clock "observations"
+  on each (a: StoreReading) when (a.kind = 1 and a.temperature_c >= 8) {
+  holds(o.alarm)
+}

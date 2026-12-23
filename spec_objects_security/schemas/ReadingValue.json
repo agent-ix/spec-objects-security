@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingValue.json",
+  "anyOf": [
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingInteger.json"
+    },
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingBoolean.json"
+    }
+  ],
+  "description": "A value of a reading. It is never a text, so it can hold no person."
+}

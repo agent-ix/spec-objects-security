@@ -2072,6 +2072,143 @@ model NumberedSinkEventV1 {
   ...Record<never>;
 }
 
+/** An integer as `fsl monitor` reads it. 0 is a window close, 1 a reading, 2 a fault. */
+model ReadingKind {
+  integer: "0" | "1" | "2";
+  ...Record<never>;
+}
+
+/**
+ * An integer from -9007199254740991 to 9007199254740991 as decimal text, without a
+ * leading zero and not as `-0`.
+ */
+@maxLength(17)
+@pattern("^(?:0|-?(?:[1-9][0-9]{0,14}|[1-8][0-9]{15}|900[0-6][0-9]{12}|90070[0-9]{11}|90071[0-8][0-9]{10}|900719[0-8][0-9]{9}|9007199[01][0-9]{8}|90071992[0-4][0-9]{7}|900719925[0-3][0-9]{6}|9007199254[0-6][0-9]{5}|90071992547[0-3][0-9]{4}|9007199254740[0-8][0-9]{2}|90071992547409[0-8][0-9]|900719925474099[01]))$")
+scalar ReadingIntegerText extends string;
+
+/** An integer as `fsl monitor` reads it. */
+model ReadingInteger {
+  integer: ReadingIntegerText;
+  ...Record<never>;
+}
+
+/** True or false as `fsl monitor` reads it. */
+model ReadingBoolean {
+  boolean: boolean;
+  ...Record<never>;
+}
+
+/** A value of a reading. It is never a text, so it can hold no person. */
+union ReadingValue {
+  integer: ReadingInteger,
+  boolean: ReadingBoolean,
+}
+
+/**
+ * The values that a source took at one moment, by name, in the JSON form in which
+ * `fsl monitor` reads a record. The rule names the values.
+ */
+@extension("propertyNames", #{ pattern: "^[a-z][a-z0-9_]{0,63}$" })
+model ReadingObservation {
+  kind: ReadingKind;
+  ...Record<ReadingValue>;
+}
+
+/** The `observation` member of a line of a log of readings. */
+model ReadingObservationSample {
+  sample: ReadingObservation;
+  ...Record<never>;
+}
+
+/**
+ * What the source sent in the window that a close ends. `events` leaves out the close
+ * itself. Source rule: `readings` equals `events`, because a fault is in no window.
+ */
+@extension("if", #{ properties: #{ events: #{ `const`: 0 } } })
+@extension("then", #{ properties: #{ readings: #{ `const`: 0 } } })
+model ReadingWindowCountsV1 {
+  /** The time from which the source counted. */
+  opened: Rfc3339Instant;
+  events: MonitorCount;
+  readings: MonitorCount;
+  ...Record<never>;
+}
+
+/** What the source states about its readings beside their values. */
+model ReadingFaultV1 {
+  cause: MonitoringFaultV1;
+  ...Record<never>;
+}
+
+const readingCloseRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "0" } } } }
+      } }
+    } }
+  },
+  `then`: #{
+    required: #["window"],
+    properties: #{ observation: #{ properties: #{ sample: #{
+      minProperties: 2,
+      additionalProperties: #{ properties: #{ integer: #{ `const`: "0" }, boolean: #{ `const`: false } } }
+    } } } }
+  },
+  `else`: #{ properties: #{ window: #{ not: #{} } } }
+};
+const readingRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "1" } } } }
+      } }
+    } }
+  },
+  `then`: #{ properties: #{ observation: #{ properties: #{ sample: #{ minProperties: 2 } } } } }
+};
+const readingFaultRule = #{
+  `if`: #{
+    required: #["observation"],
+    properties: #{ observation: #{
+      required: #["sample"],
+      properties: #{ sample: #{
+        required: #["kind"],
+        properties: #{ kind: #{ required: #["integer"], properties: #{ integer: #{ `const`: "2" } } } }
+      } }
+    } }
+  },
+  `then`: #{
+    required: #["fault"],
+    properties: #{ observation: #{ properties: #{ sample: #{ maxProperties: 1 } } } }
+  },
+  `else`: #{ properties: #{ fault: #{ not: #{} } } }
+};
+
+/**
+ * One reading of a source with its source, sequence number and time. A window close,
+ * and only a window close, carries the source's counts, with 0 and false as its
+ * values. A fault, and only a fault, carries a cause, and has no value.
+ */
+@extension("allOf", #[readingCloseRule, readingRule, readingFaultRule])
+model NumberedReadingEventV1 {
+  schema: "numbered-reading-event/v1";
+  source: MonitoringSourceName;
+  sequence: MonitorSequence;
+  /** When the source recorded the event, by its own clock. */
+  time: Rfc3339Instant;
+  observation: ReadingObservationSample;
+  window?: ReadingWindowCountsV1;
+  fault?: ReadingFaultV1;
+  ...Record<never>;
+}
+
 /** What a monitoring session shows about its rule and period. */
 enum MonitoringOutcomeV1 {
   pass,
@@ -2256,11 +2393,10 @@ model MonitoringSessionResultV1 {
 enum MonitoringRecordV1 {
   accesses: "numbered-monitor-event/v1",
   sink_writes: "numbered-sink-event/v1",
-  /** Reserved until the contract of this event is published. */
   readings: "numbered-reading-event/v1",
 }
 
-/** Why a source of readings could not state them all. */
+/** Why a source of readings could not state them all. FR-067 gives the meaning of each. */
 enum MonitoringFaultV1 {
   cancelled,
   killed,

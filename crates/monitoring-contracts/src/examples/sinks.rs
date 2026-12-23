@@ -62,6 +62,7 @@ const PASS: Expected = Expected {
     subjects: same(2),
     gaps: &[],
     violations: &[],
+    faults: &[],
 };
 
 /// The event 14 is refused.

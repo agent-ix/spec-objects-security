@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingInteger.json",
+  "type": "object",
+  "properties": {
+    "integer": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ReadingIntegerText.json"
+    }
+  },
+  "required": [
+    "integer"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An integer as `fsl monitor` reads it."
+}

@@ -1,0 +1,18 @@
+{
+  "format": "native-monitor/1",
+  "request": {
+    "models": [],
+    "program": {
+      "source": {
+        "file": "rule.fsl",
+        "authority": "agent-ix",
+        "identity": "cold-store:alarm-when-warm",
+        "document": "AlarmWhenWarm",
+        "formal_revision": 1
+      }
+    },
+    "clocks": { "observations": { "kind": "timed", "unit": "position" } },
+    "clauses": [{ "name": "AlarmWhenWarm" }],
+    "trace": { "kind": "timed" }
+  }
+}

@@ -5,7 +5,8 @@
 //! `fsl monitor` runs them over the sink observations of FR-063. [`check`] compares
 //! two existing files with what [`generate`] gives now, [`kinds`] reads the sink
 //! kinds that a generated rule is about out of its clause name, and [`watches()`]
-//! reads out of any rule file which categories a clause is about.
+//! reads out of any rule file which categories a clause is about, or, for a rule about
+//! readings (FR-067), which readings.
 //!
 //! Nothing here decides whether a rule holds. The crate reads no file, starts no
 //! program and uses no network.
@@ -21,7 +22,7 @@ use ix_trace_rs::implements;
 pub use error::{Error, ErrorCode};
 use mapping::Source;
 use report::{Report, safe};
-pub use watches::{Watches, watches, watches_line};
+pub use watches::{Watches, reading_watches_forms, watches, watches_line};
 
 /// The name of the rule file. The request names it.
 pub const RULE_FILE: &str = "rule.fsl";
