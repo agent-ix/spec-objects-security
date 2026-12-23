@@ -162,6 +162,8 @@ categories its clause is about, in a comment line of its own:
 - A tool that runs a session SHALL refuse a rule file without a line for its clause
   before it reads an event. It cannot know what the rule had to check.
 - The line is a statement of whoever wrote the rule file. `fsl` does not read it.
+- For readings, [FR-067](./FR-067-numbered-reading-event.md) defines a further form of
+  the line.
 
 ### What the generator refuses
 

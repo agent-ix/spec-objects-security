@@ -25,14 +25,15 @@ contracts that let a reader tell silence from compliance:
   its source, sequence number and time, and at each window close the source's
   own count of what it sent. This requirement defines the event for the FR-055
   observation; [FR-063](./FR-063-numbered-sink-event.md) defines a second one, for
-  a write to a data sink;
+  a write to a data sink, and [FR-067](./FR-067-numbered-reading-event.md) a third,
+  for a reading;
 - the monitoring session result: what one run of a monitor over such events
   covered, and its outcome.
 
 Both are TypeSpec models of this module, shipped as schemas under
 [FR-002](./FR-002-emitted-json-schemas.md). This requirement runs no monitor. It
-states the rules a tool that runs one has to follow. They are the same for both
-events.
+states the rules a tool that runs one has to follow. They are the same for the three
+events, apart from the differences for readings that FR-067 states.
 
 ## Inputs
 
@@ -110,9 +111,8 @@ Version 1 has neither `criterion`, `record`, `span`, `watched`, `faults`, `lines
 a stored result can be read. It does not say for which criterion the session was
 recorded, what the session followed or what the rule had to check.
 
-`numbered-reading-event/v1` and its `faults` are reserved until this module publishes
-that event. A reader SHALL refuse a result with a `record` that it does not know,
-because it cannot say what a subject event is there.
+A reader SHALL refuse a result with a `record` that it does not know, because it
+cannot say what a subject event is there.
 
 A subject event is an event of a kind a rule is about:
 
@@ -120,6 +120,7 @@ A subject event is an event of a kind a rule is about:
 |-------|---------------|---------------------|
 | `numbered-monitor-event/v1` | An access, whatever its category | The sum of `window.accesses` |
 | `numbered-sink-event/v1` | A write of a kind that the clause name of the rule states ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)), whatever its category | The sum of the counts in `window.writes` for these kinds |
+| `numbered-reading-event/v1` | A reading, kind 1 ([FR-067](./FR-067-numbered-reading-event.md)) | The sum of `window.readings` |
 
 The kind is the one in the event. `subjects` holds totals. For sink events the
 comparison of a window with its close is made for each kind by itself, as Windows
@@ -174,7 +175,7 @@ The reasons are a closed list:
   be unknown.
 - A tool SHALL refuse a rule file without a `watches` line for its clause
   ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)) before the session begins, for
-  access events as for sink events. It SHALL NOT count any event as watched by such a
+  each of the three events. It SHALL NOT count any event as watched by such a
   rule. What the rule had to check would be unknown.
 - Order SHALL be the order of the sequence numbers. A consumer SHALL NOT order
   events by time.
@@ -260,7 +261,8 @@ about what lies between windows.
   - the number of subject events that the close states equals the number of them
     received in the range, for sink events for each kind of the rule by itself;
   - the number before the range is not that of a received event that is no window
-    close, which would show that the window began earlier than its close states;
+    close and no fault of [FR-067](./FR-067-numbered-reading-event.md), which would
+    show that the window began earlier than its close states;
   - no `sequence_conflict` with a number of the range came before the close.
 - A consumer SHALL NOT run the rule on any other window. An event that is missing
   or doubtful there may be the one that satisfies the rule.
@@ -403,7 +405,8 @@ These losses leave no trace in the events:
   watched category. A reader SHALL NOT read a `pass` with a `watched.count` of 0 as
   evidence that the rule held.
 
-For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses.
+For sink events, [FR-063](./FR-063-numbered-sink-event.md) names further losses, and
+for readings [FR-067](./FR-067-numbered-reading-event.md) does.
 
 A numbered stream holds the actor and item of each observation. It needs the same
 protection as the FR-055 log.
@@ -460,6 +463,7 @@ result.
   [FR-002](./FR-002-emitted-json-schemas.md) owns the emitted schemas; FSL FR-644
   owns the monitor request and summary.
 - **Downstream**: the monitoring command of PLAT-1555 reads the events and writes
-  the result; [FR-063](./FR-063-numbered-sink-event.md) defines the second event
-  that these rules apply to; [FR-062](./FR-062-monitoring-contracts-crate.md)
+  the result; [FR-063](./FR-063-numbered-sink-event.md) and
+  [FR-067](./FR-067-numbered-reading-event.md) define the other events that these
+  rules apply to; [FR-062](./FR-062-monitoring-contracts-crate.md)
   exports the contracts and the examples to Rust programs.
