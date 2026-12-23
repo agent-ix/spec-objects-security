@@ -54,26 +54,36 @@ The assessor asks why a practice does not apply. Give the reason for each one in
 No test run and no scan closes a practice by itself, in either kind of section. Cite them in
 a customer artifact and record that artifact as the evidence.
 
-Record evidence for a practice, then generate the report with Quoin 0.46.0:
+Record evidence for a practice with Quoin, then generate the report with the package
+consumer, the program that evaluates the source profile and writes the package. Set
+`PACKAGE_CONSUMER` to its path:
 
 ```bash
-quoin profile evaluate --out-dir binding > applicability.json
+"$PACKAGE_CONSUMER" profile evaluate --out-dir binding > applicability.json
 quoin evidence record-customer-artifact --repo . --artifact plan.json
-quoin evidence record-discharge --repo . --binding binding/01-cmmc-level-2.json --facts facts.json
-quoin dossier generate --submission dod-cmmc-level-2 --version 1.0 \
+"$PACKAGE_CONSUMER" evidence record-discharge --repo . --binding binding/01-cmmc-level-2.json --facts facts.json
+"$PACKAGE_CONSUMER" generate --submission dod-cmmc-level-2 --version 1.0 \
   --clause-binding binding/01-cmmc-level-2.json --applicability applicability.json \
   --as-of 2026-12-15T00:00:00Z
 ```
 
 `dossier/DOS-PKG.md` is the report. `dossier/DOS-RMM.md` is its requirements mapping
-matrix, with one row for each practice. The word `compliant` in the matrix means only that
-evidence is linked. It is no statement that the practice is met.
+matrix, with one row for each practice. The word `attested` in the matrix means only that
+a recorded customer artifact is linked, and its content is not judged. It is no statement
+that the practice is met.
 
 A practice in a "Development evidence" section expects two outputs:
 `implementation-evidence` for the software and `other-systems-evidence` for the rest of the
-scope. Both are supplied as customer artifacts. Quoin 0.46.0 shows the practice as
-`compliant` when one record is linked, so make the record cover the software and the rest of
-the scope.
+scope. Both are supplied as customer artifacts. The fact names the record of each of the two
+outputs in `evidenceFor`; one record can serve both when it covers both. Without the names
+the practice stays open.
+
+```json
+"evidenceFor": {
+  "implementation-evidence": ["evidence://customer-artifacts/plan-1"],
+  "other-systems-evidence": ["evidence://customer-artifacts/plan-1"]
+}
+```
 
 ## Relation to NIST SP 800-53
 

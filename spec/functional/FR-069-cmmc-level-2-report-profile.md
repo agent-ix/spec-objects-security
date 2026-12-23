@@ -87,9 +87,9 @@ evidence, and names the other evidence.
   ([FR-066](./FR-066-submission-profiles-show-incidents.md)).
 - The description SHALL say that the report gives no score, that it is no assessment, and
   that a certification comes only from an authorized assessor. It SHALL say that no
-  test run and no scan closes a practice by itself. It SHALL say what the word
-  `compliant` in the matrix means, and that the relation to NIST SP 800-53 is this module's
-  own mapping.
+  test run and no scan closes a practice by itself. It SHALL say that the word
+  `attested` in the matrix means only that a recorded customer artifact is linked and that its
+  content is not judged, and that the relation to NIST SP 800-53 is this module's own mapping.
 - The profile SHALL NOT state or suggest that a practice is met.
 
 ## Acceptance Criteria
@@ -100,9 +100,9 @@ evidence, and names the other evidence.
 | FR-069-AC-2 | With the context of the source profile all 110 practices are binding. With one dimension `absent`, exactly the practices of that dimension are not binding. Without context, exactly the practices with a dimension are unresolved. | Test |
 | FR-069-AC-3 | Every practice has a crosswalk entry, every target is a control of `nist/sp800-53@5.2.0`, no entry is `equivalent`, no pair is repeated, and every rationale marks the entry as this module's own mapping. The table in `docs/cmmc-level-2.md` lists the same pairs. | Test |
 | FR-069-AC-4 | The submission profile references each practice once. Its sections are of the two kinds, and the practices in a `Development evidence:` section are exactly those that expect `implementation-evidence` and `other-systems-evidence`. A practice moved to a section of the other kind is found. | Test |
-| FR-069-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping, test runs and scans, and the word `compliant`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
-| FR-069-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
-| FR-069-AC-7 | For every practice, Quoin refuses a lone test run and a lone scan as evidence of a kind that is not expected, and accepts a recorded customer artifact. | Test |
+| FR-069-AC-5 | The description of the submission profile holds the statements on score, assessment, certification, mapping, test runs and scans, and the word `attested`. No profile text says that a practice is met, or that the supplier is compliant or certified. | Test |
+| FR-069-AC-6 | From an example repository, the generated package holds the matrix with all 110 practices, among them a covered practice shown as `attested` that names its evidence, an open practice and a practice that does not apply. It asks for the assessment scope and for the reasons why practices do not apply, and it holds the statements on score, assessment and certification. | Test |
+| FR-069-AC-7 | For every practice, the package consumer (FR-070) refuses a lone test run and a lone scan as evidence of a kind that is not expected, and shows the practice as attested with a recorded customer artifact. A practice with two expected outputs stays open until the fact names the artifact for each in `evidenceFor`. | Test |
 
 ## Dependencies
 
@@ -110,5 +110,5 @@ evidence, and names the other evidence.
   [FR-020](./FR-020-source-profile-format.md),
   [FR-058](./FR-058-clause-output-evidence-producers.md) and
   [FR-065](./FR-065-clause-pack-scope.md); `agent-ix/quire-rs` FR-073 owns the clause set
-  format, and `agent-ix/quoin` FR-181, FR-195, FR-244 and FR-245 the evaluation, the matrix
-  and the package.
+  format. The package consumer (FR-070) evaluates the profile and writes the matrix and the
+  package, in formats that `agent-ix/quoin` FR-181, FR-195, FR-244 and FR-245 specify.

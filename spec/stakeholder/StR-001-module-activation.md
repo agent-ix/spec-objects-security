@@ -18,7 +18,7 @@ Security and identity content is currently expressed as unstructured narrative, 
 
 | ID | Criteria | Validation |
 |----|----------|------------|
-| StR-001-VC-1 | A Module activation against filament-core registers the contents this module declares. | Demonstration |
+| StR-001-VC-1 | An install of this module in Quoin registers the object types that it declares (FR-003-AC-5). | Demonstration |
 | StR-001-VC-2 | Agent CLI generators (minijinja-cli) can produce valid artifacts using the templates and schemas this module ships. | Demonstration |
 | StR-001-VC-3 | Every security object type ships a typed schema a fixture reader can consume, and two records of different types are distinguishable by schema alone. | Demonstration |
 

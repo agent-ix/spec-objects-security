@@ -119,7 +119,7 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
             "eu/nis2-2024-2690/2024-10-17#23.4(c)",
             "eu/nis2-2024-2690/2024-10-17#23.4(d)",
             "eu/nis2-2024-2690/2024-10-17#23.4(e)",
-            "nerc/cip-software/2026-12-22#CIP-008-6-R4",
+            "nerc/cip-software/2026-12-23#CIP-008-6-R4",
         ]
         .into_iter()
         .map(str::to_owned)
@@ -272,7 +272,7 @@ fn cip008_uses_the_determined_at_trigger_and_cites_r4_parts() {
     let [_, _, set] = all_reporting_sets();
     assert_eq!(set["authority"], "nerc");
     assert_eq!(set["id"], "cip-software");
-    assert_eq!(set["version"], "2026-12-22");
+    assert_eq!(set["version"], "2026-12-23");
     let source_clause = clause(&set, "CIP-008-6-R4");
     assert_eq!(obligations(source_clause).len(), 8);
 

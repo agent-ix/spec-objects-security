@@ -1,7 +1,7 @@
 # CISA Secure Software Development Attestation Form (Version 1.0) items, laid
-# out over the dossier documents Quoin generates.
+# out over the dossier documents the package consumer generates.
 #
-# Read by `quoin dossier generate|check|export --submission
+# Read by the package consumer (FR-070) as `--submission
 # cisa-ssd-attestation-1.0` (quoin FR-244 to FR-246). Clause ids only. The
 # attestation is the producer's to sign; this profile lays out the records
 # behind each item and never says that an item is met.
@@ -11,9 +11,9 @@ title: CISA secure software development attestation evidence
 bundleId: CISA-SSDA
 description: >-
   The items of the CISA Secure Software Development Attestation Form, each
-  with the documents Quoin generates that show the records behind it and
-  the items the producer supplies. The signed attestation itself is the
-  producer's.
+  with the documents the package consumer generates that show the records
+  behind it and the items the producer supplies. The signed attestation itself
+  is the producer's.
 sections:
   - id: environment-access
     title: Development environment access, authentication and monitoring

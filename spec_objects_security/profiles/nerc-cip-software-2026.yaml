@@ -5,11 +5,18 @@ description: >-
   Clause applicability for a repository declared by a NERC Responsible Entity
   or its supplier. CIP Responsible Entity requirements bind only in the utility
   context. The supplier context describes evidence a vendor may provide to a
-  utility and does not make the vendor a Responsible Entity. The entity supplies
-  applicable-system and impact determinations. An entity with neither high nor
-  medium impact systems is exempt from the four standards, which the profile
-  does not detect. The profile does not make compliance decisions.
+  utility and does not make the vendor a Responsible Entity. A utility states
+  the CIP-002 impact rating of the system, high, medium, low or none, as
+  impact-rating; without it its clauses are unresolved. With low or none the
+  clauses for high and medium impact systems do not bind, and the duties for low
+  impact systems are in CIP-003. For medium impact systems it also states
+  external-routable-connectivity and control-center, and dial-up-connectivity
+  for any rated system, each yes or no. The profile does not make compliance
+  decisions.
 clauseSets:
   - authority: nerc
     id: cip-software
-    version: "2026-12-22"
+    version: "2026-12-23"
+  - authority: nerc
+    id: cip-access-logging
+    version: "2026-12-23"

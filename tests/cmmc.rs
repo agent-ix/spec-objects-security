@@ -10,6 +10,7 @@ use std::process::{Command, Output};
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::{Value, json};
+use support::consumer::package_consumer;
 use support::{quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
@@ -325,7 +326,7 @@ fn the_profile_gives_no_score_and_leaves_certification_to_the_assessor() {
         "Only an authorized assessor, a CMMC third-party assessment organization (C3PAO), gives a Level 2 certification",
         "is an own mapping of the module that ships this profile, not a mapping by NIST or the DoD",
         "No test run and no scan closes a practice by itself",
-        "The word compliant in the matrix means only that evidence is linked",
+        "The word attested in the matrix means only that a recorded customer artifact is linked, and its content is not judged",
     ] {
         assert!(description.contains(statement), "missing: {statement}");
     }
@@ -387,19 +388,30 @@ fn the_page_lists_the_mapping_of_the_set() {
 
 struct Tools {
     quoin: PathBuf,
+    consumer: PathBuf,
     home: PathBuf,
     repo: PathBuf,
 }
 
 impl Tools {
-    /// Run the pinned Quoin in the example repository.
-    fn quoin(&self, args: &[&str]) -> Output {
-        Command::new(&self.quoin)
+    fn run(&self, program: &Path, args: &[&str]) -> Output {
+        Command::new(program)
             .args(args)
             .current_dir(&self.repo)
             .env("IX_HOME", &self.home)
             .output()
-            .expect("the pinned Quoin runs; see `make modules`")
+            .unwrap_or_else(|error| panic!("{}: {error}", program.display()))
+    }
+
+    /// Run the pinned Quoin in the example repository: it installs modules and
+    /// records evidence.
+    fn quoin(&self, args: &[&str]) -> Output {
+        self.run(&self.quoin, args)
+    }
+
+    /// Run the package consumer in the example repository.
+    fn consumer(&self, args: &[&str]) -> Output {
+        self.run(&self.consumer, args)
     }
 }
 
@@ -408,6 +420,7 @@ impl Tools {
 fn example_repository(work: &Path) -> Tools {
     let tools = Tools {
         quoin: root().join("tools/node_modules/.bin/quoin"),
+        consumer: package_consumer(),
         home: work.join("home"),
         repo: work.join("repo"),
     };
@@ -463,6 +476,7 @@ fn matrix_rows(matrix: &str) -> BTreeMap<String, Vec<String>> {
 
 #[trace("FR-069-AC-6")]
 #[test]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     let work = scratch("cmmc-package");
     let tools = example_repository(&work);
@@ -470,7 +484,7 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     let install = format!("path:{}", module.display());
     success(tools.quoin(&["module", "install", &install]), "install");
     let applicability = success(
-        tools.quoin(&["profile", "evaluate", "--out-dir", "binding"]),
+        tools.consumer(&["profile", "evaluate", "--out-dir", "binding"]),
         "profile evaluate",
     );
     fs::write(tools.repo.join("applicability.json"), applicability).expect("applicability");
@@ -487,7 +501,7 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
         "record artifact",
     );
     success(
-        tools.quoin(&[
+        tools.consumer(&[
             "evidence",
             "record-discharge",
             "--repo",
@@ -501,7 +515,6 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     );
     let modules = support::module_args();
     let mut args = vec![
-        "dossier",
         "generate",
         "--submission",
         NAME,
@@ -515,7 +528,7 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
         "2026-12-15T00:00:00Z",
     ];
     args.extend(modules.iter().map(String::as_str));
-    let output = tools.quoin(&args);
+    let output = tools.consumer(&args);
     assert_eq!(
         output.status.code(),
         Some(1),
@@ -534,7 +547,8 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
             rows[practice]
         );
     };
-    holds("AC.L2-3.1.4", "compliant");
+    holds("AC.L2-3.1.4", "attested");
+    holds("AC.L2-3.1.4", "its content is not judged");
     holds("AC.L2-3.1.4", "evidence://customer-artifacts/duties-1");
     holds("AC.L2-3.1.1", "undischarged");
     holds("AC.L2-3.1.16", "not_applicable");
@@ -544,22 +558,24 @@ fn the_package_shows_a_covered_an_open_and_a_not_applicable_practice() {
     for statement in [
         "gives no score and is no assessment",
         "Only an authorized assessor",
-        "None: every binding clause of the named clause sets is in a section.",
-        "assessment-scope is provided by the client",
-        "not-applicable-reasons is provided by the client",
+        "108 of the 108 binding clauses of this pack are in a section",
+        "practice-state: assessment-scope is not confirmed",
+        "practice-state: not-applicable-reasons is not confirmed",
     ] {
         assert!(package.contains(statement), "missing: {statement}");
     }
 }
-/// The result of Quoin's discharge when every practice of the set names one
-/// piece of evidence.
-fn discharge_each_practice(tools: &Tools, reference: &str) -> Value {
-    let facts: Vec<Value> = source_ids()
+/// The result of the package consumer's discharge when every practice of the set names one
+/// piece of evidence. A fact of a practice with more than one expected output names that
+/// evidence in `evidenceFor` for the first `named` of them.
+fn discharge_each_practice(tools: &Tools, reference: &str, named: usize) -> Value {
+    let set = set(NAME);
+    let facts: Vec<Value> = clauses(&set)
         .iter()
-        .map(|practice| {
-            json!({
+        .map(|clause| {
+            let mut fact = json!({
                 "kind": "direct",
-                "clauseId": practice,
+                "clauseId": id(clause),
                 "evidenceRefs": [reference],
                 "attestation": {
                     "attestedBy": "synthetic-owner",
@@ -567,11 +583,24 @@ fn discharge_each_practice(tools: &Tools, reference: &str) -> Value {
                     "attestedAt": "2026-12-01T00:00:00Z",
                     "expiresAt": "2027-12-01T00:00:00Z"
                 }
-            })
+            });
+            let outputs = clause["expectedOutputs"].as_array().expect("outputs");
+            if named > 0 && outputs.len() > 1 {
+                fact["evidenceFor"] = outputs
+                    .iter()
+                    .take(named)
+                    .map(|output| {
+                        let output = output.as_str().expect("output name");
+                        (output.to_owned(), json!([reference]))
+                    })
+                    .collect::<serde_json::Map<_, _>>()
+                    .into();
+            }
+            fact
         })
         .collect();
     fs::write(tools.repo.join("each.json"), json!(facts).to_string()).expect("facts");
-    let output = tools.quoin(&[
+    let output = tools.consumer(&[
         "discharge",
         "--binding",
         "binding.json",
@@ -593,6 +622,7 @@ fn listed<'a>(result: &'a Value, state: &str) -> impl Iterator<Item = &'a Value>
 
 #[trace("FR-069-AC-7")]
 #[test]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn no_test_run_and_no_scan_alone_closes_a_practice() {
     let work = scratch("cmmc-lone-evidence");
     let tools = example_repository(&work);
@@ -631,7 +661,7 @@ fn no_test_run_and_no_scan_alone_closes_a_practice() {
         "evidence://runs/SUITE-1/pass",
         "evidence://scans/SUITE-1/scan",
     ] {
-        let result = discharge_each_practice(&tools, reference);
+        let result = discharge_each_practice(&tools, reference, 0);
         let refused: BTreeSet<String> = listed(&result, "open")
             .filter(|entry| {
                 let reason = entry["reason"].as_str().unwrap_or_default();
@@ -642,7 +672,19 @@ fn no_test_run_and_no_scan_alone_closes_a_practice() {
         let accepted: Vec<String> = source_ids().difference(&refused).cloned().collect();
         assert!(accepted.is_empty(), "{reference} closes {accepted:?}");
     }
-    // The same facts close every practice with a recorded customer artifact.
-    let result = discharge_each_practice(&tools, "evidence://customer-artifacts/duties-1");
-    assert_eq!(listed(&result, "direct").count(), 110, "{result}");
+    // A recorded customer artifact closes every practice, once it is named for each output.
+    let artifact = "evidence://customer-artifacts/duties-1";
+    let unnamed = discharge_each_practice(&tools, artifact, 0);
+    assert_eq!(listed(&unnamed, "open").count(), 48, "{unnamed}");
+    // Naming it for only one of the two outputs leaves the practice open.
+    let one = discharge_each_practice(&tools, artifact, 1);
+    assert_eq!(listed(&one, "open").count(), 48, "{one}");
+    assert!(
+        listed(&one, "open").all(|entry| entry["reason"]
+            .as_str()
+            .is_some_and(|reason| reason.contains("other-systems-evidence"))),
+        "{one}"
+    );
+    let result = discharge_each_practice(&tools, artifact, 2);
+    assert_eq!(listed(&result, "attested").count(), 110, "{result}");
 }

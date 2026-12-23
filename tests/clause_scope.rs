@@ -119,6 +119,12 @@ fn nerc_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/nerc-cip-software-2026.json");
 }
 
+#[trace("FR-065-AC-2", "FR-071-AC-1")]
+#[test]
+fn nerc_access_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nerc-cip-access-logging-2026.json");
+}
+
 #[trace("FR-065-AC-2", "FR-040-AC-2")]
 #[test]
 fn cra_pack_accounts_for_every_id_of_its_source() {
@@ -167,12 +173,12 @@ fn cmmc_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/dod-cmmc-level-2.json");
 }
 
-/// The tests above name nine packs. A tenth needs its own test and list.
+/// The tests above name ten packs. An eleventh needs its own test and list.
 #[trace("FR-065-AC-2")]
 #[test]
 fn every_declared_pack_has_a_list_of_source_ids_and_a_silent_gap_is_found() {
     let declared = declared();
-    assert_eq!(declared.len(), 9, "{declared:?}");
+    assert_eq!(declared.len(), 10, "{declared:?}");
     for path in &declared {
         let source = source_ids(path);
         let mut set = pack(path);
@@ -670,7 +676,7 @@ fn outcomes(name: &str, with_scope: bool) -> BTreeMap<String, Value> {
 #[test]
 fn scope_leaves_the_clause_outcomes_unchanged() {
     let with = outcomes("scope-with", true);
-    assert_eq!(with.len(), 9);
+    assert_eq!(with.len(), 10);
     assert_eq!(with, outcomes("scope-without", false));
 }
 

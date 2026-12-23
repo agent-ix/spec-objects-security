@@ -30,11 +30,15 @@ npm install @agent-ix/spec-objects-security
 ```
 
 ```bash
+# start a record from its skeleton
+mkdir -p spec
+cp node_modules/@agent-ix/spec-objects-security/skeletons/threat.md spec/THREAT-001.md
+
 # quoin — resolve the module from npm by name
-quoin plugin install package:@agent-ix/spec-objects-security
+quoin module install package:@agent-ix/spec-objects-security
 
 # or point any tool at the installed package root
-quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-security
+quire validate "spec/**/*.md" --module node_modules/@agent-ix/spec-objects-security
 ```
 
 The `nist-sp800-82r3-ot` profile selects the NIST SP 800-82 Rev. 3 OT overlay.
@@ -95,13 +99,13 @@ The model does not map roles to purposes and data categories. A project that nee
 
 ### With quoin (recommended)
 
-[`quoin`](https://github.com/agent-ix/quoin) is the spec-domain authoring CLI. Install the module as a plugin, then author and validate:
+[`quoin`](https://github.com/agent-ix/quoin) is the spec-domain authoring CLI. Install the module, here from a checkout beside your project, then author and validate:
 
 ```bash
-quoin plugin install path:../spec-objects-security
-quoin catalog list                      # list the kinds this module adds
-quoin write . --types threat,control    # scaffold artifacts of these kinds
-quoin review                            # validate authored files
+quoin module install path:../spec-objects-security/spec_objects_security
+quoin catalog list                      # list the kinds, with those this module adds
+quoin write . --types threat,control    # print the instructions to author these kinds
+quire validate "spec/**/*.md"           # validate the authored files
 ```
 
 ### With quire-cli directly
@@ -109,9 +113,10 @@ quoin review                            # validate authored files
 Point `quire` at this module (the package directory holds `manifest.yaml` and `skeletons/`):
 
 ```bash
-quire schema threat --module ./spec_objects_security                 # a kind's extraction contract
-quire validate spec/**/*.md --module ./spec_objects_security         # structural validation
-quire extract <DOC> --module ./spec_objects_security                 # extract structured data
+MODULE=node_modules/@agent-ix/spec-objects-security
+quire schema threat --module $MODULE              # a kind's extraction contract
+quire validate "spec/**/*.md" --module $MODULE    # structural validation
+quire extract spec/THREAT-001.md --module $MODULE # extract structured data
 ```
 
 See the [quire-cli usage docs](https://github.com/agent-ix/quire-cli#usage-instructions) for all commands.
@@ -229,7 +234,8 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `dod/cmmc-level-2@2024-12-16` | [32 CFR Part 170](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170), § 170.14(c)(3), effective 2024-12-16, which takes the requirements of [NIST SP 800-171 Rev. 2](https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final), February 2020, updated 2021-01-28 |
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
-| `nerc/cip-software@2026-12-22` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-22 |
+| `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 (R4 and R5 of it); module snapshot dated 2026-12-23; versions in force then, inactive after 2028-06-30; not independently verified |
+| `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
@@ -312,7 +318,7 @@ this pack in the same way. Update both together.
 | `cisa-ssd-attestation-1.0` | CISA Secure Software Development Attestation Form Version 1.0, released 2024-03-11; OMB expiration 2027-03-31 |
 | `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-csf-2.0` | NIST CSF 2.0, NIST CSWP 29, published 2024-02-26 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
@@ -328,11 +334,27 @@ this pack in the same way. Update both together.
 | `dod-cmmc-level-2` | 32 CFR Part 170, effective 2024-12-16, with the requirements of NIST SP 800-171 Rev. 2, February 2020, updated 2021-01-28 |
 | `eu-cra-2024-2847` | Regulation (EU) 2024/2847, published 2024-11-20 |
 | `eu-device-gdpr-ai-act` | MDR 2017/745 module version 2026-07-19; MDCG 2019-16 Rev. 1 (July 2020); GDPR 2016/679, 2016-05-04; AI Act 2024/1689 module version 2026-07-27 |
-| `nerc-cip-software-2026` | NERC CIP CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; snapshot dated 2026-12-22 |
+| `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
 | `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
+
+The NERC CIP profile asks for facts that only the utility can give. Without the
+CIP-002 impact rating of the system, every clause is unresolved:
+
+```yaml
+profile: nerc-cip-software-2026
+context:
+  responsible-entity: utility
+  impact-rating: low                    # high, medium, low or none
+  external-routable-connectivity: "no"  # asked for medium and high impact
+  control-center: "no"
+  dial-up-connectivity: "no"
+```
+
+With `low` or `none` the clauses for high and medium impact systems do not bind.
+The duties for low impact systems are in CIP-003.
 
 ## Development
 
@@ -342,8 +364,9 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
-make modules        # the pinned upstream modules (npm) and Quire CLI (cargo install)
-make test           # cargo test: strict Quire validation of tests/fixtures
+make modules        # the pinned upstream modules and Quoin (npm) and Quire CLI (cargo install)
+make test           # cargo test; needs fsl on the PATH or in FSL_BIN, and the network
+make consumer-acceptance  # the ignored tests; needs PACKAGE_CONSUMER, Pandoc, Engineering Assurance and mmdr
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```
@@ -368,18 +391,27 @@ schemas that `make install` installs, and the recorded verdicts of the crate.
 `tests/fixtures/flow-monitor/`, compares it with the files in `rules/` there, and
 checks what the generator refuses. When the files are to change, copy the new ones
 from the directory that the failed comparison names.
-`make monitor-integration` compares the recorded verdicts with the `fsl` named by
-`FSL_BIN`, for the rule about readings too, and runs the generated rules with it. It needs `make modules`. It is run by
-hand; no workflow runs it. Run it after a change of a rule file, of the generator or
-of a recorded verdict, because the other tests cannot see that a recorded verdict is
+`make test` also compares the recorded verdicts with the `fsl` named by `FSL_BIN`, or
+the one on the `PATH`, for the rule about readings too, and runs the generated rules
+with it. `make monitor-integration` runs only these suites. Run it after a change of a
+rule file, of the generator or of a recorded verdict, because the tests without `fsl`
+cannot see that a recorded verdict is
 stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
 relation checks are warnings under `--strict` and can be promoted or switched
 off with `--severity`. `policy_questions` checks the `physical_operation`
-category on a turbine. Its ignored test runs the Quoin named by `QUOIN`
-(v0.48.0 or later) and expects a question about that turbine.
+category on a turbine, and that Quoin asks a question about that turbine.
+`quoin_install` installs the module with Quoin in an empty home. `governance` checks the
+corporate governance example with the Governance module. `readme` runs the commands of
+"Install this module via npm" and "How this module is used" for a new user. `QUOIN` and
+`QUIRE` can name other programs than the pinned ones.
+
+The ignored tests make submission packages with the package consumer.
+[Submission package tests](tests/data/submission-acceptance.md) says how to run them and
+records the last complete run.
+
 The Cargo package is test-only: it is never published
 and is not in the npm package.
 

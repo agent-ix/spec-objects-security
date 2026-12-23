@@ -7,7 +7,7 @@ description: "Index of artifacts in this directory."
 
 ## Contents
 
-* [FR-001: Module manifest activates against filament-core](./FR-001-module-manifest-activates.md)
+* [FR-001: The module publishes a conforming manifest](./FR-001-module-manifest-activates.md)
 * [FR-002: Emit the module's JSON Schemas from a TypeSpec package importing semantic-core](./FR-002-emitted-json-schemas.md)
 * [FR-003: Declare the semantic-module contract in the manifest](./FR-003-semantic-manifest-contract.md)
 * [FR-004: Give every security object type a role-distinct declaration schema](./FR-004-role-schemas.md)
@@ -74,3 +74,5 @@ description: "Index of artifacts in this directory."
 * [FR-067: Number the readings of a source for a monitoring session](./FR-067-numbered-reading-event.md)
 * [FR-068: The CRA pack records from when its clauses apply and shows it](./FR-068-cra-application-dates.md)
 * [FR-069: The module ships the CMMC Level 2 practices and a report profile](./FR-069-cmmc-level-2-report-profile.md)
+* [FR-070: The module is tested with the programs that use it](./FR-070-checks-with-the-programs-that-use-the-module.md)
+* [FR-071: The module ships a NERC CIP access and logging clause set](./FR-071-nerc-cip-access-logging-set.md)

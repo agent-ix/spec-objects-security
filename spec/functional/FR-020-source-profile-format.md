@@ -57,7 +57,7 @@ A profile names sets by key and carries no clause or standard text, so it cannot
 | FR-020-AC-3 | A profile with an empty `clauseSets`, a key with an empty field, or a repeated key fails inspection. | Inspection |
 | FR-020-AC-4 | A profile with an unknown top-level key, or a `context` entry with an empty or non-string value, fails inspection. | Inspection |
 | FR-020-AC-5 | A profile carrying `text` or `title` under a `clauseSets` entry fails inspection. | Inspection |
-| FR-020-AC-6 | The module manifest has no `profiles` key and still activates against filament-core. | Test |
+| FR-020-AC-6 | The module manifest has no `profiles` key. (Amended 2026-12-22: the activation half was retired with FR-001-AC-2.) | Test |
 
 FR-020-AC-1 through FR-020-AC-5 use inspection against the Behavior above. The former repository profile tests
 were removed with the Python tooling on 2026-12-20. Quoin validates ordinary profiles and Dossier validates the OT

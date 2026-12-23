@@ -10,7 +10,7 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::{Value, json};
-use support::{copy_tree, corpus_findings, fixtures, quire, root, scratch, validate};
+use support::{OBJECT_TYPES, copy_tree, corpus_findings, fixtures, quire, root, scratch, validate};
 
 /// `quire validate` of one corpus document against a copy of this module
 /// whose manifest `edit` rewrites. Returns (success, stdout + stderr).
@@ -38,7 +38,7 @@ fn validate_with_manifest(name: &str, edit: impl Fn(&str) -> String) -> (bool, S
     )
 }
 
-/// Implements: FR-003-AC-7.
+#[trace("FR-003-AC-7")]
 #[test]
 fn the_shipped_manifest_loads() {
     let (success, text) = validate_with_manifest("manifest-shipped", str::to_string);
@@ -58,42 +58,7 @@ fn the_export_list_matches_the_semantic_contract() {
         .iter()
         .map(|name| name.as_str().expect("export name"))
         .collect::<Vec<_>>();
-    assert_eq!(
-        exports,
-        [
-            "auth_flow",
-            "authorization_policy",
-            "permission",
-            "scope",
-            "role",
-            "secret",
-            "encryption_key",
-            "session_config",
-            "data_classification",
-            "class_reclassification",
-            "trust_boundary",
-            "audit_event",
-            "csrf_token",
-            "cors_policy",
-            "password_policy",
-            "mfa_method",
-            "jwt_claim",
-            "threat",
-            "control",
-            "risk",
-            "vulnerability",
-            "anomaly",
-            "asset",
-            "attack_surface",
-            "policy",
-            "audit_finding",
-            "soup_record",
-            "scope_exclusion",
-            "threat_model",
-            "processing_activity",
-            "dpia",
-        ]
-    );
+    assert_eq!(exports, OBJECT_TYPES);
 }
 
 #[test]
@@ -295,7 +260,7 @@ fn scope_exclusion_schema_seals_its_eight_payload_keys_at_the_root() {
     assert_eq!(schema["additionalProperties"], false);
 }
 
-/// Implements: FR-003-AC-7.
+#[trace("FR-003-AC-7")]
 #[test]
 fn an_unknown_top_level_key_is_refused_by_name() {
     let (success, text) =
@@ -317,6 +282,22 @@ fn an_unknown_semantic_key_is_refused_by_name() {
     assert!(!success, "{text}");
     assert!(text.contains("semantic.unknown-key"), "{text}");
     assert!(text.contains("unknown key(s) foo"), "{text}");
+}
+
+#[trace("FR-020-AC-6")]
+#[test]
+fn the_manifest_has_no_profiles_key() {
+    let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml"))
+        .expect("read manifest");
+    let documents = Yaml::load_from_str(&manifest).expect("parse manifest");
+    let keys: Vec<_> = documents[0]
+        .as_mapping()
+        .expect("manifest mapping")
+        .keys()
+        .filter_map(Yaml::as_str)
+        .collect();
+    assert!(keys.contains(&"clause_sets"), "{keys:?}");
+    assert!(!keys.contains(&"profiles"), "{keys:?}");
 }
 
 #[test]

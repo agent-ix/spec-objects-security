@@ -10,8 +10,8 @@ description: >-
   which are those of NIST SP 800-171 Rev. 2. The requirements mapping matrix shows
   each practice as covered by linked evidence, open, or not applicable with a
   reason. No test run and no scan closes a practice by itself: the supplier cites
-  them in a recorded customer artifact. The word compliant in the matrix means
-  only that evidence is linked.
+  them in a recorded customer artifact. The word attested in the matrix means
+  only that a recorded customer artifact is linked, and its content is not judged.
   Sections named Development evidence hold the practices that records of
   software development can support, and only for the software they describe.
   Sections named Other evidence hold the practices that need evidence from

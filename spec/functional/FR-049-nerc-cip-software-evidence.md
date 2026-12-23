@@ -49,13 +49,24 @@ without making compliance or incident-reporting decisions.
   numbered items below the parts of CIP-010-4 R1); the sentences of CIP-010-4 R1
   and R2, CIP-007-6 R2 and CIP-013-2 R1, which it holds through their parts; and
   the requirements outside the selection, which still bind the utility for its
-  applicable systems: CIP-007-6 R1, R3, R4 and R5, CIP-010-4 R4 with its Attachment
+  applicable systems: CIP-007-6 R1, R3, R4 and R5 (R4 and R5 are in
+  `nerc/cip-access-logging`), CIP-010-4 R4 with its Attachment
   1, CIP-013-2 R3 and CIP-008-6 R2 and R3.
-- The set has no dimension for the impact rating or the external routable
-  connectivity of a system. The `selection` of the scope SHALL say so. It SHALL also
-  say that a utility with neither high nor medium impact systems is exempt from the
-  four standards, that the duties for low impact systems are in CIP-003, and that
-  such a utility must also name a CIP Senior Manager and document any delegation
+- The set SHALL declare the classification dimension `impact-rating` with the
+  values `high`, `medium`, `low` and `none`: the rating, under CIP-002, of the BES
+  Cyber System that the software of the repository belongs to, and `none` for a
+  system with no rating. The person supplies it; neither the set nor the profile
+  sets a default. A clause of the set SHALL bind only when the responsible entity
+  is `utility` and the rating is `high` or `medium`, and CIP-010-4 R1.5 and R2.1
+  only when it is `high`. Without the rating, each clause of a utility is
+  unresolved, with a reason that names the dimension.
+- The `selection` of the scope SHALL say that the set does not apply the external
+  routable connectivity of a system. It SHALL also say that a utility with neither
+  high nor medium impact systems is exempt from the four standards, that the duties
+  for low impact systems are in CIP-003, that the set
+  `nerc/cip-access-logging` ([FR-071](./FR-071-nerc-cip-access-logging-set.md))
+  holds the access duties of CIP-003-9 for low impact systems, and that such a
+  utility must also name a CIP Senior Manager and document any delegation
   (CIP-003-9 R3 and R4).
 - The `reason` of each requirement outside the selection SHALL name the applicable
   systems of its parts: high impact, medium impact, medium impact at control centers,
@@ -73,6 +84,9 @@ without making compliance or incident-reporting decisions.
 - The source profile SHALL declare the responsible entity as `utility` or
   `supplier`. CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6 Responsible Entity
   requirements SHALL bind only for the utility context.
+- The source profile and the submission profile SHALL name both NERC CIP sets,
+  this set and `nerc/cip-access-logging`. Their descriptions SHALL ask for the
+  impact rating and SHALL point a low impact utility to CIP-003.
 - The submission profile SHALL group utility configuration baselines and
   changes, patch assessments, utility procurement and supply-chain plan,
   vendor disclosure and integrity/authenticity evidence, coordinated response,
@@ -86,9 +100,9 @@ without making compliance or incident-reporting decisions.
   section without attaching utility CIP legal clauses, so
   supplier exports retain vendor prompts under the nonbinding supplier context
   while omitting the utility's procurement-plan prompt.
-- Given a repository's source-profile evaluation, Quoin SHALL generate a
-  submission package whose section applicability follows the utility context
-  and whose dossier report lists missing records and client-provided evidence.
+- Given a repository's source-profile evaluation, the package consumer (FR-070)
+  SHALL generate a submission package whose section applicability follows the
+  utility context and whose dossier report lists missing records and client-provided evidence.
   The generated package report SHALL carry those applicability and gap results.
   DOCX export SHALL preserve content for registered supporting dossier kinds.
 - The package SHALL NOT claim that a clause or evidence item is satisfied.
@@ -102,10 +116,11 @@ without making compliance or incident-reporting decisions.
 |----|----------|--------------|
 | FR-049-AC-1 | Current clause identifiers are CIP-010-4 R1.1 to R1.6, R2.1 and R3, CIP-007-6 R2.1 to R2.4, CIP-013-2 R1.1/R1.2/R2/R1.2.2/R1.2.4/R1.2.5 and CIP-008-6 R1/R4, with original titles and official citations only. | Test and inspection |
 | FR-049-AC-2 | Real clause evaluation binds Responsible Entity clauses for `utility` and leaves them not binding for `supplier`; supplier evidence remains a client input under the utility's CIP-013 plan. | Test |
-| FR-049-AC-3 | Real Quoin package generation carries utility section applicability and contains concrete missing baseline/release, SBOM, vulnerability and client-evidence gaps. Supplier package generation retains supplier product-evidence, SBOM and signature prompts while omitting utility verification and supply-chain-plan gaps. | Test and demonstration |
+| FR-049-AC-3 | Package generation by the package consumer (FR-070) carries utility section applicability and contains concrete missing baseline/release, SBOM, vulnerability and client-evidence gaps. Supplier package generation retains supplier product-evidence, SBOM and signature prompts while omitting utility verification and supply-chain-plan gaps. | Test |
 | FR-049-AC-4 | The profile and export make no compliance claim; future standards and deferred deadline-clock/change-report behavior are identified accurately. | Inspection |
-| FR-049-AC-5 | The submission profile references every clause of the set exactly once, and the submission profile and the source profile name the exact version of the set. A copy without CIP-010-4 R1.4 and a copy with an older version fail this check. | Test |
+| FR-049-AC-5 | The submission profile references every clause of both sets exactly once, and the submission profile and the source profile name the exact version of each set. A copy without CIP-010-4 R1.4 and a copy with an older version fail this check. | Test |
 | FR-049-AC-6 | The `selection` names impact rating, external routable connectivity, the exemption and CIP-003. Each of the eight requirements outside the selection gives the applicable systems of its parts. Each clause title names its impact ratings, with only high impact for CIP-010-4 R1.5 and R2.1. The title of CIP-007-6 R2.4 and the submission profile name the timeframe in the plan and the CIP Senior Manager or delegate as approver of a revision or extension. | Test and inspection |
+| FR-049-AC-7 | For a `utility`, evaluation without `impact-rating` leaves every clause of the set unresolved with a reason that names `impact-rating`; `low` and `none` leave every clause not binding; `medium` binds every clause except CIP-010-4 R1.5 and R2.1, which do not bind; `high` binds every clause. For a `supplier` every clause is not binding, with or without a rating. | Test |
 
 ## Dependencies
 
