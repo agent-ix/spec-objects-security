@@ -48,7 +48,7 @@ description: "Index of artifacts in this directory."
 * [FR-040: The module declares the EU Cyber Resilience Act clause set](./FR-040-cra-clause-set.md)
 * [FR-041: The module ships a CRA technical documentation profile and declaration template](./FR-041-cra-submission-profile.md)
 * [FR-042: The module ships an SP 800-82 Rev. 3 OT overlay report profile over SP 800-53](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)
-* [FR-043: The module ships a NIS2 Article 21 and 23 clause set and report profile](./FR-043-nis2-risk-management-and-reporting.md)
+* [FR-043: The module ships a NIS2 Article 20, 21 and 23 clause set and report profile](./FR-043-nis2-risk-management-and-reporting.md)
 * [FR-044: Identify tenant access resources](./FR-044-identify-tenant-access-resources.md)
 * [FR-045: Declare resource-scoped permissions](./FR-045-declare-resource-scoped-permissions.md)
 * [FR-046: Declare namespaced characteristics on data classifications](./FR-046-field-classification-characteristics.md)
@@ -69,3 +69,4 @@ description: "Index of artifacts in this directory."
 * [FR-062: A Rust crate exports the run-time monitoring contracts](./FR-062-monitoring-contracts-crate.md)
 * [FR-063: A numbered sink event states one observed write to a data sink](./FR-063-numbered-sink-event.md)
 * [FR-064: A generator turns a declared flow rule into a run-time monitor rule](./FR-064-monitor-rule-from-flow-rule.md)
+* [FR-065: A clause pack states its scope, its omissions and its comparison with the source](./FR-065-clause-pack-scope.md)

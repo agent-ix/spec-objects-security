@@ -12,7 +12,7 @@
       "pattern": "^[!-~]{1,64}$"
     },
     "responsible": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },
     "rationale": {
       "type": "string",
@@ -23,7 +23,7 @@
       "pattern": "^(delegated|accepted_risk|temporary_exception)$"
     },
     "decision_owner": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },
     "approval_ref": {
       "type": "string",

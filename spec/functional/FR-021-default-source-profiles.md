@@ -20,7 +20,7 @@ sources are free to publish: NIST and OWASP publications and public law.
 | `us-device-cybersecurity-hipaa` | US device cybersecurity statute and FDA guidance, and the HIPAA Security Rule |
 | `eu-device-gdpr-ai-act` | EU device regulation cybersecurity, GDPR, and the AI Act |
 | `eu-cra-2024-2847` | EU Cyber Resilience Act |
-| `nis2-2024-2690` | Directive (EU) 2022/2555 Articles 21 and 23 and Implementing Regulation (EU) 2024/2690 |
+| `nis2-2024-2690` | Directive (EU) 2022/2555 Articles 20, 21 and 23 and Implementing Regulation (EU) 2024/2690 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3 OT overlay on the SP 800-53 Rev. 5 clause set |
 | `web-app-baseline` | NIST and OWASP application security |
 

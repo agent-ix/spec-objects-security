@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackComparedByMaintainerV1.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "const": "compared_by_maintainer"
+    },
+    "edition": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The edition that was read."
+    },
+    "method": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "What was compared and how, and what was not."
+    },
+    "date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ClausePackDate.json"
+    },
+    "comparedBy": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "Who or what compared, for example that it was an AI agent."
+    },
+    "sourceIds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647,
+      "description": "The number of ids in the source: the clauses of the pack and the omitted ids."
+    }
+  },
+  "required": [
+    "status",
+    "edition",
+    "method",
+    "date",
+    "comparedBy",
+    "sourceIds"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The maintainer of the pack compared its ids with the source. This is no independent verification."
+}

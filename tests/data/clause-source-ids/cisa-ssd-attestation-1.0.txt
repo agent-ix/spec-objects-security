@@ -1,0 +1,18 @@
+# Ids of the attested items of the CISA Secure Software Development Attestation Form, Section III. Public domain.
+# Origin: https://www.cisa.gov/sites/default/files/2024-04/Self_Attestation_Common_Form_FINAL_508c.pdf
+# (OMB Control No. 1670-0052, expiration 2027-03-31)
+# Read: 2026-12-22
+# Unit: each numbered item and each lettered item under it.
+1
+1a
+1b
+1c
+1d
+1e
+1f
+2
+3
+4
+4a
+4b
+4c

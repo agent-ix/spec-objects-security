@@ -11,13 +11,16 @@ sections:
     title: Entity scope and organisation-wide governance
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: ["21.1", 21.2.a]
+        ids: ["20.1", "20.2", "21.1", 21.2.a]
     documents: [threat-model]
     clientProvided:
       - id: entity-registration-and-governance
         description: >-
           Entity designation, competent authority contacts, management approval,
-          risk acceptance, resources and organisation-wide policy.
+          risk acceptance, resources and organisation-wide policy. Include the
+          management bodies' approval and oversight of the risk-management
+          measures, the training that their members followed, and any similar
+          training offered to employees.
   - id: product-and-system-risk
     title: Risk assessment, systems and security controls
     clauses:
@@ -145,7 +148,7 @@ sections:
         ids: [2690.Art5]
     clientProvided:
       - id: dns-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 5.
+        description: Evidence of the service-specific criteria in Article 5.
   - id: tld-significance
     title: TLD registry significance
     clauses:
@@ -153,7 +156,7 @@ sections:
         ids: [2690.Art6]
     clientProvided:
       - id: tld-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 6.
+        description: Evidence of the service-specific criteria in Article 6.
   - id: cloud-significance
     title: Cloud service significance
     clauses:
@@ -161,7 +164,7 @@ sections:
         ids: [2690.Art7]
     clientProvided:
       - id: cloud-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 7.
+        description: Evidence of the service-specific criteria in Article 7.
   - id: data-centre-significance
     title: Data centre significance
     clauses:
@@ -169,7 +172,7 @@ sections:
         ids: [2690.Art8]
     clientProvided:
       - id: data-centre-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 8.
+        description: Evidence of the service-specific criteria in Article 8.
   - id: content-delivery-significance
     title: Content delivery network significance
     clauses:
@@ -177,7 +180,7 @@ sections:
         ids: [2690.Art9]
     clientProvided:
       - id: content-delivery-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 9.
+        description: Evidence of the service-specific criteria in Article 9.
   - id: managed-services-significance
     title: Managed service and managed security service significance
     clauses:
@@ -185,7 +188,7 @@ sections:
         ids: [2690.Art10]
     clientProvided:
       - id: managed-services-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 10.
+        description: Evidence of the service-specific criteria in Article 10.
   - id: marketplace-significance
     title: Online marketplace significance
     clauses:
@@ -193,7 +196,7 @@ sections:
         ids: [2690.Art11]
     clientProvided:
       - id: marketplace-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 11.
+        description: Evidence of the service-specific criteria in Article 11.
   - id: search-significance
     title: Online search engine significance
     clauses:
@@ -201,7 +204,7 @@ sections:
         ids: [2690.Art12]
     clientProvided:
       - id: search-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 12.
+        description: Evidence of the service-specific criteria in Article 12.
   - id: social-network-significance
     title: Social networking platform significance
     clauses:
@@ -209,7 +212,7 @@ sections:
         ids: [2690.Art13]
     clientProvided:
       - id: social-network-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 13.
+        description: Evidence of the service-specific criteria in Article 13.
   - id: trust-service-significance
     title: Trust service significance
     clauses:
@@ -217,4 +220,4 @@ sections:
         ids: [2690.Art14]
     clientProvided:
       - id: trust-service-significance-evidence
-        description: Evidence of the service-specific thresholds in Article 14.
+        description: Evidence of the service-specific criteria in Article 14.

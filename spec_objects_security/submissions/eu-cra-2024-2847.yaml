@@ -15,7 +15,7 @@ sections:
     title: Product identity and user information
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
-        ids: [Annex-VII.1(a), Annex-VII.1(b), Annex-VII.1(c), Annex-VII.1(d), Art13(18), Art13(19)]
+        ids: [Annex-VII.1(a), Annex-VII.1(b), Annex-VII.1(c), Annex-VII.1(d), Art13(15), Art13(16), Art13(18), Art13(19)]
     documents: [software-description, release-record]
     clientProvided:
       - id: product-and-user-material
@@ -23,7 +23,9 @@ sections:
           Product identity and intended use, relevant software versions,
           hardware illustrations and marking where relevant, Annex II
           user instructions, contact details, support end date and their
-          availability to users.
+          availability to users. Include the type, batch or serial number or
+          other identifying element, the manufacturer's name and contact
+          details, and where each of them is shown.
   - id: risk-assessment
     title: Cybersecurity risk assessment and applicability
     clauses:
@@ -42,7 +44,7 @@ sections:
     title: Essential product security requirements
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
-        ids: [Annex-I.I.2(b), Annex-I.I.2(d), Annex-I.I.2(e), Annex-I.I.2(f), Annex-I.I.2(g), Annex-I.I.2(h), Annex-I.I.2(i), Annex-I.I.2(j), Annex-I.I.2(k), Annex-I.I.2(l), Annex-I.I.2(m)]
+        ids: [Art13(1), Annex-I.I.2(b), Annex-I.I.2(d), Annex-I.I.2(e), Annex-I.I.2(f), Annex-I.I.2(g), Annex-I.I.2(h), Annex-I.I.2(i), Annex-I.I.2(j), Annex-I.I.2(k), Annex-I.I.2(l), Annex-I.I.2(m)]
     documents: [threat-model, architecture, verification-report]
     clientProvided:
       - id: safeguards-and-tests
@@ -166,7 +168,7 @@ sections:
     title: Severe incident reporting
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
-        ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c)]
+        ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c), Art14(5)]
     clientProvided:
       - id: severe-incident-notices
         description: >-
@@ -187,6 +189,20 @@ sections:
           Selected coordinator endpoint and rationale, requested interim
           status reports, and evidence of affected-user notices with
           mitigation information when warranted.
+  - id: corrective-action-and-authorities
+    title: Corrective action, authority requests and end of operations
+    clauses:
+      - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
+        ids: [Art13(21), Art13(22), Art13(23)]
+    clientProvided:
+      - id: corrective-action-and-authority-records
+        description: >-
+          Decisions and evidence for corrective measures to a nonconforming
+          product or process during the support period, or for withdrawal or
+          recall of the product, answers and cooperation given to market
+          surveillance authorities on a reasoned request, and any notice to
+          authorities and users before the manufacturer ceases operations and
+          can no longer comply. State when none of these occurred.
   - id: technical-file
     title: Assembly and maintenance of the technical file
     clauses:
