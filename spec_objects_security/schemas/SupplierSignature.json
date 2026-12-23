@@ -14,15 +14,40 @@
     "signature_digest": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "digest_algorithm": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "sha224"
+        },
+        {
+          "type": "string",
+          "const": "sha256"
+        },
+        {
+          "type": "string",
+          "const": "sha384"
+        },
+        {
+          "type": "string",
+          "const": "sha512"
+        }
+      ]
+    },
+    "signed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
     }
   },
   "required": [
     "signer",
     "key_fingerprint",
-    "signature_digest"
+    "signature_digest",
+    "digest_algorithm"
   ],
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "The supplier's signature that a check verified. `signer` is the name that the\nkey or the person who recorded the check states; the record does not prove\nthat the key belongs to that name. `signature_digest` is the SHA-256 digest of\nthe signature file."
+  "description": "The supplier's signature that a check verified. `signer` is the name that the\nkey or the person who recorded the check states; the record does not prove\nthat the key belongs to that name. `signature_digest` is the SHA-256 digest of\nthe signature file. `digest_algorithm` is the digest the signature is made\nover, and `signed_at` the time the signature itself states, if it states one."
 }

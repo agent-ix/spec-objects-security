@@ -1439,12 +1439,15 @@ model AuditEvent {
  * The supplier's signature that a check verified. `signer` is the name that the
  * key or the person who recorded the check states; the record does not prove
  * that the key belongs to that name. `signature_digest` is the SHA-256 digest of
- * the signature file.
+ * the signature file. `digest_algorithm` is the digest the signature is made
+ * over, and `signed_at` the time the signature itself states, if it states one.
  */
 model SupplierSignature {
   @pattern("\\S") signer: string;
   @pattern("^([0-9A-F]{40}|[0-9A-F]{64}|SHA256:[A-Za-z0-9+/]{43})$") key_fingerprint: string;
   @pattern("^[a-f0-9]{64}$") signature_digest: string;
+  digest_algorithm: "sha224" | "sha256" | "sha384" | "sha512";
+  @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$") signed_at?: string;
   ...Record<never>;
 }
 

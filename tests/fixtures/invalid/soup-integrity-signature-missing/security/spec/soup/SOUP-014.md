@@ -19,6 +19,7 @@ integrity_checks:
       signer: "Example Release Signing"
       key_fingerprint: "SHA256:0123456789abcdefghijABCDEFGHIJ0123456789+/a"
       signature_digest: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      digest_algorithm: sha512
 ---
 # [SOUP-014] ExampleGatewayFirmware
 

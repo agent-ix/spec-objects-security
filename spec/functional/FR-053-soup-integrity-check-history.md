@@ -50,7 +50,10 @@ revision by the consuming workflow.
   digest is published.
 - An `openpgp_signature` or `ssh_signature` entry SHALL require `signature`
   with a nonempty `signer`, the `key_fingerprint` of the signing key and the
-  `signature_digest`, the SHA-256 digest of the signature file. It SHALL carry
+  `signature_digest`, the SHA-256 digest of the signature file, and the
+  `digest_algorithm` the signature is made over: `sha224`, `sha256`, `sha384` or
+  `sha512`. It MAY carry `signed_at`, the UTC time that the signature states, as
+  `YYYY-MM-DDThh:mm:ssZ`. It SHALL carry
   no `expected_digest`, and its `outcome` SHALL be `matched`: the file, the
   signature and the key belong together. A check that fails gives no entry. Its
   `source_ref` names the place where the supplier publishes the key.
@@ -80,7 +83,7 @@ revision by the consuming workflow.
 | FR-053-AC-2 | Absent, empty, and multiple-entry histories validate; a valid single entry validates; empty references, malformed digests, an unsupported method, and an unknown outcome fail schema validation. | Test |
 | FR-053-AC-3 | Module extraction preserves method and outcome as supplied and its schema validates their closed vocabularies and digest shapes. This is evidence validation only; it does not establish digest/outcome consistency. | Test and inspection |
 | FR-053-AC-4 | Retired here (2026-12-22): this is not behaviour of this repository. The program that builds the SOUP report from these records and checks the signed-off integrity history owns it: it accepts an empty history, for which "no vendor component check" is the accepted answer, accepts valid singleton and multiple-entry histories, and refuses a history containing any entry whose stated outcome contradicts digest equality, including when a later entry is consistent. | Withdrawn |
-| FR-053-AC-5 | A complete entry of each signature method validates and keeps its signer, key fingerprint and signature digest. An entry fails when its signature is missing, its signer is empty, its fingerprint has the form of the other method, its outcome is `mismatched`, it has an expected digest, or a published-digest entry has a signature or lacks the expected digest. | Test |
+| FR-053-AC-5 | A complete entry of each signature method validates and keeps its signer, key fingerprint, signature digest, digest algorithm and optional signing time. An entry fails when its signature or digest algorithm is missing, its digest algorithm or signing time is malformed, its signer is empty, its fingerprint has the form of the other method, its outcome is `mismatched`, it has an expected digest, or a published-digest entry has a signature or lacks the expected digest. | Test |
 
 ## Dependencies
 
