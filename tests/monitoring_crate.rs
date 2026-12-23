@@ -9,7 +9,8 @@ use std::fs;
 use agent_ix_flow_monitor::MonitorRule;
 use agent_ix_monitoring_contracts::{
     EVENT_SCHEMA_ID, EXAMPLES, EXTERNAL_SCHEMA_IDS, Example, REQUEST, RESULT_SCHEMA_ID,
-    RESULTS_REFUSED, RESULTS_VALID, RULE, SCHEMAS, SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
+    RESULT_V1_SCHEMA_ID, RESULTS_REFUSED, RESULTS_V1, RESULTS_VALID, RULE, SCHEMAS,
+    SINK_EVENT_SCHEMA_ID, SINK_EXAMPLES,
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
@@ -66,10 +67,9 @@ fn exported(entries: &[(&str, &str)]) -> BTreeMap<String, String> {
 fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
     assert_eq!(EVENT_SCHEMA_ID, format!("{BASE}{EVENT}.json"));
     assert_eq!(SINK_EVENT_SCHEMA_ID, format!("{BASE}{SINK_EVENT}.json"));
-    assert_eq!(
-        RESULT_SCHEMA_ID,
-        format!("{BASE}MonitoringSessionResultV1.json")
-    );
+    for (id, version) in [(RESULT_V1_SCHEMA_ID, 1), (RESULT_SCHEMA_ID, 2)] {
+        assert_eq!(id, format!("{BASE}MonitoringSessionResultV{version}.json"));
+    }
     for (id, text) in exported(SCHEMAS) {
         let schema: Value = serde_json::from_str(&text).expect("a JSON schema");
         assert_eq!(schema["$id"], id);
@@ -81,12 +81,17 @@ fn each_schema_has_its_id_as_key_and_is_the_shipped_file() {
 
 #[test]
 #[trace("FR-062-AC-2")]
-fn the_schemas_are_those_the_three_contracts_reach() {
+fn the_schemas_are_those_the_contracts_reach() {
     let held: BTreeMap<&str, Value> = SCHEMAS
         .iter()
         .map(|(id, text)| (*id, serde_json::from_str(text).expect("a JSON schema")))
         .collect();
-    let mut open = vec![EVENT_SCHEMA_ID, SINK_EVENT_SCHEMA_ID, RESULT_SCHEMA_ID];
+    let mut open = vec![
+        EVENT_SCHEMA_ID,
+        SINK_EVENT_SCHEMA_ID,
+        RESULT_SCHEMA_ID,
+        RESULT_V1_SCHEMA_ID,
+    ];
     let (mut reached, mut external) = (BTreeSet::new(), BTreeSet::new());
     while let Some(id) = open.pop() {
         let Some(schema) = held.get(id) else {
@@ -114,6 +119,7 @@ fn the_schemas_are_those_the_three_contracts_reach() {
 fn every_example_file_is_exported_under_its_name() {
     assert_eq!(exported(RESULTS_VALID), files("results/valid"));
     assert_eq!(exported(RESULTS_REFUSED), files("results/refused"));
+    assert_eq!(exported(RESULTS_V1), files("results/v1"));
 
     let of_sinks = SINK_EXAMPLES.iter().map(|sink| &sink.example);
     let names: BTreeSet<&str> = EXAMPLES

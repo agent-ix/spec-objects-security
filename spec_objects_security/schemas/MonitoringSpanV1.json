@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringSpanV1.json",
+  "type": "object",
+  "properties": {
+    "first_sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json"
+    },
+    "last_sequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitorSequence.json",
+      "description": "The number of the last window close received."
+    },
+    "opened": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "`opened` of the first window close received."
+    },
+    "closed": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/Rfc3339Instant.json",
+      "description": "`time` of the last window close received."
+    }
+  },
+  "required": [
+    "first_sequence",
+    "last_sequence",
+    "opened",
+    "closed"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "From the first number of a session to its last window close.\nReader rule: `last_sequence` is not below `first_sequence`."
+}

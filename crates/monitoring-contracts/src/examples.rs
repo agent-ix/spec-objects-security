@@ -921,6 +921,7 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "incomplete-no-window",
         result!("valid/incomplete-no-window"),
     ),
+    ("incomplete-readings", result!("valid/incomplete-readings")),
     ("nothing-observed", result!("valid/nothing-observed")),
     ("pass", result!("valid/pass")),
     ("violation", result!("valid/violation")),
@@ -928,11 +929,22 @@ pub const RESULTS_VALID: &[(&str, &str)] = &[
         "violation-in-empty-window",
         result!("valid/violation-in-empty-window"),
     ),
+    ("violation-not-ended", result!("valid/violation-not-ended")),
     (
         "violation-of-another-rule",
         result!("valid/violation-of-another-rule"),
     ),
     ("violation-with-gap", result!("valid/violation-with-gap")),
+];
+
+/// Results of version 1 that its schema accepts, by file name without `.json`: one for
+/// each outcome, and one without a window. For a program that reads a stored one.
+pub const RESULTS_V1: &[(&str, &str)] = &[
+    ("incomplete", result!("v1/incomplete")),
+    ("incomplete-no-window", result!("v1/incomplete-no-window")),
+    ("nothing-observed", result!("v1/nothing-observed")),
+    ("pass", result!("v1/pass")),
+    ("violation", result!("v1/violation")),
 ];
 
 /// Results that the result schema refuses, by file name without `.json`.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/MonitoringFaultV1.json",
+  "type": "string",
+  "enum": [
+    "cancelled",
+    "killed",
+    "late",
+    "limit",
+    "monitor_stopped",
+    "no_end",
+    "out_of_order",
+    "refused",
+    "repeated",
+    "unclear"
+  ],
+  "description": "Why a source of readings could not state them all."
+}

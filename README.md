@@ -148,10 +148,12 @@ supported links, reuse limits, and a synthetic example corpus.
   the default source profiles. Both ship in the npm package.
 - `spec_objects_security/monitors/` holds the access-logging rule in FSL and
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+  If you change the categories in `Watched`, change the `watches` line of the file with
+  them. A tool reads from that line whether the rule had anything to check.
 
 ### Run-time monitoring contracts
 
-Three of the schemas are JSON contracts for programs, not Markdown object types.
+Four of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
 [FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
@@ -161,7 +163,8 @@ about a write to a data sink.
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
 | `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
-| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/MonitoringSessionResultV2.json` | `monitoring-session-result/v2` | What one monitoring session covered and for which criterion: period, event numbers, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
+| `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | The first version, without the criterion and the event numbers. It stays so that a stored result can be read. |
 
 A lost event or a window without a count never gives a `pass`. A stream that ends
 early gives none either when it ends inside a window or when the session was
@@ -175,7 +178,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.3.0" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -310,7 +313,7 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.
-`monitoring_contracts` applies the three monitoring schemas to the streams and
+`monitoring_contracts` applies the monitoring schemas to the streams and
 results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
 schemas that `make install` installs, and the recorded verdicts of the crate.
