@@ -2,7 +2,7 @@
   "schema": "monitoring-session-result/v2",
   "criterion": "FR-9-AC-2",
   "record": "numbered-reading-event/v1",
-  "source": "turbine-seven",
+  "source": "cold-store-2",
   "period": {
     "start": "2026-03-02T08:00:00+01:00",
     "end": "2026-03-02T08:10:00+01:00"
@@ -51,8 +51,8 @@
   },
   "rule": {
     "authority": "example-org",
-    "identity": "demo:wind",
-    "clause": "BrakeAnswersInTime",
+    "identity": "cold-store:alarm-when-warm",
+    "clause": "AlarmWhenWarm",
     "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "request_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
   },

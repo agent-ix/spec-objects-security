@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use agent_ix_flow_monitor::{CATEGORIES, KINDS, kinds, watches};
+use agent_ix_flow_monitor::{CATEGORIES, KINDS, Watches, kinds, watches};
 use agent_ix_monitoring_contracts::Verdict;
 use serde_json::{Value, json};
 
@@ -94,6 +94,8 @@ pub enum Contract {
     Access,
     /// `numbered-sink-event/v1`: the writes of these kinds.
     Sink(Vec<u8>),
+    /// `numbered-reading-event/v1`: the readings.
+    Reading,
 }
 
 impl Contract {
@@ -107,24 +109,37 @@ impl Contract {
         match self {
             Self::Access => "numbered-monitor-event/v1",
             Self::Sink(_) => "numbered-sink-event/v1",
+            Self::Reading => "numbered-reading-event/v1",
         }
     }
 
-    /// The categories of a subject event. An access has one, or none.
-    fn categories(&self, observation: &Value) -> Vec<&'static str> {
+    /// What a subject event states for the `watches` lines. An access has one category,
+    /// or none.
+    fn stated_by(&self, observation: &Value) -> Stated {
         let sample = &observation["sample"];
         let index = |entry: &Value| -> usize {
             let integer = entry["integer"].as_str().expect("a category");
             integer.parse().expect("a number")
         };
         match self {
-            Self::Access => CATEGORIES
-                .into_iter()
-                .filter(|known| sample["classification"]["text"] == *known)
-                .collect(),
+            Self::Access => Stated::Categories(
+                CATEGORIES
+                    .into_iter()
+                    .filter(|known| sample["classification"]["text"] == *known)
+                    .collect(),
+            ),
             Self::Sink(_) => {
                 let set = sample["categories"]["set"].as_array().expect("a set");
-                set.iter().map(|entry| CATEGORIES[index(entry)]).collect()
+                Stated::Categories(set.iter().map(|entry| CATEGORIES[index(entry)]).collect())
+            }
+            Self::Reading => {
+                let values = sample.as_object().expect("a sample").iter();
+                let integers = values.filter(|(name, _)| *name != "kind");
+                let integers = integers.filter_map(|(name, value)| {
+                    let integer = value["integer"].as_str()?;
+                    Some((name.clone(), integer.parse().expect("an integer")))
+                });
+                Stated::Integers(integers.collect())
             }
         }
     }
@@ -133,7 +148,9 @@ impl Contract {
         match self {
             Self::Access if integer == "0" => Kind::Subject(0),
             Self::Access if integer == "2" => Kind::Close,
-            Self::Sink(_) if integer == "0" => Kind::Close,
+            Self::Sink(_) | Self::Reading if integer == "0" => Kind::Close,
+            Self::Reading if integer == "1" => Kind::Subject(0),
+            Self::Reading => Kind::Fault,
             Self::Sink(kinds) => kinds
                 .iter()
                 .find(|kind| kind.to_string() == integer)
@@ -147,6 +164,7 @@ impl Contract {
         let count = |value: &Value| value.as_u64().expect("a count");
         match self {
             Self::Access => BTreeMap::from([(0, count(&window["accesses"]))]),
+            Self::Reading => BTreeMap::from([(0, count(&window["readings"]))]),
             Self::Sink(kinds) => kinds
                 .iter()
                 .map(|kind| {
@@ -164,6 +182,33 @@ pub enum Kind {
     Subject(u8),
     Other,
     Close,
+    /// Something that the source states about its readings. It is in no window.
+    Fault,
+}
+
+/// What a subject event states for the `watches` lines of a rule.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Stated {
+    Categories(Vec<&'static str>),
+    /// The integers of a reading, by name.
+    Integers(BTreeMap<String, i64>),
+}
+
+impl Stated {
+    /// Whether a clause with these lines is about the event.
+    fn is_watched(&self, lines: &Watches) -> bool {
+        match self {
+            Self::Categories(categories) => lines.is_watched(categories),
+            Self::Integers(integers) => {
+                lines.is_reading_watched(|name| integers.get(name).copied())
+            }
+        }
+    }
+
+    /// An access or a write without a category. A reading has none to state.
+    fn is_unclassified(&self) -> bool {
+        matches!(self, Self::Categories(categories) if categories.is_empty())
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -181,8 +226,10 @@ pub struct Event {
     pub number: u64,
     pub time: Time,
     pub kind: Kind,
-    /// The categories of a subject event.
-    pub categories: Vec<&'static str>,
+    /// On a subject event only.
+    pub stated: Option<Stated>,
+    /// The cause that a fault states.
+    pub fault: Option<String>,
     /// What the event holds for the monitor.
     pub observation: Value,
     /// On a close only.
@@ -195,15 +242,13 @@ impl Event {
         let text = |value: &Value| value.as_str().expect("a string").to_owned();
         let count = |value: &Value| value.as_u64().expect("a count");
         let kind = contract.kind(&text(&event["observation"]["sample"]["kind"]["integer"]));
-        let categories = match kind {
-            Kind::Subject(_) => contract.categories(&event["observation"]),
-            Kind::Other | Kind::Close => Vec::new(),
-        };
+        let is_subject = matches!(kind, Kind::Subject(_));
         Self {
             number: count(&event["sequence"]),
             time: Time::parse(&text(&event["time"])),
             kind,
-            categories,
+            stated: is_subject.then(|| contract.stated_by(&event["observation"])),
+            fault: event.get("fault").map(|fault| text(&fault["cause"])),
             observation: event["observation"].clone(),
             window: event.get("window").map(|window| Window {
                 opened: Time::parse(&text(&window["opened"])),
@@ -316,8 +361,10 @@ pub struct Session {
     /// The first number of the session and that of the last window close, with the
     /// times at which the first window opened and the last one closed.
     pub span: Option<((u64, u64), (Time, Time))>,
-    /// The time and the categories of each subject event that was seen.
-    pub seen: Vec<(Time, Vec<&'static str>)>,
+    /// The time of each subject event that was seen, and what it states.
+    pub seen: Vec<(Time, Stated)>,
+    /// The causes of the faults received.
+    pub faults: BTreeSet<String>,
     /// The lines taken, the one that ends the session included.
     pub lines: usize,
 }
@@ -434,12 +481,17 @@ pub fn session(
         let follows = previous.is_none_or(|previous| {
             start == Some(previous.number + 1) && window.opened == previous.time
         });
-        let mut sound = start.is_some() && follows && window.opened <= close.time;
+        let since = previous.map_or(0, |previous| previous.number);
+        let after_fault = received
+            .range(since..close.number)
+            .any(|(_, event)| event.kind == Kind::Fault);
+        let mut sound = start.is_some() && follows && !after_fault && window.opened <= close.time;
         let mut decided = false;
         if let Some(start) = start {
             let range: Vec<&Event> = received
                 .range(start..close.number)
                 .map(|(_, event)| *event)
+                .filter(|event| event.kind != Kind::Fault)
                 .collect();
             let seen = range.len() as u64;
             let mut of_rule: BTreeMap<u8, u64> =
@@ -447,7 +499,8 @@ pub fn session(
             for event in &range {
                 if let Kind::Subject(kind) = event.kind {
                     *of_rule.entry(kind).or_default() += 1;
-                    of_subjects.push((event.time.clone(), event.categories.clone()));
+                    let stated = event.stated.clone().expect("a subject event");
+                    of_subjects.push((event.time.clone(), stated));
                 }
             }
             let total = |subjects: &BTreeMap<u8, u64>| subjects.values().sum::<u64>();
@@ -461,7 +514,7 @@ pub fn session(
             sound &= !whole || of_rule == window.subjects;
             let began_earlier = received
                 .get(&(start - 1))
-                .is_some_and(|event| event.kind != Kind::Close);
+                .is_some_and(|event| !matches!(event.kind, Kind::Close | Kind::Fault));
             let doubtful = conflicts.iter().any(|(number, last)| {
                 (start..close.number).contains(number) && *last < close.number
             });
@@ -553,6 +606,10 @@ pub fn session(
         covered_until,
         span,
         seen: of_subjects,
+        faults: received
+            .values()
+            .filter_map(|event| event.fault.clone())
+            .collect(),
         lines: taken,
     }
 }
@@ -561,12 +618,14 @@ impl Session {
     /// `watched` in the result: the subject events seen that the clause is about, and
     /// those without a category.
     fn watched(&self, rule: &str, clause: &str) -> Value {
-        let stated = watches(rule, clause).expect("well-formed lines");
-        let stated = stated.expect("a line for the clause");
+        let lines = watches(rule, clause).expect("well-formed lines");
+        let lines = lines.expect("a line for the clause");
         let watched = self.seen.iter();
-        let watched = watched.filter(|(_, categories)| stated.is_watched(categories));
+        let watched = watched.filter(|(_, stated)| stated.is_watched(&lines));
         let times: Vec<&Time> = watched.map(|(time, _)| time).collect();
-        let without = self.seen.iter().filter(|(_, it)| it.is_empty()).count();
+        let without = self.seen.iter();
+        let without = without.filter(|(_, stated)| stated.is_unclassified());
+        let without = without.count();
         let mut found = json!({"count": times.len(), "unclassified": without});
         if let (Some(first), Some(last)) = (times.iter().min(), times.iter().max()) {
             found["first"] = json!(first.text);
@@ -604,7 +663,7 @@ impl Session {
                 "positions": list(&self.violations, ["window_sequence", "event_sequence"]),
             },
             "watched": self.watched(recorded.rule, clause),
-            "faults": [],
+            "faults": self.faults,
             "lines": {"count": self.lines, "digest": format!("sha256:{}", "3".repeat(64))},
             "rule": {
                 "authority": request["program"]["source"]["authority"],
