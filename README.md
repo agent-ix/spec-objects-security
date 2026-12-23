@@ -140,13 +140,16 @@ supported links, reuse limits, and a synthetic example corpus.
 
 ### Run-time monitoring contracts
 
-Two of the schemas are JSON contracts for programs, not Markdown object types.
+Three of the schemas are JSON contracts for programs, not Markdown object types.
 [FR-061](spec/functional/FR-061-monitor-events-and-session-result.md) gives the
 rules for the source, the consumer and the tool that writes the result.
+[FR-063](spec/functional/FR-063-numbered-sink-event.md) says what a source states
+about a write to a data sink.
 
 | Schema | `schema` member | Content |
 | --- | --- | --- |
 | `schemas/NumberedMonitorEventV1.json` | `numbered-monitor-event/v1` | One access-logging observation with its source, sequence number and time. A window close also has the source's count of what it sent. |
+| `schemas/NumberedSinkEventV1.json` | `numbered-sink-event/v1` | One write to a data sink, with its sink, kind, data categories, role, purpose, provider and region. A window close also has the source's count of writes to each kind of sink. |
 | `schemas/MonitoringSessionResultV1.json` | `monitoring-session-result/v1` | What one monitoring session covered: period, counts, gaps, rule digests, `fsl` version and outcome. It holds no person and no item. |
 
 A lost event or a window without a count never gives a `pass`. A stream that ends
@@ -164,9 +167,20 @@ of a file and evaluates no rule. Pin it by release tag:
 agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.0" }
 ```
 
-Its feature `examples`, for tests, adds the access-logging rule and each example
+Its feature `examples`, for tests, adds the monitor rules and each example
 with the recorded `fsl` verdicts and the result to expect. Raise the version in its
 `Cargo.toml` when a schema, an example or a type that it exports changes.
+
+### Run-time rules from declared flow rules
+
+The crate `agent-ix-flow-monitor` in `crates/flow-monitor/` turns a declared flow
+rule about data sinks into a rule and a request for `fsl monitor`. Its input is the
+output of `quire relations --flow --json`. It writes the sinks, processor agreements
+and controls of the model into the rule, so the module ships no finished one:
+generate the rule again when the model changes. Of the starter rules, the four about
+sinks can be generated and the two about an untrusted boundary cannot.
+[FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
+what the generator refuses and what a pass does not prove.
 
 ## Verification status
 
@@ -241,14 +255,19 @@ and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.
-`monitoring_contracts` applies the two monitoring schemas to the streams and
+`monitoring_contracts` applies the three monitoring schemas to the streams and
 results in `tests/fixtures/monitoring/`, and reads the streams with a reader of
 the FR-061 session rules (`tests/support/session.rs`). It uses the semantic-core
 schemas that `make install` installs, and the recorded verdicts of the crate.
-`make monitor-integration` compares those verdicts with the `fsl` named by
-`FSL_BIN`. It is run by hand; no workflow runs it. Run it after a change of the
-rule file or of a recorded verdict, because the other tests cannot see that a
-recorded verdict is stale. `monitoring_crate` checks that the crate exports each file.
+`flow_monitor` generates the rule of each checkable flow rule for the model in
+`tests/fixtures/flow-monitor/`, compares it with the files in `rules/` there, and
+checks what the generator refuses. When the files are to change, copy the new ones
+from the directory that the failed comparison names.
+`make monitor-integration` compares the recorded verdicts with the `fsl` named by
+`FSL_BIN`, and runs the generated rules with it. It needs `make modules`. It is run by
+hand; no workflow runs it. Run it after a change of a rule file, of the generator or
+of a recorded verdict, because the other tests cannot see that a recorded verdict is
+stale. `monitoring_crate` checks that the crate exports each file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
