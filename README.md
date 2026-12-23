@@ -410,7 +410,7 @@ corporate governance example with the Governance module. `readme` runs the comma
 
 The ignored tests make submission packages with the package consumer.
 [Submission package tests](tests/data/submission-acceptance.md) says how to run them and
-what a run records. No complete run of the export tests is recorded yet.
+records the last complete run.
 
 The Cargo package is test-only: it is never published
 and is not in the npm package.

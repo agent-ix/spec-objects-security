@@ -38,7 +38,7 @@ incident response and recovery) are items the client supplies.
 | FR-034-AC-3 | The npm archive contains `package/submissions/nist-csf-2.0.yaml` with the shipped profile contents. | Test |
 | FR-034-AC-4 | With `nist/csf@2.0` selected by a source profile and the resulting applicability report provided to the package consumer, a repository missing the promised verification evidence exports a CSF 2.0 bundle with the verification section marked as applicable and its known document gap recorded. | Test |
 
-The page [submission package tests](../../tests/data/submission-acceptance.md) says how to run the test and what a run records. No complete run of the export tests is recorded yet.
+The page [submission package tests](../../tests/data/submission-acceptance.md) says how to run the test and records the last complete run.
 
 ## Dependencies
 

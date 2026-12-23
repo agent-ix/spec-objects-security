@@ -37,9 +37,29 @@ and the tests compare the gaps.
 
 ## Record of runs
 
-No complete run of the export tests is recorded yet. Whoever runs all of them records the run
-here: the date, the commit of this repository, the versions of the package consumer, Quire,
-Pandoc, Engineering Assurance and `mmdr`, the host system and the result of each test.
+The last complete run: `make modules` and `make consumer-acceptance` on 2026-12-23, at commit
+`18e76dd530b261ac650c95b20e625327c8d98b6b` of this repository, on Linux x86_64. It exited 0,
+all 13 ignored tests passed and the tree stayed clean. The versions were: package consumer
+0.2.0-89, Quire 0.59.0 (engine 0.73.1), Pandoc 3.14, Engineering Assurance 0.20.0 and `mmdr`
+0.3.1.
+
+| Suite | Test | Result |
+|---|---|---|
+| `clauses` | `discharge_accepts_declared_kind_and_refuses_wrong_kind` | ok |
+| `cmmc` | `no_test_run_and_no_scan_alone_closes_a_practice` | ok |
+| `cmmc` | `the_package_shows_a_covered_an_open_and_a_not_applicable_practice` | ok |
+| `nerc_cip` | `utility_consumer_exports_applicability_and_missing_evidence` | ok |
+| `nis2` | `declared_nis2_repository_exports_applicability_and_gaps` | ok |
+| `package_consumer` | `class_obligations_follow_the_component_requirements_relation` | ok |
+| `package_consumer` | `a_cisa_package_shows_the_missing_provenance_and_signature` | ok |
+| `package_consumer` | `an_ssdf_package_shows_the_missing_verification_and_release_evidence` | ok |
+| `package_consumer` | `a_csf_package_shows_the_missing_verification_evidence` | ok |
+| `plat2377_profiles` | `example_repository_generation_reports_sections_applicability_and_gaps` | ok |
+| `submissions` | `consumer_accepts_the_csf_profile_and_rejects_unknown_document_kinds` | ok |
+| `submissions` | `consumer_accepts_the_cisa_profile_and_rejects_unknown_block_list_kinds` | ok |
+| `submissions` | `consumer_accepts_the_ssdf_profile_and_rejects_unknown_block_list_kinds` | ok |
+
+Whoever runs all of them again replaces this record with the same facts.
 
 ## Approval records
 

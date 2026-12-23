@@ -57,7 +57,7 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
 
 The page [submission package tests](../../tests/data/submission-acceptance.md) says
-how to run the test and what a run records. No complete run of the export tests is recorded yet.
+how to run the test and records the last complete run.
 
 ## Dependencies
 
