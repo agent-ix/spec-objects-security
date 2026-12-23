@@ -29,9 +29,9 @@ relationships:
 ## Description
 
 The access-logging rule states that every access to an item in a watched
-category is followed by an audit record with the same actor and item before the
-next window close. The rule is FSL source, and `fsl monitor` checks a finished
-log against it. Audit controls are required by 45 CFR 164.312(b).
+category is followed by an audit record with the same actor, item and action
+before the next window close. The rule is FSL source, and `fsl monitor` checks a
+finished log against it. Audit controls are required by 45 CFR 164.312(b).
 
 [FR-005](./FR-005-executable-skeletons.md) owns shipping the rule file.
 
@@ -71,10 +71,10 @@ A run reports its first violation only.
 ## Behavior
 
 - The rule SHALL require, for each watched access, a later audit with an equal
-  actor and an equal item before the next window close.
+  actor, an equal item and an equal action before the next window close.
 - The rule SHALL apply to a watched access whatever its action.
-- One audit SHALL satisfy every earlier open access with the same actor and
-  item.
+- One audit SHALL satisfy every earlier open access with the same actor, item and
+  action.
 - The rule SHALL define the watched categories in one function, `Watched`.
 - The shipped `Watched` SHALL hold for `health` only.
 - The log writer SHALL write one access observation per category when an item
@@ -142,8 +142,9 @@ temporal AccessIsAudited using t over (o: AccessObservation) clock "observations
   on each (a: AccessObservation) when (a.kind = 0 and Watched(a.classification)) {
   capture actor: String = a.actor;
   capture item: String = a.item;
+  capture action: String = a.action;
   holds(not (o.kind = 2)) until
-    holds(o.kind = 1 and o.actor = actor and o.item = item)
+    holds(o.kind = 1 and o.actor = actor and o.item = item and o.action = action)
 }
 ```
 
@@ -178,9 +179,10 @@ Its settlement: `{"basis":"closed-scope","horizon":"1","position":"0","step":"2"
 ### Expressiveness check
 
 The rule can be stated in FSL. The check ran the example with `fsl` 0.3.1 over
-the logs below. `A`, `U` and `C` are an access, an audit and a window close. Each
-log except case 13 ends with the end line. The results are those of the monitor
-run on each log as it is, without the reader's check.
+the logs below. `A`, `U` and `C` are an access, an audit and a window close. The
+action of an access or audit is `read` unless one follows its item. Each log except
+case 13 ends with the end line. The results are those of the monitor run on each
+log as it is, without the reader's check.
 
 | Case | Log | Category | Exit | Access, close | `refused` |
 |------|-----|----------|------|---------------|-----------|
@@ -203,6 +205,8 @@ run on each log as it is, without the reader's check.
 | 17 | case 1, then `A(health,u2,r2)` cut in the middle of its line, then `C` | `success` | 0 | none | 1 |
 | 18 | `A(health,u1,r1) U(u1,r1) C A(health,u2,r2) C` | `violation` | 10 | 3, 4 | 0 |
 | 19 | `A(Health,u1,r1) C` | `success` | 0 | none | 0 |
+| 20 | `A(health,u1,r1) A(health,u1,r1,write) U(u1,r1) C` | `violation` | 10 | 1, 3 | 0 |
+| 21 | `A(health,u1,r1) A(health,u1,r1) A(health,u1,r1,write) U(u1,r1) U(u1,r1,write) C` | `success` | 0 | none | 0 |
 
 Case 6 is not a pass, because `refused` is 1. Its refused line has an event with
 `clause` null, category `refusal` and the line's zero-based number in `record`.
@@ -245,6 +249,8 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-15 | The reader's check refuses case 17 and leaves the log unchanged; the monitor run on that log gives `refused` 1. | Test |
 | FR-055-AC-16 | Case 18 (unaudited access in the second window) gives category `violation`, access position 3, close position 4 and exit 10. | Test |
 | FR-055-AC-17 | The reader's check refuses case 19, and a log whose `classification` is `HEALTH` or `health,financial`, without running the monitor; the monitor run on case 19 gives category `success`, exit 0 and `refused` 0, and it is not counted as a pass. | Test |
+| FR-055-AC-18 | Case 20 (two actions, one audit) gives category `violation`, access position 1, close position 3 and exit 10; the line at position 1 is the access whose action is `write`. | Test |
+| FR-055-AC-19 | Case 21 (one audit for each action, the `read` audit for two accesses) gives category `success`, `refused` 0 and exit 0. | Test |
 
 ## Dependencies
 
