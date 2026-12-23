@@ -197,11 +197,12 @@ sections:
     clientProvided:
       - id: corrective-action-and-authority-records
         description: >-
-          Decisions and evidence for corrective measures, withdrawal or recall
-          of a nonconforming product, answers and cooperation given to market
+          Decisions and evidence for corrective measures to a nonconforming
+          product or process during the support period, or for withdrawal or
+          recall of the product, answers and cooperation given to market
           surveillance authorities on a reasoned request, and any notice to
-          authorities and users before operations end. State when none of these
-          occurred.
+          authorities and users before the manufacturer ceases operations and
+          can no longer comply. State when none of these occurred.
   - id: technical-file
     title: Assembly and maintenance of the technical file
     clauses:
