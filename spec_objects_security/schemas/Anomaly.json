@@ -8,7 +8,7 @@
       "minLength": 1
     },
     "source_ref": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },
     "origin": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AnomalyOrigin.json"

@@ -41,7 +41,7 @@
         "type": "object",
         "properties": {
           "target": {
-            "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+            "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
           },
           "type": {
             "anyOf": [
