@@ -34,6 +34,8 @@ enum Line<'a> {
         action: &'a str,
     },
     Audit(&'a str, &'a str),
+    /// An audit of the named action; `Audit` is of `read`.
+    AuditOf(&'a str, &'a str, &'a str),
     Close,
     UnknownKind,
     End,
@@ -92,6 +94,7 @@ fn log(lines: &[Line<'_>]) -> Vec<String> {
                 action,
             } => observation(number, 0, actor, item, action, classification),
             Line::Audit(actor, item) => observation(number, 1, actor, item, "read", ""),
+            Line::AuditOf(actor, item, action) => observation(number, 1, actor, item, action, ""),
             Line::Close => observation(number, 2, "", "", "", ""),
             Line::UnknownKind => observation(number, 3, "u1", "r1", "read", "health"),
             Line::End => json!({"end": true}).to_string(),
@@ -338,7 +341,9 @@ fn violation<'a>(
     "FR-055-AC-12",
     "FR-055-AC-14",
     "FR-055-AC-16",
-    "FR-055-AC-17"
+    "FR-055-AC-17",
+    "FR-055-AC-18",
+    "FR-055-AC-19"
 )]
 fn each_case_of_the_table_gets_its_stated_result() {
     let financial = Line::Access {
@@ -355,6 +360,7 @@ fn each_case_of_the_table_gets_its_stated_result() {
     };
     let (u_r2, u_u2) = (Line::Audit("u1", "r2"), Line::Audit("u2", "r1"));
     let (u2, k) = (Line::Audit("u2", "r2"), Line::UnknownKind);
+    let u_write = Line::AuditOf("u1", "r1", "write");
     let pairs = hundred_pairs();
 
     let cases = [
@@ -398,19 +404,25 @@ fn each_case_of_the_table_gets_its_stated_result() {
         },
         violation(18, &[A, U, C, A2, C, E], "3", "4"),
         success(19, &[classified("Health"), C, E]),
+        // Two actions on one item: one audit does not stand for both.
+        violation(20, &[A, write, U, C, E], "1", "3"),
+        Case {
+            pass: true,
+            ..success(21, &[A, A, write, U, u_write, C, E])
+        },
         // Unaudited accesses outside `Watched`: an item with no FR-023
         // category, then the categories the rule does not watch.
         Case {
             pass: true,
-            ..success(20, &[classified(""), C, E])
+            ..success(22, &[classified(""), C, E])
         },
         Case {
             pass: true,
-            ..success(21, &[classified("personal"), C, E])
+            ..success(23, &[classified("personal"), C, E])
         },
         Case {
             pass: true,
-            ..success(22, &[classified("physical_operation"), C, E])
+            ..success(24, &[classified("physical_operation"), C, E])
         },
     ];
 
@@ -456,16 +468,21 @@ fn each_case_of_the_table_gets_its_stated_result() {
     }
 }
 
-#[test]
-#[trace("FR-055-AC-4")]
-fn an_access_violates_once_watched_also_holds_for_its_category() {
+/// The shipped rule with `Watched` widened to hold for `class` too.
+fn rule_that_also_watches(class: &str) -> String {
     let shipped = shipped_rule();
     let health_only = "classification = \"health\"\n";
     assert_eq!(shipped.matches(health_only).count(), 1, "{shipped}");
-    let widened = shipped.replace(
+    shipped.replace(
         health_only,
-        "classification = \"health\" or classification = \"financial\"\n",
-    );
+        &format!("classification = \"health\" or classification = \"{class}\"\n"),
+    )
+}
+
+#[test]
+#[trace("FR-055-AC-4")]
+fn an_access_violates_once_watched_also_holds_for_its_category() {
+    let widened = rule_that_also_watches("financial");
     let lines = log(&[
         Line::Access {
             classification: "financial",
@@ -479,6 +496,47 @@ fn an_access_violates_once_watched_also_holds_for_its_category() {
     let run = monitor(&sandbox(&widened, &lines));
     assert_eq!(run.clause()["category"], "violation");
     assert_eq!(run.exit, Some(10));
+}
+
+/// A vendor reads and changes the settings of one item, and only the read is
+/// audited. The violation names the line of the `change_settings` access.
+#[test]
+#[trace("FR-055-AC-4", "FR-055-AC-18")]
+fn an_audit_of_one_action_leaves_the_access_of_another_open() {
+    let (actor, item) = ("ix://wind/identity/VENDOR", "ix://wind/facility/T7");
+    for (class, rule) in [
+        ("health", shipped_rule()),
+        (
+            "physical_operation",
+            rule_that_also_watches("physical_operation"),
+        ),
+    ] {
+        let access = |action| Line::Access {
+            classification: class,
+            actor,
+            item,
+            action,
+        };
+        let lines = log(&[
+            access("read_vibration"),
+            access("change_settings"),
+            Line::AuditOf(actor, item, "read_vibration"),
+            C,
+            E,
+        ]);
+        let run = monitor(&sandbox(&rule, &lines));
+        assert_eq!(run.clause()["category"], "violation", "{class}");
+        assert_eq!(run.exit, Some(10), "{class}");
+        let position: usize = run.clause()["settlement"]["position"]
+            .as_str()
+            .expect("a position")
+            .parse()
+            .expect("a number");
+        let named: Value = serde_json::from_str(&lines[position]).expect("a log line");
+        let sample = &named["observation"]["sample"];
+        assert_eq!(sample["kind"]["integer"], "0", "{class}");
+        assert_eq!(sample["action"]["text"], "change_settings", "{class}");
+    }
 }
 
 #[test]

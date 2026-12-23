@@ -21,6 +21,7 @@ temporal AccessIsAudited using t over (o: AccessObservation) clock "observations
   on each (a: AccessObservation) when (a.kind = 0 and Watched(a.classification)) {
   capture actor: String = a.actor;
   capture item: String = a.item;
+  capture action: String = a.action;
   holds(not (o.kind = 2)) until
-    holds(o.kind = 1 and o.actor = actor and o.item = item)
+    holds(o.kind = 1 and o.actor = actor and o.item = item and o.action = action)
 }
