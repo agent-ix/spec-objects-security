@@ -18,7 +18,8 @@ The report separates the practices by the evidence they need:
   asks for the same evidence about the other systems in the assessment scope.
 - Sections named "Other evidence" hold 62 practices that need evidence from elsewhere in
   the organization, such as training, media, personnel, physical protection and the system
-  security plan. No test run covers them.
+  security plan. No test run covers them. The incident response section also shows the
+  incidents on record, or says that there is none.
 
 ## Make the report
 

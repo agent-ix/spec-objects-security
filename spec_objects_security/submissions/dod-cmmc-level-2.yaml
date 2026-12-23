@@ -272,6 +272,7 @@ sections:
           - IR.L2-3.6.1
           - IR.L2-3.6.2
           - IR.L2-3.6.3
+    documents: [incidents]
     clientProvided:
       - id: incident-response-capability
         description: >-
