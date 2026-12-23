@@ -54,7 +54,9 @@ without making compliance or incident-reporting decisions.
 - The set has no dimension for the impact rating or the external routable
   connectivity of a system. The `selection` of the scope SHALL say so. It SHALL also
   say that a utility with neither high nor medium impact systems is exempt from the
-  four standards, and that the duties for low impact systems are in CIP-003.
+  four standards, that the duties for low impact systems are in CIP-003, and that
+  such a utility must also name a CIP Senior Manager and document any delegation
+  (CIP-003-9 R3 and R4).
 - The `reason` of each requirement outside the selection SHALL name the applicable
   systems of its parts: high impact, medium impact, medium impact at control centers,
   or medium impact with external routable connectivity.
