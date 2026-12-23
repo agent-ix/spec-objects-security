@@ -55,7 +55,7 @@ projection. The frontmatter carries the document's `id`, `title`, `type` and `ob
 - `rationale` SHALL be a non-empty string.
 - `decision` SHALL be exactly one of `delegated`, `accepted_risk`, `temporary_exception` or `not_applicable`.
 - `not_applicable` states that the clause does not apply to the responsible component, as for an excluded control of a statement of applicability. `rationale` is the reason and `decision_owner` is who decided it.
-- The module records the `not_applicable` decision and derives no coverage from it. A package consumer that reports it SHALL show the clause as not applicable, with the reason and the decision owner, counting it neither as covered nor as open.
+- The module records the `not_applicable` decision and derives no coverage from it. A package consumer that reports a `not_applicable` disposition under a current attestation SHALL show the clause as not applicable, with the reason and the decision owner, counting it neither as covered nor as open. Without a current attestation the clause stays open.
 - An exclusion with no `## Rationale` section or a blank one SHALL fail validation.
 - `decision_owner` SHALL be a non-empty `SemanticId` naming the person or authority accountable for the decision.
 - `decision_owner` SHALL remain distinct from `responsible`.
