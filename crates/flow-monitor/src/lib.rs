@@ -3,8 +3,9 @@
 //! [`generate`] reads the flow report of `quire relations --flow --json` and gives
 //! the rule file and the monitor request for one rule in it about data sinks.
 //! `fsl monitor` runs them over the sink observations of FR-063. [`check`] compares
-//! two existing files with what [`generate`] gives now, and [`kinds`] reads the
-//! sink kinds that a generated rule is about out of its clause name.
+//! two existing files with what [`generate`] gives now, [`kinds`] reads the sink
+//! kinds that a generated rule is about out of its clause name, and [`watches()`]
+//! reads out of any rule file which categories a clause is about.
 //!
 //! Nothing here decides whether a rule holds. The crate reads no file, starts no
 //! program and uses no network.
@@ -13,12 +14,14 @@ mod error;
 mod mapping;
 mod report;
 mod text;
+mod watches;
 
 use ix_trace_rs::implements;
 
 pub use error::{Error, ErrorCode};
 use mapping::Source;
 use report::{Report, safe};
+pub use watches::{Watches, watches};
 
 /// The name of the rule file. The request names it.
 pub const RULE_FILE: &str = "rule.fsl";
