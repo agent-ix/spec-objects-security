@@ -391,7 +391,7 @@ fn reporting_extensions_leave_quire_clause_outcomes_unchanged_and_marker_is_opti
             "unresolved",
         ),
         (
-            ("nerc", "cip-software", "2026-12-21"),
+            ("nerc", "cip-software", "2026-12-22"),
             "CIP-008-6-R4",
             "unresolved",
         ),
@@ -591,9 +591,12 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             ("technical-documentation", &["customer-artifact"]),
             ("conformity-assessment", &["customer-artifact"]),
             ("signed-declaration", &["customer-artifact"]),
+            ("market-surveillance-records", &["customer-artifact"]),
         ],
         &[
             ("Art13(3)", "risk-assessment"),
+            ("Art13(21)", "market-surveillance-records"),
+            ("Art14(5)", "reporting-evidence"),
             ("Art14(2)(a)", "reporting-evidence"),
             ("Annex-I.II.5", "vulnerability-disclosure-policy"),
         ],
@@ -606,9 +609,12 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
                 &["run", "scan", "customer-artifact"],
             ),
             ("risk-policy", &["customer-artifact"]),
+            ("governance-records", &["customer-artifact"]),
             ("incident-report", &["customer-artifact"]),
         ],
         &[
+            ("20.1", "governance-records"),
+            ("20.2", "governance-records"),
             ("21.2.a", "risk-policy"),
             ("23.1", "incident-report"),
             ("2690.Annex.1", "risk-policy"),
@@ -623,7 +629,12 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             ("supplier-evidence", &["customer-artifact"]),
             ("incident-notices", &["customer-artifact"]),
         ],
-        &[("CIP-013-2-R2", "supplier-evidence")],
+        &[
+            ("CIP-013-2-R2", "supplier-evidence"),
+            ("CIP-010-4-R1.4", "baseline-records"),
+            ("CIP-010-4-R1.5", "baseline-records"),
+            ("CIP-007-6-R2.4", "patch-records"),
+        ],
     );
     verify_catalog(
         "owasp-asvs-5.0.0.json",

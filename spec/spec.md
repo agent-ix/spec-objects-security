@@ -35,6 +35,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - A Rust crate that generates a run-time monitor rule from a declared flow rule about data sinks ([FR-064](./functional/FR-064-monitor-rule-from-flow-rule.md)).
 - The templates, schemas, and grammars the module ships for those object types.
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
+- The scope of each clause set: what it holds of its source, what it leaves out and whether that was compared ([FR-065](./functional/FR-065-clause-pack-scope.md)).
 - The semantic-module contract (issue #13): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_security/schemas/`, the manifest `semantic`

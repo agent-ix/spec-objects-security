@@ -15,6 +15,25 @@
     "identifier": "NIST SP 800-218",
     "officialUrl": "https://doi.org/10.6028/NIST.SP.800-218"
   },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "Every active task. Counted are tasks. Groups and practices are headings over them.",
+    "omissions": [
+      {"what":"PW.3.1","ids":["PW.3.1"],"reason":"The source marks the task as moved.","heldBy":["PO.1.3"]},
+      {"what":"PW.3.2","ids":["PW.3.2"],"reason":"The source marks the task as moved.","heldBy":["PW.4.4"]},
+      {"what":"PW.4.3","ids":["PW.4.3"],"reason":"The source marks the task as moved.","heldBy":["PW.1.3"]},
+      {"what":"PW.4.5","ids":["PW.4.5"],"reason":"The source marks the task as moved.","heldBy":["PW.4.1","PW.4.4"]},
+      {"what":"PW.5.2","ids":["PW.5.2"],"reason":"The source marks the task as moved. It is now an example of the task that holds it.","heldBy":["PW.5.1"]}
+    ],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "NIST SP 800-218, Secure Software Development Framework (SSDF) Version 1.1, February 2022",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. Whether each summary matches the text was not compared.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 47
+    }
+  },
   "classificationDimensions": {
     "group": {
       "values": [

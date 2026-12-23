@@ -15,6 +15,21 @@
     "identifier": "OMB 1670-0052",
     "officialUrl": "https://www.cisa.gov/resources-tools/resources/secure-software-development-attestation-form"
   },
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "Every attested item of Section III. Counted are numbered items and their lettered items. The other sections of the form are not counted.",
+    "omissions": [
+      {"what":"Item 1, the lead sentence","ids":["1"],"reason":"The sentence introduces the lettered items. The pack holds the items.","heldBy":["1a","1b","1c","1d","1e","1f"]}
+    ],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "Secure Software Development Attestation Form, OMB Control No. 1670-0052, expiration 31 March 2027",
+      "method": "The ids of the clauses and the omissions were compared with the numbering of the edition. Whether each summary matches the text was not compared.",
+      "date": "2026-12-22",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 13
+    }
+  },
   "classificationDimensions": {
     "group": {
       "values": [
