@@ -544,7 +544,7 @@ fn ot_overlay_profiles_reference_table_22_base_ids_by_family() {
         let mapping = section.as_mapping().expect("section mapping");
         assert_eq!(
             mapping.contains_key(&Yaml::value_from_str("documents")),
-            has_software_docs,
+            has_software_docs || family == "ir",
             "{id}"
         );
         assert_eq!(

@@ -63,7 +63,7 @@ fn sections<'a>(profile: &'a Yaml<'static>) -> &'a [Yaml<'static>] {
 }
 
 /// The strings of a list member, or none when the section has no such member.
-fn strings<'a>(section: &'a Yaml<'static>, member: &str) -> Vec<&'a str> {
+fn strings<'a>(section: &'a Yaml<'static>, member: &'a str) -> Vec<&'a str> {
     section
         .as_mapping()
         .expect("section")
