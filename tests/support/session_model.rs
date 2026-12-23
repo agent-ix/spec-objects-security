@@ -5,7 +5,7 @@
 //! either. It works on events and not on text: whoever writes the stream knows
 //! which lines have to be refused, and says so with [`Line::Refused`].
 //!
-//! Times are whole seconds on one clock. Kinds are the numbers of the
+//! Times are whole units of one clock. Kinds are the numbers of the
 //! observation. A window close is a [`Body::Close`], whatever its number is.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -92,6 +92,8 @@ pub struct Session {
     pub violations: Vec<(u64, u64)>,
     /// The number of the close of each window that the rule is run on.
     pub run: Vec<u64>,
+    /// Whether an event received before the last close is in no range.
+    pub outside: bool,
 }
 
 /// The windows of a stream and what the rule may be asked about them.
@@ -256,6 +258,7 @@ pub fn session<O: PartialEq>(
         covered.push(decided && !mismatch);
     }
 
+    let mut outside = false;
     let last_close = windows.last().map(|window| window.close);
     if let Some(last) = last_close {
         let in_a_range = |number: u64| {
@@ -264,10 +267,18 @@ pub fn session<O: PartialEq>(
                 .filter_map(|window| window.range)
                 .any(|(first, end)| (first..end).contains(&number))
         };
-        if received.iter().any(|event| {
-            !is_close(event) && event.sequence < last.sequence && !in_a_range(event.sequence)
-        }) {
+        // The window after such an event gives the mismatch, so it is not covered.
+        for event in &received {
+            if is_close(event) || event.sequence > last.sequence || in_a_range(event.sequence) {
+                continue;
+            }
+            outside = true;
             reasons.insert("window_mismatch");
+            let after = windows
+                .iter()
+                .position(|window| window.close.sequence > event.sequence)
+                .expect("the last close is after the event");
+            covered[after] = false;
         }
     } else {
         reasons.insert("no_window");
@@ -343,6 +354,7 @@ pub fn session<O: PartialEq>(
         violation_count: violations.len() as u64,
         violations: violations.into_iter().take(LISTED).collect(),
         run,
+        outside,
     }
 }
 
