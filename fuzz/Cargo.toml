@@ -1,0 +1,40 @@
+# Fuzz targets for the readers of outside input: a stream of monitor events
+# (FR-061, FR-063) and a flow report (FR-064). Run by hand with cargo-fuzz and a
+# nightly toolchain, after `make install`:
+#
+#   cargo +nightly fuzz run stream fuzz/corpus/stream tests/fixtures/monitoring/streams tests/fixtures/monitoring/sink-streams
+#   cargo +nightly fuzz run flow_report
+#
+# An input that fails goes to `tests/fixtures/fuzz/<target>/`, which
+# `tests/fuzz_regressions.rs` runs on the stable toolchain.
+[workspace]
+
+[package]
+name = "spec-objects-security-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+agent-ix-flow-monitor = { path = "../crates/flow-monitor" }
+agent-ix-monitoring-contracts = { path = "../crates/monitoring-contracts", features = ["examples"] }
+jsonschema = { version = "=0.67.0", default-features = false }
+libfuzzer-sys = "0.4"
+serde_json = "1"
+
+[[bin]]
+name = "stream"
+path = "fuzz_targets/stream.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "flow_report"
+path = "fuzz_targets/flow_report.rs"
+test = false
+doc = false
+bench = false

@@ -4,6 +4,8 @@
 //! with the generator. It works on the declared rule and on the facts of the
 //! model, not on the flow report or on the text of the generated rule.
 
+#![allow(dead_code)]
+
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One write to a data sink, as the event states it.

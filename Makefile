@@ -54,7 +54,7 @@ test:
 .PHONY: monitor-integration
 monitor-integration:
 	@test -n "$(FSL_BIN)" || { echo "FSL_BIN must name the fsl executable" >&2; exit 2; }
-	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor -j 4 -- --test-threads=4
+	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test rule_properties -j 4 -- --test-threads=4
 
 .PHONY: lint
 lint: schemas-check

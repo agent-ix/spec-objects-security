@@ -1,6 +1,8 @@
 //! A small seeded generator (SplitMix64), so that a failing case has one number
 //! that gives it again on every host.
 
+#![allow(dead_code)]
+
 pub struct Random(u64);
 
 impl Random {

@@ -8,6 +8,8 @@
 //! Times are whole units of one clock. Kinds are the numbers of the
 //! observation. A window close is a [`Body::Close`], whatever its number is.
 
+#![allow(dead_code)]
+
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The longest list of gaps or violations that a result holds.

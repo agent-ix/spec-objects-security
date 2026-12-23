@@ -1,5 +1,7 @@
 //! Asks the model of FR-061 about the events that the reference reader read.
 
+#![allow(dead_code)]
+
 use std::collections::BTreeSet;
 
 use agent_ix_monitoring_contracts::Verdict;
