@@ -356,6 +356,21 @@ context:
 With `low` or `none` the clauses for high and medium impact systems do not bind.
 The duties for low impact systems are in CIP-003.
 
+The US device profile names clause sets of the
+[US health-law pack](https://github.com/agent-ix/spec-clauses-us-health), so
+install that pack too. The profile sets no context. Without an answer, a clause
+that needs one is unresolved. State in your selection:
+
+```yaml
+profile: us-device-cybersecurity-hipaa
+context:
+  cyber_device: "yes"                            # yes or no
+  additional_cybersecurity_regulation: none_issued  # issued or none_issued
+  hipaa_role: business_associate                 # or covered_entity
+  clearinghouse_in_larger_organization: "no"     # yes or no
+  business_associate_arrangement: contract       # or other_arrangement
+```
+
 ## Development
 
 The tooling is the official TypeSpec compiler for the types and Rust for the

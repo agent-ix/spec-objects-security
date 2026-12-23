@@ -22,7 +22,7 @@ pass a check of the files alone.
 
 ## Behavior
 
-- `make modules` SHALL install the pinned Quire and Quoin.
+- `make modules` SHALL install the pinned Quire and Quoin, and the clause sets of the US health-law pack at a pinned commit (FR-021).
 - `make test` SHALL run the suites that evaluate the monitor rules (FR-055 and FR-064) with the
   `fsl` that `FSL_BIN` names, or with the `fsl` on the `PATH`.
 - If there is no `fsl`, then `make test` SHALL stop with an error that names `FSL_BIN`, before it

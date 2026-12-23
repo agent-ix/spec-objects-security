@@ -1,6 +1,7 @@
 node_modules
 target/
 /tools/quire-cli/
+/tools/spec-clauses-us-health/
 *.log
 *.tgz
 

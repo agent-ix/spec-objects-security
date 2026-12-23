@@ -13,6 +13,9 @@ CARGO ?= cargo
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
 
+# The US health-law pack whose clause sets the US device profile names (FR-021).
+US_HEALTH_PACK_REV := d3f56a552d1839e1ab0f831fce0ebb361d251656
+
 # The programs that `make modules` does not install (FR-070).
 FSL_BIN ?= $(shell command -v fsl)
 PANDOC ?= $(shell command -v pandoc)
@@ -28,7 +31,7 @@ help:
 	@echo "make install        - npm ci: the pinned TypeSpec compiler, emitter and semantic-core"
 	@echo "make schemas        - emit spec_objects_security/schemas/ from typespec/main.tsp"
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
-	@echo "make modules        - install the pinned Quire CLI and upstream modules into tools/"
+	@echo "make modules        - install the pinned Quire CLI, upstream modules and US health-law clause sets into tools/"
 	@echo "make test           - cargo test: Quire and Quoin over the module, and the monitor rules with fsl."
 	@echo "                      FSL_BIN names the fsl; without it, the fsl on the PATH is used"
 	@echo "make consumer-acceptance - the ignored tests: submission packages made with the package consumer"
@@ -58,6 +61,10 @@ schemas-check:
 modules:
 	npm ci --prefix tools --no-audit --no-fund
 	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
+	rm -rf tools/spec-clauses-us-health
+	git init -q tools/spec-clauses-us-health
+	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
+	git -C tools/spec-clauses-us-health checkout -q FETCH_HEAD
 
 .PHONY: test
 test:
@@ -95,4 +102,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-clauses-us-health target

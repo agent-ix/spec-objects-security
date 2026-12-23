@@ -1046,15 +1046,64 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
     }
 }
 
-#[trace("FR-021-AC-2")]
+/// The clause sets of the US health-law pack that `make modules` installs.
+fn us_health_sets() -> Vec<serde_json::Value> {
+    let pack = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/spec-clauses-us-health/spec_clauses_us_health");
+    let read = |path: PathBuf| {
+        fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", path.display()))
+    };
+    let manifest = parse(&read(pack.join("manifest.yaml")));
+    members(&manifest, "clause_sets")
+        .map(|file| {
+            let file = file.as_str().expect("clause set file");
+            serde_json::from_str(&read(pack.join(file))).expect("clause set JSON")
+        })
+        .collect()
+}
+
+/// Every key that a source profile names and `sets` do not declare.
+fn unresolved_keys(source: &Yaml<'_>, sets: &[serde_json::Value]) -> Vec<String> {
+    let declared: BTreeSet<String> = sets.iter().map(set_key).collect();
+    members(source, "clauseSets")
+        .map(reference_key)
+        .filter(|key| !declared.contains(key))
+        .collect()
+}
+
+#[trace("FR-021-AC-2", "FR-021-AC-8")]
 #[test]
-fn the_us_device_profile_lists_the_current_hipaa_clause_set() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("spec_objects_security/profiles/us-device-cybersecurity-hipaa.yaml");
-    let profile = parse(&fs::read_to_string(path).expect("source profile"));
-    let hipaa: Vec<_> = members(&profile, "clauseSets")
-        .filter(|set| set["authority"].as_str() == Some("us-hhs"))
-        .map(|set| set["version"].as_str().expect("version"))
+fn the_us_device_profile_resolves_against_the_us_health_pack() {
+    let text = module_text("profiles/us-device-cybersecurity-hipaa.yaml");
+    let source = parse(&text);
+    let sets = us_health_sets();
+    assert_eq!(unresolved_keys(&source, &sets), Vec::<String>::new());
+
+    let older = altered(&text, "\"2026-12-21\"", "\"2026-11-12\"");
+    assert_eq!(
+        unresolved_keys(&older, &sets),
+        ["us-hhs/45-cfr-164-subpart-c@2026-11-12"]
+    );
+
+    let selected: BTreeSet<String> = members(&source, "clauseSets").map(reference_key).collect();
+    let dimensions: BTreeSet<&str> = sets
+        .iter()
+        .filter(|set| selected.contains(&set_key(set)))
+        .flat_map(|set| {
+            set["classificationDimensions"]
+                .as_object()
+                .expect("classification dimensions")
+                .keys()
+                .map(String::as_str)
+        })
         .collect();
-    assert_eq!(hipaa, ["2026-12-21"]);
+    assert!(dimensions.contains("clearinghouse_in_larger_organization"));
+    assert!(dimensions.contains("business_associate_arrangement"));
+    let readme = include_str!("../README.md");
+    let unnamed: Vec<_> = dimensions
+        .iter()
+        .filter(|dimension| !readme.contains(&format!("{dimension}:")))
+        .collect();
+    assert!(unnamed.is_empty(), "README does not name {unnamed:?}");
 }
