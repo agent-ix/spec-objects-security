@@ -513,17 +513,15 @@ model VulnerabilityManagementPlanFrontmatter {
   ...Record<never>;
 }
 
-/** The extracted, authored sections of a vulnerability-management plan. */
+/**
+ * The semantic record of a vulnerability-management plan: its identity. The six
+ * authored sections are prose and are not record keys; the extraction record
+ * holds their text.
+ */
 model VulnerabilityManagementPlan {
   id: NonBlankText;
   title: NonBlankText;
   type: "vulnerability_management_plan";
-  @minLength(1) scope: string;
-  @minLength(1) intake_and_acknowledgement: string;
-  @minLength(1) assessment: string;
-  @minLength(1) coordination_and_disclosure: string;
-  @minLength(1) corrective_action_and_release: string;
-  @minLength(1) communication: string;
   ...Record<never>;
 }
 
