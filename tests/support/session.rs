@@ -350,6 +350,7 @@ fn receive<'a>(
             reasons.insert("event_refused");
             continue;
         };
+        let event: &Event = event;
         let last = received.last_key_value().map_or(0, |(number, _)| *number);
         if event.number > last {
             received.insert(event.number, event);
