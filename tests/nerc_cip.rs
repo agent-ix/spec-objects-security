@@ -145,9 +145,8 @@ fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)>
 #[trace("FR-049-AC-7")]
 #[test]
 fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
-    let utility = |rating| {
-        evaluate(&[("responsible-entity", "utility"), ("impact-rating", rating)])
-    };
+    let utility =
+        |rating| evaluate(&[("responsible-entity", "utility"), ("impact-rating", rating)]);
     let count = |outcomes: &BTreeMap<String, (String, Vec<String>)>, wanted: &str| {
         outcomes
             .values()
@@ -171,7 +170,10 @@ fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
     }
     for context in [
         &[("responsible-entity", "supplier")][..],
-        &[("responsible-entity", "supplier"), ("impact-rating", "high")],
+        &[
+            ("responsible-entity", "supplier"),
+            ("impact-rating", "high"),
+        ],
     ] {
         assert_eq!(count(&evaluate(context), "not_binding"), 20, "{context:?}");
     }
@@ -189,9 +191,8 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
         fs::write(repository.join("spec/README.md"), "# Fictional utility\n")
             .expect("write the scope");
     });
-    let select = |context: &str| {
-        workspace.evaluate(&format!("profile: {NAME}\ncontext:\n{context}"))
-    };
+    let select =
+        |context: &str| workspace.evaluate(&format!("profile: {NAME}\ncontext:\n{context}"));
     let utility = "  responsible-entity: utility\n";
 
     let (evaluation, _) = select(utility);

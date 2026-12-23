@@ -129,8 +129,8 @@ fn expected(rating: &str, connected: bool, center: bool, dial_up: bool) -> BTree
 
 fn set() -> Value {
     let path = root().join("spec_objects_security/clauses").join(FILE);
-    let text = fs::read_to_string(&path)
-        .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let text =
+        fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
     serde_json::from_str(&text).expect("clause set JSON")
 }
 
@@ -283,7 +283,10 @@ fn without_a_rating_nothing_binds_and_nothing_is_dropped() {
     }
     for context in [
         [("responsible-entity", "utility"), ("impact-rating", "none")],
-        [("responsible-entity", "supplier"), ("impact-rating", "high")],
+        [
+            ("responsible-entity", "supplier"),
+            ("impact-rating", "high"),
+        ],
     ] {
         let outcomes = evaluate(&module, &context);
         assert_eq!(with_outcome(&outcomes, "not_binding"), every_id());
@@ -299,9 +302,15 @@ fn the_set_names_its_sources_and_that_nobody_verified_it() {
     assert_eq!(set["version"], VERSION);
     assert_eq!(set["rights"]["structure"], "citation_only");
     assert_eq!(set["rights"]["text"], "original");
-    assert_eq!(set["scope"]["comparison"]["status"], "compared_by_maintainer");
+    assert_eq!(
+        set["scope"]["comparison"]["status"],
+        "compared_by_maintainer"
+    );
     let selection = set["scope"]["selection"].as_str().expect("selection");
-    assert!(selection.contains("Not independently verified"), "{selection}");
+    assert!(
+        selection.contains("Not independently verified"),
+        "{selection}"
+    );
     assert!(selection.contains("taken to be in force"), "{selection}");
     let edition = set["scope"]["comparison"]["edition"]
         .as_str()
