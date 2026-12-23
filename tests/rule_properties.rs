@@ -20,7 +20,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
 use agent_ix_flow_monitor::{CATEGORIES, KINDS, MonitorRule, REQUEST_FILE, RULE_FILE, kinds};
-use agent_ix_monitoring_contracts::{REQUEST, RULE};
 use ix_trace_rs::trace;
 use random::Random;
 use serde_json::{Value, json};
@@ -185,7 +184,15 @@ fn the_access_rule_demands_what_the_requirement_says() {
             classification: String::new(),
         },
     );
-    let files = [("access_logging.fsl", RULE), ("request.json", REQUEST)];
+    let shipped = |file: &str| {
+        let path = root().join("spec_objects_security/monitors").join(file);
+        fs::read_to_string(path).expect("a shipped file")
+    };
+    let (rule, request) = (shipped("access_logging.fsl"), shipped("request.json"));
+    let files = [
+        ("access_logging.fsl", rule.as_str()),
+        ("request.json", request.as_str()),
+    ];
     let mut reached = Reached::default();
     let (mut later_window, mut pending) = (0, 0);
     for seed in 0..500 {
