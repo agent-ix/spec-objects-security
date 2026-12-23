@@ -8,9 +8,9 @@ mod support;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 
-use agent_ix_flow_monitor::KINDS;
+use agent_ix_flow_monitor::{KINDS, watches};
 use agent_ix_monitoring_contracts::{
-    Counts, ENDED, EXAMPLES, Example, REQUEST, SINK_EXAMPLES, Verdict,
+    Counts, ENDED, EXAMPLES, Example, REQUEST, RULE, SINK_EXAMPLES, Verdict,
 };
 use ix_trace_rs::trace;
 use jsonschema::Validator;
@@ -864,6 +864,78 @@ fn a_session_ends_at_the_first_window_close_that_reaches_the_period_end() {
     let found = holds_until_43(first, "08:05:01");
     assert_eq!(found.outcome, "incomplete");
     assert_eq!(found.reasons, BTreeSet::from(["stream_cut"]));
+}
+
+/// What a tool writes for a session that has not ended is no invention: it is what a
+/// session that was asked to end there would have found.
+#[test]
+#[trace("FR-061-AC-21")]
+fn a_session_up_to_a_window_close_is_the_one_asked_to_end_there() {
+    let access = EXAMPLES.iter().map(|it| (it, Contract::Access, EVENT));
+    let sinks = SINK_EXAMPLES
+        .iter()
+        .map(|it| (&it.example, sink_contract(it.request), SINK_EVENT));
+    let mut compared = 0;
+    for (example, contract, schema) in access.chain(sinks) {
+        let lines = lines(&validator(schema), example, &contract);
+        // The closes that are received, and the start of the first window.
+        let (mut newest, mut start, mut latest) = (0, None::<Time>, None::<Time>);
+        for (index, line) in lines.iter().enumerate() {
+            let Line::Event(event) = line else { continue };
+            if event.number <= newest {
+                continue;
+            }
+            newest = event.number;
+            let Some(window) = &event.window else {
+                continue;
+            };
+            let start = start.get_or_insert_with(|| window.opened.clone()).clone();
+            let is_later = latest.as_ref().is_none_or(|latest| event.time > *latest);
+            if !is_later || event.time < start {
+                continue;
+            }
+            latest = Some(event.time.clone());
+            let read = |lines: &[Line]| {
+                let period = asked(start.clone(), event.time.clone());
+                session(lines, Some(period), &Time::parse(ENDED), |window| {
+                    let close = window.last().expect("the close").number;
+                    if close.is_multiple_of(2) {
+                        Verdict::Violated {
+                            event_sequence: None,
+                        }
+                    } else {
+                        Verdict::Holds
+                    }
+                })
+            };
+            let so_far = read(&lines[..=index]);
+            assert_eq!(so_far, read(&lines), "{} {newest}", example.name);
+            assert_eq!(so_far.period.1, event.time, "{} {newest}", example.name);
+            compared += 1;
+        }
+    }
+    assert!(compared > EXAMPLES.len(), "{compared}");
+}
+
+#[test]
+#[trace("FR-061-AC-20")]
+fn a_rule_without_a_watches_line_says_nothing_of_what_it_watches() {
+    let of_access = [(RULE, REQUEST)];
+    let of_sinks = SINK_EXAMPLES.iter().map(|sink| (sink.rule, sink.request));
+    for (rule, request) in of_access.into_iter().chain(of_sinks) {
+        let request: Value = serde_json::from_str(request).expect("a request");
+        let clause = request["request"]["clauses"][0]["name"].as_str();
+        let clause = clause.expect("a clause");
+        let stated = watches(rule, clause).expect("a well-formed line");
+        assert!(stated.expect("a line").is_watched(&["health"]), "{clause}");
+        let without: String = rule
+            .lines()
+            .filter(|line| !line.starts_with("// watches "))
+            .flat_map(|line| [line, "\n"])
+            .collect();
+        assert_ne!(without, rule, "{clause}");
+        assert_eq!(watches(&without, clause), Ok(None), "{clause}");
+    }
 }
 
 #[test]

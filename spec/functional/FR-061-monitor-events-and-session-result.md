@@ -154,6 +154,10 @@ The reasons are a closed list:
 - For `numbered-sink-event/v1`, a tool SHALL refuse a rule whose clause name states
   no kinds, before the session begins. Which writes count as subject events would
   be unknown.
+- A tool SHALL refuse a rule file without a `watches` line for its clause
+  ([FR-064](./FR-064-monitor-rule-from-flow-rule.md)) before the session begins, for
+  access events as for sink events. It SHALL NOT count any event as watched by such a
+  rule. What the rule had to check would be unknown.
 - Order SHALL be the order of the sequence numbers. A consumer SHALL NOT order
   events by time.
 - A consumer SHALL refuse a line that is damaged, breaks the event schema or
@@ -394,6 +398,8 @@ result.
 | FR-061-AC-17 | The reference reader of FR-061-AC-6, run on example streams of sink events, gives the expected session. The streams and outcomes are: a covered write, `pass`; an uncovered write, `violation` at its event; only writes of kinds that the rule is not about, `nothing_observed`; an event with an unknown kind, one without `categories` and one without `provider`, `incomplete` with `event_refused`; and a covered write without a window close after it, `incomplete`. No window with a refused event is run. | Test |
 | FR-061-AC-18 | A window close that states one write too many or too few of a kind that the rule is about gives `window_mismatch`, and the window is not run. So does one that states a write of one such kind under another one, although the totals are equal; `subjects` then has `expected` equal to `seen`, and the outcome is `incomplete`. With the same difference in another kind the result is that of the correct stream. | Test |
 | FR-061-AC-19 | A stream of access events in a session over sink events gives `incomplete` with every event refused, and so does the reverse. A sink session with a clause name without kinds is refused before it begins. | Test |
+| FR-061-AC-20 | For the shipped access rule and for each generated rule, the reading function of FR-064 gives what the clause watches, and nothing when the `watches` line is taken out: nobody can then count an event as watched. That a session refuses such a rule before its first event, for both kinds of event, is tested where the session runs, in quoin FR-280-AC-50. | Test |
+| FR-061-AC-21 | For every example stream and each window close that is later than all before it and not before the first window opened, the reference reader gives for the lines up to that close and a period that ends at its time, member by member, the session over the whole stream with that period asked for. `period.end` is the time of that close. That a tool writes this result for a session that has not ended is tested where the session runs, in quoin FR-280-AC-60. | Test |
 
 ## Dependencies
 
