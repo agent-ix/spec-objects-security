@@ -13,6 +13,7 @@ record AccessObservation {
   classification: String;
 }
 
+// The `watches` line below states the same categories. Change both together.
 function Watched using v(classification: String): Boolean pure {
   classification = "health"
 }

@@ -137,6 +137,8 @@ supported links, reuse limits, and a synthetic example corpus.
   the default source profiles. Both ship in the npm package.
 - `spec_objects_security/monitors/` holds the access-logging rule in FSL and
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
+  If you change the categories in `Watched`, change the `watches` line of the file with
+  them. A tool reads from that line whether the rule had anything to check.
 
 ### Run-time monitoring contracts
 
@@ -164,7 +166,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.2.1" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example

@@ -79,7 +79,8 @@ A run reports its first violation only.
 - The shipped `Watched` SHALL hold for `health` only.
 - The rule file SHALL state the same categories in a `watches` line for its clause,
   as [FR-064](./FR-064-monitor-rule-from-flow-rule.md) defines it, so that a tool
-  can tell a log in which the rule held from one in which it had nothing to check.
+  can tell a log in which the rule held from one in which it had nothing to check. A
+  comment at `Watched` SHALL say that the two change together.
 - A change of the text of the shipped rule file SHALL raise `formal_revision` in the
   shipped request in the same change.
 - The log writer SHALL write one access observation per category when an item
@@ -139,6 +140,7 @@ record AccessObservation {
   classification: String;
 }
 
+// The `watches` line below states the same categories. Change both together.
 function Watched using v(classification: String): Boolean pure {
   classification = "health"
 }
