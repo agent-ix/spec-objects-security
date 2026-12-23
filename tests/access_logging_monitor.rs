@@ -587,6 +587,10 @@ fn verdict_of(rule: &str, window: &[&Event]) -> Verdict {
     let log = fsl::window_log(window);
     let dir = sandbox(rule, &log);
     let run = read(&dir, &log).expect("the reader's check accepts the window");
+    // A rule that no window close bounds leaves the obligation open.
+    if run.clause()["category"] == "pending" {
+        return Verdict::Undecided;
+    }
     fsl::verdict(&run, window, is_pass(&log, &run))
 }
 
