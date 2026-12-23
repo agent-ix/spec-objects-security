@@ -212,7 +212,7 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 
 ### Clauses with a corrected title
 
-The titles in a clause set are summaries by this module. When a title said less than
+Many clause titles are summaries written for this module. When a title said less than
 its provision, or something else, a later release corrects it. The version of the set
 names the edition of the source, so it stays the same, and evidence recorded for the
 clause still counts. No report warns you that this evidence can be too narrow.
