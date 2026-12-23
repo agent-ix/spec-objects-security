@@ -30,8 +30,11 @@ fn profile(name: &str) -> Yaml<'static> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(ROOT)
         .join(format!("{name}.yaml"));
-    let text = fs::read_to_string(path).expect("profile file");
-    let docs = Yaml::load_from_str(&text).expect("valid YAML");
+    parse(&fs::read_to_string(path).expect("profile file"))
+}
+
+fn parse(text: &str) -> Yaml<'static> {
+    let docs = Yaml::load_from_str(text).expect("valid YAML");
     assert_eq!(docs.len(), 1, "one profile document");
     docs.into_iter().next().unwrap()
 }
@@ -192,53 +195,170 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
     }
 }
 
-#[trace("FR-041-AC-1")]
-#[test]
-fn cra_and_nis2_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
-    for (name, authority, set_id, version, clause_file) in [
-        (
-            "eu-cra-2024-2847",
-            "eu",
-            "cra-2024-2847",
-            "2024-11-20",
-            "eu-cra-2024-2847.json",
-        ),
-        (
-            "nis2-2024-2690",
-            "eu",
-            "nis2-2024-2690",
-            "2024-10-17",
-            "nis2-2024-2690.json",
-        ),
-    ] {
-        let p = profile(name);
-        let set_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("spec_objects_security/clauses")
-            .join(clause_file);
-        let set: serde_json::Value = serde_json::from_slice(&fs::read(set_path).unwrap()).unwrap();
-        let expected: BTreeSet<_> = set["clauses"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|c| c["id"].as_str().unwrap().to_owned())
-            .collect();
-        let mut actual = BTreeSet::new();
-        for section in p["sections"].as_sequence().unwrap() {
-            for reference in section["clauses"].as_sequence().into_iter().flatten() {
-                let key = &reference["set"];
-                assert_eq!(key["authority"].as_str(), Some(authority));
-                assert_eq!(key["id"].as_str(), Some(set_id));
-                assert_eq!(key["version"].as_str(), Some(version));
-                for id in reference["ids"].as_sequence().unwrap() {
-                    assert!(
-                        actual.insert(id.as_str().unwrap().to_owned()),
-                        "duplicate clause {id:?}"
-                    );
+/// The shipped files of the module that describe one legal clause set.
+struct LegalProfile {
+    /// The file name of the submission profile and of the source profile.
+    name: &'static str,
+    /// Authority, id and version of the clause set.
+    key: [&'static str; 3],
+}
+
+const LEGAL_PROFILES: [LegalProfile; 3] = [
+    LegalProfile {
+        name: "eu-cra-2024-2847",
+        key: ["eu", "cra-2024-2847", "2024-11-20"],
+    },
+    LegalProfile {
+        name: "nis2-2024-2690",
+        key: ["eu", "nis2-2024-2690", "2024-10-17"],
+    },
+    LegalProfile {
+        name: "nerc-cip-software-2026",
+        key: ["nerc", "cip-software", "2026-12-22"],
+    },
+];
+
+fn module_text(path: &str) -> String {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("spec_objects_security")
+        .join(path);
+    fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()))
+}
+
+fn clause_set(name: &str) -> serde_json::Value {
+    serde_json::from_str(&module_text(&format!("clauses/{name}.json"))).expect("clause set JSON")
+}
+
+/// `authority/id@version` of a clause set, from the set itself.
+fn set_key(set: &serde_json::Value) -> String {
+    let [authority, id, version] =
+        ["authority", "id", "version"].map(|key| set[key].as_str().expect("clause set key"));
+    format!("{authority}/{id}@{version}")
+}
+
+/// `authority/id@version` of a reference to a clause set in a profile.
+fn reference_key(reference: &Yaml<'_>) -> String {
+    let [authority, id, version] = ["authority", "id", "version"]
+        .map(|key| reference[key].as_str().expect("clause set reference"));
+    format!("{authority}/{id}@{version}")
+}
+
+/// Every difference between the clauses of a set and the clauses that a
+/// submission profile references. Empty when each clause of the exact set
+/// version is referenced once.
+fn coverage_findings(submission: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
+    let key = set_key(set);
+    let clauses: BTreeSet<&str> = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| clause["id"].as_str().expect("clause id"))
+        .collect();
+    let mut referenced = BTreeSet::new();
+    let mut findings = Vec::new();
+    for section in submission["sections"].as_sequence().expect("sections") {
+        for reference in section["clauses"].as_sequence().into_iter().flatten() {
+            let named = reference_key(&reference["set"]);
+            if named != key {
+                findings.push(format!("names {named}, not {key}"));
+            }
+            for id in reference["ids"].as_sequence().expect("clause ids") {
+                let id = id.as_str().expect("clause id");
+                if !referenced.insert(id) {
+                    findings.push(format!("references {id} twice"));
                 }
             }
         }
-        assert_eq!(actual, expected, "{name} maps every exact clause once");
     }
+    findings.extend(
+        clauses
+            .difference(&referenced)
+            .map(|id| format!("does not reference {id}")),
+    );
+    findings.extend(
+        referenced
+            .difference(&clauses)
+            .map(|id| format!("references {id}, which is no clause")),
+    );
+    findings
+}
+
+/// Every difference between the one clause set that a source profile selects
+/// and the set.
+fn selection_findings(source: &Yaml<'_>, set: &serde_json::Value) -> Vec<String> {
+    let selected: Vec<_> = source["clauseSets"]
+        .as_sequence()
+        .expect("clauseSets")
+        .iter()
+        .map(reference_key)
+        .collect();
+    let key = set_key(set);
+    if selected == [key.as_str()] {
+        Vec::new()
+    } else {
+        vec![format!("selects {selected:?}, not {key}")]
+    }
+}
+
+#[trace("FR-041-AC-1", "FR-049-AC-5")]
+#[test]
+fn legal_profiles_keep_exact_clause_set_identity_and_complete_unique_clause_coverage() {
+    for LegalProfile { name, key } in LEGAL_PROFILES {
+        let set = clause_set(name);
+        let [authority, id, version] = key;
+        assert_eq!(set_key(&set), format!("{authority}/{id}@{version}"));
+        assert_eq!(
+            coverage_findings(&profile(name), &set),
+            Vec::<String>::new(),
+            "submission profile {name}"
+        );
+        let source = parse(&module_text(&format!("profiles/{name}.yaml")));
+        assert_eq!(
+            selection_findings(&source, &set),
+            Vec::<String>::new(),
+            "source profile {name}"
+        );
+    }
+}
+
+/// `text` with every `from` replaced. Fails when the text has no `from`.
+fn altered(text: &str, from: &str, to: &str) -> Yaml<'static> {
+    assert!(text.contains(from), "nothing to change: {from}");
+    parse(&text.replace(from, to))
+}
+
+#[trace("FR-049-AC-5")]
+#[test]
+fn nerc_profiles_with_a_missing_clause_or_an_old_version_are_found() {
+    let name = "nerc-cip-software-2026";
+    let set = clause_set(name);
+    let submission = module_text(&format!("submissions/{name}.yaml"));
+    let source = module_text(&format!("profiles/{name}.yaml"));
+    let old = "names nerc/cip-software@2026-12-21, not nerc/cip-software@2026-12-22";
+
+    assert_eq!(
+        coverage_findings(&altered(&submission, "CIP-010-4-R1.4, ", ""), &set),
+        ["does not reference CIP-010-4-R1.4"]
+    );
+    assert_eq!(
+        coverage_findings(
+            &altered(&submission, "CIP-010-4-R1.4, ", "CIP-010-4-R1.3, "),
+            &set
+        ),
+        [
+            "references CIP-010-4-R1.3 twice",
+            "does not reference CIP-010-4-R1.4"
+        ]
+    );
+    assert_eq!(
+        coverage_findings(&altered(&submission, "2026-12-22", "2026-12-21"), &set),
+        [old; 4],
+        "one finding for each section with clauses"
+    );
+    assert_eq!(
+        selection_findings(&altered(&source, "2026-12-22", "2026-12-21"), &set),
+        [r#"selects ["nerc/cip-software@2026-12-21"], not nerc/cip-software@2026-12-22"#]
+    );
 }
 
 fn require_success(output: Output, action: &str) -> Output {

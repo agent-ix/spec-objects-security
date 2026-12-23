@@ -203,6 +203,108 @@ fn every_declared_pack_states_a_valid_scope_and_no_independent_comparison() {
     }
 }
 
+fn title(set: &Value, id: &str) -> String {
+    let clauses = set["clauses"].as_array().expect("clauses");
+    let clause = clauses
+        .iter()
+        .find(|clause| clause["id"] == id)
+        .unwrap_or_else(|| panic!("{id} is no clause"));
+    clause["title"].as_str().expect("title").to_owned()
+}
+
+fn reason(set: &Value, id: &str) -> String {
+    let omissions = set["scope"]["omissions"].as_array().expect("omissions");
+    let omission = omissions
+        .iter()
+        .find(|omission| {
+            let ids = omission["ids"].as_array().expect("omitted ids");
+            ids.iter().any(|omitted| omitted == id)
+        })
+        .unwrap_or_else(|| panic!("{id} is not omitted"));
+    omission["reason"].as_str().expect("reason").to_owned()
+}
+
+#[trace("FR-065-AC-6")]
+#[test]
+fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
+    let cra = pack("clauses/eu-cra-2024-2847.json");
+    let nis2 = pack("clauses/nis2-2024-2690.json");
+    let selection = |set: &Value| {
+        set["scope"]["selection"]
+            .as_str()
+            .expect("selection")
+            .to_owned()
+    };
+    for (id, text, conditions) in [
+        (
+            "CRA selection",
+            selection(&cra),
+            &[
+                "whether the Regulation applies to the product",
+                "risk assessment decides which points of Annex I Part I(2) apply",
+            ][..],
+        ),
+        (
+            "CRA Article 23",
+            reason(&cra, "Art23"),
+            &["on request", "economic operators"],
+        ),
+        (
+            "CRA Article 13(25)",
+            reason(&cra, "Art13(25)"),
+            &["may ask a manufacturer for its software bill of materials"],
+        ),
+        (
+            "CRA Article 22",
+            reason(&cra, "Art22"),
+            &["for the part that the modification affects"],
+        ),
+        (
+            "CRA Article 13(15)",
+            title(&cra, "Art13(15)"),
+            &["packaging", "document"],
+        ),
+        (
+            "CRA Article 13(17)",
+            title(&cra, "Art13(17)"),
+            &["single point of contact"],
+        ),
+        ("CRA Article 13(21)", title(&cra, "Art13(21)"), &["process"]),
+        (
+            "CRA Article 13(22)",
+            title(&cra, "Art13(22)"),
+            &["On reasoned request"],
+        ),
+        (
+            "CRA Article 14(5)",
+            title(&cra, "Art14(5)"),
+            &["either stated test"],
+        ),
+        (
+            "NIS2 selection",
+            selection(&nis2),
+            &[
+                "through the national law",
+                "only to the services in its Article 1",
+            ],
+        ),
+        (
+            "Regulation 2024/2690 Article 2",
+            reason(&nis2, "2690.Art2"),
+            &["binds only the providers in Article 1 of the Regulation"],
+        ),
+        (
+            "NIS2 Article 23(7)",
+            reason(&nis2, "23.7"),
+            &["may require the entity to inform the public"],
+        ),
+    ] {
+        for condition in conditions {
+            assert!(text.contains(condition), "{id}: {condition}: {text}");
+        }
+    }
+}
+
 /// `base` with the members of `change`; a null member is removed.
 fn changed(base: &Value, change: &Value) -> Value {
     let mut out = base.clone();
