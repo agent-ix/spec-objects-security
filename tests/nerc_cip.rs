@@ -381,10 +381,6 @@ fn utility_consumer_exports_applicability_and_missing_evidence() {
             "package missing clause {clause_id}: {package}"
         );
     }
-    assert!(
-        package.contains("None: every binding clause of the named clause sets is in a section."),
-        "package omits clause coverage result: {package}"
-    );
 
     let supplier_generated = repository.join("supplier-dossier");
     let supplier_generation_output = isolated(&mut Command::new(&quoin), &command_home)

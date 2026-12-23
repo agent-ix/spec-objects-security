@@ -298,6 +298,7 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
             .expect("selection")
             .to_owned()
     };
+    let mut missing = Vec::new();
     for (id, text, conditions) in [
         (
             "CRA selection",
@@ -375,6 +376,89 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
             &["either stated test"],
         ),
         (
+            "CRA Article 28(2)",
+            title(&cra, "Art28(2)"),
+            &["form", "content"],
+        ),
+        (
+            "CRA Article 28(3)",
+            title(&cra, "Art28(3)"),
+            &["One declaration", "naming"],
+        ),
+        (
+            "CRA Article 31(1)",
+            title(&cra, "Art31(1)"),
+            &["at least Annex VII"],
+        ),
+        (
+            "CRA Article 31(2)",
+            title(&cra, "Art31(2)"),
+            &["before market"],
+        ),
+        (
+            "CRA Article 31(3)",
+            title(&cra, "Art31(3)"),
+            &["Article 12", "other Union acts"],
+        ),
+        (
+            "CRA Article 31(4)",
+            title(&cra, "Art31(4)"),
+            &["correspondence", "State language or"],
+        ),
+        (
+            "CRA Article 32(1)",
+            title(&cra, "Art32(1)"),
+            &["allowed procedure"],
+        ),
+        ("CRA Article 32(4)", title(&cra, "Art32(4)"), &["else"]),
+        ("CRA Annex V.7", title(&cra, "Annex-V.7"), &["procedure"]),
+        (
+            "CRA Annex VII.2(a)",
+            title(&cra, "Annex-VII.2(a)"),
+            &["development"],
+        ),
+        (
+            "CRA Annex VII.2(b)",
+            title(&cra, "Annex-VII.2(b)"),
+            &["Vulnerability handling"],
+        ),
+        ("CRA Annex VII.5", title(&cra, "Annex-VII.5"), &["schemes"]),
+        (
+            "Regulation 2024/2690 Annex heading 2",
+            title(&nis2, "2690.Annex.2"),
+            &["compliance", "independent"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 4",
+            title(&nis2, "2690.Annex.4"),
+            &["redundancy"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 5",
+            title(&nis2, "2690.Annex.5"),
+            &["policy", "contract terms", "register", "direct suppliers"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 6",
+            title(&nis2, "2690.Annex.6"),
+            &["testing", "segmentation", "malicious"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 9",
+            title(&nis2, "2690.Annex.9"),
+            &["cryptography policy"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 10",
+            title(&nis2, "2690.Annex.10"),
+            &["direct suppliers", "background", "disciplinary process"],
+        ),
+        (
+            "Regulation 2024/2690 Annex heading 12",
+            title(&nis2, "2690.Annex.12"),
+            &["removable media", "employment ends"],
+        ),
+        (
             "NIS2 selection",
             selection(&nis2),
             &[
@@ -394,9 +478,20 @@ fn eu_packs_state_the_conditions_that_their_clauses_do_not_apply() {
         ),
     ] {
         for condition in conditions {
-            assert!(text.contains(condition), "{id}: {condition}: {text}");
+            if !text.contains(condition) {
+                missing.push(format!("{id}: {condition}: {text}"));
+            }
         }
     }
+    // Articles 5 to 14 also hold criteria without a number, such as malicious access.
+    for article in 5..=14 {
+        let id = format!("2690.Art{article}");
+        let text = title(&nis2, &id);
+        if !text.contains("significance criteria") {
+            missing.push(format!("{id}: significance criteria: {text}"));
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
 }
 
 /// `base` with the members of `change`; a null member is removed.
