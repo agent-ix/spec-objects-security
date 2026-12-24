@@ -4,14 +4,19 @@
 # The types are defined once, in typespec/main.tsp, and emitted to JSON Schema
 # by the official TypeSpec emitter. The tests are Rust: `cargo test` runs the
 # Quire CLI over the fixture corpus. Node is used only to run the emitter and
-# to install the pinned Quoin and upstream modules from npm. Cargo builds the
-# pinned Quire CLI from source.
+# to install the pinned Quoin and upstream modules from npm. The process module
+# comes from its repository at a commit. Cargo builds the pinned Quire CLI from
+# source.
 # =============================================================================
 
 CARGO ?= cargo
 
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
+
+# The process module at a commit: no release accepts the producer name that the
+# package consumer writes into the documents it generates.
+PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
 
 # The US health-law pack whose clause sets the US device profile names (FR-021).
 US_HEALTH_PACK_REV := d3f56a552d1839e1ab0f831fce0ebb361d251656
@@ -61,6 +66,11 @@ schemas-check:
 .PHONY: modules
 modules:
 	npm ci --prefix tools --no-audit --no-fund
+	rm -rf tools/spec-artifacts-process
+	git init -q tools/spec-artifacts-process
+	git -C tools/spec-artifacts-process fetch -q --depth 1 https://github.com/agent-ix/spec-artifacts-process $(PROCESS_MODULE_REV)
+	git -C tools/spec-artifacts-process checkout -q FETCH_HEAD
+	cp -R tools/spec-artifacts-process/spec_artifacts_process tools/node_modules/@agent-ix/spec-artifacts-process
 	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
 	rm -rf tools/spec-clauses-us-health
 	git init -q tools/spec-clauses-us-health
@@ -103,4 +113,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-clauses-us-health target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-artifacts-process tools/spec-clauses-us-health target
