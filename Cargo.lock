@@ -14,6 +14,11 @@ dependencies = [
 
 [[package]]
 name = "agent-ix-monitoring-contracts"
+version = "0.1.0"
+source = "git+https://github.com/agent-ix/spec-objects-security?tag=v0.30.0#b0c74eb53c4628d15cfa17185f3ba95544f576c3"
+
+[[package]]
+name = "agent-ix-monitoring-contracts"
 version = "0.4.1"
 
 [[package]]
@@ -624,7 +629,8 @@ name = "spec-objects-security-tests"
 version = "0.0.0"
 dependencies = [
  "agent-ix-flow-monitor",
- "agent-ix-monitoring-contracts",
+ "agent-ix-monitoring-contracts 0.1.0",
+ "agent-ix-monitoring-contracts 0.4.1",
  "ix-trace-rs",
  "jsonschema",
  "saphyr",

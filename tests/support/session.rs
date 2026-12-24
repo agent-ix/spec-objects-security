@@ -591,7 +591,15 @@ pub fn session(
                 .next()
                 .is_some_and(|(number, event)| *number != next || event.kind == Kind::Fault)
                 || lost_after_end.is_some_and(|(first, _)| first == next));
-        unbroken &= sound && decided && !doubted_after;
+        // An event in no range from the time of the first window can be its own.
+        // A later window with one before it does not follow, so it is not sound.
+        let stray = previous.is_none()
+            && start.is_some_and(|start| {
+                received
+                    .range(..start)
+                    .any(|(_, event)| event.kind != Kind::Fault && event.time >= window.opened)
+            });
+        unbroken &= sound && decided && !doubted_after && !stray;
         if unbroken {
             covered = Some(&close.time);
         }

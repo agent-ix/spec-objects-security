@@ -283,6 +283,9 @@ about what lies between windows.
   the incomplete reasons beside it.
 - A window is covered when the rule was run on it and decided, and the window
   gives no `window_mismatch`.
+- An event that is no close and is in no range leaves the window that closes
+  after it uncovered when its `time` is not before that window's `opened`; an
+  earlier one is of an earlier window and gives `window_mismatch` alone.
 
 ### The tool that writes the result
 
