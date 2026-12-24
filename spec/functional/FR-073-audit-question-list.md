@@ -26,6 +26,8 @@ a score.
 - The `AuditQuestionListV1` schema and its support schema `AuditQuestionV1`.
 - One example list at `spec_objects_security/examples/audit-question-list.json`.
   The example shows the format and is not the question list of any regulation.
+- The question lists of the module at `spec_objects_security/questions/`:
+  `nis2.json`, `cra.json` and `nerc-cip.json`.
 
 ## Behavior
 
@@ -49,6 +51,15 @@ a score.
   open. A kind has no leading or trailing whitespace.
 - A clause reference or an evidence kind SHALL appear once in a question.
 - The list and each question SHALL admit no other member.
+- A module that has question lists SHALL keep each as one JSON file at
+  `<module>/questions/<name>.json`, beside its `clauses/` directory. The files of
+  that directory are the lists of the module. The manifest declares none.
+- The npm package of this module SHALL carry its `questions/` directory.
+- Every clause that a shipped list names SHALL be a clause of a clause set that
+  the same module ships. Every evidence kind of a question SHALL be a producer
+  kind of an expected output of one of the clauses of that question.
+- A question in a shipped list is a request an auditor can make, in the own words
+  of its author. It SHALL NOT hold text of the regulation or standard.
 
 ## Acceptance Criteria
 
@@ -57,7 +68,9 @@ a score.
 | FR-073-AC-1 | The example list validates against `AuditQuestionListV1`. | Test |
 | FR-073-AC-2 | A list fails validation when `schema`, `title`, `regulation` or `questions` is missing or has another value than stated, when it has no question, or when a question id breaks the id rule. | Test |
 | FR-073-AC-3 | A question fails validation when `text`, `clauses` or `evidence` is missing, empty or blank, when a clause reference or a kind is malformed or repeated, or when the list or the question has another member, such as a score or a verdict. | Test |
-| FR-073-AC-4 | Every clause reference of the example names a clause that a clause set of this module holds, and every evidence kind of a question is a producer kind of an expected output of one of those clauses. | Test |
+| FR-073-AC-4 | Every list in `questions/` and the example validate, every clause they name is held by a clause set of this module, and every evidence kind of a question is a producer kind of an expected output of one of its clauses. | Test |
+| FR-073-AC-5 | The npm package carries each file of `questions/`. | Test |
+| FR-073-AC-6 | No question text of a shipped list is text of the regulation or standard. | Inspection |
 
 ## Dependencies
 
