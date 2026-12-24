@@ -6,7 +6,7 @@ object: encryption_key
 algorithm: AES_256_GCM
 rotation: "quarterly"
 ---
-<!-- encryption_key authoring skeleton (spec-objects-security). Fill every section with
+<!-- encryption_key authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: encryption_key,
        object: encryption_key and algorithm; rotation is optional.

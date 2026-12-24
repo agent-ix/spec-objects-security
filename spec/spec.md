@@ -44,7 +44,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - The semantic-module contract (issue #13): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_security/schemas/`, the manifest `semantic`
-  block with reference-form `data_schema`, the skeletons rewritten as
+  block with reference-form `data_schema`, the templates rewritten as
   executable typed fixtures with negative counterparts, and the
   security-safety rules the schemas encode (no embedded material, closed
   graded vocabularies, no granting default).
@@ -120,7 +120,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 
 ### System Description
 
-`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: Quoin installs it into the module registry of a user, and Quoin and Quire then read the declared object types and artifact types from it.
+`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring templates, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: Quoin installs it into the module registry of a user, and Quoin and Quire then read the declared object types and artifact types from it.
 
 ### Intended Users
 
@@ -137,7 +137,7 @@ The specification is organized into the standard requirement classes, each in it
 
 FR-001 publishes the manifest; FR-002 emits the
 schemas; FR-003 declares the semantic contract in the manifest; FR-004 fixes
-each type's role-distinct schema; FR-005 makes the skeletons executable
+each type's role-distinct schema; FR-005 makes the templates executable
 fixtures; FR-006 encodes the module's security rules into those schemas.
 FR-031 defines the vulnerability-management plan artifact type; FR-032 defines
 person-authored vulnerability lifecycle facts and graph links.

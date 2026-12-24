@@ -13,7 +13,7 @@ retention: "Support records are retained for the documented support period."
 home_regions:
   - eu
 ---
-<!-- Processing activity authoring skeleton. Choose one role form:
+<!-- Processing activity authoring template. Choose one role form:
 
 Controller form:
   role: controller

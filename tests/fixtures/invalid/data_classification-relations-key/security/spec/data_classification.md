@@ -10,7 +10,7 @@ relations: []
 # from `level`.
 regulated_categories: [health, personal]
 ---
-<!-- data_classification authoring skeleton (spec-objects-security). Fill every section with
+<!-- data_classification authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: data_classification,
        object: data_classification. It MAY carry regulated_categories, a

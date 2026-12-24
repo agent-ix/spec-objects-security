@@ -533,10 +533,10 @@ fn a_control_may_protect_a_connection_or_a_sink() {
     let locator = &support::shipped::locators(control)["safeguards"];
     assert_eq!(locator["required"], false);
     assert!(locator.get("multiple").is_none_or(|many| many == false));
-    let skeleton = root().join("spec_objects_security/skeletons/control.md");
-    let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
+    let template = root().join("spec_objects_security/templates/control.md");
+    let template = fs::read_to_string(template).expect("the template");
     assert!(
-        skeleton
+        template
             .lines()
             .any(|line| line.starts_with("safeguards: ["))
     );
@@ -1005,9 +1005,9 @@ fn a_component_that_serves_nothing_is_one_finding() {
 #[trace("FR-013-AC-3", "FR-013-AC-6")]
 #[ignore = "PLAT-2916: the engine does not read serves as an edge"]
 fn the_serves_key_alone_is_a_reference_to_the_requirement() {
-    let skeleton = root().join("spec_objects_security/skeletons/soup_record.md");
-    let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
-    assert!(!skeleton.lines().any(|line| line.starts_with("serves:")));
+    let template = root().join("spec_objects_security/templates/soup_record.md");
+    let template = fs::read_to_string(template).expect("the template");
+    assert!(!template.lines().any(|line| line.starts_with("serves:")));
 
     let target = "ix://example-org/security-kb/FR-001";
     let read = |stated| {

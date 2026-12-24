@@ -7,7 +7,7 @@ relationships:
   - target: HAZ-001
     type: arises_from
 ---
-<!-- hazardous_situation authoring skeleton (spec-objects-safety). Fill every
+<!-- hazardous_situation authoring template (spec-objects-safety). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: hazardous_situation,

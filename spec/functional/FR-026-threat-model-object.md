@@ -48,7 +48,7 @@ module. This requirement names no requirement id for the architecture objects un
   members `stride_per_element` and `stride_per_interaction`.
 - The record schema `ThreatModel.json` and an open frontmatter schema `ThreatModelFrontmatter.json`, referenced by the
   `threat_model` manifest entry through `frontmatter_schema_ref`.
-- A `threat_model` manifest entry and a `threat_model` skeleton `spec_objects_security/skeletons/threat_model.md`.
+- A `threat_model` manifest entry and a `threat_model` template `spec_objects_security/templates/threat_model.md`.
 
 ## Behavior
 
@@ -83,15 +83,15 @@ module. This requirement names no requirement id for the architecture objects un
   text. A missing or empty section SHALL fail validation.
 - The module SHALL NOT parse these sections into facts. They are for a reader.
 
-### Skeleton
+### Template
 
-- The `threat_model` skeleton SHALL show every required key and section and SHALL validate with zero errors.
+- The `threat_model` template SHALL show every required key and section and SHALL validate with zero errors.
 
 ### Exports
 
 - `threat_model` is one of the thirty-nine object types. `semantic.exports` SHALL name it ([FR-003](./FR-003-semantic-manifest-contract.md)),
-  and it is one of the thirty-nine types covered by the schema, skeleton and no-default contracts of
-  [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md) and
+  and it is one of the thirty-nine types covered by the schema, template and no-default contracts of
+  [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md) and
   [FR-006](./FR-006-security-safe-declarations.md).
 
 ## Rationale
@@ -112,20 +112,20 @@ not a testable obligation of this requirement.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-026-AC-1 | A `threat_model` with `method: stride_per_element`, `reviewed_by: "A. Person"`, one `scopes` edge to a `connection`, one `considers` edge to a `threat` and the three body sections validates with zero errors; so does the skeleton. | Test |
+| FR-026-AC-1 | A `threat_model` with `method: stride_per_element`, `reviewed_by: "A. Person"`, one `scopes` edge to a `connection`, one `considers` edge to a `threat` and the three body sections validates with zero errors; so does the template. | Test |
 | FR-026-AC-2 | `method: guesswork` fails `quire validate` with a message naming `method`. `ThreatModelMethod.json` has exactly the two members and no `unknown` or `none`. | Test |
 | FR-026-AC-3 | A `threat_model` with no `reviewed_by` fails validation naming `reviewed_by`; one with `reviewed_by: ""` fails. | Test |
 | FR-026-AC-4 | A `threat_model` with no `scopes` edge fails validation. One with `scopes` edges to a `part`, a `connection`, a `data_sink` and a `trust_boundary` validates without a link diagnostic. | Test |
 | FR-026-AC-5 | A `scopes` edge to a `risk` and a `considers` edge to a `control` each yield a link diagnostic naming the edge. A `threat_model` with `scopes` and no `considers` validates. | Test |
 | FR-026-AC-6 | A `threat_model` missing `## Assumptions`, and one whose `## Out of scope` is empty, each fail validation naming the section. | Test |
 | FR-026-AC-7 | `ThreatModel.json` carries no `default` for `method` or `reviewed_by`, and an extracted record has no `method` or `reviewed_by` key the author did not write. | Test |
-| FR-026-AC-8 | No manifest entry, rule text, skeleton or README added by this requirement names or quotes a paywalled standard; the only sources named are STRIDE, OWASP's free threat-modelling guidance and NIST SP 800-154. | Inspection |
+| FR-026-AC-8 | No manifest entry, rule text, template or README added by this requirement names or quotes a paywalled standard; the only sources named are STRIDE, OWASP's free threat-modelling guidance and NIST SP 800-154. | Inspection |
 | FR-026-AC-9 | The security manifest declares `scopes` and `considers`; ISO's `covers` remains a separate requirement-coverage edge. Removing either security declaration makes loading fail naming that verb. | Test |
-| FR-026-AC-10 | `semantic.exports` names `threat_model`; `ThreatModel.json` is emitted without `default` keys; the `threat_model` skeleton validates; the empty record `{}` fails `ThreatModel.json`. | Test |
+| FR-026-AC-10 | `semantic.exports` names `threat_model`; `ThreatModel.json` is emitted without `default` keys; the `threat_model` template validates; the empty record `{}` fails `ThreatModel.json`. | Test |
 
 ## Dependencies
 
-- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md),
+- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md),
   [FR-006](./FR-006-security-safe-declarations.md), [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md);
   security owns `scopes` for model-element scope; spec-artifacts-iso owns `covers` for test/matrix requirement coverage; spec-objects-architecture owns `part`, `connection`, `data_sink`
   (PLAT-1532, PLAT-1440, PR #51/#52).

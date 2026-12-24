@@ -166,7 +166,7 @@ scope:
     [FR-003](./FR-003-semantic-manifest-contract.md) through [FR-006](./FR-006-security-safe-declarations.md)
     include it: it has a
 
-    role-schema row in [FR-004](./FR-004-role-schemas.md), a skeleton under [FR-005](./FR-005-executable-skeletons.md)
+    role-schema row in [FR-004](./FR-004-role-schemas.md), a skeleton under [FR-005](./FR-005-executable-templates.md)
     and the
 
     no-default rule of FR-006.'

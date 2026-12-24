@@ -4,7 +4,7 @@ title: "AuthorizationCodeWithPkce"
 type: auth_flow
 object: auth_flow
 ---
-<!-- auth_flow authoring skeleton (spec-objects-security). Fill every section with
+<!-- auth_flow authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: auth_flow, object: auth_flow.
      - "## Flow" (H2, required) holds a fenced `mermaid` diagram.

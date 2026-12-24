@@ -497,8 +497,8 @@ fn a_vulnerability_document_states_its_lifecycle_or_leaves_it_out() {
 #[trace("FR-014-AC-3", "FR-014-AC-4", "FR-014-AC-5")]
 fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     let good = valid("control.md");
-    let skeleton = root().join("spec_objects_security/skeletons/control.md");
-    let skeleton = fs::read_to_string(skeleton).expect("the shipped skeleton");
+    let template = root().join("spec_objects_security/templates/control.md");
+    let template = fs::read_to_string(template).expect("the shipped template");
     let effective = replace(&good, "`not_assessed`\n", "`effective`\n");
     let row = "| example.invalid/std@1 | EX-2 |";
     let third = {
@@ -515,8 +515,8 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
         &[
             // Strict validation does not check its `ocl` clause fences.
             (
-                "skeleton",
-                skeleton.clone(),
+                "template",
+                template.clone(),
                 &["semantic.clause-language-unchecked"],
             ),
             ("not assessed", good.clone(), &[]),
@@ -543,7 +543,7 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
             ),
         ],
     );
-    let section = skeleton
+    let section = template
         .split("\n## ")
         .find(|text| text.starts_with("Mappings\n"));
     let lines: Vec<&str> = section
@@ -555,7 +555,7 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     assert_eq!(lines[0], "| Set | Clause |");
     assert!(lines.iter().all(|line| line.starts_with('|')), "{lines:?}");
     assert_eq!(
-        corpus.semantic("skeleton")["record"]["effectiveness"],
+        corpus.semantic("template")["record"]["effectiveness"],
         "not_assessed"
     );
     assert_eq!(

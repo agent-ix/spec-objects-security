@@ -19,7 +19,7 @@ The module SHALL NOT assign a coverage, compliance, score or percentage to a cla
 
 ## Scope
 
-- Applies to: `ControlMapping` and `ScopeExclusion` schemas, skeletons and manifest entries.
+- Applies to: `ControlMapping` and `ScopeExclusion` schemas, templates and manifest entries.
 - Out of scope: compliance of a clause, which Quoin derives from attested facts (`agent-ix/quoin` FR-135).
 
 ## Rationale

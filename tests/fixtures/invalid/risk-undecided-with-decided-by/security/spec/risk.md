@@ -8,7 +8,7 @@ impact: major
 decision: undecided
 decided_by: "A. Person"
 ---
-<!-- risk authoring skeleton (spec-objects-security). Fill every section with
+<!-- risk authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: risk, object: risk,
        likelihood, impact and decision (undecided, accepted or

@@ -23,7 +23,7 @@ The security module SHALL let a person describe one processing activity and iden
 ## Outputs
 
 - A `processing_activity` object type exported in `semantic.exports`.
-- `ProcessingActivity.json`, `ProcessingActivityFrontmatter.json`, `ProcessingRole.json`, a manifest entry and an authoring skeleton.
+- `ProcessingActivity.json`, `ProcessingActivityFrontmatter.json`, `ProcessingRole.json`, a manifest entry and an authoring template.
 - A required-relation declaration that reports an activity with no `scopes` edge.
 
 ## Behavior
@@ -47,10 +47,10 @@ The security module SHALL let a person describe one processing activity and iden
 - A `scopes` edge to any other object type or to a missing target SHALL fail validation with a located edge diagnostic.
 - A `scopes` edge to a `queue` SHALL fail as a wrong-kind edge.
 
-### Skeleton
+### Template
 
-- The `processing_activity` skeleton SHALL show both role forms, the required fields for each form and a valid `scopes` edge.
-- The skeleton SHALL validate with `quire validate`.
+- The `processing_activity` template SHALL show both role forms, the required fields for each form and a valid `scopes` edge.
+- The template SHALL validate with `quire validate`.
 
 ### Dossier flow facts
 
@@ -69,7 +69,7 @@ The security module SHALL let a person describe one processing activity and iden
 | FR-028-AC-4 | An unknown role, an empty home-region list, or a home-region value outside the stated vocabulary fails validation. | Test |
 | FR-028-AC-5 | In a resolved module set containing the security module, a `processing_activity` with no `scopes` edge emits a located warning naming the activity and declared check; an edge to a `connection`, `data_sink` or `part` validates. | Test |
 | FR-028-AC-6 | A `scopes` edge to a `queue` fails with a wrong-kind diagnostic, and an edge to an absent target fails with a dangling-target diagnostic. | Test |
-| FR-028-AC-7 | The module exports `processing_activity`; its generated schema and skeleton pass the module schema-drift and `quire validate` checks. | Test |
+| FR-028-AC-7 | The module exports `processing_activity`; its generated schema and template pass the module schema-drift and `quire validate` checks. | Test |
 | FR-028-AC-8 | Omitting any optional authored field leaves it absent in the extracted record; no omitted value is populated from another field, artifact, code or runtime source. | Test |
 | FR-028-AC-9 | FR-096 flow rules expose activity `role`, `controller`, `home_regions`, and any authored `processor`, `joint_controllers`, `representative`, `dpo_contact`, `purposes`, `data_subject_categories` and `retention`; activity `scopes` and part `delivers_to` edges; sink `processor`, `audience_roles`, `region` and `purpose`; and classification `title`, without a finding on documents with an authored `id`. | Test |
 

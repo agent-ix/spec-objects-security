@@ -115,8 +115,8 @@ name = "monitoring_crate"
 path = "tests/monitoring_crate.rs"
 
 [[test]]
-name = "skeletons"
-path = "tests/skeletons.rs"
+name = "templates"
+path = "tests/templates.rs"
 
 [[test]]
 name = "clauses"

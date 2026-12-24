@@ -4,7 +4,7 @@ title: "ArtifactIngestQueue"
 type: queue
 object: queue
 ---
-<!-- queue authoring skeleton (spec-objects-architecture). Fill every section
+<!-- queue authoring template (spec-objects-architecture). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: queue, object: queue.
      - "## Properties" (H2): one typed row per message-envelope field, header

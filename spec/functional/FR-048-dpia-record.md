@@ -31,7 +31,7 @@ assessment.
 
 ## Outputs
 
-- An exported `dpia` object type, its generated schemas, manifest entry and skeleton.
+- An exported `dpia` object type, its generated schemas, manifest entry and template.
 - A required-relation check for processing activities and data-flow elements.
 - Authored fields and sections available to downstream GDPR report profiles.
 
@@ -42,13 +42,13 @@ assessment.
 - The `risks`, `measures`, `dpo_advice` and `sign_off` frontmatter fields SHALL each be a non-whitespace authored string. Omitting a field or supplying an empty or whitespace-only value SHALL fail validation with a diagnostic naming that field.
 - The module SHALL preserve the authored text and links. It SHALL NOT infer content, status, identity, adequacy or approval.
 - A missing, empty or whitespace-only required frontmatter field SHALL fail validation with a located diagnostic. A missing required relation SHALL produce a located completeness finding. An invalid target kind or missing target SHALL fail validation with a located link diagnostic.
-- A DPIA skeleton and a valid corpus example SHALL demonstrate the complete record and valid links.
+- A DPIA template and a valid corpus example SHALL demonstrate the complete record and valid links.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-048-AC-1 | The module exports `dpia`; its schema and complete skeleton validate. | Test |
+| FR-048-AC-1 | The module exports `dpia`; its schema and complete template validate. | Test |
 | FR-048-AC-2 | A complete DPIA with `assesses` and `scopes` links validates and extraction preserves the authored links and text. | Test |
 | FR-048-AC-3 | Missing, empty or whitespace-only `risks`, `measures`, `dpo_advice` or `sign_off` frontmatter fails validation with a located diagnostic naming the field. | Test |
 | FR-048-AC-4 | Omitting the `assesses` link or all `scopes` links produces a located completeness finding; an `assesses` link to a non-processing-activity, a `scopes` link to a non-data-flow object, and either link to a missing target each fail with a located link diagnostic. | Test |

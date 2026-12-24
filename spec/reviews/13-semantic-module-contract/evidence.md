@@ -3,7 +3,7 @@ id: SR-004
 title: "Evidence review of the #13 semantic module contract spec set"
 type: SpecReview
 analysis: evidence
-scope: "spec/functional/FR-001-module-manifest-activates.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/stakeholder/StR-001-module-activation.md, spec/tests.md"
+scope: "spec/functional/FR-001-module-manifest-activates.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/stakeholder/StR-001-module-activation.md, spec/tests.md"
 review_set: all
 ---
 # SR-004: Evidence review of the #13 semantic module contract spec set

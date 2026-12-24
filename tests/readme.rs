@@ -226,7 +226,7 @@ fn a_package_that_a_new_user_cannot_use_is_found() {
         fs::write(path, changed).expect("write the package file");
     };
     let error = failure("readme-files", &readme(), |checkout| {
-        edit(checkout, "package.json", "    \"skeletons/\",\n", "");
+        edit(checkout, "package.json", "    \"templates/\",\n", "");
     });
     assert!(error.starts_with("`cp "), "{error}");
 

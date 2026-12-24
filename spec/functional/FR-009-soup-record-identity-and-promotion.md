@@ -35,8 +35,8 @@ The promotion of a component into a record is owned by `ix://agent-ix/quoin/FR-1
 
 The `soup_record` type is the twenty-fourth object type of the module, so the counts of
 [FR-003](./FR-003-semantic-manifest-contract.md) through [FR-006](./FR-006-security-safe-declarations.md)
-include it: it has a role-schema row in [FR-004](./FR-004-role-schemas.md), a skeleton under
-[FR-005](./FR-005-executable-skeletons.md) and the no-default rule of FR-006.
+include it: it has a role-schema row in [FR-004](./FR-004-role-schemas.md), a template under
+[FR-005](./FR-005-executable-templates.md) and the no-default rule of FR-006.
 
 A license or provenance fact for the component already exists in the integrator package
 (`agent-ix/engineering-assurance` FR-030), and a `cargo-deny` finding already exists as quoin
@@ -50,7 +50,7 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 ## Outputs
 
 - A `soup_record` entry in the manifest exports and object types, with a schema under `spec_objects_security/schemas/`.
-- A `soup_record` skeleton under `spec_objects_security/skeletons/`.
+- A `soup_record` template under `spec_objects_security/templates/`.
 
 ## Behavior
 
@@ -83,7 +83,7 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-009-AC-1 | The loaded manifest exports `soup_record` with a `data_schema` that resolves to a shipped schema file, and a `soup_record` skeleton validates with no `semantic.record-invalid` error. | Test |
+| FR-009-AC-1 | The loaded manifest exports `soup_record` with a `data_schema` that resolves to a shipped schema file, and a `soup_record` template validates with no `semantic.record-invalid` error. | Test |
 | FR-009-AC-2 | A fixture `soup_record` with a purl validates; the same document without its `purl` frontmatter key fails naming `purl`, and a declaration record without a `purl` field row fails its schema. | Test |
 | FR-009-AC-3 | Retired here (2026-12-22): this is not behaviour of this repository. The program that builds the SOUP report from these records and checks the signed-off integrity history owns it: of two `soup_record` documents with the same purl it refuses the second record and names both. | Withdrawn |
 | FR-009-AC-4 | A fixture that adds a top-level `digest` key to an otherwise valid record fails, and a fixture whose only difference from a valid record is a different digest-free purl validates as a distinct component; the explicitly defined `integrity_checks` evidence remains permitted. | Test |
@@ -94,6 +94,6 @@ finding-shaped evidence (`agent-ix/quoin` FR-034). The record references them an
 
 ## Dependencies
 
-- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-security-safe-declarations.md)
+- **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md), [FR-006](./FR-006-security-safe-declarations.md)
 - **Context only**: `ix://agent-ix/quoin/FR-141` promotes an SBOM component into a record; its promotion requirement is not authored here.
 - **Downstream**: [FR-010](./FR-010-soup-record-fields.md), [FR-011](./FR-011-soup-risk-disposition.md), [FR-012](./FR-012-soup-record-relations.md)

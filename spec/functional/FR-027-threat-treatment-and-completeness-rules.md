@@ -59,7 +59,7 @@ an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-th
   `not_accepted`), emitted as `RiskDecision.json`; an open frontmatter schema `RiskFrontmatter.json` referenced by the `risk`
   manifest entry through `frontmatter_schema_ref`.
 - `traceability.flow_rules`: the three rules below, in addition to FR-025's six.
-- Updated `threat` and `risk` skeletons, and fixtures that exercise each rule.
+- Updated `threat` and `risk` templates, and fixtures that exercise each rule.
 
 ## Behavior
 
@@ -82,7 +82,7 @@ an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-th
   stated, never assumed.
 - The module SHALL NOT compute, score or order `likelihood` or `impact`, and SHALL NOT derive `decision` from either.
 - `decision` and `decided_by` SHALL be frontmatter keys and the sole authored source. This is a change to existing `risk`
-  documents, which gain a required key; the module keeps no reader for a `risk` without it. The `risk` skeleton, and every fixture of this module with `type: risk`,
+  documents, which gain a required key; the module keeps no reader for a `risk` without it. The `risk` template, and every fixture of this module with `type: risk`,
   SHALL be updated to carry `decision`.
 
 ### Existing upward rules
@@ -156,7 +156,7 @@ module-only checks.
 | FR-027-AC-3 | A threat considered by a `threat_model`, mitigated by no control and with no risk arising from it, yields one finding under `trace:threat-without-treatment` naming `THREAT-1`. A `control` that `mitigates` it clears the finding. | Test |
 | FR-027-AC-4 | A `risk` with `decision: accepted`, `decided_by: "A. Person"` and `arises_from: THREAT-1` clears the AC-3 finding. A `risk` with `decision: undecided`, and one with `decision: not_accepted`, do not. | Test |
 | FR-027-AC-5 | The same corpus with its `threat_model` removed yields no finding under any of the three checks, and a corpus with no connection, sink or threat yields none. | Test |
-| FR-027-AC-6 | A `risk` with `decision: accepted` and no `decided_by`, and one with `decision: accepted` and an empty `decided_by`, fail `quire validate` naming `decided_by`. A `risk` with no `decision` fails. A `risk` with `decision: undecided` and no `decided_by` validates; one with `decision: undecided` and a `decided_by` fails. `decision: maybe` fails. The updated `risk` skeleton validates with zero errors. | Test |
+| FR-027-AC-6 | A `risk` with `decision: accepted` and no `decided_by`, and one with `decision: accepted` and an empty `decided_by`, fail `quire validate` naming `decided_by`. A `risk` with no `decision` fails. A `risk` with `decision: undecided` and no `decided_by` validates; one with `decision: undecided` and a `decided_by` fails. `decision: maybe` fails. The updated `risk` template validates with zero errors. | Test |
 | FR-027-AC-7 | The `threat` manifest entry lists `asset`, `attack_surface`, `connection`, `data_sink` and `trust_boundary` in `allowed_links.threatens`; a `threat` that `threatens` each validates without a link diagnostic, and one that `threatens` a `risk` yields a link diagnostic. | Test |
 | FR-027-AC-8 | The three rule `check` values equal their names, each rule has a non-empty `rationale`, no rule names a remediation, and the FR-025 registry still holds exactly nine entries. `RiskDecision.json` has exactly three members; `Risk.json` carries no `default` for `decision` or `decided_by`. Every `any_of` value is a member of its field's enum. The manifest declares `grammar_severity` `error` for the three checks, and every `present` condition sets `field: id`. | Test |
 | FR-027-AC-9 | The module declares no engine kind, archetype, verb or field outside `traceability.flow_rules` data for these rules, and no rule, rationale or README text names or quotes a paywalled standard; only STRIDE, OWASP free guidance and NIST SP 800-154 are named. | Inspection |

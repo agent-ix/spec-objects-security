@@ -3,7 +3,7 @@ id: SR-003
 title: "EARS review of the #13 semantic module contract spec"
 type: SpecReview
 analysis: ears-conformance
-scope: "spec/stakeholder/StR-001-module-activation.md, spec/functional/FR-001-module-manifest-activates.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md"
+scope: "spec/stakeholder/StR-001-module-activation.md, spec/functional/FR-001-module-manifest-activates.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md"
 review_set: all
 ---
 # SR-003: EARS review of the #13 semantic module contract spec

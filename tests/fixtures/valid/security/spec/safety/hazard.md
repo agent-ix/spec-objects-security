@@ -4,7 +4,7 @@ title: "VehicleCannotDecelerate"
 type: hazard
 object: hazard
 ---
-<!-- hazard authoring skeleton (spec-objects-safety). Fill every section with
+<!-- hazard authoring template (spec-objects-safety). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: hazard, object: hazard.
      - "## Condition" (H2) is REQUIRED.

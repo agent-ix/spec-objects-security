@@ -4,7 +4,7 @@ title: "AtlasOidcClientSecret"
 type: secret
 object: secret
 ---
-<!-- secret authoring skeleton (spec-objects-security). Fill every section with
+<!-- secret authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: secret, object: secret.
      - "## Rotation" (H2, required): how and how often the secret rotates.

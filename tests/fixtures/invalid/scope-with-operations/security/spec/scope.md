@@ -4,7 +4,7 @@ title: "TenantReadScope"
 type: scope
 object: scope
 ---
-<!-- scope authoring skeleton (spec-objects-security). Fill every section with
+<!-- scope authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: scope, object: scope.
      - "## Grants" (H2, required): what a bearer of this scope may do.

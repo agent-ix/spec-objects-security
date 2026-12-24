@@ -3,7 +3,7 @@ id: SR-007
 title: "Risk & complexity review of the issue #13 semantic module contract"
 type: SpecReview
 analysis: risk-complexity
-scope: "spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-002-quoin-module-install.md, spec/tests.md, typespec/main.tsp, scripts/generate-schemas.mjs, tests/, spec_objects_security/"
+scope: "spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-002-quoin-module-install.md, spec/tests.md, typespec/main.tsp, scripts/generate-schemas.mjs, tests/, spec_objects_security/"
 review_set: all
 ---
 # SR-007: Risk & complexity review of the issue #13 semantic module contract
