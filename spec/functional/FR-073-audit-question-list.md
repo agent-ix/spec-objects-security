@@ -46,6 +46,9 @@ a score.
 - A clause reference SHALL be the `ControlMapping` record of
   [FR-014](./FR-014-control-mappings-are-clause-references.md): a clause set key
   `authority/id@version` and a clause id.
+  The `clauses` member of a question is a list of these records. It is not the
+  clause grammar of semantic-core, which a declaration record carries under the
+  same name (FR-004-CON-1).
 - An evidence kind SHALL be a producer kind as a clause set output catalog states
   it ([FR-058](./FR-058-clause-output-evidence-producers.md)). The vocabulary is
   open. A kind has no leading or trailing whitespace.
