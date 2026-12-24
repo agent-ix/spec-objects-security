@@ -503,10 +503,21 @@ fn the_grammar_comes_from_semantic_core_and_is_not_declared_again() {
             if member.is_null() {
                 continue;
             }
-            let item = json!({ "$ref": format!("{core}{model}.json") });
+            // An audit question names clauses of standards (FR-073), not the
+            // clause grammar of a declaration record.
+            let item = if (name.as_str(), key) == ("AuditQuestionV1", "clauses") {
+                json!({ "$ref": format!("{BASE}ControlMapping.json") })
+            } else {
+                json!({ "$ref": format!("{core}{model}.json") })
+            };
             assert_eq!(member["type"], "array", "{name}: {key}");
             assert_eq!(member["items"], item, "{name}: {key}");
-            used.insert(key);
+            if item["$ref"]
+                .as_str()
+                .is_some_and(|it| it.starts_with(&core))
+            {
+                used.insert(key);
+            }
         }
     }
     assert_eq!(used.len(), grammar.len(), "each grammar item is used");
