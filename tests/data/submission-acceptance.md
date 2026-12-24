@@ -11,7 +11,10 @@ make modules
 make consumer-acceptance PACKAGE_CONSUMER=/absolute/path/to/the/consumer
 ```
 
-The consumer must be version 0.2.0 or later. The DOCX export needs Pandoc, Engineering
+The consumer must be version 0.2.0 or later. The NIS2, CRA and NERC CIP profiles need a
+consumer with the document kind `exposure-report`, which entered at v0.2.0-23: v0.2.0 refuses
+to load them, and the version check, which reads only `major.minor.patch`, does not catch it.
+The DOCX export needs Pandoc, Engineering
 Assurance and the Mermaid converter `mmdr`. They are found on the `PATH`, or named by
 `PANDOC`, `ENGINEERING_ASSURANCE` and `MMDR`; the file that `MMDR` names must be called
 `mmdr`. `QUOIN` and `QUIRE` can name

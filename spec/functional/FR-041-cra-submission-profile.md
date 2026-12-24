@@ -32,6 +32,10 @@ declaration of conformity. The profile identifies those items as client provided
 - One section SHALL hold Article 13(21)–(23): correction, withdrawal or recall of a product that
   does not conform, answers to market surveillance authorities, and the notice before operations
   end. Its evidence is client provided.
+- The `incident-reporting` section SHALL name the `exposure-report` document kind
+  (`DOS-EXP`), the page of potential and observed exposure for an incident or affected
+  release. The manufacturer supplies the exposure request to the package consumer (FR-070);
+  the profile supplies none.
 - Class-specific conformity routes SHALL have separate sections so a selected class marks
   only the relevant class routes as applicable.
 - The submission profile SHALL NOT declare that a requirement is satisfied. With the
@@ -55,6 +59,7 @@ declaration of conformity. The profile identifies those items as client provided
 | FR-041-AC-2 | The declaration template contains blank fields for Annex V points 1–8, with no prefilled responsibility statement, conformity claim or signature. | Test |
 | FR-041-AC-3 | The npm archive includes all four shipped CRA files with their source contents. | Test |
 | FR-041-AC-4 | A repository declaring `cra-product-class: important-class-ii` exports a CRA technical documentation bundle marking the class II route applicable, the class I route outside the profile and missing release and SBOM evidence as gaps. | Test |
+| FR-041-AC-5 | The submission profile names `exposure-report` in its `incident-reporting` section and in no other section. | Test |
 
 The page [submission package tests](../../tests/data/submission-acceptance.md) says
 how to run the test and records the last complete run.

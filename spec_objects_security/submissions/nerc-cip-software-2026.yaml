@@ -137,7 +137,7 @@ sections:
     clauses:
       - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
         ids: [CIP-008-6-R1, CIP-008-6-R4]
-    documents: [incidents, anomalies, release-record]
+    documents: [incidents, exposure-report, anomalies, release-record]
     clientProvided:
       - id: qualifying-incident-decisions-and-notices
         description: >-
