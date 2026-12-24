@@ -8,7 +8,7 @@ object: data_classification
 # a control system that commands it. It is never derived from field names or
 # from `level`. When none applies, state `no_regulated_categories: true` instead.
 # With neither key the categories are not stated, which is a finding as soon as a
-# connection or data sink carries the class.
+# connection, data sink or data field carries the class.
 regulated_categories: [health, personal]
 # Optional project or industry characteristics, for example [clinical:diagnosis].
 ---

@@ -83,7 +83,7 @@ Status of this basis: not independently verified; authored and reviewed by AI ag
   `no_regulated_categories`, read with a `frontmatter_field` locator that has `required: false`.
 - The absence of both keys SHALL mean that the categories are not stated. It SHALL NOT mean that no category applies. So a
   classification that was valid before this statement existed stays valid and keeps its record.
-  [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) reports it when a connection or a sink carries it.
+  [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) reports it when a connection, a sink or a data field carries it.
 - Validation SHALL refuse `no_regulated_categories` with another value than `true`, and the two keys together. An empty list
   and a `regulated_categories` key without a value SHALL stay refused, so neither can be read as "none".
 - `DataClassification` SHALL admit an optional `regulatedCategories`, a `RegulatedDataCategory[]` with at least one item and
