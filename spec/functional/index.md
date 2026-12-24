@@ -80,3 +80,5 @@ description: "Index of artifacts in this directory."
 * [FR-073: An audit question list has one published format](./FR-073-audit-question-list.md)
 * [FR-074: A categorisation, zone, conduit and responsibility record what a person decided](./FR-074-zones-categorisation-and-responsibilities.md)
 * [FR-075: Patch sources, evaluations, decisions and assessments record what a person did](./FR-075-patch-evaluation-and-vulnerability-assessment.md)
+* [FR-076: An asset names the software versions it runs](./FR-076-asset-runs-software.md)
+* [FR-077: A control names at most one owning unit](./FR-077-control-owning-unit.md)
