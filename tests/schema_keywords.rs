@@ -1,6 +1,6 @@
 //! The two counting keywords of JSON Schema in the shipped schemas: no
 //! `minContains`, and `maxContains` only as the upper limit of one link at the
-//! three listed places. A validator that does not know `maxContains` must
+//! four listed places. A validator that does not know `maxContains` must
 //! refuse no valid record there, and Quire must refuse the record over the limit.
 
 mod support;
@@ -23,7 +23,7 @@ const PERMISSION: &str = "security/spec/permission.md";
 const DECISION: &str = "security/spec/class_reclassification.md";
 
 /// Every place a shipped schema may use `maxContains`, with the reason it may.
-const MAX_CONTAINS: [(&str, &str, &str); 3] = [
+const MAX_CONTAINS: [(&str, &str, &str); 4] = [
     (
         "ClassReclassificationFrontmatter.json",
         "/allOf/0/properties/relationships/allOf/0/anyOf/1/maxContains",
@@ -33,6 +33,11 @@ const MAX_CONTAINS: [(&str, &str, &str); 3] = [
         "ClassReclassificationFrontmatter.json",
         "/allOf/0/properties/relationships/allOf/1/anyOf/1/maxContains",
         "a decision names at most one `reclassifies_to` class",
+    ),
+    (
+        "ControlFrontmatter.json",
+        "/allOf/0/properties/relationships/anyOf/1/maxContains",
+        "a control names at most one `owned_by_unit` owner",
     ),
     (
         "Permission.json",
@@ -146,7 +151,7 @@ fn link(verb: &str, target: &str) -> Value {
 }
 
 #[test]
-#[trace("FR-006-AC-7")]
+#[trace("FR-006-AC-7", "FR-077-AC-2")]
 fn a_validator_without_max_contains_refuses_no_valid_record() {
     // Quire returns the `fields` of a declaration beside its `record`; the
     // schema holds both.
@@ -173,6 +178,10 @@ fn a_validator_without_max_contains_refuses_no_valid_record() {
             .collect();
         json!({ "status": "proposed", "relationships": links })
     };
+    let owned = |owners: &[&str]| {
+        let links: Vec<_> = owners.iter().map(|to| link("owned_by_unit", to)).collect();
+        json!({ "relationships": links })
+    };
     let none: &[&str] = &[];
     let one: &[&str] = &["A"];
     let two: &[&str] = &["A", "B"];
@@ -181,6 +190,9 @@ fn a_validator_without_max_contains_refuses_no_valid_record() {
         ("Permission", permission(none), true),
         ("Permission", permission(one), true),
         ("Permission", permission(two), false),
+        ("ControlFrontmatter", json!({}), true),
+        ("ControlFrontmatter", owned(one), true),
+        ("ControlFrontmatter", owned(two), false),
         (
             "ClassReclassificationFrontmatter",
             json!({ "status": "proposed" }),

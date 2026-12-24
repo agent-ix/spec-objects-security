@@ -22,7 +22,7 @@ touches. A component is such a thing, so this requirement adds `soup_record` to 
 The record does not link to `asset`. The `part_of` verb is the inverse of `aggregates`, a structural composite,
 which is the wrong fact for a third-party dependency; which requirements a component serves is stated by
 `serves` ([FR-010](./FR-010-soup-record-fields.md)), and FR-013 reads it. Matching advisories to components is a later capability
-and is not specified here.
+and is not specified here. An `asset` names the versions it runs ([FR-076](./FR-076-asset-runs-software.md)); the record still declares no link.
 
 ## Inputs
 

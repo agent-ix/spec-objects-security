@@ -315,7 +315,10 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-057-AC-2",
     "FR-060-AC-4",
     "FR-060-AC-5",
-    "FR-060-AC-6"
+    "FR-060-AC-6",
+    "FR-076-AC-3",
+    "FR-077-AC-1",
+    "FR-077-AC-2"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
@@ -369,4 +372,17 @@ fn each_invalid_case_raises_its_diagnostic() {
         let _ = fs::remove_dir_all(&dir);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The module's own link targets resolve without the Governance module, whose
+/// types own a control through the `owning-unit` role this module declares.
+#[test]
+#[trace("FR-077-AC-3")]
+fn the_module_names_no_unknown_role_or_verb() {
+    let unknown: Vec<String> = validate(&fixtures().join("valid"))
+        .lines
+        .into_iter()
+        .filter(|line| line.starts_with("Unknown") && line.contains("'spec-objects-security'"))
+        .collect();
+    assert_eq!(unknown, [""; 0]);
 }

@@ -77,6 +77,7 @@ clause_sets:
 - clauses/dod-cmmc-level-2.json
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
+  owning-unit: {description: An organizational unit or team that can own a declaration.}
 nav:
   category:
     slug: security
@@ -93,6 +94,9 @@ edge_types:
   soup_requirement_for: { description: "An FR or NFR states the requirements placed on the SOUP item that serves the target requirement.", category: traceability, inverse: has_soup_requirement }
   records_access_to: { description: "An audit event identifies an asset whose records were accessed.", category: governance }
   records_sink_to: { description: "An audit event identifies a data sink whose writes it records.", category: governance }
+  runs: { description: "An asset names a software or firmware version it runs.", category: dependency }
+  # Declared as spec-objects-governance declares it.
+  owned_by_unit: { description: "Governance relationship owned_by_unit.", category: structural }
 archetypes: []
 grammars:
 - name: security-artifacts
@@ -709,6 +713,7 @@ object_types:
     mitigates: [threat, risk, vulnerability, hazard, failure_mode]
     implements: [policy]
     protects: [externally-exposed, asset, connection, data_sink]
+    owned_by_unit: [owning-unit]
   data_schema:
     schema: schemas/Control.json
   body_extraction:
@@ -836,6 +841,7 @@ object_types:
   frontmatter_schema_ref: schemas/AssetFrontmatter.json
   allowed_links:
     references: [data_classification, trust_boundary]
+    runs: [soup_record]
   data_schema:
     schema: schemas/Asset.json
   body_extraction:

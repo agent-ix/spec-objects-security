@@ -10,11 +10,12 @@ risk `arises_from` a threat or vulnerability; and an audit finding `traces_to`
 a risk. Quire validates each edge against the target types declared by the
 module. For example, a policy cannot `govern` an audit finding.
 
-The types do not currently link directly to Governance's organizational units,
-teams, principals, role assignments, or Process's `RoleSpec`. The module's
-`role` means a security permission set, not an organizational role. A corpus
-can include those modules, but installing them does not add cross-module links
-to these four types.
+A `control` can name the one Governance team or organizational unit that owns
+it, with `owned_by_unit`, when that type carries the `owning-unit` role
+([FR-077](../spec/functional/FR-077-control-owning-unit.md)). The four types do
+not otherwise link directly to Governance's organizational units, teams,
+principals, role assignments, or Process's `RoleSpec`. The module's `role` means
+a security permission set, not an organizational role.
 
 Quire CLI 0.53.1 `extract --module` loads one module root. It emits these
 authored edges, but reports `UnknownEdgeType` or `UnknownRole` for the links
