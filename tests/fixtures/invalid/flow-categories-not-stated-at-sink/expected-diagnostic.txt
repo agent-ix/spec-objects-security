@@ -1,0 +1,3 @@
+flow rule 'classification-categories-not-stated' denied 'example-org/security-kb::CLASS-OPENING-HOURS': Categories not stated.
+data_sink: [example-org/security-kb::SINK-NOTICE]
+[classification-categories-not-stated]

@@ -20,6 +20,11 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "no_regulated_categories": {
+      "type": "boolean",
+      "const": true,
+      "description": "A person states that no regulated category applies."
+    },
     "characteristics": {
       "type": "array",
       "items": {
@@ -33,5 +38,11 @@
   "required": [
     "title"
   ],
-  "description": "Frontmatter keys authored on a data-classification document."
+  "description": "Frontmatter keys authored on a data-classification document.",
+  "not": {
+    "required": [
+      "regulated_categories",
+      "no_regulated_categories"
+    ]
+  }
 }

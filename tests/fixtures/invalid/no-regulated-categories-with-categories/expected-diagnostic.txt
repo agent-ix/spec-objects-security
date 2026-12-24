@@ -1,0 +1,2 @@
+semantic.record-invalid
+{"required":["regulatedCategories","noRegulatedCategories"]} is not allowed

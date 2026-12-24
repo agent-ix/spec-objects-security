@@ -6,7 +6,9 @@ object: data_classification
 # Optional. A person states every category that applies: health, personal,
 # financial, or physical_operation for an asset that is physical equipment, or
 # a control system that commands it. It is never derived from field names or
-# from `level`.
+# from `level`. When none applies, state `no_regulated_categories: true` instead.
+# With neither key the categories are not stated, which is a finding as soon as a
+# connection, data sink or data field carries the class.
 regulated_categories: [health, personal]
 # Optional project or industry characteristics, for example [clinical:diagnosis].
 ---
@@ -15,7 +17,7 @@ regulated_categories: [health, personal]
      - Frontmatter MUST carry id, title, type: data_classification,
        object: data_classification. It MAY carry regulated_categories, a
        non-empty list of unique members of health, personal, financial,
-       physical_operation.
+       physical_operation, or no_regulated_categories: true, not both.
      - "## Handling" (H2, required): how data of this class is handled.
      - "## Properties" (H2): the typed declaration. DataClassification.json
        requires a `level` row. -->

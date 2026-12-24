@@ -78,7 +78,7 @@ quotes no paywalled standard.
 - `protects: [externally-exposed, asset, connection, data_sink]` on the `control` manifest entry.
 - `traceability.remediations`: one entry per `Safeguard` member, plus `obtain-processor-agreement` and `remove-from-sink`
   (nine entries).
-- `traceability.flow_rules`: the six starter rules below.
+- `traceability.flow_rules`: the six starter rules below, and the rule `classification-categories-not-stated`.
 - A `control` skeleton and fixtures that exercise each starter rule.
 
 ## Behavior
@@ -162,6 +162,24 @@ Rationale (not requirements):
   which needs a role-to-purpose-to-category mapping the model lacks. A project declares such rules in its own module.
 - The module README SHALL record the per-role purpose gap.
 
+### Categories that are not stated
+
+A starter rule reads `regulated_categories` and is silent when a classification does not state them. That silence looks like a
+model without regulated data. So the module reports the missing statement by a rule of its own. It is no starter rule: it is
+about the model's completeness and has no remediation, because only a person can say which categories apply.
+
+- The module SHALL ship the flow rule `classification-categories-not-stated`, whose `check` equals its name. Its subject is
+  a `data_classification`. It SHALL deny one that a `connection`, a `data_sink` or a `data_field` carries and that states neither
+  `regulated_categories` nor `no_regulated_categories`
+  ([FR-023](./FR-023-regulated-data-categories-on-data-classification.md)). A data store is a `data_sink` of kind `datastore`
+  or the target of a connection, so its data is covered. A `data_field` of `spec-objects-architecture` names one part of the data of a schema, a part or a sink.
+- The rule SHALL read each object type that may carry a `data_classification`.
+- Its rationale SHALL begin with "Categories not stated", so that a reader of the flow report does not take the missing
+  denials for "no regulated data".
+- The rule SHALL NOT deny a classification that nothing carries.
+- The module README SHALL name what the rules still do not say: no shipped rule selects `financial` or
+  `physical_operation`, and the threat rules read only what a `threat_model` scopes or considers.
+
 ## Engine impact
 
 None of the behaviors above can be evaluated until quire-rs delivers `flow_rules` and `remediations` (FR-096, with FR-058 and
@@ -217,6 +235,9 @@ FR-096 and the quire-cli relation-report requirement, where they are evaluated o
 | FR-025-AC-12 | Each starter rule's `check` equals its `name`, and each carries a non-empty `rationale`. Each rule's `remediations` are in the nine. | Test |
 | FR-025-AC-13 | A `data_sink` of `kind: llm_prompt` that receives `health` data, with `processor_agreement: not_covered` and no protecting control, is denied under both `trace:regulated-data-to-uncovered-processor` and `trace:health-in-llm-prompt-or-tool-call`, each naming the sink. A `kind: log` sink receiving only `personal` data, with `processor_agreement: covered`, yields no denial from any starter rule; with `processor_agreement: not_covered` it is denied under `trace:regulated-data-to-uncovered-processor` and not under `trace:health-in-log`. | Test |
 | FR-025-AC-14 | The manifest declares no rule for transfer regions and no per-role purpose rule. The README records the per-role purpose gap. No remediation or rule text claims that a change makes a system compliant, and no rule text, rationale or README names or quotes a paywalled standard. | Inspection |
+| FR-025-AC-15 | In a model whose classifications state categories, the starter rules deny sinks and `classification-categories-not-stated` denies nothing. The same model without the `regulated_categories` lines has no denial of a sink for regulated data, and the rule denies each classification and names the connections and sinks that carry it. With `no_regulated_categories: true` in place of each line neither denies anything. Under `--strict` a denial fails the run. | Test |
+| FR-025-AC-16 | A classification without categories is denied when only a connection carries it, when only a sink carries it and when only a data field carries it, and is not denied when nothing carries it. | Test |
+| FR-025-AC-17 | The object types that the rule reads are those that may carry a `data_classification` in the manifests of the loaded modules. | Test |
 
 > **CR-003 note (2026-11-16):** PLAT-1479 adds the nine remediation declarations required by FR-025-AC-10. `restrict-region` is represented as a control safeguard, matching the closed `Safeguard` vocabulary; it does not set a region field. `remove-from-sink` describes removal of the sink's incoming first-step `delivers_to` relationship and does not imply that other paths or sink rules are cleared.
 

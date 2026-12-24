@@ -63,22 +63,29 @@ Status of this basis: not independently verified; authored and reviewed by AI ag
 
 ## Inputs
 
-- A `data_classification` document whose frontmatter may carry `regulated_categories`.
+- A `data_classification` document whose frontmatter may carry `regulated_categories` or `no_regulated_categories`.
 - The `DataClassification` model in `typespec/main.tsp`.
 
 ## Outputs
 
 - The closed enum `RegulatedDataCategory` with exactly `health`, `personal`, `financial`, `physical_operation`, emitted as
   `spec_objects_security/schemas/RegulatedDataCategory.json`.
-- An optional `regulatedCategories` key on the `DataClassification` record and schema.
-- A `frontmatter_field` locator on the `data_classification` manifest entry.
+- Two optional keys on the `DataClassification` record and schema: `regulatedCategories` and `noRegulatedCategories`.
+- A `frontmatter_field` locator for each of them on the `data_classification` manifest entry.
 
 ## Behavior
 
 - The module SHALL declare `RegulatedDataCategory` as a closed enum whose members are exactly `health`, `personal`,
   `financial` and `physical_operation`, in that order.
-- `RegulatedDataCategory` SHALL have no `unknown` member: a classification that names no category is not regulated-category
-  data, and that is stated by leaving the field out. Adding a member is a spec change.
+- `RegulatedDataCategory` SHALL have no member for "unknown" and none for "no category". Adding a member is a spec change.
+- `DataClassification` SHALL admit an optional `noRegulatedCategories` whose only value is `true`. It is a person's statement
+  that no category of the vocabulary applies to the class. Its authored source is the frontmatter key
+  `no_regulated_categories`, read with a `frontmatter_field` locator that has `required: false`.
+- The absence of both keys SHALL mean that the categories are not stated. It SHALL NOT mean that no category applies. So a
+  classification that was valid before this statement existed stays valid and keeps its record.
+  [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md) reports it when a connection, a sink or a data field carries it.
+- Validation SHALL refuse `no_regulated_categories` with another value than `true`, and the two keys together. An empty list
+  and a `regulated_categories` key without a value SHALL stay refused, so neither can be read as "none".
 - `DataClassification` SHALL admit an optional `regulatedCategories`, a `RegulatedDataCategory[]` with at least one item and
   unique items.
 - The `data_classification` manifest entry SHALL extract the frontmatter list `regulated_categories` into
@@ -150,6 +157,8 @@ used. Section forms are handled by the owned-key rule above.
 | FR-023-AC-10 | A classification with a `## Regulated Categories` section and frontmatter `regulated_categories: [health]` reports a warning, and the extracted record carries `regulatedCategories: ["health"]` from the frontmatter only. | Test |
 | FR-023-AC-11 | A classification with `regulated_categories: [physical_operation]` validates, and its record carries `regulatedCategories: ["physical_operation"]`. A turbine asset that references it validates. A turbine-named classification that does not state the category has no `regulatedCategories` key. | Test |
 | FR-023-AC-12 | `quoin policy-analysis generate --watch physical_operation` (quoin FR-275), run over an authored policy with a turbine asset of that category and an asset without it, emits a question for each mapped role and verb without a direct grant on the turbine, and none for the other asset. A `--watch` value outside the vocabulary is refused with a message that lists all four members. | Test |
+| FR-023-AC-13 | A classification with `no_regulated_categories: true` validates, and its record carries `noRegulatedCategories: true` and no `regulatedCategories` key. The record of a classification with neither key has neither. | Test |
+| FR-023-AC-14 | Each of these fails validation with a located message: `no_regulated_categories: false`, `no_regulated_categories: true` together with `regulated_categories: [health]`, and `regulated_categories` without a value. | Test |
 
 ## Dependencies
 

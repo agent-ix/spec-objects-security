@@ -1,0 +1,2 @@
+'DPIA-001' has no 'scopes' edge to any connection/data_sink/part
+[dpia-scopes-no-data-flow]

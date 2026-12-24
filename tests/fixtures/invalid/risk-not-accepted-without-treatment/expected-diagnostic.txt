@@ -1,2 +1,3 @@
 nothing reaches 'RISK-002' by 'mitigates' from any document
 selected because `decision` is 'not_accepted' [untreated-risk]
+[untreated-risk]
