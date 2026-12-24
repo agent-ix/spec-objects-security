@@ -49,6 +49,9 @@ a score.
   The `clauses` member of a question is a list of these records. It is not the
   clause grammar of semantic-core, which a declaration record carries under the
   same name (FR-004-CON-1).
+- A verdict is about the question. The clauses say what the question is about,
+  and a reader SHALL NOT report a clause as met from the verdict on a question
+  that names it.
 - An evidence kind SHALL be a producer kind as a clause set output catalog states
   it ([FR-058](./FR-058-clause-output-evidence-producers.md)). The vocabulary is
   open. A kind has no leading or trailing whitespace.
