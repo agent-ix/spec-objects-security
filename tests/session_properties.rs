@@ -119,7 +119,7 @@ impl Of {
             Self::Sink => json!({
                 "kind": kind,
                 "sink": of_event(&format!("SINK-{}", event.content)),
-                "categories": {"set": if is_close || event.content % 3 == 0 {
+                "categories": {"set": if is_close || event.content.is_multiple_of(3) {
                     json!([])
                 } else {
                     json!([{"integer": "0"}, {"integer": (event.content % 3).to_string()}])
