@@ -179,7 +179,7 @@ sections:
     clauses:
       - set: {authority: eu, id: cra-2024-2847, version: "2024-11-20"}
         ids: [Art14(3), Art14(4)(a), Art14(4)(b), Art14(4)(c), Art14(5)]
-    documents: [incidents]
+    documents: [incidents, exposure-report]
     clientProvided:
       - id: severe-incident-notices
         description: >-

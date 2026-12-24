@@ -59,6 +59,10 @@ findings and change records. The Article 21(2) and (3) evidence SHALL include
 all-hazards protection and coordinated critical supply-chain risk assessment.
 The Article 23 evidence SHALL identify the reporting windows, cross-border
 assessment, recipient notices and continuing-incident reports.
+The `incident-management` section SHALL name the `exposure-report` document kind
+(`DOS-EXP`), the page of potential and observed exposure for an incident or
+affected release. The entity supplies the exposure request to the package
+consumer (FR-070); the profile supplies none.
 The Article 20 evidence SHALL be the approval and oversight records of the
 management bodies and the training records of their members, supplied by the client.
 Applicability and gaps remain visible in export. The entity owns the legal
@@ -72,6 +76,7 @@ scope and reporting decisions.
 | FR-043-AC-2 | The declared profile selects general NIS2 clauses for essential and important entities and selects only the applicable implementing regulation provisions for their services. When entity type is missing or unrecognized, no clause binds and the applicable-service routes are unresolved. A repository without a selection evaluates no set. | Test |
 | FR-043-AC-3 | The profile maps Article 20 to management approval and training records that the client supplies, covers threat model and security-controls documents, maps Article 21(2)(e) to SBOM, vulnerability findings and change records, and names all-hazards and supplier-programme evidence supplied by the client. | Test |
 | FR-043-AC-4 | A declared NIS2 repository exports the package with applicable and excluded sections and concrete missing-evidence gaps visible. | Test |
+| FR-043-AC-5 | The submission profile names `exposure-report` in its `incident-management` section and in no other section. | Test |
 
 ## Dependencies
 

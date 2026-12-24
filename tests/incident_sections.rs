@@ -171,3 +171,29 @@ fn no_shipped_profile_has_an_incident_section_without_the_incidents_document() {
     assert!(selected >= SECTIONS.len());
     assert!(missing.is_empty(), "without incidents: {missing:?}");
 }
+
+/// The one section of each profile that names the exposure report.
+const EXPOSURE_SECTIONS: [(&str, &str); 3] = [
+    ("nis2-2024-2690", "incident-management"),
+    ("eu-cra-2024-2847", "incident-reporting"),
+    ("nerc-cip-software-2026", "incident-reporting"),
+];
+
+#[trace("FR-041-AC-5", "FR-043-AC-5", "FR-049-AC-8")]
+#[test]
+fn the_nis2_cra_and_nerc_profiles_name_the_exposure_report_once() {
+    for (name, expected) in EXPOSURE_SECTIONS {
+        let profile = profile(name);
+        let named: Vec<&str> = sections(&profile)
+            .iter()
+            .flat_map(|section| {
+                let id = section["id"].as_str().expect("section id");
+                strings(section, "documents")
+                    .into_iter()
+                    .filter(|kind| *kind == "exposure-report")
+                    .map(move |_| id)
+            })
+            .collect();
+        assert_eq!(named, [expected], "{name}");
+    }
+}

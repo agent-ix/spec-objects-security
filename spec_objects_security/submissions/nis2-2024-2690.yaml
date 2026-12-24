@@ -76,7 +76,7 @@ sections:
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
         ids: [21.2.b, "23.1", "23.2", "23.3", 23.4(a), 23.4(b), 23.4(c), 23.4(d), 23.4(e)]
-    documents: [incidents, anomalies, release-record]
+    documents: [incidents, exposure-report, anomalies, release-record]
     clientProvided:
       - id: incident-assessment-and-submission
         description: >-

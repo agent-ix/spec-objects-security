@@ -100,6 +100,10 @@ without making compliance or incident-reporting decisions.
   section without attaching utility CIP legal clauses, so
   supplier exports retain vendor prompts under the nonbinding supplier context
   while omitting the utility's procurement-plan prompt.
+- The `incident-reporting` section SHALL name the `exposure-report` document kind
+  (`DOS-EXP`), the page of potential and observed exposure for an incident or affected
+  release. The utility supplies the exposure request to the package consumer (FR-070);
+  the profile supplies none.
 - Given a repository's source-profile evaluation, the package consumer (FR-070)
   SHALL generate a submission package whose section applicability follows the
   utility context and whose dossier report lists missing records and client-provided evidence.
@@ -121,6 +125,7 @@ without making compliance or incident-reporting decisions.
 | FR-049-AC-5 | The submission profile references every clause of both sets exactly once, and the submission profile and the source profile name the exact version of each set. A copy without CIP-010-4 R1.4 and a copy with an older version fail this check. | Test |
 | FR-049-AC-6 | The `selection` names impact rating, external routable connectivity, the exemption and CIP-003. Each of the eight requirements outside the selection gives the applicable systems of its parts. Each clause title names its impact ratings, with only high impact for CIP-010-4 R1.5 and R2.1. The title of CIP-007-6 R2.4 and the submission profile name the timeframe in the plan and the CIP Senior Manager or delegate as approver of a revision or extension. | Test and inspection |
 | FR-049-AC-7 | For a `utility`, evaluation without `impact-rating` leaves every clause of the set unresolved with a reason that names `impact-rating`; `low` and `none` leave every clause not binding; `medium` binds every clause except CIP-010-4 R1.5 and R2.1, which do not bind; `high` binds every clause. For a `supplier` every clause is not binding, with or without a rating. | Test |
+| FR-049-AC-8 | The submission profile names `exposure-report` in its `incident-reporting` section and in no other section. | Test |
 
 ## Dependencies
 
