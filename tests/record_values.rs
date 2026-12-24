@@ -73,7 +73,11 @@ fn base(model: &str) -> Value {
             "decision",
             json!("undecided"),
         ),
-        "AuditFinding" => identified(&["status"]),
+        "AuditFinding" => with(
+            &identified(&["status"]),
+            "evidence_read",
+            json!([{"file": "logs/access.md"}]),
+        ),
         "DataClassification" => identified(&["level"]),
         "SoupRecord" => identified(&["purl"]),
         "ThreatModel" => {
