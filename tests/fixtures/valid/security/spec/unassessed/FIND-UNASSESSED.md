@@ -4,6 +4,8 @@ title: "UntriagedFinding"
 type: audit_finding
 object: audit_finding
 status: unknown
+evidence_read:
+  - file: reports/export-endpoint.md
 relationships:
   - target: RISK-UNASSESSED
     type: traces_to

@@ -3,6 +3,9 @@ id: CG-FIND-001
 title: "SyntheticAccessReviewGap"
 type: audit_finding
 object: audit_finding
+evidence_read:
+  - file: records/access-review-log.md
+    place: Privileged accounts
 relationships:
   - target: CG-RISK-001
     type: traces_to
