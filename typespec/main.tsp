@@ -1828,6 +1828,51 @@ model ClausePackScopeV1 {
 }
 
 // ---------------------------------------------------------------------------
+// Audit question list (FR-073): what to ask and what answers it. Every object
+// is closed, so a list can carry no answer, verdict or score.
+// ---------------------------------------------------------------------------
+
+/** One question of an audit question list. */
+model AuditQuestionV1 {
+  /** The question in the words of the author of the list. */
+  text: NonWhitespaceText;
+
+  /** The clauses the question is about. */
+  @minItems(1)
+  @uniqueItems
+  clauses: ControlMapping[];
+
+  /** The evidence producer kinds that answer it, as a clause set states them (FR-058). */
+  @minItems(1)
+  @uniqueItems
+  evidence: EvidenceKindName[];
+  ...Record<never>;
+}
+
+/** A producer kind: an open vocabulary with no surrounding whitespace. */
+@pattern("^\\S(?:[\\s\\S]*\\S)?$")
+scalar EvidenceKindName extends string;
+
+/** The questions of a list, by question id. */
+@extension("minProperties", 1)
+@extension("propertyNames", #{ pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" })
+model AuditQuestionsV1 is Record<AuditQuestionV1>;
+
+/**
+ * A list of audit questions. The keys of `questions` are the stable question
+ * ids, which an audit finding names as its `question`.
+ */
+model AuditQuestionListV1 {
+  schema: "audit-question-list/v1";
+  title: NonWhitespaceText;
+  /** The regulation or standard the questions are about. */
+  regulation: NonWhitespaceText;
+
+  questions: AuditQuestionsV1;
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
 // Run-time monitoring (FR-061): a numbered event over the FR-055 observation,
 // and the result of one monitoring session. No text member of the result is
 // free, and every object is closed, so neither can carry a person or an item.

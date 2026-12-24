@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionsV1.json",
+  "type": "object",
+  "properties": {},
+  "unevaluatedProperties": {
+    "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionV1.json"
+  },
+  "description": "The questions of a list, by question id.",
+  "propertyNames": {
+    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+  },
+  "minProperties": 1
+}

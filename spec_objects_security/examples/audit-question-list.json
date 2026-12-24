@@ -1,0 +1,20 @@
+{
+  "schema": "audit-question-list/v1",
+  "title": "Example question list: two questions that show the format",
+  "regulation": "Directive (EU) 2022/2555 (NIS2)",
+  "questions": {
+    "EX-GOV-1": {
+      "text": "Show who in management approved the security risk measures, and when.",
+      "clauses": [{ "set": "eu/nis2-2024-2690@2024-10-17", "clause": "20.1" }],
+      "evidence": ["customer-artifact"]
+    },
+    "EX-RISK-1": {
+      "text": "Show the measures that manage risk to your systems and what tells you they work.",
+      "clauses": [
+        { "set": "eu/nis2-2024-2690@2024-10-17", "clause": "21.1" },
+        { "set": "eu/nis2-2024-2690@2024-10-17", "clause": "21.2.f" }
+      ],
+      "evidence": ["run", "scan", "customer-artifact"]
+    }
+  }
+}

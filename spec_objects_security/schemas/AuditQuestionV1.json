@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionV1.json",
+  "type": "object",
+  "properties": {
+    "text": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The question in the words of the author of the list."
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ControlMapping.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The clauses the question is about."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/EvidenceKindName.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The evidence producer kinds that answer it, as a clause set states them (FR-058)."
+    }
+  },
+  "required": [
+    "text",
+    "clauses",
+    "evidence"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One question of an audit question list."
+}

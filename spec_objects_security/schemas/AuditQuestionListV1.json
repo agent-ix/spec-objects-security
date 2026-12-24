@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionListV1.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "audit-question-list/v1"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "regulation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The regulation or standard the questions are about."
+    },
+    "questions": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionsV1.json"
+    }
+  },
+  "required": [
+    "schema",
+    "title",
+    "regulation",
+    "questions"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A list of audit questions. The keys of `questions` are the stable question\nids, which an audit finding names as its `question`."
+}
