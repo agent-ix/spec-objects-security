@@ -46,7 +46,7 @@ rules.
   schemas `ControlFrontmatter` and `AuditEventFrontmatter`; the processing-
   activity support schemas `ProcessingRole`, `ProcessingActivityFrontmatter`,
   `NonBlankText` and `RegionCode`; and the DPIA support schemas `DpiaFrontmatter`
-  and `DpiaText`; and the audit-finding support schemas `EvidenceRead` and `AuditVerdict`.
+  and `DpiaText`; and the audit-finding support schemas `EvidenceRead` and `AuditVerdict`; and the support schemas that FR-074 and FR-075 name.
 
 ## Behavior
 
@@ -92,6 +92,8 @@ semantic-core release that renders `identity: false` is a breaking change to the
 | audit_event | `AuditEvent` | `fields` | `clauses`, `source: SemanticId` | `fields` has ≥ 1 item, 0 identity fields, ≥ 1 occurrence field, and 0 defaulted fields; `operations` and `relations` forbidden |
 | processing_activity | `ProcessingActivity` | `role`, `controller`, `home_regions` | `joint_controllers`, `representative`, `dpo_contact`, `purposes`, `data_subject_categories`, `retention` | `role` is `controller` or `processor`; role-specific constraints are defined by FR-028; `home_regions` has ≥ 1 item |
 | dpia | `Dpia` | `id`, `title`, `type: dpia`, `risks`, `measures`, `dpo_advice`, `sign_off` | `relationships` | Each authored string has `minLength: 1` and requires a non-whitespace character; links are constrained by FR-048 |
+| asset_categorisation, security_zone, security_conduit, security_responsibility | the model of each | `id`, `title`, `type` and the keys of [FR-074](./FR-074-zones-categorisation-and-responsibilities.md) | as FR-074 lists | `fields`, `clauses`, `operations` and `relations` forbidden by the seal |
+| patch_source, patch_evaluation, patch_decision, vulnerability_assessment | the model of each | `id`, `title`, `type` and the keys of [FR-075](./FR-075-patch-evaluation-and-vulnerability-assessment.md) | as FR-075 lists | `fields`, `clauses`, `operations` and `relations` forbidden by the seal |
 
 - The keys `mappings` and `effectiveness` of `control` are populated by the `record-sections` mapping (`agent-ix/quire-rs` FR-081) from the `## Mappings` and `## Effectiveness` sections, as [FR-014](./FR-014-control-mappings-are-clause-references.md) defines; the extractor still does not populate the other keys listed below.
 - `ControlMapping` SHALL be `{ set: string, clause: string }` as [FR-014](./FR-014-control-mappings-are-clause-references.md) defines it.

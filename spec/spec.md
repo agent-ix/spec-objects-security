@@ -23,12 +23,13 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 ### In Scope
 
 - The Module manifest this package publishes.
-- The 31 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
+- The 39 tier-2 ObjectTypes the module contributes, covering threats/controls, anomalies, and authentication/authorization. Identity is included per ADR. Revisit this scope if identity grows past roughly 12 types.
 - Namespaced data classification characteristics and explicit reclassification decisions. Reclassification includes typed links to the source and result classes, endpoint coverage checks, and path families for those links ([FR-046](./functional/FR-046-field-classification-characteristics.md) and [FR-047](./functional/FR-047-evidenced-reclassification.md)).
 - A typed `vulnerability_management_plan` artifact type for recording a product's person-authored vulnerability intake, coordination, corrective-action, and communication process ([US-002](./usecase/US-002-vulnerability-management-plan.md), [FR-031](./functional/FR-031-vulnerability-management-plan-archetype.md)).
 - Person-authored vulnerability lifecycle status, disposition, dates, and links to SOUP and anomaly objects ([FR-032](./functional/FR-032-vulnerability-lifecycle.md)).
 - Person-authored DPIA records linked to processing activities and data-flow model elements ([FR-048](./functional/FR-048-dpia-record.md)).
 - Audit findings that record the evidence read, and optionally the audit question, verdict and missing evidence ([FR-072](./functional/FR-072-audit-finding-record.md)).
+- Records of asset categorisation, security zones and conduits, party responsibilities ([FR-074](./functional/FR-074-zones-categorisation-and-responsibilities.md)), patch sources, evaluations and decisions, and vulnerability assessments ([FR-075](./functional/FR-075-patch-evaluation-and-vulnerability-assessment.md)).
 - Cedar authorization policy declarations that reference repository-owned policy and schema files ([FR-054](./functional/FR-054-authorization-policy-artifact.md), [NFR-006](./non-functional/NFR-006-authorization-policies-reference-source.md)).
 - Four JSON contracts for run-time monitoring: a numbered event over the access-logging observation and the result of a monitoring session with what it covered ([FR-061](./functional/FR-061-monitor-events-and-session-result.md)), a numbered event over a write to a data sink ([FR-063](./functional/FR-063-numbered-sink-event.md)), and a numbered event over a reading ([FR-067](./functional/FR-067-numbered-reading-event.md)). A Rust crate exports them ([FR-062](./functional/FR-062-monitoring-contracts-crate.md)).
 - A Rust crate that generates a run-time monitor rule from a declared flow rule about data sinks ([FR-064](./functional/FR-064-monitor-rule-from-flow-rule.md)).

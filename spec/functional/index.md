@@ -78,3 +78,5 @@ description: "Index of artifacts in this directory."
 * [FR-071: The module ships a NERC CIP access and logging clause set](./FR-071-nerc-cip-access-logging-set.md)
 * [FR-072: An audit finding records what was read and what is missing](./FR-072-audit-finding-record.md)
 * [FR-073: An audit question list has one published format](./FR-073-audit-question-list.md)
+* [FR-074: A categorisation, zone, conduit and responsibility record what a person decided](./FR-074-zones-categorisation-and-responsibilities.md)
+* [FR-075: Patch sources, evaluations, decisions and assessments record what a person did](./FR-075-patch-evaluation-and-vulnerability-assessment.md)
