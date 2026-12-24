@@ -204,6 +204,24 @@ enum ControlOptionType {
 }
 
 /** Frontmatter keys authored on a control document. */
+@extension(
+  "allOf",
+  #[
+    #{
+      properties: #{
+        relationships: #{
+          anyOf: #[
+            #{ not: #{ contains: #{ `properties`: #{ `type`: #{ `const`: "owned_by_unit" } }, required: #["type"] } } },
+            #{
+              contains: #{ `properties`: #{ `type`: #{ `const`: "owned_by_unit" } }, required: #["type"] },
+              maxContains: 1,
+            },
+          ],
+        },
+      },
+    }
+  ]
+)
 model ControlFrontmatter {
   @minItems(1)
   @uniqueItems

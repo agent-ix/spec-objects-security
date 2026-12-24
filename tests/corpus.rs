@@ -315,7 +315,10 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-057-AC-2",
     "FR-060-AC-4",
     "FR-060-AC-5",
-    "FR-060-AC-6"
+    "FR-060-AC-6",
+    "FR-076-AC-3",
+    "FR-077-AC-1",
+    "FR-077-AC-2"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");

@@ -1,0 +1,2 @@
+authored edge 'owned_by_unit' from 'CTRL-001'
+does not satisfy the forward target list ["owning-unit"] [disallowed-edge-target]

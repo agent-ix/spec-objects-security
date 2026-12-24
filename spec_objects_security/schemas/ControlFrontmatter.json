@@ -43,5 +43,42 @@
       "description": "The longest time, in days, before the control is verified again."
     }
   },
-  "description": "Frontmatter keys authored on a control document."
+  "description": "Frontmatter keys authored on a control document.",
+  "allOf": [
+    {
+      "properties": {
+        "relationships": {
+          "anyOf": [
+            {
+              "not": {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "owned_by_unit"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              }
+            },
+            {
+              "contains": {
+                "properties": {
+                  "type": {
+                    "const": "owned_by_unit"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              "maxContains": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
