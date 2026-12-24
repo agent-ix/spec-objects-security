@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::fs;
 
 use ix_trace_rs::trace;
-use support::{copy_tree, corpus_findings, extract_semantic, fixtures, scratch, validate};
+use support::{copy_tree, corpus_findings, extract_document, fixtures, scratch, validate};
 
 #[trace("FR-076-AC-1", "FR-076-AC-2", "FR-076-AC-4")]
 #[test]
@@ -21,7 +21,7 @@ fn a_vulnerability_reaches_the_assets_that_run_the_version_it_affects() {
 
     let targets = |document: &str, verb: &str| -> Vec<String> {
         let path = format!("security/spec/fleet/{document}.md");
-        extract_semantic(&corpus, &path)["edges"]
+        extract_document(&corpus, &path)["edges"]
             .as_array()
             .expect("edges")
             .iter()
