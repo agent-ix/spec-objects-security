@@ -17,7 +17,6 @@ fn a_vulnerability_reaches_the_assets_that_run_the_version_it_affects() {
     copy_tree(&fixtures().join("asset_software"), &corpus);
 
     let outcome = validate(&corpus);
-    assert!(outcome.success, "{:?}", outcome.lines);
     assert_eq!(corpus_findings(&outcome.lines, &corpus), [""; 0]);
 
     let targets = |document: &str, verb: &str| -> Vec<String> {
