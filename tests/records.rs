@@ -18,7 +18,7 @@ use support::{
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
 /// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 31] = [
+const SKELETON_TYPES: [&str; 39] = [
     "authorization_policy",
     "anomaly",
     "asset",
@@ -50,6 +50,14 @@ const SKELETON_TYPES: [&str; 31] = [
     "threat_model",
     "trust_boundary",
     "vulnerability",
+    "asset_categorisation",
+    "security_zone",
+    "security_conduit",
+    "security_responsibility",
+    "patch_source",
+    "patch_evaluation",
+    "patch_decision",
+    "vulnerability_assessment",
 ];
 const FIELD_BEARING: [&str; 21] = [
     "anomaly",

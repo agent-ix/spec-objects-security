@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PatchDecision.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "patch_decision"
+    },
+    "object": {
+      "type": "string",
+      "const": "patch_decision"
+    },
+    "patch": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "unit": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "applicability": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PatchApplicability.json"
+    },
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PatchAction.json"
+    },
+    "evaluation": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "rationale": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "decided_by": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "decided_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "responsible": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "due_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "plan": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "plan_dated_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "completed_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "completed_by": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "inventory_as_of": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "patch",
+    "unit",
+    "applicability"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The decision for one patch and one unit.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "applicability"
+        ],
+        "properties": {
+          "applicability": {
+            "const": "applicable"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "action"
+        ]
+      },
+      "else": {
+        "properties": {
+          "action": false,
+          "plan": false,
+          "plan_dated_on": false,
+          "completed_on": false,
+          "completed_by": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "applicability"
+        ],
+        "properties": {
+          "applicability": {
+            "const": "not_applicable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "responsible": false,
+          "due_on": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "const": "undecided"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "completed_on": false
+        }
+      }
+    },
+    {
+      "dependentRequired": {
+        "completed_by": [
+          "completed_on"
+        ],
+        "plan_dated_on": [
+          "plan"
+        ]
+      }
+    }
+  ]
+}

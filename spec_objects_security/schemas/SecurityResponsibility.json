@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SecurityResponsibility.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "security_responsibility"
+    },
+    "object": {
+      "type": "string",
+      "const": "security_responsibility"
+    },
+    "party": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "party_role": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PartyRole.json"
+    },
+    "duties": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+      },
+      "minItems": 1
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "decided_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "decided_by": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "party",
+    "party_role"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The security role and duties of one party."
+}

@@ -50,7 +50,7 @@ The module directory `spec_objects_security/`, containing `manifest.yaml`,
      source `path` and the directory of step 2.
 4. Read `semantic/package-manifest.json` in the installed module root.
    - IT-002-SC-04: `package.identity` is `agent-ix/spec-objects-security`, and
-     the exports are the thirty-one object types that FR-003 names.
+     the exports are the thirty-nine object types that FR-003 names.
 5. Copy the module directory. In the copy, add the unknown key `foo` under
    `semantic`. Run `quoin module install path:<scratch-copy>` in another empty
    home.

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AssetCategorisation.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "asset_categorisation"
+    },
+    "object": {
+      "type": "string",
+      "const": "asset_categorisation"
+    },
+    "asset": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "determination": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ScopeDetermination.json"
+    },
+    "impact_rating": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ImpactRating.json"
+    },
+    "scheme": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+      },
+      "minItems": 1
+    },
+    "decided_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "decided_by": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "asset",
+    "determination",
+    "impact_rating"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Whether an asset is in the scope of a scheme, and its impact rating.",
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "determination"
+        ],
+        "properties": {
+          "determination": {
+            "const": "out_of_scope"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "impact_rating": {
+            "const": "none"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "determination"
+        ],
+        "properties": {
+          "determination": {
+            "const": "unknown"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "impact_rating": {
+            "const": "unknown"
+          }
+        }
+      }
+    }
+  ]
+}

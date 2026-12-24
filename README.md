@@ -83,6 +83,14 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 | Policy | `policy` | A normative security policy, with a `Policy` section stating the policy text. |
 | Audit finding | `audit_finding` | A security-audit finding, with frontmatter `evidence_read` (required) and optional `question`, `verdict` and `missing`, and a `Recommendation` section stating what would close it. |
 | DPIA | `dpia` | A person-authored data protection impact assessment with typed, nonblank risks, measures, DPO advice and sign-off fields, linked to processing activities and data-flow elements. |
+| Asset categorisation | `asset_categorisation` | Whether an asset is in the scope of a scheme and its impact rating, with criteria, day and person. |
+| Security zone | `security_zone` | A zone with its target security level and member assets. |
+| Security conduit | `security_conduit` | A conduit between zones with its target security level. |
+| Security responsibility | `security_responsibility` | A party's security role (asset owner, service provider, product supplier) and duties. |
+| Patch source | `patch_source` | Where patches and advisories for some assets come from. |
+| Patch evaluation | `patch_evaluation` | One evaluation of a source, with what it found or that it found nothing. |
+| Patch decision | `patch_decision` | The decision for one patch and one unit: applicability, install or mitigate, plan and completion. |
+| Vulnerability assessment | `vulnerability_assessment` | One assessment with its findings, action plan and inventory day. |
 
 ## Privacy and data-flow guidance
 
@@ -178,7 +186,7 @@ supported links, reuse limits, and a synthetic example corpus.
   keyword refuses no valid record there, but accepts an invalid record with two
   such links.
 - `spec_objects_security/manifest.yaml` is written by hand: the semantic
-  block, the thirty-one exported object types, the vulnerability-management
+  block, the thirty-nine exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
 - `spec_objects_security/skeletons/` contains one starter Markdown artifact

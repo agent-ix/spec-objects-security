@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/SecurityZone.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "security_zone"
+    },
+    "object": {
+      "type": "string",
+      "const": "security_zone"
+    },
+    "target_level": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/TargetSecurityLevel.json"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "boundaries": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "decided_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "decided_by": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "target_level"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A group of assets that share one target security level."
+}

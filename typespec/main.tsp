@@ -531,6 +531,248 @@ model VulnerabilityManagementPlan {
 }
 
 // ---------------------------------------------------------------------------
+// Categorisation, zones and responsibilities (FR-074)
+//
+// Frontmatter records a person wrote. A fact that is not known is left out, or
+// stated as `unknown` where the key is required. Nothing is defaulted.
+// ---------------------------------------------------------------------------
+
+/** A calendar day written `YYYY-MM-DD`. */
+@pattern("^([0-9]{4}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|[0-9]{4}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|[0-9]{4}-02-(0[1-9]|1[0-9]|2[0-8])|([0-9]{2}(0[48]|[2468][048]|[13579][26])|([02468][048]|[13579][26])00)-02-29)$")
+scalar RecordDate extends string;
+
+/** Whether an asset is in the scope of a scheme. */
+enum ScopeDetermination {
+  in_scope,
+  out_of_scope,
+  `unknown`,
+}
+
+/** The impact rating a person gave an asset. `unknown` states that none was given. */
+enum ImpactRating {
+  high,
+  medium,
+  low,
+  none,
+  `unknown`,
+}
+
+/** The security level a zone or conduit is meant to meet. */
+enum TargetSecurityLevel {
+  level_1,
+  level_2,
+  level_3,
+  level_4,
+  `unknown`,
+}
+
+/** The security role a party holds toward a system. */
+enum PartyRole {
+  asset_owner,
+  service_provider,
+  product_supplier,
+  `unknown`,
+}
+
+/** Whether an asset is in the scope of a scheme, and its impact rating. */
+@extension(
+  "allOf",
+  #[
+    #{ `if`: #{ required: #["determination"], properties: #{ determination: #{ `const`: "out_of_scope" } } }, then: #{ properties: #{ impact_rating: #{ `const`: "none" } } } },
+    #{ `if`: #{ required: #["determination"], properties: #{ determination: #{ `const`: "unknown" } } }, then: #{ properties: #{ impact_rating: #{ `const`: "unknown" } } } }
+  ]
+)
+model AssetCategorisation {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "asset_categorisation";
+  object?: "asset_categorisation";
+  asset: SemanticId;
+  determination: ScopeDetermination;
+  impact_rating: ImpactRating;
+  scheme?: NonWhitespaceText;
+  @minItems(1) criteria?: NonWhitespaceText[];
+  decided_on?: RecordDate;
+  decided_by?: NonWhitespaceText;
+  ...Record<never>;
+}
+
+/** A group of assets that share one target security level. */
+model SecurityZone {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "security_zone";
+  object?: "security_zone";
+  target_level: TargetSecurityLevel;
+  @minItems(1) @uniqueItems assets?: SemanticId[];
+  @minItems(1) @uniqueItems boundaries?: SemanticId[];
+  decided_on?: RecordDate;
+  decided_by?: NonWhitespaceText;
+  ...Record<never>;
+}
+
+/** A communication path between zones, with its own target security level. */
+model SecurityConduit {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "security_conduit";
+  object?: "security_conduit";
+  target_level: TargetSecurityLevel;
+  @minItems(1) @uniqueItems zones?: SemanticId[];
+  @minItems(1) @uniqueItems connections?: SemanticId[];
+  decided_on?: RecordDate;
+  decided_by?: NonWhitespaceText;
+  ...Record<never>;
+}
+
+/** The security role and duties of one party. */
+model SecurityResponsibility {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "security_responsibility";
+  object?: "security_responsibility";
+  party: NonWhitespaceText;
+  party_role: PartyRole;
+  @minItems(1) duties?: NonWhitespaceText[];
+  @minItems(1) @uniqueItems assets?: SemanticId[];
+  decided_on?: RecordDate;
+  decided_by?: NonWhitespaceText;
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// Patches and vulnerability assessment (FR-075)
+// ---------------------------------------------------------------------------
+
+/** Whether a patch applies to a unit. */
+enum PatchApplicability {
+  applicable,
+  not_applicable,
+  `unknown`,
+}
+
+/** What was decided for an applicable patch. */
+enum PatchAction {
+  install,
+  mitigate,
+  undecided,
+}
+
+/** Where patches and advisories for some assets come from. */
+model PatchSource {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "patch_source";
+  object?: "patch_source";
+  provider?: NonWhitespaceText;
+  location?: NonWhitespaceText;
+  @minItems(1) @uniqueItems assets?: SemanticId[];
+  ...Record<never>;
+}
+
+/** One evaluation of a patch source. */
+@extension("not", #{ required: #["found", "nothing_found"] })
+model PatchEvaluation {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "patch_evaluation";
+  object?: "patch_evaluation";
+  source?: SemanticId;
+  evaluated_on?: RecordDate;
+  evaluated_by?: NonWhitespaceText;
+  @minItems(1) found?: NonWhitespaceText[];
+  nothing_found?: true;
+  inventory_as_of?: RecordDate;
+  ...Record<never>;
+}
+
+/** The decision for one patch and one unit. */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ required: #["applicability"], properties: #{ applicability: #{ `const`: "applicable" } } },
+      then: #{ required: #["action"] },
+      `else`: #{
+        properties: #{
+          action: false,
+          plan: false,
+          plan_dated_on: false,
+          completed_on: false,
+          completed_by: false,
+        },
+      },
+    },
+    #{
+      `if`: #{ required: #["applicability"], properties: #{ applicability: #{ `const`: "not_applicable" } } },
+      then: #{ properties: #{ responsible: false, due_on: false } }
+    },
+    #{
+      `if`: #{ required: #["action"], properties: #{ action: #{ `const`: "undecided" } } },
+      then: #{ properties: #{ completed_on: false } }
+    },
+    #{ dependentRequired: #{ completed_by: #["completed_on"], plan_dated_on: #["plan"] } }
+  ]
+)
+model PatchDecision {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "patch_decision";
+  object?: "patch_decision";
+  patch: NonWhitespaceText;
+  unit: SemanticId;
+  applicability: PatchApplicability;
+  action?: PatchAction;
+  evaluation?: SemanticId;
+  rationale?: NonWhitespaceText;
+  decided_by?: NonWhitespaceText;
+  decided_on?: RecordDate;
+  responsible?: NonWhitespaceText;
+  due_on?: RecordDate;
+  plan?: NonWhitespaceText;
+  plan_dated_on?: RecordDate;
+  completed_on?: RecordDate;
+  completed_by?: NonWhitespaceText;
+  inventory_as_of?: RecordDate;
+  ...Record<never>;
+}
+
+/** One entry of the action plan of an assessment. */
+model AssessmentAction {
+  action: NonWhitespaceText;
+  responsible?: NonWhitespaceText;
+  due_on?: RecordDate;
+  completed_on?: RecordDate;
+  record?: SemanticId;
+  ...Record<never>;
+}
+
+/** One vulnerability assessment and its action plan. */
+@extension(
+  "allOf",
+  #[
+    #{ not: #{ required: #["no_findings", "findings"] } },
+    #{ not: #{ required: #["no_findings", "vulnerabilities"] } }
+  ]
+)
+model VulnerabilityAssessment {
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
+  type: "vulnerability_assessment";
+  object?: "vulnerability_assessment";
+  assessed_on?: RecordDate;
+  assessed_by?: NonWhitespaceText;
+  method?: NonWhitespaceText;
+  @minItems(1) @uniqueItems assets?: SemanticId[];
+  @minItems(1) @uniqueItems vulnerabilities?: SemanticId[];
+  @minItems(1) findings?: NonWhitespaceText[];
+  no_findings?: true;
+  @minItems(1) actions?: AssessmentAction[];
+  inventory_as_of?: RecordDate;
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
 // Support records
 // ---------------------------------------------------------------------------
 

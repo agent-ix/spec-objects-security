@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ScopeDetermination.json",
+  "type": "string",
+  "enum": [
+    "in_scope",
+    "out_of_scope",
+    "unknown"
+  ],
+  "description": "Whether an asset is in the scope of a scheme."
+}

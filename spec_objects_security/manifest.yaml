@@ -51,6 +51,14 @@ semantic:
   - threat_model
   - processing_activity
   - dpia
+  - asset_categorisation
+  - security_zone
+  - security_conduit
+  - security_responsibility
+  - patch_source
+  - patch_evaluation
+  - patch_decision
+  - vulnerability_assessment
   imports: {}
   targets: [json-schema, markdown]
   mappings: [typed-table, sysml-fence, ocl-clause, record-sections]
@@ -1119,6 +1127,310 @@ object_types:
           from: frontmatter_field
           path: [sign_off]
           required: true
+- name: asset_categorisation
+  frontmatter_schema_ref: schemas/AssetCategorisation.json
+  data_schema:
+    schema: schemas/AssetCategorisation.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        asset:
+          from: frontmatter_field
+          path: [asset]
+          required: true
+        determination:
+          from: frontmatter_field
+          path: [determination]
+          required: true
+        impact_rating:
+          from: frontmatter_field
+          path: [impact_rating]
+          required: true
+        scheme:
+          from: frontmatter_field
+          path: [scheme]
+          required: false
+        criteria:
+          from: frontmatter_field
+          path: [criteria]
+          required: false
+        decided_on:
+          from: frontmatter_field
+          path: [decided_on]
+          required: false
+        decided_by:
+          from: frontmatter_field
+          path: [decided_by]
+          required: false
+- name: security_zone
+  frontmatter_schema_ref: schemas/SecurityZone.json
+  data_schema:
+    schema: schemas/SecurityZone.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        target_level:
+          from: frontmatter_field
+          path: [target_level]
+          required: true
+        assets:
+          from: frontmatter_field
+          path: [assets]
+          required: false
+        boundaries:
+          from: frontmatter_field
+          path: [boundaries]
+          required: false
+        decided_on:
+          from: frontmatter_field
+          path: [decided_on]
+          required: false
+        decided_by:
+          from: frontmatter_field
+          path: [decided_by]
+          required: false
+- name: security_conduit
+  frontmatter_schema_ref: schemas/SecurityConduit.json
+  data_schema:
+    schema: schemas/SecurityConduit.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        target_level:
+          from: frontmatter_field
+          path: [target_level]
+          required: true
+        zones:
+          from: frontmatter_field
+          path: [zones]
+          required: false
+        connections:
+          from: frontmatter_field
+          path: [connections]
+          required: false
+        decided_on:
+          from: frontmatter_field
+          path: [decided_on]
+          required: false
+        decided_by:
+          from: frontmatter_field
+          path: [decided_by]
+          required: false
+- name: security_responsibility
+  frontmatter_schema_ref: schemas/SecurityResponsibility.json
+  data_schema:
+    schema: schemas/SecurityResponsibility.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        party:
+          from: frontmatter_field
+          path: [party]
+          required: true
+        party_role:
+          from: frontmatter_field
+          path: [party_role]
+          required: true
+        duties:
+          from: frontmatter_field
+          path: [duties]
+          required: false
+        assets:
+          from: frontmatter_field
+          path: [assets]
+          required: false
+        decided_on:
+          from: frontmatter_field
+          path: [decided_on]
+          required: false
+        decided_by:
+          from: frontmatter_field
+          path: [decided_by]
+          required: false
+- name: patch_source
+  frontmatter_schema_ref: schemas/PatchSource.json
+  data_schema:
+    schema: schemas/PatchSource.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        provider:
+          from: frontmatter_field
+          path: [provider]
+          required: false
+        location:
+          from: frontmatter_field
+          path: [location]
+          required: false
+        assets:
+          from: frontmatter_field
+          path: [assets]
+          required: false
+- name: patch_evaluation
+  frontmatter_schema_ref: schemas/PatchEvaluation.json
+  data_schema:
+    schema: schemas/PatchEvaluation.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        source:
+          from: frontmatter_field
+          path: [source]
+          required: false
+        evaluated_on:
+          from: frontmatter_field
+          path: [evaluated_on]
+          required: false
+        evaluated_by:
+          from: frontmatter_field
+          path: [evaluated_by]
+          required: false
+        found:
+          from: frontmatter_field
+          path: [found]
+          required: false
+        nothing_found:
+          from: frontmatter_field
+          path: [nothing_found]
+          required: false
+        inventory_as_of:
+          from: frontmatter_field
+          path: [inventory_as_of]
+          required: false
+- name: patch_decision
+  frontmatter_schema_ref: schemas/PatchDecision.json
+  data_schema:
+    schema: schemas/PatchDecision.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        patch:
+          from: frontmatter_field
+          path: [patch]
+          required: true
+        unit:
+          from: frontmatter_field
+          path: [unit]
+          required: true
+        applicability:
+          from: frontmatter_field
+          path: [applicability]
+          required: true
+        action:
+          from: frontmatter_field
+          path: [action]
+          required: false
+        evaluation:
+          from: frontmatter_field
+          path: [evaluation]
+          required: false
+        rationale:
+          from: frontmatter_field
+          path: [rationale]
+          required: false
+        decided_by:
+          from: frontmatter_field
+          path: [decided_by]
+          required: false
+        decided_on:
+          from: frontmatter_field
+          path: [decided_on]
+          required: false
+        responsible:
+          from: frontmatter_field
+          path: [responsible]
+          required: false
+        due_on:
+          from: frontmatter_field
+          path: [due_on]
+          required: false
+        plan:
+          from: frontmatter_field
+          path: [plan]
+          required: false
+        plan_dated_on:
+          from: frontmatter_field
+          path: [plan_dated_on]
+          required: false
+        completed_on:
+          from: frontmatter_field
+          path: [completed_on]
+          required: false
+        completed_by:
+          from: frontmatter_field
+          path: [completed_by]
+          required: false
+        inventory_as_of:
+          from: frontmatter_field
+          path: [inventory_as_of]
+          required: false
+- name: vulnerability_assessment
+  frontmatter_schema_ref: schemas/VulnerabilityAssessment.json
+  data_schema:
+    schema: schemas/VulnerabilityAssessment.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        assessed_on:
+          from: frontmatter_field
+          path: [assessed_on]
+          required: false
+        assessed_by:
+          from: frontmatter_field
+          path: [assessed_by]
+          required: false
+        method:
+          from: frontmatter_field
+          path: [method]
+          required: false
+        assets:
+          from: frontmatter_field
+          path: [assets]
+          required: false
+        vulnerabilities:
+          from: frontmatter_field
+          path: [vulnerabilities]
+          required: false
+        findings:
+          from: frontmatter_field
+          path: [findings]
+          required: false
+        no_findings:
+          from: frontmatter_field
+          path: [no_findings]
+          required: false
+        actions:
+          from: frontmatter_field
+          path: [actions]
+          required: false
+        inventory_as_of:
+          from: frontmatter_field
+          path: [inventory_as_of]
+          required: false
 
 # FR-043: concrete-term lexicon — security / identity / auth objects.
 # FR-058 (quire-rs): upward-trace completeness — the second half of
