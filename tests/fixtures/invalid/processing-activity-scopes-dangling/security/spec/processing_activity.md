@@ -16,7 +16,7 @@ relationships:
   - target: MISSING-1
     type: scopes
 ---
-<!-- Processing activity authoring skeleton. Choose one role form:
+<!-- Processing activity authoring template. Choose one role form:
 
 Controller form:
   role: controller

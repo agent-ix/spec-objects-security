@@ -64,7 +64,7 @@ AC-7 when both repositories are loaded into the same corpus.
 - The finding SHALL be a warning.
 - Quire SHALL accept `trace:soup-serves-no-requirement` as the severity key of the finding.
 - The module SHALL NOT write a `serves` entry on promotion.
-- The skeleton SHALL carry no `serves` key.
+- The template SHALL carry no `serves` key.
 - `quire extract` over a `soup_record` SHALL list each `serves` entry as an edge of type `references`.
 
 ## Acceptance Criteria
@@ -76,7 +76,7 @@ AC-7 when both repositories are loaded into the same corpus.
 | FR-013-AC-3 | Over a bundle holding the same record with a `serves` entry naming an `FR` in the bundle, `quire validate --okf` yields no `soup-serves-no-requirement` finding. | Test |
 | FR-013-AC-4 | A `serves` list whose only entries name is a document of another kind, or an id that resolves to nothing, still yields the finding. | Test |
 | FR-013-AC-5 | `--severity trace:soup-serves-no-requirement=error` promotes the finding and the run exits non-zero. | Test |
-| FR-013-AC-6 | The `soup_record` skeleton carries no `serves` key, and `quire extract` over a record with a `serves` entry lists an edge of type `references` to the requirement. | Test |
+| FR-013-AC-6 | The `soup_record` template carries no `serves` key, and `quire extract` over a record with a `serves` entry lists an edge of type `references` to the requirement. | Test |
 | FR-013-AC-7 | `quire validate --okf --repo o/a=<A> --repo o/b=<B> --module $M` over a fixture where the record in `o/a` serves an `FR` in `o/b` yields no `soup-serves-no-requirement` finding. | Test |
 
 ## Dependencies

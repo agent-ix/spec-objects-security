@@ -213,8 +213,8 @@ fn the_manifest_is_whole_against_its_own_declarations() {
     );
 }
 
-/// The frontmatter and the `##` sections of a skeleton, outside its fences.
-fn skeleton_parts(text: &str) -> (Value, Vec<(String, String)>) {
+/// The frontmatter and the `##` sections of a template, outside its fences.
+fn template_parts(text: &str) -> (Value, Vec<(String, String)>) {
     let rest = text.strip_prefix("---\n").expect("frontmatter");
     let (frontmatter, body) = rest.split_once("\n---\n").expect("end of frontmatter");
     let mut sections: Vec<(String, String)> = Vec::new();
@@ -230,19 +230,19 @@ fn skeleton_parts(text: &str) -> (Value, Vec<(String, String)>) {
     (parse_yaml(frontmatter), sections)
 }
 
-fn skeleton(name: &str) -> String {
-    let path = root().join(format!("spec_objects_security/skeletons/{name}.md"));
+fn template(name: &str) -> String {
+    let path = root().join(format!("spec_objects_security/templates/{name}.md"));
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
 #[test]
 #[trace("FR-001-AC-1")]
-fn each_skeleton_carries_what_its_manifest_entry_declares_and_no_other_section() {
+fn each_template_carries_what_its_manifest_entry_declares_and_no_other_section() {
     let manifest = manifest();
     for entry in object_types(&manifest) {
         let name = entry["name"].as_str().expect("name");
-        let text = skeleton(name);
-        let (frontmatter, sections) = skeleton_parts(&text);
+        let text = template(name);
+        let (frontmatter, sections) = template_parts(&text);
         assert!(
             frontmatter["type"] == name || frontmatter["object"] == name,
             "{name}: {} / {}",
@@ -316,13 +316,13 @@ fn without_section(text: &str, heading: &str) -> String {
 
 #[test]
 #[trace("FR-001-AC-1")]
-fn a_skeleton_without_one_required_part_is_refused() {
+fn a_template_without_one_required_part_is_refused() {
     let manifest = manifest();
-    let dir = scratch("mutated-skeletons");
+    let dir = scratch("mutated-templates");
     let mut accepted = Vec::new();
     for entry in object_types(&manifest) {
         let name = entry["name"].as_str().expect("name");
-        let text = skeleton(name);
+        let text = template(name);
         // One part per type, and not a key that every type has.
         let (key, locator) = locators(entry)
             .iter()
@@ -336,7 +336,7 @@ fn a_skeleton_without_one_required_part_is_refused() {
         };
         assert_ne!(changed, text, "{name}: {key} was not removed");
         let path = dir.join(format!("{name}.md"));
-        fs::write(&path, changed).expect("write skeleton");
+        fs::write(&path, changed).expect("write template");
         let output = Command::new(quire())
             .arg("validate")
             .args(module_args())
@@ -347,7 +347,7 @@ fn a_skeleton_without_one_required_part_is_refused() {
             accepted.push(format!("{name} without {key}"));
         }
     }
-    fs::remove_dir_all(dir).expect("remove skeletons");
+    fs::remove_dir_all(dir).expect("remove templates");
     assert!(accepted.is_empty(), "accepted: {accepted:?}");
 }
 
@@ -385,7 +385,7 @@ fn the_soup_record_and_the_anomaly_are_exported_with_their_schemas() {
             format!("schemas/{model}.json")
         );
         assert!(models.contains_key(model), "{model}");
-        skeleton(name);
+        template(name);
     }
 }
 
@@ -781,7 +781,7 @@ fn a_threat_model_is_exported_and_is_never_empty() {
     let output = Command::new(quire())
         .arg("validate")
         .args(module_args())
-        .arg(root().join("spec_objects_security/skeletons/threat_model.md"))
+        .arg(root().join("spec_objects_security/templates/threat_model.md"))
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
     assert!(

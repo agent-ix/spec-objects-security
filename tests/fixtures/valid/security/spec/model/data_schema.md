@@ -4,7 +4,7 @@ title: "ArtifactRecord"
 type: data_schema
 object: data_schema
 ---
-<!-- data_schema authoring skeleton (spec-objects-architecture). Fill every
+<!-- data_schema authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: data_schema, object: data_schema.

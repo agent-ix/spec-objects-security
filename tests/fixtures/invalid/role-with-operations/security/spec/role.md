@@ -4,7 +4,7 @@ title: "TenantAdministrator"
 type: role
 object: role
 ---
-<!-- role authoring skeleton (spec-objects-security). Fill every section with
+<!-- role authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: role, object: role.
      - "## Permissions" (H2, required): the permissions this role grants.

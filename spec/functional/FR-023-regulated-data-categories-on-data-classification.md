@@ -108,7 +108,7 @@ Status of this basis: not independently verified; authored and reviewed by AI ag
   rules are about health and personal data.
 - The schema SHALL carry no `default` for `regulatedCategories`
   ([NFR-004](../non-functional/NFR-004-regulated-categories-and-level-are-never-derived.md)).
-- The `data_classification` skeleton SHALL show `regulated_categories` in its frontmatter and validate with zero errors.
+- The `data_classification` template SHALL show `regulated_categories` in its frontmatter and validate with zero errors.
 
 ## Engine impact
 
@@ -152,7 +152,7 @@ used. Section forms are handled by the owned-key rule above.
 | FR-023-AC-5 | `RegulatedDataCategory.json` has exactly the members `health`, `personal`, `financial`, `physical_operation`, in that order, and no `unknown` member. | Test |
 | FR-023-AC-6 | `[health, personal]` and `[financial]` validate; a classification with `level: restricted` and `regulated_categories: [health]` validates, and one with `regulated_categories: [health]` and no `personal` validates, so neither axis implies the other. | Test |
 | FR-023-AC-7 | The `data_classification` locator for `regulated_categories` has `required: false` and no `multiple: true`. | Inspection |
-| FR-023-AC-8 | The `data_classification` skeleton shows `regulated_categories` and validates with zero errors. | Test |
+| FR-023-AC-8 | The `data_classification` template shows `regulated_categories` and validates with zero errors. | Test |
 | FR-023-AC-9 | A classification with a `## Regulated Categories` section and no frontmatter `regulated_categories` fails `quire validate` with an error diagnostic `semantic.feature-not-extractable`, reason `frontmatter-owned`, and the extracted record has no `regulatedCategories` key. | Test |
 | FR-023-AC-10 | A classification with a `## Regulated Categories` section and frontmatter `regulated_categories: [health]` reports a warning, and the extracted record carries `regulatedCategories: ["health"]` from the frontmatter only. | Test |
 | FR-023-AC-11 | A classification with `regulated_categories: [physical_operation]` validates, and its record carries `regulatedCategories: ["physical_operation"]`. A turbine asset that references it validates. A turbine-named classification that does not state the category has no `regulatedCategories` key. | Test |

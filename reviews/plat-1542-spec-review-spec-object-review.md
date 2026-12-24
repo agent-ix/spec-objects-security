@@ -60,7 +60,7 @@ After excerpts (round 1, verbatim):
 - FND-001:
 
 ```text
-- `threat_model` is the twenty-sixth object type. `semantic.exports` SHALL name it ([FR-003](./FR-003-semantic-manifest-contract.md)), and it is one of the twenty-six types covered by the schema, skeleton and no-default contracts of [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-skeletons.md) and [FR-006](./FR-006-security-safe-declarations.md). / FR-003: `semantic.exports` SHALL name all twenty-six object types: ... `scope_exclusion`, `threat_model`.
+- `threat_model` is the twenty-sixth object type. `semantic.exports` SHALL name it ([FR-003](./FR-003-semantic-manifest-contract.md)), and it is one of the twenty-six types covered by the schema, skeleton and no-default contracts of [FR-004](./FR-004-role-schemas.md), [FR-005](./FR-005-executable-templates.md) and [FR-006](./FR-006-security-safe-declarations.md). / FR-003: `semantic.exports` SHALL name all twenty-six object types: ... `scope_exclusion`, `threat_model`.
 ```
 
 - FND-002:

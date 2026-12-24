@@ -3,7 +3,7 @@ id: SR-009
 title: "Security review of the #13 semantic module contract spec"
 type: SpecReview
 analysis: failure-domain
-scope: "spec/functional/FR-006-security-safe-declarations.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/spec.md, spec/tests.md, spec_objects_security/manifest.yaml, spec_objects_security/schemas/"
+scope: "spec/functional/FR-006-security-safe-declarations.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/spec.md, spec/tests.md, spec_objects_security/manifest.yaml, spec_objects_security/schemas/"
 review_set: all
 ---
 # SR-009: Security review of the #13 semantic module contract spec

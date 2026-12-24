@@ -4,7 +4,7 @@ title: "ExampleClauseOutsideComponent"
 type: scope_exclusion
 object: scope_exclusion
 ---
-<!-- scope_exclusion authoring skeleton (spec-objects-security). Contract
+<!-- scope_exclusion authoring template (spec-objects-security). Contract
      (manifest body_extraction asserts, each section one inline-code value):
      - Frontmatter MUST carry id, title, type: scope_exclusion,
        object: scope_exclusion.

@@ -33,7 +33,7 @@ category is followed by an audit record with the same actor, item and action
 before the next window close. The rule is FSL source, and `fsl monitor` checks a
 finished log against it. Audit controls are required by 45 CFR 164.312(b).
 
-[FR-005](./FR-005-executable-skeletons.md) owns shipping the rule file.
+[FR-005](./FR-005-executable-templates.md) owns shipping the rule file.
 
 ## Inputs
 

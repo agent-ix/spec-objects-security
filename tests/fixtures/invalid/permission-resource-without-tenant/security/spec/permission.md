@@ -9,7 +9,7 @@ relationships:
   - type: acts_on
     target: ASSET-LEGACY
 ---
-<!-- permission authoring skeleton (spec-objects-security). Fill every section with
+<!-- permission authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter carries the action in verb and the resource in acts_on.
        A typed permission declares its tenant.

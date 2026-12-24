@@ -17,7 +17,7 @@ fn record(document: &str) -> Value {
     extracted["record"].clone()
 }
 
-fn skeleton_record(kind: &str) -> Value {
+fn template_record(kind: &str) -> Value {
     record(&format!("security/spec/{kind}.md"))
 }
 
@@ -26,7 +26,7 @@ fn skeleton_record(kind: &str) -> Value {
 fn a_categorisation_and_zone_records_extract_as_authored() {
     let asset = format!("{K}ASSET-001");
     assert_eq!(
-        skeleton_record("asset_categorisation"),
+        template_record("asset_categorisation"),
         json!({
             "id": "CAT-001",
             "title": "Example site categorisation",
@@ -40,12 +40,12 @@ fn a_categorisation_and_zone_records_extract_as_authored() {
             "decided_by": "A. Person",
         })
     );
-    assert_eq!(skeleton_record("security_zone")["target_level"], "level_2");
-    assert_eq!(skeleton_record("security_zone")["assets"], json!([asset]));
-    let conduit = skeleton_record("security_conduit");
+    assert_eq!(template_record("security_zone")["target_level"], "level_2");
+    assert_eq!(template_record("security_zone")["assets"], json!([asset]));
+    let conduit = template_record("security_conduit");
     assert_eq!(conduit["target_level"], "unknown");
     assert_eq!(conduit["zones"], json!([format!("{K}ZONE-001")]));
-    let responsibility = skeleton_record("security_responsibility");
+    let responsibility = template_record("security_responsibility");
     assert_eq!(responsibility["party_role"], "product_supplier");
     assert_eq!(
         responsibility["duties"],
@@ -57,14 +57,14 @@ fn a_categorisation_and_zone_records_extract_as_authored() {
 #[trace("FR-075-AC-1")]
 fn patch_and_assessment_records_extract_as_authored() {
     assert_eq!(
-        skeleton_record("patch_source")["provider"],
+        template_record("patch_source")["provider"],
         "Example Turbine Works Ltd"
     );
-    let evaluation = skeleton_record("patch_evaluation");
+    let evaluation = template_record("patch_evaluation");
     assert_eq!(evaluation["evaluated_on"], "2026-03-05");
     assert_eq!(evaluation["found"], json!(["ADV-001"]));
     assert_eq!(
-        skeleton_record("patch_decision"),
+        template_record("patch_decision"),
         json!({
             "id": "PDEC-001",
             "title": "Example decision on ADV-001",
@@ -83,7 +83,7 @@ fn patch_and_assessment_records_extract_as_authored() {
             "inventory_as_of": "2026-03-01",
         })
     );
-    let assessment = skeleton_record("vulnerability_assessment");
+    let assessment = template_record("vulnerability_assessment");
     assert_eq!(
         assessment["actions"],
         json!([{

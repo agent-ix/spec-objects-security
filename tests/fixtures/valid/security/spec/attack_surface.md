@@ -4,7 +4,7 @@ title: "PublicTokenEndpoint"
 type: attack_surface
 object: attack_surface
 ---
-<!-- attack_surface authoring skeleton (spec-objects-security). Fill every section with
+<!-- attack_surface authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: attack_surface,
        object: attack_surface.

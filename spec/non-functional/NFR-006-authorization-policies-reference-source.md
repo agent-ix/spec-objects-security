@@ -19,7 +19,7 @@ the contents of a referenced `.cedar`, `.cedarschema`, or
 
 ## Scope
 
-- Applies to: the `AuthorizationPolicy` schema, skeleton, module manifest,
+- Applies to: the `AuthorizationPolicy` schema, template, module manifest,
   extraction behavior, and packaged module contents.
 - Out of scope: the source repository's separately maintained Cedar policy and
   schema files.

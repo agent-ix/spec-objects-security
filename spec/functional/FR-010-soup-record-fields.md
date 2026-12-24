@@ -47,7 +47,7 @@ finding came from, has no unassessed member, and an absent `origin` means not st
 - The `soup_record` schema SHALL admit an `end_of_support` of `unknown` together with a `support_status` of `supported`.
 - The module SHALL emit no default for `serves`, `known_anomalies`, `support_status` or `end_of_support`.
 - The module SHALL accept `serves` entries that name requirements declared in another repository.
-- No check of this module reads a `known_anomalies` statement for a credential. FR-005-AC-9 of [FR-005](./FR-005-executable-skeletons.md) covers only the shipped skeletons and fixtures, by inspection.
+- No check of this module reads a `known_anomalies` statement for a credential. FR-005-AC-9 of [FR-005](./FR-005-executable-templates.md) covers only the shipped templates and fixtures, by inspection.
 
 ## Constraints
 

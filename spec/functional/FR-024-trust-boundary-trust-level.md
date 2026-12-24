@@ -27,7 +27,7 @@ A trust boundary identifies the zone on its far side and the trust given to that
 - The emitted `TrustBoundary` schema SHALL admit the typed `trust_level` key.
 - The emitted `TrustBoundary` schema SHALL reject the retired `crosses` record key. Crossing relationships are authored on connections.
 - The existing `fields` row for `trust_level` remains required by FR-004-AC-10 and its `TrustLevelField` item rule. The row and the frontmatter value serve distinct purposes: the row documents a boundary property, while the frontmatter value is the extracted machine-readable value.
-- The trust-boundary skeleton SHALL include a valid frontmatter `trust_level`.
+- The trust-boundary template SHALL include a valid frontmatter `trust_level`.
 - No trust level is inferred from a boundary name, diagram, relation, or property row.
 
 ## Acceptance Criteria
@@ -39,7 +39,7 @@ A trust boundary identifies the zone on its far side and the trust given to that
 | FR-024-AC-3 | A `trust_level` outside `untrusted`, `semi_trusted`, `trusted`, and `unknown` fails validation and names the value. | Test |
 | FR-024-AC-4 | `trust_level: untrusted` is extracted as the record key `trust_level` with value `untrusted`. | Test |
 | FR-024-AC-5 | The `TrustBoundary` schema rejects a record containing `crosses`, while a valid typed `trust_level` is admitted; the `TrustLevelField` item rule remains. | Test |
-| FR-024-AC-6 | The trust-boundary skeleton carries valid frontmatter `trust_level` and validates. | Test |
+| FR-024-AC-6 | The trust-boundary template carries valid frontmatter `trust_level` and validates. | Test |
 | FR-024-AC-7 | A trust level is not derived from the `## Properties` row: removing frontmatter leaves no extracted `trust_level` and validation fails. | Test |
 | FR-024-AC-8 | `TrustBoundaryFrontmatter.json` is an open schema with the required `trust_level` enum and is referenced by the `trust_boundary` manifest entry. | Test |
 

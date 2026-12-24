@@ -40,7 +40,7 @@ source.
 ## Outputs
 
 - An exported `authorization_policy` object type with an `AuthorizationPolicy`
-  schema and an executable authoring skeleton.
+  schema and an executable authoring template.
 - A loaded module whose `authorization_policy` export references
   `schemas/AuthorizationPolicy.json` and admits the declared link targets.
 
@@ -111,9 +111,9 @@ source.
 - The object type SHALL reject a `references` target outside its target set.
 - The module SHALL export `authorization_policy` with
   `data_schema: { schema: schemas/AuthorizationPolicy.json }`.
-- The `authorization_policy` skeleton SHALL carry all seven required
+- The `authorization_policy` template SHALL carry all seven required
   frontmatter keys and a `## Purpose` section.
-- The `authorization_policy` skeleton SHALL NOT contain Cedar policy or schema
+- The `authorization_policy` template SHALL NOT contain Cedar policy or schema
   source text.
 - An extractor SHALL read the authored policy metadata from the declaration's
   frontmatter.
@@ -124,7 +124,7 @@ source.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-054-AC-1 | The shipped `authorization_policy` skeleton itself passes `quire validate` and `quire extract --semantic`; its extracted record contains `policy_language: cedar`, its `.cedar` `policy_file`, and its `.cedarschema` `schema_file`. | Test |
+| FR-054-AC-1 | The shipped `authorization_policy` template itself passes `quire validate` and `quire extract --semantic`; its extracted record contains `policy_language: cedar`, its `.cedar` `policy_file`, and its `.cedarschema` `schema_file`. | Test |
 | FR-054-AC-2 | A record with all seven required frontmatter keys, valid scalar paths, and non-blank `## Purpose` text validates and extracts; omitting each of `id`, `title`, `type`, `object`, `policy_language`, `policy_file`, `schema_file`, or `## Purpose`, or using a blank or whitespace-only Purpose body, is refused with a diagnostic naming the missing or invalid field or section. | Test |
 | FR-054-AC-3 | With `type: authorization_policy`, an `object` other than `authorization_policy` or a `policy_language` other than `cedar` is refused with a diagnostic naming that field. A record with an unknown `type` is refused with a diagnostic naming the type. A record with another known `type`, such as `type: role` with `object: authorization_policy`, is checked as that type, and its extraction record has that type and no authorization-policy field. | Test |
 | FR-054-AC-4 | A scalar `policy_file` ending in `.cedar` and scalar `schema_file` ending in `.cedarschema` or `.cedarschema.json` validate; a list-valued `policy_file` or `schema_file`, an empty value, or a wrong suffix is refused. | Test |
@@ -133,7 +133,7 @@ source.
 | FR-054-AC-7 | A standard Quire `{type: governs, target: <SemanticId>}` relationship to `role`, `permission`, or `data_classification` is admitted; one to an unrelated target such as `asset` is refused. | Test |
 | FR-054-AC-8 | A standard Quire `{type: references, target: <SemanticId>}` relationship to `authorization_policy` or `policy` is admitted; one to an unrelated target is refused. A relationship record using the semantic-core `RelationDecl` shape `{verb, category, target}` is refused. | Test |
 | FR-054-AC-9 | A valid record with existing referenced policy and schema files plus distinct pasted Cedar source in `## Purpose` extracts only its authored metadata, link records, and two file paths; neither the pasted text nor either referenced file's bytes appear in the extracted record. | Test |
-| FR-054-AC-10 | The module exports `authorization_policy` with `schemas/AuthorizationPolicy.json`, and the loaded module exposes that schema and the validated skeleton. | Test |
+| FR-054-AC-10 | The module exports `authorization_policy` with `schemas/AuthorizationPolicy.json`, and the loaded module exposes that schema and the validated template. | Test |
 | FR-054-AC-11 | An `authorization_policy` record without `cedar_entities` remains valid. A present mapping with all four keys and typed values, including EntityUIDs whose ids hold a dot, a colon, a space, a non-ASCII letter, or an escaped quote, is retained on extraction. A missing mapping member, unexpected map member, unexpected outer `cedar_entities` member, malformed map property name, malformed entity type, or malformed EntityUID (no quotes, an unclosed quote, text after the closing quote, or an empty type) is refused with a diagnostic naming the field. | Test |
 | FR-054-AC-12 | One declaration can contain distinct `AuthorizationPolicyTraceBinding` rows for role/asset/verb and principal-type/action-EntityUID/resource-type keys, and extraction retains each row with only the fields of its own key form. A row that mixes the two forms is refused. | Test |
 | FR-054-AC-13 | Binding records with neither key form, either incomplete form (including missing action or resource type in the environment form), mixed forms, an empty `question_trace_bindings` array, empty `trace_ids`, duplicate trace ids, whitespace-only role/asset/verb or trace ids, malformed principal/resource type, or malformed action EntityUID are refused with a located diagnostic identifying the binding field. | Test |
@@ -142,8 +142,8 @@ source.
 
 - **Upstream**: [FR-003](./FR-003-semantic-manifest-contract.md) defines the
   manifest export; [FR-004](./FR-004-role-schemas.md) defines its sealed
-  declaration model; [FR-005](./FR-005-executable-skeletons.md) defines
-  executable skeleton behavior.
+  declaration model; [FR-005](./FR-005-executable-templates.md) defines
+  executable template behavior.
 - **Downstream**: [Engineering Assurance FR-112](ix://agent-ix/engineering-assurance/FR-112)
   validates the referenced files through the bounded producer executor; its
   FR-112-AC-7 owns missing, unreadable, and non-regular input preflight before

@@ -4,7 +4,7 @@ title: "TenantApiCorsPolicy"
 type: cors_policy
 object: cors_policy
 ---
-<!-- cors_policy authoring skeleton (spec-objects-security). Fill every section with
+<!-- cors_policy authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: cors_policy,
        object: cors_policy.

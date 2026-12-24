@@ -228,7 +228,7 @@ fn packing_leaves_nothing_behind_and_text_files_keep_one_line_ending() {
     let out = scratch("pack-clean-out");
     let before = entries(&dir);
     let package = pack(&dir, &out);
-    assert!(package.join("skeletons").is_dir(), "the pack staged files");
+    assert!(package.join("templates").is_dir(), "the pack staged files");
     assert_eq!(entries(&dir), before);
     fs::remove_dir_all(dir).expect("remove copy");
     fs::remove_dir_all(out).expect("remove archive");

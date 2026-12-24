@@ -3,7 +3,7 @@ id: SR-008
 title: "Scope and boundary review of the #13 semantic module contract spec"
 type: SpecReview
 analysis: scope-boundary
-scope: "spec/spec.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-002-quoin-module-install.md"
+scope: "spec/spec.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-006-security-safe-declarations.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-002-quoin-module-install.md"
 review_set: all
 ---
 # SR-008: Scope and boundary review of the #13 semantic module contract spec

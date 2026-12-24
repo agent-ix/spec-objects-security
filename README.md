@@ -4,7 +4,7 @@
 
 > Filament Module: tier-2 security and identity ObjectTypes (threats, controls, auth flows, secrets, policies)
 
-`spec-objects-security` is an **Agent-IX Filament module**: a `manifest.yaml` plus per-kind authoring **skeletons** (and frontmatter schemas) that teach the spec tooling a vocabulary of object kinds. It is not a standalone app — it is loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin) to author and validate Markdown spec artifacts.
+`spec-objects-security` is an **Agent-IX Filament module**: a `manifest.yaml` plus per-kind authoring **templates** (and frontmatter schemas) that teach the spec tooling a vocabulary of object kinds. It is not a standalone app — it is loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin) to author and validate Markdown spec artifacts.
 
 ## Installing quire-cli
 
@@ -22,7 +22,7 @@ that names no `## Properties` row. An earlier CLI accepts it.
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-objects-security`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
+The package root **is** the Filament module (`manifest.yaml` + schemas/templates),
 so it works directly as a `--module` target or via quoin's `package:` source.
 
 ```bash
@@ -30,9 +30,9 @@ npm install @agent-ix/spec-objects-security
 ```
 
 ```bash
-# start a record from its skeleton
+# start a record from its template
 mkdir -p spec
-cp node_modules/@agent-ix/spec-objects-security/skeletons/threat.md spec/THREAT-001.md
+cp node_modules/@agent-ix/spec-objects-security/templates/threat.md spec/THREAT-001.md
 
 # quoin — resolve the module from npm by name
 quoin module install package:@agent-ix/spec-objects-security
@@ -149,7 +149,7 @@ quire validate "spec/**/*.md"           # validate the authored files
 
 ### With quire-cli directly
 
-Point `quire` at this module (the package directory holds `manifest.yaml` and `skeletons/`):
+Point `quire` at this module (the package directory holds `manifest.yaml` and `templates/`):
 
 ```bash
 MODULE=node_modules/@agent-ix/spec-objects-security
@@ -190,7 +190,7 @@ supported links, reuse limits, and a synthetic example corpus.
   block, the thirty-nine exported object types, the vulnerability-management
   plan artifact type, edge types, allowed links, flow rules, required
   relations and Markdown extraction locators.
-- `spec_objects_security/skeletons/` contains one starter Markdown artifact
+- `spec_objects_security/templates/` contains one starter Markdown artifact
   per exported type, plus a `<type>.sysml.md` alternate Properties form for
   `asset`, `secret` and `threat`.
 - `spec_objects_security/clauses/` holds the clause sets listed under
@@ -448,7 +448,7 @@ not without it. Many schema refusals and link targets have a case too, but no te
 checks that each has one.
 `regulated_categories` checks what a carried classification without stated
 categories gives.
-`skeletons` validates each shipped skeleton, checks that the corpus holds it
+`templates` validates each shipped template, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
@@ -487,7 +487,7 @@ records the last complete run.
 The Cargo package is test-only: it is never published
 and is not in the npm package.
 
-The corpus carries the skeletons' declarations; where a skeleton holds `ocl`
+The corpus carries the templates' declarations; where a template holds `ocl`
 clause fences, which strict validation reports as unchecked, its corpus copy
 holds the same clauses as `filament` fences.
 

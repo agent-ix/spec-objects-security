@@ -33,7 +33,7 @@ its trust level, nor the access grants of `role` and of the Governance
 - The exported object types `asset_categorisation`, `security_zone`,
   `security_conduit` and `security_responsibility`, their schemas
   `AssetCategorisation`, `SecurityZone`, `SecurityConduit` and
-  `SecurityResponsibility`, and one skeleton each.
+  `SecurityResponsibility`, and one template each.
 - The support schemas `RecordDate`, `ScopeDetermination`, `ImpactRating`,
   `TargetSecurityLevel` and `PartyRole`.
 
@@ -65,7 +65,7 @@ its trust level, nor the access grants of `role` and of the Governance
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-074-AC-1 | The module exports the four object types; each skeleton validates, and extraction holds the authored values unchanged. | Test |
+| FR-074-AC-1 | The module exports the four object types; each template validates, and extraction holds the authored values unchanged. | Test |
 | FR-074-AC-2 | A record without a required key, with a value outside a vocabulary, with a blank string, a day that no calendar has, a bare reference, an empty list or a key that is not listed fails validation. | Test |
 | FR-074-AC-3 | A categorisation whose `impact_rating` contradicts its `determination` fails validation. | Test |
 | FR-074-AC-4 | A record that states only its required keys validates, and its extracted record holds no other fact. | Test |

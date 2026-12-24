@@ -4,7 +4,7 @@ title: "QuantCodec"
 type: interface
 object: interface
 ---
-<!-- interface authoring skeleton (spec-objects-architecture). Fill every
+<!-- interface authoring template (spec-objects-architecture). Fill every
      section with substantive content. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: interface, object: interface.
