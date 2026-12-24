@@ -192,6 +192,14 @@ supported links, reuse limits, and a synthetic example corpus.
   If you change the categories in `Watched`, change the `watches` line of the file with
   them. A tool reads from that line whether the rule had anything to check.
 
+- `schemas/AuditQuestionListV1.json` is the format of a list of audit questions:
+  stable question ids, the text of each question, the clauses it names and the
+  evidence producer kinds that answer it
+  ([FR-073](spec/functional/FR-073-audit-question-list.md)).
+  `spec_objects_security/questions/` holds the NIS2, CRA and NERC CIP lists,
+  which ship in the npm package, and
+  `spec_objects_security/examples/audit-question-list.json` is a small example.
+
 ### Run-time monitoring contracts
 
 Five of the schemas are JSON contracts for programs, not Markdown object types.

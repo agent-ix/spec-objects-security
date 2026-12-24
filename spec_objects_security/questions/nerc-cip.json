@@ -1,0 +1,470 @@
+{
+  "schema": "audit-question-list/v1",
+  "title": "NERC CIP audit requests",
+  "regulation": "NERC CIP reliability standards",
+  "questions": {
+    "CIP-BASE-1": {
+      "text": "For a chosen system, show its approved baseline, what runs on it now, and when the baseline was last updated after a change.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.1"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.3"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-CHG-1": {
+      "text": "For a chosen change, show who requested and authorised it, why, the security controls it could affect and how they were checked.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.2"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-CHG-2": {
+      "text": "For a chosen change to a high impact system, show the test made before production and that it was of the version installed.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.5"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-CHG-3": {
+      "text": "For a chosen software release, show its source and integrity, and that both were verified before it was installed.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R1.6"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R1.2.5"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-CHG-4": {
+      "text": "Show the baseline monitoring of the period and each unauthorised change it found with its investigation.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R2.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-VULN-1": {
+      "text": "Show the last vulnerability assessment of each system, what it found and the plan for each finding.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-010-4-R3"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-PATCH-1": {
+      "text": "Show your patch sources for each system and the dated evaluation of every security patch released in the period.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-007-6-R2.1"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-007-6-R2.2"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-PATCH-2": {
+      "text": "For each applicable patch, show when it was applied or the mitigation plan, its due date and any approved extension.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-007-6-R2.3"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-007-6-R2.4"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-SUP-1": {
+      "text": "Show the supply chain risk plan and, for a purchase in the period, the risks assessed and what was done about them.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R1.1"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R2"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-SUP-2": {
+      "text": "For a chosen vendor, show what was agreed on incident response and vulnerability disclosure, and each notice received from it.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R1.2"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R1.2.2"
+        },
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-013-2-R1.2.4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-INC-1": {
+      "text": "Show the incident response plan with its criteria for a reportable incident and an attempt, and each event judged against them.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-008-6-R1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-INC-2": {
+      "text": "For each reportable incident or attempt, show when it was determined, who was notified, when, and the receipt.",
+      "clauses": [
+        {
+          "set": "nerc/cip-software@2026-12-23",
+          "clause": "CIP-008-6-R4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-POL-1": {
+      "text": "Show the cyber security policy for low impact systems and its last approval.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-R1.2"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-REM-1": {
+      "text": "For a chosen low impact asset, show the electronic access allowed in and out of it, the need for each, and how dial-up access is authenticated.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-A1-3.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-A1-3.2"
+        }
+      ],
+      "evidence": [
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-REM-2": {
+      "text": "For vendor remote access to low impact systems, show how you see it, how you disable it and how you detect malicious traffic in it.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-A1-6.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-A1-6.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-003-9-A1-6.3"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-ACC-1": {
+      "text": "For a chosen person and date, show the access they held to systems and system information, the need for it and who authorised it.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R4.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R6.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-ACC-2": {
+      "text": "Show the access checks and reviews of the period, what they covered and what was changed.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R4.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R4.3"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R6.2"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-ACC-3": {
+      "text": "For people who left or changed role in the period, show when each access, account and shared password they knew was removed or changed.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R5.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R5.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R5.3"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R5.4"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-004-7-R6.3"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-NET-1": {
+      "text": "Show each electronic perimeter, the devices inside it and the reason for every permitted connection through its access points.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R1.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R1.3"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-NET-2": {
+      "text": "Show how malicious traffic is detected at the access points, and the detections of the period with their handling.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R1.5"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-REM-3": {
+      "text": "Show the path of interactive remote access: access point, intermediate system, encryption, authentication factors and dial-up authentication.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R1.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R1.4"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R2.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R2.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R2.3"
+        }
+      ],
+      "evidence": [
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-REM-4": {
+      "text": "Show the active vendor and vendor-initiated remote sessions, and demonstrate how one is ended and reconnection controlled.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R2.4"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R2.5"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R3.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-005-7-R3.2"
+        }
+      ],
+      "evidence": [
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-LOG-1": {
+      "text": "For a chosen system and day, show the logged logins, failures and detections, the alerts raised, and how long logs are kept.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R4.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R4.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R4.3"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-LOG-2": {
+      "text": "Show the reviews of logged events in the period, their dates and what each found.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R4.4"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CIP-AUTH-1": {
+      "text": "Show how interactive users are authenticated, the password rules enforced, and what happens after repeated failures.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.1"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.5"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.6"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.7"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CIP-AUTH-2": {
+      "text": "Show the default, generic and shared accounts of each system, who has access to them and when default passwords were changed.",
+      "clauses": [
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.2"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.3"
+        },
+        {
+          "set": "nerc/cip-access-logging@2026-12-23",
+          "clause": "CIP-007-6-R5.4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    }
+  }
+}

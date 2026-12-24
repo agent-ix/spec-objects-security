@@ -1,0 +1,451 @@
+{
+  "schema": "audit-question-list/v1",
+  "title": "Cyber Resilience Act audit requests",
+  "regulation": "Regulation (EU) 2024/2847 (Cyber Resilience Act)",
+  "questions": {
+    "CRA-SCOPE-1": {
+      "text": "For each product, show its product class, the conformity assessment route chosen for that class, why that route is allowed, who decided it and when.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(1)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(2)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(3)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(4)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-SCOPE-2": {
+      "text": "Show the signed declaration of conformity for the released version, and what was assessed before it was placed on the market.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(12)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art28(1)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art28(2)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-RISK-1": {
+      "text": "Show the current cybersecurity risk assessment of the product, which essential requirements it applies or excludes and why.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(2)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(3)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-RISK-2": {
+      "text": "Show the technical file for a chosen version, when it was last updated and the test reports it rests on.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art31(1)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art31(2)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-VII.6"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-1": {
+      "text": "Show the settings the product ships with, the interfaces it exposes and how a user restores the initial state.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(b)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(j)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-2": {
+      "text": "Show how the product refuses unauthorised access and change and protects data, with the test of each on the released build.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(d)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(e)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(f)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-3": {
+      "text": "Show what the product does when it is attacked or loses a service it depends on, how it avoids disrupting the services of other devices and networks, and the tests that show both.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(h)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(i)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(k)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-4": {
+      "text": "Show which security events the product records, and how a user can turn that off.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(l)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-5": {
+      "text": "Show which data the product processes, why each item is needed for its purpose, and the test that it processes no more.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(g)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-6": {
+      "text": "Show how a user permanently removes their data and settings and, where the product offers it, moves them to another system, with the test of each.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(m)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "customer-artifact"
+      ]
+    },
+    "CRA-CMP-1": {
+      "text": "Show the parts list of each released version with its third-party components and the digest of the build it describes, and how each such component was checked for security risk before you included it and since.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.1"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(5)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-CHG-1": {
+      "text": "For a chosen released version, show the changes since the previous one, who approved them, the test results and that they are for the same build.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(14)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-VII.1(b)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-REL-1": {
+      "text": "Show how a security update reaches users, how its origin and integrity are checked, and that earlier updates are still available.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(c)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.7"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(9)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-VULN-1": {
+      "text": "For a chosen release, show the known vulnerabilities at the time it was placed on the market and how each was judged.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(a)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-VULN-2": {
+      "text": "For a chosen vulnerability, show which versions are affected, when a fix was released, the advice given to users and the check that the fix works.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.2"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.8"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-VULN-3": {
+      "text": "Show the security tests and reviews of the product done in the period and what they found.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.3"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-VULN-4": {
+      "text": "Show the published disclosure policy and contact point, and each report received through them with its handling.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.5"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.6"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(17)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-VULN-5": {
+      "text": "Show the component flaws you reported to their maintainers, the fixes you shared and what you published about fixed flaws.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(6)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.II.4"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "CRA-INC-1": {
+      "text": "For each vulnerability, show whether it was actively exploited and who decided it, and for an exploited one each report, its time and receipt.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(1)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(2)(a)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(2)(b)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(2)(c)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-INC-2": {
+      "text": "For each security incident, show how its severity was judged, and for a severe one each report, its time and receipt.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(3)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(4)(a)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(4)(b)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(4)(c)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(5)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-INC-3": {
+      "text": "Show which users were told of an exploited vulnerability or severe incident, what they were told and when.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art14(8)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-SUPP-1": {
+      "text": "Show the support period of each product, how it was set and where users can read its end date.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(8)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(19)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-VII.4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-SUPP-2": {
+      "text": "Show the security instructions and manufacturer contact that reach the user of a chosen version.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(18)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(16)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "CRA-SURV-1": {
+      "text": "For a product found not to conform, show what was corrected, withdrawn or recalled, and what an authority was given.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(21)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art13(22)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    }
+  }
+}

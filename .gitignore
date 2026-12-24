@@ -11,6 +11,7 @@ target/
 /schemas/
 /skeletons/
 /clauses/
+/questions/
 /profiles/
 /submissions/
 /monitors/
