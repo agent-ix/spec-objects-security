@@ -30,7 +30,7 @@ pub const ALLOWED: [&str; 2] = [
 ];
 
 /// The object types this module exports, in the order of its manifest (FR-003).
-pub const OBJECT_TYPES: [&str; 31] = [
+pub const OBJECT_TYPES: [&str; 39] = [
     "auth_flow",
     "authorization_policy",
     "permission",
@@ -62,6 +62,14 @@ pub const OBJECT_TYPES: [&str; 31] = [
     "threat_model",
     "processing_activity",
     "dpia",
+    "asset_categorisation",
+    "security_zone",
+    "security_conduit",
+    "security_responsibility",
+    "patch_source",
+    "patch_evaluation",
+    "patch_decision",
+    "vulnerability_assessment",
 ];
 
 pub fn root() -> PathBuf {

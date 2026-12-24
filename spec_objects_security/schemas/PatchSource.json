@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PatchSource.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "patch_source"
+    },
+    "provider": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "location": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Where patches and advisories for some assets come from."
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PatchApplicability.json",
+  "type": "string",
+  "enum": [
+    "applicable",
+    "not_applicable",
+    "unknown"
+  ],
+  "description": "Whether a patch applies to a unit."
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/TargetSecurityLevel.json",
+  "type": "string",
+  "enum": [
+    "level_1",
+    "level_2",
+    "level_3",
+    "level_4",
+    "unknown"
+  ],
+  "description": "The security level a zone or conduit is meant to meet."
+}

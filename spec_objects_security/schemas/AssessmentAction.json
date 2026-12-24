@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AssessmentAction.json",
+  "type": "object",
+  "properties": {
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "responsible": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+    },
+    "due_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "completed_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
+    },
+    "record": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    }
+  },
+  "required": [
+    "action"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One entry of the action plan of an assessment."
+}

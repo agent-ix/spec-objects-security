@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ImpactRating.json",
+  "type": "string",
+  "enum": [
+    "high",
+    "medium",
+    "low",
+    "none",
+    "unknown"
+  ],
+  "description": "The impact rating a person gave an asset. `unknown` states that none was given."
+}
