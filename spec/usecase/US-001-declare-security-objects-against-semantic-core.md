@@ -38,9 +38,9 @@ migration this story follows.
 These examples clarify the maintainer's expectations. They are illustrative
 only, not test cases and not verification criteria.
 
-### US-001-EX-1: A threat skeleton extracts to typed fields
+### US-001-EX-1: A threat template extracts to typed fields
 
-- **Given** the `threat` skeleton with a `| Field | Type | Multiplicity | Constraints |` table
+- **Given** the `threat` template with a `| Field | Type | Multiplicity | Constraints |` table
 - **When** Quire extracts it under this module
 - **Then** the record carries one `FieldDecl` per row, the identity row is flagged, and the record validates against the shipped `Threat.json`
 
@@ -60,7 +60,7 @@ only, not test cases and not verification criteria.
 
 Approaches discussed: hand-authoring one JSON Schema per type; generating the
 schemas from a TypeSpec package that imports `@agent-ix/semantic-core`;
-deriving the schemas from the skeletons. Only the TypeSpec route keeps one
+deriving the schemas from the templates. Only the TypeSpec route keeps one
 source for the grammar and its vocabulary; it is the route the authoring
 contract on the ticket already names.
 
@@ -77,7 +77,7 @@ functional and non-functional requirements.
 
 Upstream: semantic-core from npmjs, the module-manifest schema
 with the `semantic` block, Quire with semantic extraction (`quire extract --semantic`). Downstream:
-the frontends that read this module's skeletons as fixtures.
+the frontends that read this module's templates as fixtures.
 
 ## Priority and Risk (Informative)
 

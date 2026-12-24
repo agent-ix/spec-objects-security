@@ -15,7 +15,7 @@ The module SHALL NOT derive or default a regulated-data category, the statement 
 
 ## Scope
 
-- Applies to: the `DataClassification` schema, skeleton and manifest entry, and `RegulatedDataCategory`.
+- Applies to: the `DataClassification` schema, template and manifest entry, and `RegulatedDataCategory`.
 - Out of scope: the confidentiality `level` of other object types, which [FR-006](../functional/FR-006-security-safe-declarations.md) governs.
 
 ## Rationale

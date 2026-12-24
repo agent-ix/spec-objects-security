@@ -536,10 +536,10 @@ fn a_control_may_protect_a_connection_or_a_sink() {
     let locator = &support::shipped::locators(control)["safeguards"];
     assert_eq!(locator["required"], false);
     assert!(locator.get("multiple").is_none_or(|many| many == false));
-    let skeleton = root().join("spec_objects_security/skeletons/control.md");
-    let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
+    let template = root().join("spec_objects_security/templates/control.md");
+    let template = fs::read_to_string(template).expect("the template");
     assert!(
-        skeleton
+        template
             .lines()
             .any(|line| line.starts_with("safeguards: ["))
     );
@@ -1028,9 +1028,9 @@ fn the_serves_key_alone_satisfies_the_relation() {
 #[test]
 #[trace("FR-013-AC-6")]
 fn the_serves_key_is_listed_by_quire_extract() {
-    let skeleton = root().join("spec_objects_security/skeletons/soup_record.md");
-    let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
-    assert!(!skeleton.lines().any(|line| line.starts_with("serves:")));
+    let template = root().join("spec_objects_security/templates/soup_record.md");
+    let template = fs::read_to_string(template).expect("the template");
+    assert!(!template.lines().any(|line| line.starts_with("serves:")));
 
     let corpus = Corpus::with("serves-extract", &[]);
     corpus.write(

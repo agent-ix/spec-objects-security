@@ -17,8 +17,8 @@ use support::{
 
 const TYPE_PREFIX: &str = "ix://example-org/security-kb/type/";
 
-/// The skeleton copies in the corpus, by object type.
-const SKELETON_TYPES: [&str; 39] = [
+/// The template copies in the corpus, by object type.
+const TEMPLATE_TYPES: [&str; 39] = [
     "authorization_policy",
     "anomaly",
     "asset",
@@ -667,8 +667,8 @@ fn role_permission_and_asset_form_a_resolved_path() {
 /// Implements: FR-005-AC-3, FR-005-AC-4.
 #[test]
 #[trace("FR-003-AC-4", "FR-005-AC-3", "FR-005-AC-4")]
-fn each_skeleton_declaration_extracts_clean_with_its_type_availability() {
-    for kind in SKELETON_TYPES {
+fn each_template_declaration_extracts_clean_with_its_type_availability() {
+    for kind in TEMPLATE_TYPES {
         let semantic = semantic(&format!("{kind}.md"));
         let expect = |bearing: &[&str]| {
             if bearing.contains(&kind) {
@@ -707,10 +707,10 @@ fn table_and_sysml_forms_extract_to_identical_fields() {
         let corpus = scratch(&format!("records-{kind}"));
         copy_tree(&fixtures().join("valid"), &corpus);
         fs::copy(
-            support::root().join(format!("spec_objects_security/skeletons/{kind}.sysml.md")),
+            support::root().join(format!("spec_objects_security/templates/{kind}.sysml.md")),
             corpus.join(spec(&format!("{kind}.md"))),
         )
-        .expect("swap in the sysml skeleton");
+        .expect("swap in the sysml template");
         let fence = extract_semantic(&corpus, &spec(&format!("{kind}.md")));
         let _ = fs::remove_dir_all(&corpus);
         assert_eq!(table["fieldsForm"], "table", "{kind}");
@@ -1171,9 +1171,9 @@ fn a_soup_record_emits_exactly_the_keys_written() {
     assert!(full["known_anomalies"][0].get("origin").is_none());
     let minimal = record("soup/SOUP-012.md");
     assert_eq!(keys(&minimal), ["disposition_clause", "purl"]);
-    let skeleton = record("soup_record.md");
-    assert!(skeleton.get("disposition_clause").is_none());
-    assert!(skeleton.get("known_anomalies").is_none());
+    let template = record("soup_record.md");
+    assert!(template.get("disposition_clause").is_none());
+    assert!(template.get("known_anomalies").is_none());
 }
 
 /// Implements: FR-022-AC-6.
@@ -1399,7 +1399,7 @@ fn soup_integrity_check_history_accepts_empty_and_singleton_entries() {
 /// Implements: FR-032-AC-11.
 #[trace("FR-032-AC-11")]
 #[test]
-fn the_vulnerability_skeleton_states_a_status() {
+fn the_vulnerability_template_states_a_status() {
     assert_eq!(record("vulnerability.md")["status"], "open");
 }
 

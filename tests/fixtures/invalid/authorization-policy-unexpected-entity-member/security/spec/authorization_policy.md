@@ -34,7 +34,7 @@ relationships:
   - type: references
     target: ix://example-org/security-kb/POL-001
 ---
-<!-- authorization_policy authoring skeleton. The optional cedar_entities
+<!-- authorization_policy authoring template. The optional cedar_entities
      block maps role ids, asset ids and permission verbs to authored Cedar
      names. Each question_trace_bindings row selects exactly one key form:
      role_id/asset_id/verb for ordinary-question projection, or

@@ -12,7 +12,7 @@ evidence_read:
 missing:
   - No record that refresh-token rotation is on for any tenant integration.
 ---
-<!-- audit_finding authoring skeleton (spec-objects-security). Fill every section with
+<!-- audit_finding authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: audit_finding,
        object: audit_finding, and evidence_read: each file that was read, and

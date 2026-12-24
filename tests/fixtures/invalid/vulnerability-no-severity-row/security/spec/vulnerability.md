@@ -6,7 +6,7 @@ object: vulnerability
 severity: high
 cve_id: "CVE-2026-00000"
 ---
-<!-- vulnerability authoring skeleton (spec-objects-security). Fill every section with
+<!-- vulnerability authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: vulnerability,
        object: vulnerability and severity; cve_id is optional.

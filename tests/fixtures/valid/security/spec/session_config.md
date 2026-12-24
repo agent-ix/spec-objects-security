@@ -4,7 +4,7 @@ title: "TenantSessionConfig"
 type: session_config
 object: session_config
 ---
-<!-- session_config authoring skeleton (spec-objects-security). Fill every section with
+<!-- session_config authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: session_config,
        object: session_config.

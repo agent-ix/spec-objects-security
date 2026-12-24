@@ -79,7 +79,7 @@ quotes no paywalled standard.
 - `traceability.remediations`: one entry per `Safeguard` member, plus `obtain-processor-agreement` and `remove-from-sink`
   (nine entries).
 - `traceability.flow_rules`: the six starter rules below, and the rule `classification-categories-not-stated`.
-- A `control` skeleton and fixtures that exercise each starter rule.
+- A `control` template and fixtures that exercise each starter rule.
 
 ## Behavior
 
@@ -100,7 +100,7 @@ quotes no paywalled standard.
   mappings, effectiveness or any other field.
 - The `control` manifest entry SHALL list `connection` and `data_sink` in `allowed_links.protects`, in addition to the targets
   it already lists.
-- The `control` skeleton SHALL show `safeguards` in its frontmatter and validate with zero errors.
+- The `control` template SHALL show `safeguards` in its frontmatter and validate with zero errors.
 
 ### Remediation registry
 
@@ -229,7 +229,7 @@ FR-096 and the quire-cli relation-report requirement, where they are evaluated o
 | FR-025-AC-6 | A corpus in which no connection carries a classification and no sink exists produces no finding from any of the six starter rules. | Test |
 | FR-025-AC-7 | The module loads with the six starter rules and the nine remediations. A copy of the module whose rule has `any_of: [medical]` on `regulated_categories` fails to load, and the error names the rule and the value `medical`. A copy whose remediation has `value: encrypt-in-transt` fails to load naming the remediation. | Test |
 | FR-025-AC-8 | `Safeguard.json` has exactly the seven members listed, and no `unknown`, `none`, `obtain-processor-agreement` or `remove-from-sink` member. A control with `safeguards: [encrypt-in-transit]` validates; one with `safeguards: [shield]`, `safeguards: [remove-from-sink]`, `safeguards: []` or a duplicated member fails validation with a located message. A control without the field validates and its record has no `safeguards` key. The `Control` schema carries no `default` for `safeguards`. | Test |
-| FR-025-AC-9 | The `control` manifest entry lists `connection` and `data_sink` in `allowed_links.protects`; a `control` that `protects` a `connection` and one that `protects` a `data_sink` each validate without a link diagnostic. The `safeguards` locator has `required: false` and no `multiple: true`, and the `control` skeleton shows `safeguards` and validates with zero errors. | Test |
+| FR-025-AC-9 | The `control` manifest entry lists `connection` and `data_sink` in `allowed_links.protects`; a `control` that `protects` a `connection` and one that `protects` a `data_sink` each validate without a link diagnostic. The `safeguards` locator has `required: false` and no `multiple: true`, and the `control` template shows `safeguards` and validates with zero errors. | Test |
 | FR-025-AC-10 | The remediation names are the seven `Safeguard` members plus `obtain-processor-agreement` and `remove-from-sink`. The first seven each declare an incoming `protects` edge from `control` with the matching `safeguards` value; `obtain-processor-agreement` sets `processor_agreement` to `covered`; `remove-from-sink` removes an incoming `delivers_to` edge. Every remediation a starter rule names matches that rule under FR-096: an `adds` matches an `unless_any` condition, a `sets` matches a zero-step `unless_any` condition, and no starter rule names a `removes`. | Test |
 | FR-025-AC-11 | `ControlFrontmatter.json` and `DataClassificationFrontmatter.json` exist and are open schemas. The first holds `safeguards` as a `Safeguard[]` and the second holds `regulated_categories` as a `RegulatedDataCategory[]`; the `control` and `data_classification` manifest entries reference them through `frontmatter_schema_ref`. Every starter-rule `any_of` value and every remediation `value` is a member of the enum of its field in the frontmatter schema of the end archetype that the module declares. | Test |
 | FR-025-AC-12 | Each starter rule's `check` equals its `name`, and each carries a non-empty `rationale`. Each rule's `remediations` are in the nine. | Test |

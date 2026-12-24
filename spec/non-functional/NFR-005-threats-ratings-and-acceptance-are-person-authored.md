@@ -17,7 +17,7 @@ The module SHALL NOT derive, default or score a threat, a threat model's `consid
 
 ## Scope
 
-- Applies to: the `ThreatModel`, `Threat` and `Risk` schemas, skeletons and manifest entries, and the three flow rules of FR-027.
+- Applies to: the `ThreatModel`, `Threat` and `Risk` schemas, templates and manifest entries, and the three flow rules of FR-027.
 - Out of scope: a draft document an agent proposes; it carries no weight until a person authors it as a threat or threat model.
 
 ## Rationale
