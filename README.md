@@ -426,7 +426,7 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_security/schemas/ from typespec/main.tsp
-make modules        # the pinned upstream modules and Quoin (npm) and Quire CLI (cargo install)
+make modules        # the pinned upstream modules, Quoin (npm) and the Quire CLI (cargo install)
 make test           # cargo test; needs fsl on the PATH or in FSL_BIN, and the network
 make consumer-acceptance  # the ignored tests; needs PACKAGE_CONSUMER, Pandoc, Engineering Assurance and mmdr
 make lint           # schemas-check, cargo fmt --check, clippy
