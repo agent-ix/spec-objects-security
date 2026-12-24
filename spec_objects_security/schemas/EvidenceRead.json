@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/EvidenceRead.json",
+  "type": "object",
+  "properties": {
+    "file": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "place": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    }
+  },
+  "required": [
+    "file"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One file the author of an audit finding read, and the place within it."
+}

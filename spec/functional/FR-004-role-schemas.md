@@ -46,7 +46,7 @@ rules.
   schemas `ControlFrontmatter` and `AuditEventFrontmatter`; the processing-
   activity support schemas `ProcessingRole`, `ProcessingActivityFrontmatter`,
   `NonBlankText` and `RegionCode`; and the DPIA support schemas `DpiaFrontmatter`
-  and `DpiaText`.
+  and `DpiaText`; and the audit-finding support schemas `EvidenceRead` and `AuditVerdict`.
 
 ## Behavior
 
@@ -69,7 +69,7 @@ semantic-core release that renders `identity: false` is a breaking change to the
 | threat | `Threat` | `fields` | `clauses`, `relations`, `stride_category: StrideCategory`, `vector: string` (`minLength: 1`), `exploits: SemanticId[]` | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `stride_category` field; `operations` forbidden |
 | vulnerability | `Vulnerability` | `fields` | `clauses`, `relations`, `severity: Severity`, `cve_id: string`, `affects: SemanticId[]`, `status: VulnerabilityStatus`, `disposition: NonBlankText`, `disposition_by: NonBlankText`, `discovered_at: date`, `disclosed_at: date`, `fixed_at: date` | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `severity` field; `operations` forbidden |
 | risk | `Risk` | `fields` | `clauses`, `relations`, `likelihood: Likelihood`, `impact: Impact`, `arises_from: SemanticId[]` | `fields` has ≥ 1 item, ≥ 1 identity field, ≥ 1 `likelihood` field and ≥ 1 `impact` field; `operations` forbidden |
-| audit_finding | `AuditFinding` | `fields` | `clauses`, `relations`, `status: FindingStatus`, `traces_to: SemanticId[]` | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `status` field; `operations` forbidden |
+| audit_finding | `AuditFinding` | `fields`, `evidence_read` | `clauses`, `relations`, `status: FindingStatus`, `traces_to: SemanticId[]`, `question`, `verdict: AuditVerdict`, `missing` from [FR-072](./FR-072-audit-finding-record.md) | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `status` field; `operations` forbidden |
 | anomaly | `AnomalyRecord` | `fields` | `clauses`, `relations`, `source_ref: SemanticId`, `origin: AnomalyOrigin` | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `statement` field; `operations` forbidden |
 | soup_record | `SoupRecord` | `fields` | `purl: string`, `name: string`, `version: string`, `supplier: string`, `license: string`, `license_fact_ref: SemanticId`, `finding_refs: SemanticId[]`, `inventory_ref: SemanticId`, `serves: SemanticId[]`, `known_anomalies: Anomaly[]`, `support_status: SoupSupportStatus`, `end_of_support: string`, `disposition_clause: string`, `vex_statements: VexStatement[]`, `integrity_checks: IntegrityCheck[]` | `fields` has ≥ 1 item, ≥ 1 identity field, ≥ 1 `purl` field, and 0 defaulted fields; `operations`, `relations` and `clauses` forbidden; no key beyond those listed (the field set of [FR-009](./FR-009-soup-record-identity-and-promotion.md), [FR-010](./FR-010-soup-record-fields.md), [FR-022](./FR-022-vex-statements-on-soup-records.md) and [FR-053](./FR-053-soup-integrity-check-history.md)) |
 | data_classification | `DataClassification` | `fields` | `clauses`, `level: ConfidentialityLevel`, `values: EnumValue[]`, `regulatedCategories: RegulatedDataCategory[]`, `characteristics: ClassificationCharacteristic[]` | `fields` has ≥ 1 item, ≥ 1 identity field, and ≥ 1 `level` field. `operations` and `relations` are forbidden. Each authored category or characteristic list is nonempty and contains unique entries. See [FR-023](./FR-023-regulated-data-categories-on-data-classification.md) and [FR-046](./FR-046-field-classification-characteristics.md). |

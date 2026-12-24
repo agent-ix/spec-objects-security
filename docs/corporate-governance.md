@@ -33,7 +33,7 @@ The field contracts also limit reuse:
 - `risk` requires security-style likelihood and impact assessments. Its
   causal links name threats and vulnerabilities; its `decision` and
   `decided_by` fields record treatment, not a general enterprise risk process.
-- `audit_finding` requires a recommendation and status. Its `traces_to` link
+- `audit_finding` requires a recommendation, a status and the evidence read. Its `traces_to` link
   names a risk, and `references` is limited to controls, vulnerabilities, and
   assets.
 

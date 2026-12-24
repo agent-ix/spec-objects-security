@@ -905,6 +905,23 @@ object_types:
         id: *id004
         title: *id005
         type: *id006
+        # FR-072: what was read, and the audit question with its verdict.
+        question:
+          from: frontmatter_field
+          path: [question]
+          required: false
+        verdict:
+          from: frontmatter_field
+          path: [verdict]
+          required: false
+        evidence_read:
+          from: frontmatter_field
+          path: [evidence_read]
+          required: true
+        missing:
+          from: frontmatter_field
+          path: [missing]
+          required: false
         recommendation:
           from: section_body
           after_heading: Recommendation

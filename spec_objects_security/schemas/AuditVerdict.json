@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditVerdict.json",
+  "type": "string",
+  "enum": [
+    "conforms",
+    "conforms_in_part",
+    "minor",
+    "major",
+    "cannot_judge"
+  ],
+  "description": "The verdict a person gives on an audit question (FR-072)."
+}

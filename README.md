@@ -81,7 +81,7 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 | Asset | `asset` | A protected asset, with a `Description` section describing the asset and why it matters. |
 | Attack surface | `attack_surface` | An attack surface, with an `Entry Points` section enumerating the externally reachable entry points. |
 | Policy | `policy` | A normative security policy, with a `Policy` section stating the policy text. |
-| Audit finding | `audit_finding` | A security-audit finding, with a `Recommendation` section stating the remediation recommendation. |
+| Audit finding | `audit_finding` | A security-audit finding, with frontmatter `evidence_read` (required) and optional `question`, `verdict` and `missing`, and a `Recommendation` section stating what would close it. |
 | DPIA | `dpia` | A person-authored data protection impact assessment with typed, nonblank risks, measures, DPO advice and sign-off fields, linked to processing activities and data-flow elements. |
 
 ## Privacy and data-flow guidance
@@ -191,6 +191,12 @@ supported links, reuse limits, and a synthetic example corpus.
   its monitor request ([FR-055](spec/functional/FR-055-offline-access-logging-monitor.md)).
   If you change the categories in `Watched`, change the `watches` line of the file with
   them. A tool reads from that line whether the rule had anything to check.
+
+- `schemas/AuditQuestionListV1.json` is the format of a list of audit questions:
+  stable question ids, the text of each question, the clauses it names and the
+  evidence producer kinds that answer it
+  ([FR-073](spec/functional/FR-073-audit-question-list.md)).
+  `spec_objects_security/examples/audit-question-list.json` is a small example.
 
 ### Run-time monitoring contracts
 

@@ -76,4 +76,5 @@ description: "Index of artifacts in this directory."
 * [FR-069: The module ships the CMMC Level 2 practices and a report profile](./FR-069-cmmc-level-2-report-profile.md)
 * [FR-070: The module is tested with the programs that use it](./FR-070-checks-with-the-programs-that-use-the-module.md)
 * [FR-071: The module ships a NERC CIP access and logging clause set](./FR-071-nerc-cip-access-logging-set.md)
+* [FR-072: An audit finding records what was read and what is missing](./FR-072-audit-finding-record.md)
 * [FR-073: An audit question list has one published format](./FR-073-audit-question-list.md)

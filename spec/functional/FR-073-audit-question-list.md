@@ -36,8 +36,8 @@ a score.
   holds one question for an id. An id SHALL be 1 to 64 characters from ASCII
   letters, digits, `.`, `_` and `-`, starting with a letter or digit.
 - The author of a list SHALL keep the id of a question when its wording changes,
-  and SHALL NOT give a used id to another question. A finding names its question
-  by this id.
+  and SHALL NOT give a used id to another question. The `question` of an audit
+  finding ([FR-072](./FR-072-audit-finding-record.md)) is this id.
 - A question SHALL have a non-blank `text` in the author's own words, `clauses`
   with at least one clause reference and `evidence` with at least one evidence
   kind.

@@ -1071,12 +1071,33 @@ model ThreatModel {
   ...Record<never>;
 }
 
+/** The verdict a person gives on an audit question (FR-072). */
+enum AuditVerdict {
+  conforms,
+  conforms_in_part,
+  minor,
+  major,
+  cannot_judge,
+}
+
+/** One file the author of an audit finding read, and the place within it. */
+model EvidenceRead {
+  file: NonWhitespaceText;
+  place?: NonWhitespaceText;
+  ...Record<never>;
+}
+
 /** One audit observation. `operations` is forbidden by the seal. */
 @extension(
   "allOf",
   #[
     #{ properties: #{ fields: #{ contains: #{ `$ref`: "StatusField.json" } } } },
-    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } }
+    #{ properties: #{ fields: #{ items: #{ not: #{ `$ref`: "DefaultedField.json" } } } } },
+    #{ dependentRequired: #{ question: #["verdict"], verdict: #["question"] } },
+    #{
+      `if`: #{ required: #["verdict"], properties: #{ verdict: #{ `not`: #{ `const`: "conforms" } } } },
+      then: #{ required: #["missing"] }
+    }
   ]
 )
 model AuditFinding {
@@ -1088,6 +1109,14 @@ model AuditFinding {
   relations?: RelationDecl[];
   status?: FindingStatus;
   traces_to?: SemanticId[];
+  question?: NonWhitespaceText;
+  verdict?: AuditVerdict;
+
+  @minItems(1)
+  evidence_read: EvidenceRead[];
+
+  @minItems(1)
+  missing?: NonWhitespaceText[];
   ...Record<never>;
 }
 

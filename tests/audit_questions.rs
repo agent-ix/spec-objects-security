@@ -100,10 +100,11 @@ fn a_question_that_is_incomplete_or_carries_an_answer_is_refused() {
 
 /// The clause sets of this module, by `authority/id@version`.
 fn clause_sets() -> Vec<(String, Value)> {
-    files(&root().join("spec_objects_security/clauses"))
+    let dir = root().join("spec_objects_security/clauses");
+    files(&dir)
         .iter()
-        .map(|path| {
-            let set = read_json(path);
+        .map(|file| {
+            let set = read_json(&dir.join(file));
             let member = |name: &str| set[name].as_str().expect("clause set key").to_owned();
             let key = format!(
                 "{}/{}@{}",
