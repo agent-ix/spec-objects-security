@@ -3,18 +3,6 @@
   "title": "NERC CIP audit requests",
   "regulation": "NERC CIP reliability standards",
   "questions": {
-    "CIP-SCOPE-1": {
-      "text": "Show the impact rating of each system, who decided it and when. The other questions depend on it.",
-      "clauses": [
-        {
-          "set": "nerc/cip-software@2026-12-23",
-          "clause": "CIP-010-4-R1.1"
-        }
-      ],
-      "evidence": [
-        "customer-artifact"
-      ]
-    },
     "CIP-BASE-1": {
       "text": "For a chosen system, show its approved baseline, what runs on it now, and when the baseline was last updated after a change.",
       "clauses": [

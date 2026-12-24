@@ -4,15 +4,23 @@
   "regulation": "Regulation (EU) 2024/2847 (Cyber Resilience Act)",
   "questions": {
     "CRA-SCOPE-1": {
-      "text": "For each product, show whether these duties apply, its product class, the assessment route chosen, who decided it and when.",
+      "text": "For each product, show its product class, the conformity assessment route chosen for that class, why that route is allowed, who decided it and when.",
       "clauses": [
         {
           "set": "eu/cra-2024-2847@2024-11-20",
-          "clause": "Art13(2)"
+          "clause": "Art32(1)"
         },
         {
           "set": "eu/cra-2024-2847@2024-11-20",
-          "clause": "Art32(1)"
+          "clause": "Art32(2)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(3)"
+        },
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Art32(4)"
         }
       ],
       "evidence": [
@@ -120,7 +128,7 @@
       ]
     },
     "CRA-DES-3": {
-      "text": "Show what the product does when it is attacked or loses a service it depends on, and the test that shows it.",
+      "text": "Show what the product does when it is attacked or loses a service it depends on, how it avoids disrupting the services of other devices and networks, and the tests that show both.",
       "clauses": [
         {
           "set": "eu/cra-2024-2847@2024-11-20",
@@ -155,8 +163,34 @@
         "customer-artifact"
       ]
     },
+    "CRA-DES-5": {
+      "text": "Show which data the product processes, why each item is needed for its purpose, and the test that it processes no more.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(g)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "customer-artifact"
+      ]
+    },
+    "CRA-DES-6": {
+      "text": "Show how a user permanently removes their data and settings and, where the product offers it, moves them to another system, with the test of each.",
+      "clauses": [
+        {
+          "set": "eu/cra-2024-2847@2024-11-20",
+          "clause": "Annex-I.I.2(m)"
+        }
+      ],
+      "evidence": [
+        "run",
+        "customer-artifact"
+      ]
+    },
     "CRA-CMP-1": {
-      "text": "Show the parts list of each released version, including third-party components, and the digest of the build it describes.",
+      "text": "Show the parts list of each released version with its third-party components and the digest of the build it describes, and how each such component was checked for security risk before you included it and since.",
       "clauses": [
         {
           "set": "eu/cra-2024-2847@2024-11-20",

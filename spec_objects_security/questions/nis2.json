@@ -3,18 +3,6 @@
   "title": "NIS2 audit requests",
   "regulation": "Directive (EU) 2022/2555 (NIS2) and Implementing Regulation (EU) 2024/2690",
   "questions": {
-    "NIS2-GOV-1": {
-      "text": "Show which of your entities and services these duties apply to, on what grounds, who decided it and when.",
-      "clauses": [
-        {
-          "set": "eu/nis2-2024-2690@2024-10-17",
-          "clause": "20.1"
-        }
-      ],
-      "evidence": [
-        "customer-artifact"
-      ]
-    },
     "NIS2-GOV-2": {
       "text": "Show the security measures and policy that management approved, who approved them, when, and how their oversight is recorded.",
       "clauses": [
@@ -72,8 +60,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -90,8 +76,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -360,8 +344,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -374,8 +356,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -458,8 +438,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -472,8 +450,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     },
@@ -490,8 +466,6 @@
         }
       ],
       "evidence": [
-        "run",
-        "scan",
         "customer-artifact"
       ]
     }
