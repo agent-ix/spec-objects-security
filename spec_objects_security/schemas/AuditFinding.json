@@ -33,10 +33,31 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
       }
+    },
+    "question": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+    },
+    "verdict": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditVerdict.json"
+    },
+    "evidence_read": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/EvidenceRead.json"
+      },
+      "minItems": 1
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
+      },
+      "minItems": 1
     }
   },
   "required": [
-    "fields"
+    "fields",
+    "evidence_read"
   ],
   "unevaluatedProperties": {
     "not": {}
@@ -61,6 +82,35 @@
             }
           }
         }
+      }
+    },
+    {
+      "dependentRequired": {
+        "question": [
+          "verdict"
+        ],
+        "verdict": [
+          "question"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "verdict"
+        ],
+        "properties": {
+          "verdict": {
+            "not": {
+              "const": "conforms"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "missing"
+        ]
       }
     }
   ]

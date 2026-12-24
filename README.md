@@ -81,7 +81,7 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 | Asset | `asset` | A protected asset, with a `Description` section describing the asset and why it matters. |
 | Attack surface | `attack_surface` | An attack surface, with an `Entry Points` section enumerating the externally reachable entry points. |
 | Policy | `policy` | A normative security policy, with a `Policy` section stating the policy text. |
-| Audit finding | `audit_finding` | A security-audit finding, with a `Recommendation` section stating the remediation recommendation. |
+| Audit finding | `audit_finding` | A security-audit finding, with frontmatter `evidence_read` (required) and optional `question`, `verdict` and `missing`, and a `Recommendation` section stating what would close it. |
 | DPIA | `dpia` | A person-authored data protection impact assessment with typed, nonblank risks, measures, DPO advice and sign-off fields, linked to processing activities and data-flow elements. |
 
 ## Privacy and data-flow guidance
