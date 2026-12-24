@@ -10,6 +10,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, fixtures, members, module_args, quire, scratch};
 
 /// (invalid case, check) pairs: the case raises exactly that advisory check.
@@ -60,6 +61,7 @@ fn run(corpus: &Path, check: &str, level: Option<&str>) -> (bool, Vec<String>) {
 
 /// Implements: FR-008-AC-5, FR-013-AC-5, FR-030-AC-6, FR-030-AC-9.
 #[test]
+#[trace("FR-013-AC-5", "FR-030-AC-6")]
 fn each_advisory_check_is_a_warning_that_can_be_promoted_or_switched_off() {
     let mut failures = Vec::new();
     for (case, check) in CHECKS {

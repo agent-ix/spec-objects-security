@@ -37,7 +37,8 @@ help:
 	@echo "make consumer-acceptance - the ignored tests: submission packages made with the package consumer"
 	@echo "                      that PACKAGE_CONSUMER names, exported to DOCX. PANDOC,"
 	@echo "                      ENGINEERING_ASSURANCE and MMDR name the export tools, or they are"
-	@echo "                      taken from the PATH"
+	@echo "                      taken from the PATH. Tests that wait for an engine change, or for the"
+	@echo "                      modules of CLAUSE_MODULES_DIR, are left out"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make monitor-integration - only the suites of make test that run the monitor rules with fsl"
 	@echo "make format         - cargo fmt"
@@ -77,12 +78,12 @@ consumer-acceptance:
 	@$(call need,PANDOC,Pandoc)
 	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
 	@$(call need,MMDR,mmdr)
-	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4
+	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip the_serves_key --skip has_a_publishable_module
 
 .PHONY: monitor-integration
 monitor-integration:
 	@$(call need,FSL_BIN,fsl)
-	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test reading_monitor -j 4 -- --test-threads=4
+	$(CARGO) test --locked --features monitor-integration --test access_logging_monitor --test sink_monitor --test reading_monitor --test rule_properties -j 4 -- --test-threads=4
 
 .PHONY: lint
 lint: schemas-check

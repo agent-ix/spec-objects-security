@@ -82,6 +82,7 @@ fn make_consumer_acceptance_needs_its_programs_and_runs_the_ignored_tests() {
             "ENGINEERING_ASSURANCE",
             "MMDR",
         ],
-        "test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4",
+        "test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 \
+         --skip the_serves_key --skip has_a_publishable_module",
     );
 }

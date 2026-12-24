@@ -270,7 +270,7 @@ fn another_known_type_is_checked_as_that_type_in_its_extraction_record() {
 }
 
 #[test]
-#[trace("FR-054-AC-6", "FR-054-AC-9")]
+#[trace("FR-054-AC-6", "FR-054-AC-9", "NFR-006-AC-2", "NFR-006-M-2")]
 fn authorization_policy_extracts_metadata_without_cedar_source_or_file_reads() {
     let corpus = scratch("authorization-policy-source-extraction");
     copy_tree(&fixtures().join("valid"), &corpus);
@@ -658,6 +658,7 @@ fn role_permission_and_asset_form_a_resolved_path() {
 
 /// Implements: FR-005-AC-3, FR-005-AC-4.
 #[test]
+#[trace("FR-003-AC-4", "FR-005-AC-3", "FR-005-AC-4")]
 fn each_skeleton_declaration_extracts_clean_with_its_type_availability() {
     for kind in SKELETON_TYPES {
         let semantic = semantic(&format!("{kind}.md"));
@@ -691,6 +692,7 @@ fn each_skeleton_declaration_extracts_clean_with_its_type_availability() {
 
 /// Implements: FR-005-AC-2.
 #[test]
+#[trace("FR-005-AC-2")]
 fn table_and_sysml_forms_extract_to_identical_fields() {
     for kind in ALTERNATES {
         let table = semantic(&format!("{kind}.md"));
@@ -712,6 +714,14 @@ fn table_and_sysml_forms_extract_to_identical_fields() {
 /// Implements: FR-023-AC-1, FR-023-AC-4, FR-023-AC-6, NFR-004-AC-1,
 /// NFR-004-AC-2, NFR-004-AC-3.
 #[test]
+#[trace(
+    "FR-023-AC-1",
+    "FR-023-AC-4",
+    "FR-023-AC-6",
+    "NFR-004-AC-2",
+    "NFR-004-AC-3",
+    "NFR-004-M-2"
+)]
 fn regulated_categories_are_read_in_order_and_never_derived() {
     for (document, expected) in [
         ("valid-health-personal.md", json!(["health", "personal"])),
@@ -983,6 +993,7 @@ fn field_reclassification_reports_uncovered_or_invalid_endpoints() {
 
 /// Implements: FR-024-AC-4, FR-024-AC-7.
 #[test]
+#[trace("FR-024-AC-4")]
 fn the_trust_level_is_the_authored_frontmatter_value() {
     assert_eq!(
         record("trust_boundary.md"),
@@ -997,6 +1008,7 @@ fn the_trust_level_is_the_authored_frontmatter_value() {
 /// Implements: FR-014-AC-3, FR-025-AC-9, FR-029-AC-3,
 /// NFR-003-AC-2.
 #[test]
+#[trace("FR-029-AC-3", "NFR-003-AC-2", "NFR-003-M-2")]
 fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguards() {
     assert_eq!(
         record("control.md"),
@@ -1022,7 +1034,13 @@ fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguard
 }
 
 #[test]
-#[trace("FR-016-AC-4", "FR-016-AC-7", "FR-016-AC-8")]
+#[trace(
+    "FR-016-AC-4",
+    "FR-016-AC-7",
+    "FR-016-AC-8",
+    "NFR-003-AC-2",
+    "NFR-003-M-2"
+)]
 fn scope_exclusion_keeps_document_identity_and_extracts_only_section_data() {
     let corpus = fixtures().join("valid");
     let document = spec("scope_exclusion.md");
@@ -1101,6 +1119,7 @@ fn both_control_schemas_admit_a_whole_number_of_days_from_one() {
 
 /// Implements: FR-039-AC-2, FR-039-AC-4.
 #[test]
+#[trace("FR-039-AC-2", "FR-039-AC-4")]
 fn verification_evidence_and_retention_are_authored_and_never_derived() {
     let control = record("controls/CTRL-ANON.md");
     assert_eq!(
@@ -1123,6 +1142,7 @@ fn verification_evidence_and_retention_are_authored_and_never_derived() {
 /// Implements: FR-009-AC-5, FR-010-AC-2, FR-010-AC-7, FR-011-AC-2,
 /// FR-011-AC-5, NFR-001-AC-2.
 #[test]
+#[trace("FR-011-AC-2", "NFR-001-AC-2", "NFR-001-M-2")]
 fn a_soup_record_emits_exactly_the_keys_written() {
     let full = record("soup/SOUP-010.md");
     assert_eq!(
@@ -1150,6 +1170,7 @@ fn a_soup_record_emits_exactly_the_keys_written() {
 
 /// Implements: FR-022-AC-6.
 #[test]
+#[trace("FR-022-AC-6")]
 fn vex_statements_keep_one_advisory_assessed_on_two_dates() {
     let statements = record("soup/SOUP-013.md")["vex_statements"].clone();
     let dates: Vec<&str> = statements
@@ -1164,6 +1185,7 @@ fn vex_statements_keep_one_advisory_assessed_on_two_dates() {
 
 /// Implements: FR-027-AC-6, NFR-005-AC-3, NFR-005-M-2.
 #[test]
+#[trace("FR-026-AC-7", "NFR-005-M-2")]
 fn risk_and_threat_model_records_keep_only_authored_judgments() {
     assert_eq!(
         record("risk.md"),
@@ -1375,6 +1397,7 @@ fn the_vulnerability_skeleton_states_a_status() {
 
 /// Implements: FR-032-AC-4, FR-032-AC-6.
 #[test]
+#[trace("FR-032-AC-6")]
 fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {
     assert_eq!(
         record("threats/VULN-LIFECYCLE.md"),
@@ -1392,6 +1415,7 @@ fn a_vulnerability_record_holds_its_authored_lifecycle_and_nothing_derived() {
 
 /// Implements: FR-028-AC-2, FR-028-AC-8.
 #[test]
+#[trace("FR-028-AC-2", "FR-028-AC-8")]
 fn omitted_processing_activity_fields_are_absent() {
     assert_eq!(
         record("model/PA-002.md"),
