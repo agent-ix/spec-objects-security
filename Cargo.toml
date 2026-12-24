@@ -32,6 +32,7 @@ saphyr = { version = "=0.4.1", default-features = false }
 serde_json = "1"
 # The contracts of the last release. Name the new tag when a release is made.
 published-contracts = { package = "agent-ix-monitoring-contracts", git = "https://github.com/agent-ix/spec-objects-security", tag = "v0.30.0", features = ["examples"] }
+sha2 = "=0.10.9"
 
 [[test]]
 name = "corpus"
@@ -40,6 +41,14 @@ path = "tests/corpus.rs"
 [[test]]
 name = "records"
 path = "tests/records.rs"
+
+[[test]]
+name = "regulated_categories"
+path = "tests/regulated_categories.rs"
+
+[[test]]
+name = "rule_cases"
+path = "tests/rule_cases.rs"
 
 [[test]]
 name = "access_logging_monitor"
@@ -72,10 +81,6 @@ path = "tests/session_properties.rs"
 [[test]]
 name = "published_contracts"
 path = "tests/published_contracts.rs"
-
-[[test]]
-name = "fuzz_regressions"
-path = "tests/fuzz_regressions.rs"
 
 [[test]]
 name = "shipped_content"

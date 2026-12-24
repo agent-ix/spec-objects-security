@@ -27,6 +27,7 @@ const KNOWN_DOCUMENTS: &[&str] = &[
     "srs",
     "vulnerability-management-plan",
     "software-description",
+    "rmm",
 ];
 
 fn profile(name: &str) -> Yaml<'static> {
@@ -76,7 +77,13 @@ fn section<'a>(profile: &'a Yaml<'static>, id: &str) -> &'a Yaml<'static> {
 /// A section id, its documents and its client inputs.
 type SectionExpectation<'a> = (&'a str, &'a [&'a str], &'a [&'a str]);
 
-#[trace("FR-052-AC-1", "FR-052-AC-2", "FR-052-AC-3", "FR-052-AC-4")]
+#[trace(
+    "FR-052-AC-1",
+    "FR-052-AC-2",
+    "FR-052-AC-3",
+    "FR-052-AC-4",
+    "FR-052-AC-6"
+)]
 #[test]
 fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() {
     let expectations: [(&str, &[SectionExpectation<'_>]); 3] = [
@@ -111,6 +118,7 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
                         "external-audit-material",
                     ],
                 ),
+                ("clause-state", &["rmm"], &[]),
                 (
                     "change-management",
                     &["release-record", "verification-report", "anomalies"],
@@ -728,6 +736,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
             "soc2-iso27001-audit-period",
             vec![
                 "audit-boundary",
+                "clause-state",
                 "change-management",
                 "secure-development",
                 "findings-and-remediation",
@@ -800,6 +809,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                             "external-audit-material",
                         ][..],
                     ),
+                    ("clause-state", "applies", &["DOS-RMM"][..], &[][..]),
                     (
                         "change-management",
                         "applies",

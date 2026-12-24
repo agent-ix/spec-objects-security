@@ -54,6 +54,11 @@ governed by FR-041 and FR-043 respectively.
   secure-development evidence to existing dossier records and SHALL identify
   the audit period, system boundary, audit samples and external attestations
   or statements the client supplies.
+- The SOC 2 and ISO 27001 profile SHALL select the requirements mapping matrix
+  (document kind `rmm`, `DOS-RMM`), so that the package shows the state of each
+  clause of the clause bindings or the pack that the run is given, with the
+  reason of each one that is not applicable. The profile itself names no clause
+  set; a run without a binding or a pack reports that gap in `DOS-RMM`.
 - The DORA profile SHALL map ICT change records, approvals, verification and
   release evidence to existing dossier records and SHALL identify the
   remaining client-supplied period and oversight evidence.
@@ -74,6 +79,7 @@ governed by FR-041 and FR-043 respectively.
 | FR-052-AC-3 | The SOC 2 and ISO 27001 reader output maps change-management and secure-development records, and identifies the audit period, system boundary and external audit materials as client-provided evidence. | Test |
 | FR-052-AC-4 | The DORA reader output maps ICT change, approval, verification and release evidence and names evidence that remains client-provided. | Test |
 | FR-052-AC-5 | Example-repository generation and DOCX export preserve each new profile's exact reader sections, selected dossier records, and named client-evidence gaps. CRA and NIS2 DOCX exports retain their applicable and excluded section results, mapped records, and gaps when generated from their example contexts. | Test |
+| FR-052-AC-6 | The SOC 2 and ISO 27001 profile has a section that selects `rmm`. | Test |
 
 ## Dependencies
 

@@ -15,6 +15,7 @@ use agent_ix_monitoring_contracts::{
 };
 use ix_trace_rs::trace;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use support::flow::{RULES, committed};
 use support::monitoring::{BASE, EVENT, READING_EVENT, SINK_EVENT, monitoring, schemas};
 use support::root;
@@ -173,4 +174,39 @@ fn every_example_file_is_exported_under_its_name() {
         let file = fs::read_to_string(directory.join(name)).expect("monitor file");
         assert_eq!(text, file, "{name}");
     }
+}
+
+/// The SHA-256 of the rule file of each `formal_revision`, from 2 on. A change of the
+/// rule file adds a row with the next revision and leaves the earlier rows.
+const RULE_REVISIONS: &[(u64, &str)] = &[(
+    2,
+    "b470a10f7595e5c84c7f172b672e739ffd47f2b29dd5223594e7b80ae765ce60",
+)];
+
+/// True when `rule` is the text kept for `revision`, and no later revision is kept.
+fn is_the_kept_rule(revision: u64, rule: &str) -> bool {
+    let digest: String = Sha256::digest(rule.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    RULE_REVISIONS.last() == Some(&(revision, digest.as_str()))
+}
+
+#[test]
+#[trace("FR-055-AC-21")]
+fn a_changed_rule_file_needs_a_new_formal_revision() {
+    let request: Value = serde_json::from_str(REQUEST).expect("request");
+    let revision = request["request"]["program"]["source"]["formal_revision"]
+        .as_u64()
+        .expect("formal_revision");
+    assert!(
+        is_the_kept_rule(revision, RULE),
+        "monitors/access_logging.fsl or its formal_revision {revision} changed. Raise \
+         formal_revision in monitors/request.json and add its digest to RULE_REVISIONS"
+    );
+
+    let weakened = RULE.replace(r#"classification = "health""#, "false");
+    assert_ne!(weakened, RULE);
+    assert!(!is_the_kept_rule(revision, &weakened));
+    assert!(!is_the_kept_rule(revision + 1, RULE));
 }

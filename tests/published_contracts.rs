@@ -305,7 +305,7 @@ fn another_export_than_that_of_the_release_has_a_higher_version() {
 
 /// The version of the crate and a hash of what it exports. A change of an export
 /// fails here until the version is raised and the new pair is written down.
-const LOCKED: (&str, u64) = ("0.4.0", 7_653_611_382_257_470_795);
+const LOCKED: (&str, u64) = ("0.4.1", 1_754_446_596_007_067_798);
 
 /// FNV-1a, which is the same in every build.
 fn fnv(texts: &[String]) -> u64 {

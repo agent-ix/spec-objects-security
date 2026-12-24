@@ -95,6 +95,37 @@ The starter flow rules identify data paths that need review. They do not decide 
 
 The model does not map roles to purposes and data categories. A project that needs those checks defines its own role-to-purpose rules.
 
+### State the categories of each classification
+
+The rules about regulated data read `regulated_categories` on a `data_classification`. State it, or state that none of the
+categories applies:
+
+```yaml
+regulated_categories: [health, personal]
+```
+
+```yaml
+no_regulated_categories: true
+```
+
+Use one of the two. With neither, the categories are not stated. That does not mean that the data has none, and those rules
+stay silent about it. When a connection, a data sink or a data field carries such a classification,
+`classification-categories-not-stated` reports it, and `--strict` fails.
+
+A model without a finding can still have a gap:
+
+- No shipped rule reads `financial` or `physical_operation`. A project that needs a rule about them declares its own.
+- The rules about regulated data read what a connection or a data sink carries. A classification that only a data field
+  carries reaches none of them.
+- `crossing-without-threat` and `classified-sink-without-threat` read only the connections and sinks that a `threat_model`
+  `scopes`. `threat-without-treatment` reads only the threats that one `considers`.
+- A classification that nothing carries is not reported.
+
+**Upgrade note.** Until the release with this rule, a classification without `regulated_categories` gave no finding. It
+stays a valid document, but a model in which a connection, a data sink or a data field carries one now gets a finding. Add the categories,
+or `no_regulated_categories: true` where a person has decided that none applies. To switch the finding off for a time, use
+`--severity trace:classification-categories-not-stated=off`.
+
 ## How this module is used
 
 ### With quoin (recommended)
@@ -191,7 +222,7 @@ in `crates/monitoring-contracts/`
 of a file and evaluates no rule. Pin it by release tag:
 
 ```toml
-agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.0" }
+agent-ix-monitoring-contracts = { git = "https://github.com/agent-ix/spec-objects-security", tag = "vX.Y.Z", version = "=0.4.1" }
 ```
 
 Its feature `examples`, for tests, adds the monitor rules and each example
@@ -391,8 +422,15 @@ make pack           # npm pack --dry-run
 to, named in `tests/fixtures/repos.txt`) with `quire validate --okf --strict`
 against the pinned ISO, Process, Architecture and Safety modules and expects no
 findings; each case in `invalid/<case>/` replaces or adds a few of those files
-and must raise every diagnostic its `expected-diagnostic.txt` names, so every
-schema refusal, flow rule, required relation and link-target rule has a case.
+and must raise every diagnostic its `expected-diagnostic.txt` names.
+`rule_cases` reads the flow rules and required relations from the manifest and fails
+when one has no case. The case of a rule that can deny something is an invalid case
+with the rule's check in brackets. The case of a rule that only puts facts into the
+flow report is a row in the suite: the facts must be in the report with the rule and
+not without it. Many schema refusals and link targets have a case too, but no test
+checks that each has one.
+`regulated_categories` checks what a carried classification without stated
+categories gives.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
 and that each `<type>.sysml.md` validates in place of its table form.
 `records` checks what `quire extract --semantic` reads from the corpus.
@@ -411,7 +449,9 @@ the one on the `PATH`, for the rule about readings too, and runs the generated r
 with it. `make monitor-integration` runs only these suites. Run it after a change of a
 rule file, of the generator or of a recorded verdict, because the tests without `fsl`
 cannot see that a recorded verdict is
-stale. `monitoring_crate` checks that the crate exports each file.
+stale. The suites with `fsl` also change each condition of those rules and expect
+another verdict on an example. `monitoring_crate` checks that the crate exports each
+file.
 `clauses` evaluates the clause sets with `quire clauses evaluate` and runs
 `quire publish-check`. `manifest` checks that Quire loads the manifest and
 refuses an unknown key by name. `severity` checks that the advisory
@@ -435,8 +475,11 @@ clause fences, which strict validation reports as unchecked, its corpus copy
 holds the same clauses as `filament` fences.
 
 To add a rule, add the document to `valid/` if it needs one, then one
-`invalid/<case>/` holding only the changed file and the diagnostic it must
-raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+`invalid/<case>/` holding only the changed file, the diagnostic it must raise and
+the rule's check in brackets on a line of its own. For a rule that only gives facts,
+add a row to `tests/rule_cases.rs`. To add a condition to a monitor rule, add an
+example that turns on it, and a row to the suite that runs the rule with `fsl`.
+CI (`.github/workflows/ci.yml`) runs the same targets and is
 dispatched manually.
 
 ## License

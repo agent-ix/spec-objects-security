@@ -8,8 +8,9 @@
 mod support;
 
 use agent_ix_flow_monitor::{KINDS, MonitorRule, REQUEST_FILE, RULE_FILE, check};
-use agent_ix_monitoring_contracts::{SINK_EXAMPLES, Verdict};
+use agent_ix_monitoring_contracts::{SINK_EXAMPLES, SinkExample, Verdict, WindowVerdict};
 use ix_trace_rs::trace;
+use jsonschema::Validator;
 use serde_json::{Value, json};
 use support::flow::{
     DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, generated, report,
@@ -536,24 +537,150 @@ fn a_write_without_the_provider_member_settles_nothing() {
     }
 }
 
+/// The verdicts of the monitor on a sink example, with the rule and request of `files`.
+fn verdicts_of(events: &Validator, sink: &SinkExample, files: &MonitorRule) -> Vec<WindowVerdict> {
+    let name = sink.example.name;
+    let verdict = |window: &[&Event]| {
+        let run = run(files, &fsl::window_log(window));
+        assert_eq!(run.summary["refused"], 0, "{name}: {run:?}");
+        assert_eq!(run.summary["records"], window.len() + 1, "{name}");
+        fsl::verdict(&run, window, settled(&run) == Some(NonViolation))
+    };
+    let contract = sink_contract(sink.request);
+    fsl::verdicts(events, &sink.example, &contract, verdict)
+}
+
 #[test]
 #[trace("FR-062-AC-4", "FR-063-AC-7")]
 fn the_recorded_verdicts_of_the_sink_examples_are_those_of_the_monitor() {
     let events = validator(SINK_EVENT);
     for sink in SINK_EXAMPLES {
-        let name = sink.example.name;
         let files = MonitorRule {
             rule: sink.rule.to_owned(),
             request: sink.request.to_owned(),
         };
-        let verdict = |window: &[&Event]| {
-            let run = run(&files, &fsl::window_log(window));
-            assert_eq!(run.summary["refused"], 0, "{name}: {run:?}");
-            assert_eq!(run.summary["records"], window.len() + 1, "{name}");
-            fsl::verdict(&run, window, settled(&run) == Some(NonViolation))
+        let found = verdicts_of(&events, sink, &files);
+        assert_eq!(found, sink.example.verdicts, "{}", sink.example.name);
+    }
+}
+
+#[test]
+#[trace("FR-062-AC-7")]
+fn each_change_of_a_condition_changes_the_verdict_on_a_sink_example() {
+    // The example, a text of the rule that it is run with, and another in its place.
+    // Three parts of these rules can go without a change on any input: the exemption
+    // for `covered`, which never holds together with the condition before it, the row
+    // of the sinks that are `not_covered`, whose absence reads as `unknown`, and the
+    // exclusion of a window close, which has no categories.
+    const KINDS_OF_PROMPT: &str =
+        "(o.kind = 5 or o.kind = 6 or ModelKind(o.sink, 5) or ModelKind(o.sink, 6))";
+    const NO_AGREEMENT: &str = "(Agreement(o.sink, o.provider, \"not_covered\") or Agreement(o.sink, o.provider, \"unknown\"))";
+    const IS_HEALTH: &str = "(contains(o.categories, 0))";
+    let changes = [
+        // The kind of the sink, from the event and from the model.
+        ("prompt-at-unknown-sink", "o.kind = 5 or ", ""),
+        ("tool-call-at-unknown-sink", "o.kind = 6 or ", ""),
+        ("prompt-sent-as-log", "ModelKind(o.sink, 5) or ", ""),
+        ("tool-call-sent-as-log", " or ModelKind(o.sink, 6)", ""),
+        ("uncovered-log", KINDS_OF_PROMPT, "(true)"),
+        // The categories of the data.
+        ("uncovered-prompt", IS_HEALTH, "(false)"),
+        (
+            "prompt-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 1))",
+        ),
+        (
+            "prompt-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 2))",
+        ),
+        (
+            "prompt-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 3))",
+        ),
+        // The agreement, for this provider at this sink.
+        (
+            "uncovered-prompt",
+            "Agreement(o.sink, o.provider, \"not_covered\") or Agreement",
+            "Agreement",
+        ),
+        (
+            "prompt-to-other-provider",
+            " or Agreement(o.sink, o.provider, \"unknown\")",
+            "",
+        ),
+        ("prompt-without-processor", NO_AGREEMENT, "(true)"),
+        (
+            "prompt-to-other-provider",
+            "provider = \"prov-y\" and state = \"covered\"",
+            "state = \"covered\"",
+        ),
+        (
+            "prompt-to-provider-of-other-sink",
+            " and contains(Sinks6(), sink)",
+            "",
+        ),
+        (
+            "prompt-called-without-processor",
+            " and contains(Sinks4(), sink)",
+            "",
+        ),
+        // The safeguards.
+        (
+            "anonymized-prompt",
+            "Safeguard(o.sink, \"anonymize\") or ",
+            "",
+        ),
+        (
+            "pseudonymized-prompt",
+            " or Safeguard(o.sink, \"pseudonymize\")",
+            "",
+        ),
+        // The rule about a purpose.
+        ("screen-at-unknown-sink", "o.kind = 1 or ", ""),
+        ("screen-sent-as-log", " or ModelKind(o.sink, 1)", ""),
+        (
+            "log-for-invoicing",
+            "(o.kind = 1 or ModelKind(o.sink, 1))",
+            "(true)",
+        ),
+        (
+            "screen-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 1))",
+        ),
+        (
+            "screen-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 2))",
+        ),
+        (
+            "screen-without-health",
+            IS_HEALTH,
+            "(contains(o.categories, 3))",
+        ),
+        (
+            "screen-for-treatment",
+            "and not (o.purpose = \"treatment\")",
+            "",
+        ),
+        (
+            "screen-for-invoicing",
+            "o.purpose = \"treatment\"",
+            "not (o.purpose = \"\")",
+        ),
+    ];
+    let events = validator(SINK_EVENT);
+    for (name, from, to) in changes {
+        let sink = sink_example(name);
+        assert_eq!(sink.rule.matches(from).count(), 1, "{name}: {from}");
+        let files = MonitorRule {
+            rule: sink.rule.replace(from, to),
+            request: sink.request.to_owned(),
         };
-        let contract = sink_contract(sink.request);
-        let found = fsl::verdicts(&events, &sink.example, &contract, verdict);
-        assert_eq!(found, sink.example.verdicts, "{name}");
+        let found = verdicts_of(&events, sink, &files);
+        assert_ne!(found, sink.example.verdicts, "{name}: {from} as {to:?}");
     }
 }

@@ -751,6 +751,27 @@ fn regulated_categories_are_read_in_order_and_never_derived() {
 }
 
 #[test]
+#[trace("FR-023-AC-13", "NFR-004-AC-4")]
+fn that_no_category_applies_is_read_only_as_stated() {
+    assert_eq!(
+        record("classifications/CLASS-OPENING-HOURS.md"),
+        json!({"noRegulatedCategories": true})
+    );
+    for document in ["absent.md", "absent-health-named-fields.md"] {
+        let record = record(&format!("classifications/{document}"));
+        for key in ["regulatedCategories", "noRegulatedCategories"] {
+            assert!(record.get(key).is_none(), "{document}: {key}");
+        }
+    }
+    let schema = support::root().join("spec_objects_security/schemas/DataClassification.json");
+    let schema = fs::read_to_string(schema).expect("the schema");
+    let schema: Value = serde_json::from_str(&schema).expect("a JSON schema");
+    let key = &schema["properties"]["noRegulatedCategories"];
+    assert_eq!(key["const"], true);
+    assert!(key.get("default").is_none());
+}
+
+#[test]
 #[trace("FR-046-AC-1")]
 fn field_classification_characteristics_are_projected_independently() {
     assert_eq!(
