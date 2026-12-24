@@ -583,56 +583,56 @@ enum PartyRole {
   ]
 )
 model AssetCategorisation {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "asset_categorisation";
   asset: SemanticId;
   determination: ScopeDetermination;
   impact_rating: ImpactRating;
-  scheme?: NonBlankText;
-  @minItems(1) criteria?: NonBlankText[];
+  scheme?: NonWhitespaceText;
+  @minItems(1) criteria?: NonWhitespaceText[];
   decided_on?: RecordDate;
-  decided_by?: NonBlankText;
+  decided_by?: NonWhitespaceText;
   ...Record<never>;
 }
 
 /** A group of assets that share one target security level. */
 model SecurityZone {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "security_zone";
   target_level: TargetSecurityLevel;
   @minItems(1) @uniqueItems assets?: SemanticId[];
   @minItems(1) @uniqueItems boundaries?: SemanticId[];
   decided_on?: RecordDate;
-  decided_by?: NonBlankText;
+  decided_by?: NonWhitespaceText;
   ...Record<never>;
 }
 
 /** A communication path between zones, with its own target security level. */
 model SecurityConduit {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "security_conduit";
   target_level: TargetSecurityLevel;
   @minItems(1) @uniqueItems zones?: SemanticId[];
   @minItems(1) @uniqueItems connections?: SemanticId[];
   decided_on?: RecordDate;
-  decided_by?: NonBlankText;
+  decided_by?: NonWhitespaceText;
   ...Record<never>;
 }
 
 /** The security role and duties of one party. */
 model SecurityResponsibility {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "security_responsibility";
-  party: NonBlankText;
+  party: NonWhitespaceText;
   party_role: PartyRole;
-  @minItems(1) duties?: NonBlankText[];
+  @minItems(1) duties?: NonWhitespaceText[];
   @minItems(1) @uniqueItems assets?: SemanticId[];
   decided_on?: RecordDate;
-  decided_by?: NonBlankText;
+  decided_by?: NonWhitespaceText;
   ...Record<never>;
 }
 
@@ -656,11 +656,11 @@ enum PatchAction {
 
 /** Where patches and advisories for some assets come from. */
 model PatchSource {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "patch_source";
-  provider?: NonBlankText;
-  location?: NonBlankText;
+  provider?: NonWhitespaceText;
+  location?: NonWhitespaceText;
   @minItems(1) @uniqueItems assets?: SemanticId[];
   ...Record<never>;
 }
@@ -668,13 +668,13 @@ model PatchSource {
 /** One evaluation of a patch source. */
 @extension("not", #{ required: #["found", "nothing_found"] })
 model PatchEvaluation {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "patch_evaluation";
   source?: SemanticId;
   evaluated_on?: RecordDate;
-  evaluated_by?: NonBlankText;
-  @minItems(1) found?: NonBlankText[];
+  evaluated_by?: NonWhitespaceText;
+  @minItems(1) found?: NonWhitespaceText[];
   nothing_found?: true;
   inventory_as_of?: RecordDate;
   ...Record<never>;
@@ -707,31 +707,31 @@ model PatchEvaluation {
   ]
 )
 model PatchDecision {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "patch_decision";
-  patch: NonBlankText;
+  patch: NonWhitespaceText;
   unit: SemanticId;
   applicability: PatchApplicability;
   action?: PatchAction;
   evaluation?: SemanticId;
-  rationale?: NonBlankText;
-  decided_by?: NonBlankText;
+  rationale?: NonWhitespaceText;
+  decided_by?: NonWhitespaceText;
   decided_on?: RecordDate;
-  responsible?: NonBlankText;
+  responsible?: NonWhitespaceText;
   due_on?: RecordDate;
-  plan?: NonBlankText;
+  plan?: NonWhitespaceText;
   plan_dated_on?: RecordDate;
   completed_on?: RecordDate;
-  completed_by?: NonBlankText;
+  completed_by?: NonWhitespaceText;
   inventory_as_of?: RecordDate;
   ...Record<never>;
 }
 
 /** One entry of the action plan of an assessment. */
 model AssessmentAction {
-  action: NonBlankText;
-  responsible?: NonBlankText;
+  action: NonWhitespaceText;
+  responsible?: NonWhitespaceText;
   due_on?: RecordDate;
   completed_on?: RecordDate;
   record?: SemanticId;
@@ -747,15 +747,15 @@ model AssessmentAction {
   ]
 )
 model VulnerabilityAssessment {
-  id: NonBlankText;
-  title: NonBlankText;
+  id: NonWhitespaceText;
+  title: NonWhitespaceText;
   type: "vulnerability_assessment";
   assessed_on?: RecordDate;
-  assessed_by?: NonBlankText;
-  method?: NonBlankText;
+  assessed_by?: NonWhitespaceText;
+  method?: NonWhitespaceText;
   @minItems(1) @uniqueItems assets?: SemanticId[];
   @minItems(1) @uniqueItems vulnerabilities?: SemanticId[];
-  @minItems(1) findings?: NonBlankText[];
+  @minItems(1) findings?: NonWhitespaceText[];
   no_findings?: true;
   @minItems(1) actions?: AssessmentAction[];
   inventory_as_of?: RecordDate;

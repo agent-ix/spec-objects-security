@@ -4,10 +4,10 @@
   "type": "object",
   "properties": {
     "action": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "responsible": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "due_on": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"

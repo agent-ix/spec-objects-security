@@ -4,17 +4,17 @@
   "type": "object",
   "properties": {
     "id": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "title": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "type": {
       "type": "string",
       "const": "patch_decision"
     },
     "patch": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "unit": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
@@ -29,22 +29,22 @@
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },
     "rationale": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "decided_by": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "decided_on": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
     },
     "responsible": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "due_on": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
     },
     "plan": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "plan_dated_on": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
@@ -53,7 +53,7 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
     },
     "completed_by": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "inventory_as_of": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"

@@ -4,17 +4,17 @@
   "type": "object",
   "properties": {
     "id": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "title": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "type": {
       "type": "string",
       "const": "security_responsibility"
     },
     "party": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
     "party_role": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/PartyRole.json"
@@ -22,7 +22,7 @@
     "duties": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
       },
       "minItems": 1
     },
@@ -38,7 +38,7 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/RecordDate.json"
     },
     "decided_by": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonBlankText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     }
   },
   "required": [
