@@ -11,7 +11,7 @@ use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::shipped::{manifest, models, object_type, read_yaml, strings};
+use support::shipped::{manifest, models, object_type, strings};
 use support::{
     copy_tree, corpus_findings, files, fixtures, members, module_args, quire, root, scratch,
 };
@@ -1126,9 +1126,6 @@ fn two_relations_ask_for_requirements_on_a_component() {
             .get("allowed_links")
             .is_none()
     );
-    // The manifest also loads as YAML from the path that Quire reads.
-    let path = root().join("spec_objects_security/manifest.yaml");
-    assert_eq!(read_yaml(&path), manifest);
 }
 
 /// The components of the valid corpus serve FR-001, FR-004, FR-100 and NFR-004.

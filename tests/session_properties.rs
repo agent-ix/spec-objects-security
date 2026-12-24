@@ -611,18 +611,13 @@ fn verdict(case: &Case, window: &[u64]) -> Verdict {
     }
 }
 
-fn check(case: &Case, schemas: &Schemas, strict: bool) -> Result<Session, String> {
+fn check(case: &Case, schemas: &Schemas) -> Result<Session, String> {
     catch_unwind(AssertUnwindSafe(|| {
         let lines = read(case, schemas)?;
         let ended = Time::parse(ENDED);
-        let found = same_session(
-            &lines,
-            &case.contract(),
-            case.asked(),
-            &ended,
-            strict,
-            |window| verdict(case, window),
-        )?;
+        let found = same_session(&lines, &case.contract(), case.asked(), &ended, |window| {
+            verdict(case, window)
+        })?;
         let document = document(case.of, &case.contract(), &found);
         match schemas.result.validate(&document) {
             Ok(()) => Ok(found),
@@ -663,14 +658,14 @@ fn smallest(mut case: Case, fails: impl Fn(&Case) -> bool) -> Case {
 }
 
 #[track_caller]
-fn assert_same(seed: u64, schemas: &Schemas, strict: bool) -> (Of, Session) {
+fn assert_same(seed: u64, schemas: &Schemas) -> (Of, Session) {
     let case = random_case(seed);
-    let why = match check(&case, schemas, strict) {
+    let why = match check(&case, schemas) {
         Ok(session) => return (case.of, session),
         Err(why) => why,
     };
-    let case = smallest(case, |case| check(case, schemas, strict).is_err());
-    let why = check(&case, schemas, strict).err().unwrap_or(why);
+    let case = smallest(case, |case| check(case, schemas).is_err());
+    let why = check(&case, schemas).err().unwrap_or(why);
     let text: Vec<String> = case
         .lines
         .iter()
@@ -715,7 +710,7 @@ fn a_random_stream_gives_the_session_that_the_model_gives() {
     let schemas = Schemas::new();
     let mut reached = Reached::default();
     for seed in 0..6_000 {
-        let (of, session) = assert_same(seed, &schemas, false);
+        let (of, session) = assert_same(seed, &schemas);
         reached.add(of, &session);
     }
     // The comparison says nothing about a rule that no stream reached.
@@ -741,12 +736,54 @@ fn a_random_stream_gives_the_session_that_the_model_gives() {
 }
 
 #[test]
-#[ignore = "PLAT-2567: covered_until of the window after an event in no range"]
 #[trace("FR-061-AC-6")]
 fn the_window_after_an_event_in_no_range_is_not_covered() {
     let schemas = Schemas::new();
-    for seed in 0..5_000 {
-        assert_same(seed, &schemas, true);
+    let line = |sequence, moment, window: Option<Counts>| Shown {
+        event: Event {
+            sequence,
+            moment,
+            kind: if window.is_none() {
+                0
+            } else {
+                Of::Access.close()
+            },
+            content: 0,
+            window,
+        },
+        damage: None,
+        spaced: false,
+    };
+    let (opened, closed) = (DAY + 4, DAY + 16);
+    // Event 1 is in no range: the close states one event, number 3, and 2 is lost.
+    // It can be of this window from the time the window opened, and not before.
+    for (stray, covered) in [(opened - 1, closed), (opened, opened), (opened + 1, opened)] {
+        let close = Counts {
+            opened,
+            events: 1,
+            of_kind: BTreeMap::from([(0, 1)]),
+        };
+        let case = Case {
+            of: Of::Access,
+            kinds: BTreeSet::from([0]),
+            lines: vec![
+                line(1, stray, None),
+                line(3, opened + 4, None),
+                line(4, closed, Some(close)),
+            ],
+            asked: None,
+            verdicts: 0,
+        };
+        let read = read(&case, &schemas).expect("the lines are read as written");
+        let ended = Time::parse(ENDED);
+        let session = same_session(&read, &case.contract(), None, &ended, |_| Verdict::Holds)
+            .expect("the model gives the same");
+        assert!(session.reasons.contains("window_mismatch"), "{session:?}");
+        assert_eq!(
+            session.covered_until,
+            Time::parse(&written(covered)),
+            "the event at {stray}"
+        );
     }
 }
 
@@ -760,14 +797,9 @@ fn no_lost_late_or_damaged_line_leaves_a_good_session() {
     let judge = |seed: u64, case: &Case| {
         let lines = read(case, &schemas).unwrap_or_else(|why| panic!("seed {seed}: {why}"));
         let ended = Time::parse(ENDED);
-        same_session(
-            &lines,
-            &case.contract(),
-            case.asked(),
-            &ended,
-            false,
-            |_| Verdict::Holds,
-        )
+        same_session(&lines, &case.contract(), case.asked(), &ended, |_| {
+            Verdict::Holds
+        })
         .unwrap_or_else(|why| panic!("seed {seed}: {why}"))
     };
     let (mut passes, mut quiet) = (0, 0);
@@ -849,7 +881,7 @@ fn more_than_a_hundred_gaps_and_violations_are_counted_and_not_all_listed() {
     };
     let read = read(&case, &schemas).expect("the lines are read as written");
     let ended = Time::parse(ENDED);
-    let session = same_session(&read, &case.contract(), None, &ended, true, |_| {
+    let session = same_session(&read, &case.contract(), None, &ended, |_| {
         Verdict::Violated {
             event_sequence: None,
         }
@@ -879,7 +911,7 @@ fn the_model_gives_the_expected_session_of_every_exported_example() {
             .asked
             .map(|(start, end)| (Time::parse(start), Time::parse(end)));
         let ended = Time::parse(ENDED);
-        let found = same_session(&lines, contract, asked, &ended, false, |window| {
+        let found = same_session(&lines, contract, asked, &ended, |window| {
             let recorded = example
                 .verdicts
                 .iter()

@@ -72,7 +72,6 @@ fn result_validators() -> [Validator; 3] {
 }
 
 #[test]
-#[trace("FR-061-AC-6", "FR-062-AC-1")]
 fn an_event_is_accepted_by_both_versions_or_by_none() {
     assert_eq!(published::EVENT_SCHEMA_ID, current::EVENT_SCHEMA_ID);
     let (old, new) = (
@@ -116,7 +115,7 @@ fn a_published_stream_still_gives_the_published_session() {
             .asked
             .map(|(start, end)| (Time::parse(start), Time::parse(end)));
         let ended = Time::parse(published::ENDED);
-        let found = same_session(&read, &Contract::Access, asked, &ended, false, |window| {
+        let found = same_session(&read, &Contract::Access, asked, &ended, |window| {
             let recorded = example
                 .verdicts
                 .iter()
@@ -195,7 +194,7 @@ fn the_members_of_the_release_keep_their_values_in_the_result_of_every_session()
             .asked
             .map(|(start, end)| (Time::parse(start), Time::parse(end)));
         let ended = Time::parse(current::ENDED);
-        let found = same_session(&read, &contract, asked, &ended, false, |window| {
+        let found = same_session(&read, &contract, asked, &ended, |window| {
             let recorded = example
                 .verdicts
                 .iter()
@@ -231,7 +230,7 @@ fn the_members_of_the_release_keep_their_values_in_the_result_of_every_session()
 }
 
 #[test]
-#[trace("FR-063-AC-6", "FR-061-AC-19")]
+#[trace("FR-063-AC-6")]
 fn a_reader_of_the_release_refuses_every_sink_event() {
     let old = published_validator(published::EVENT_SCHEMA_ID);
     let mut found = 0;
@@ -305,7 +304,7 @@ fn another_export_than_that_of_the_release_has_a_higher_version() {
 
 /// The version of the crate and a hash of what it exports. A change of an export
 /// fails here until the version is raised and the new pair is written down.
-const LOCKED: (&str, u64) = ("0.4.1", 1_754_446_596_007_067_798);
+const LOCKED: (&str, u64) = ("0.4.1", 4_747_732_753_597_661_746);
 
 /// FNV-1a, which is the same in every build.
 fn fnv(texts: &[String]) -> u64 {
@@ -344,6 +343,14 @@ fn what_the_crate_exports_is_locked_to_its_version() {
         ]
         .concat(),
         [current::ENDED, current::FSL_VERSION].concat(),
+        [
+            current::EVENT_SCHEMA_ID,
+            current::SINK_EVENT_SCHEMA_ID,
+            current::READING_EVENT_SCHEMA_ID,
+            current::RESULT_SCHEMA_ID,
+            current::RESULT_V1_SCHEMA_ID,
+        ]
+        .join(" "),
     ];
     assert_eq!(
         (version.as_str(), fnv(&exports)),
@@ -352,10 +359,9 @@ fn what_the_crate_exports_is_locked_to_its_version() {
     );
 }
 
-/// FR-061: a change that refuses a document that v1 accepts takes a new model. A
-/// schema of the release therefore stays as it is, or accepts more.
+/// A user of the release can still ask for each schema id that it had. This does not
+/// compare the texts.
 #[test]
-#[trace("FR-062-AC-2")]
 fn every_schema_of_the_release_is_still_exported() {
     let ids: BTreeSet<&str> = current::SCHEMAS.iter().map(|(id, _)| *id).collect();
     for (id, _) in published::SCHEMAS {

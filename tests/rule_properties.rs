@@ -166,7 +166,6 @@ fn accesses(random: &mut Random) -> Vec<(u8, Access)> {
     "FR-055-AC-1",
     "FR-055-AC-2",
     "FR-055-AC-3",
-    "FR-055-AC-4",
     "FR-055-AC-5",
     "FR-055-AC-8",
     "FR-055-AC-9",
@@ -458,8 +457,8 @@ fn sinks_of(report: &Value) -> Sinks {
         .collect()
 }
 
+/// The statement of FR-064. No one criterion asks for this comparison.
 #[test]
-#[trace("FR-064-AC-2", "FR-064-AC-4", "FR-064-AC-5", "FR-064-AC-15")]
 fn each_generated_rule_demands_what_its_declared_rule_says() {
     let parsed: Value = serde_json::from_str(report()).expect("a JSON report");
     let sinks = sinks_of(&parsed);
@@ -630,7 +629,6 @@ fn random_sinks(random: &mut Random) -> Sinks {
 }
 
 #[test]
-#[trace("FR-064-AC-3", "FR-064-AC-4", "FR-064-AC-5")]
 fn a_random_declared_rule_becomes_a_rule_that_demands_the_same() {
     let mut reached = Reached::default();
     for seed in 0..40 {

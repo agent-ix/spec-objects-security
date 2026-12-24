@@ -36,14 +36,13 @@ impl Clock {
     }
 }
 
-/// What the two answers have to agree on. `covered_until` is left out for a
-/// stream with an event in no range, see [`same_session`].
+/// What the two answers have to agree on.
 #[derive(Debug, PartialEq, Eq)]
 struct Answer {
     outcome: &'static str,
     reasons: BTreeSet<&'static str>,
     period: (i64, i64),
-    covered_until: Option<i64>,
+    covered_until: i64,
     windows: u64,
     events: Counts,
     subjects: Counts,
@@ -75,14 +74,12 @@ fn stated(window: &Window) -> BTreeMap<u8, u64> {
 
 /// The session that the reference reader gives, when the model gives the same.
 ///
-/// `verdict` answers for the numbers of a window, its close last. With `strict`, the two
-/// must also agree on `covered_until` after an event that is in no range.
+/// `verdict` answers for the numbers of a window, its close last.
 pub fn same_session(
     lines: &[Line],
     contract: &Contract,
     asked: Option<(Time, Time)>,
     ended: &Time,
-    strict: bool,
     verdict: impl Fn(&[u64]) -> Verdict,
 ) -> Result<Session, String> {
     let more: Vec<&Time> = asked
@@ -170,13 +167,12 @@ pub fn same_session(
     }
 
     let first = |list: &[(u64, u64)]| list.iter().take(100).copied().collect::<Vec<_>>();
-    let covered = strict || !expected.outside;
     let answers = [
         Answer {
             outcome: found.outcome,
             reasons: found.reasons.clone(),
             period: (clock.of(&found.period.0), clock.of(&found.period.1)),
-            covered_until: covered.then(|| clock.of(&found.covered_until)),
+            covered_until: clock.of(&found.covered_until),
             windows: found.windows as u64,
             events: Counts {
                 expected: found.events.0,
@@ -196,7 +192,7 @@ pub fn same_session(
             outcome: expected.outcome.name(),
             reasons: expected.reasons,
             period: expected.period,
-            covered_until: covered.then_some(expected.covered_until),
+            covered_until: expected.covered_until,
             windows: expected.windows,
             events: expected.events,
             subjects: expected.subjects,

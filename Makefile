@@ -78,7 +78,7 @@ consumer-acceptance:
 	@$(call need,PANDOC,Pandoc)
 	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
 	@$(call need,MMDR,mmdr)
-	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip the_serves_key --skip has_a_publishable_module --skip event_in_no_range
+	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip the_serves_key --skip has_a_publishable_module
 
 .PHONY: monitor-integration
 monitor-integration:

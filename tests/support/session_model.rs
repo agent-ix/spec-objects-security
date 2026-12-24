@@ -96,8 +96,6 @@ pub struct Session {
     pub violations: Vec<(u64, u64)>,
     /// The number of the close of each window that the rule is run on.
     pub run: Vec<u64>,
-    /// Whether an event received before the last close is in no range.
-    pub outside: bool,
 }
 
 /// The windows of a stream and what the rule may be asked about them.
@@ -265,7 +263,6 @@ pub fn session<O: PartialEq>(
         covered.push(decided && !mismatch);
     }
 
-    let mut outside = false;
     let last_close = windows.last().map(|window| window.close);
     if let Some(last) = last_close {
         let in_a_range = |number: u64| {
@@ -274,18 +271,20 @@ pub fn session<O: PartialEq>(
                 .filter_map(|window| window.range)
                 .any(|(first, end)| (first..end).contains(&number))
         };
-        // The window after such an event gives the mismatch, so it is not covered.
+        // The window after such an event gives the mismatch. It is not covered when
+        // the event can be of that window by its time.
         for event in &received {
             if is_close(event) || event.sequence > last.sequence || in_a_range(event.sequence) {
                 continue;
             }
-            outside = true;
             reasons.insert("window_mismatch");
             let after = windows
                 .iter()
                 .position(|window| window.close.sequence > event.sequence)
                 .expect("the last close is after the event");
-            covered[after] = false;
+            if event.time >= windows[after].opened {
+                covered[after] = false;
+            }
         }
     } else {
         reasons.insert("no_window");
@@ -361,7 +360,6 @@ pub fn session<O: PartialEq>(
         violation_count: violations.len() as u64,
         violations: violations.into_iter().take(LISTED).collect(),
         run,
-        outside,
     }
 }
 
