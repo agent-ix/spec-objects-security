@@ -34,6 +34,10 @@ pass a check of the files alone.
 - If one of these programs is missing, then `make consumer-acceptance` SHALL stop with an error that
   names its variable, before it runs a test.
 - A test SHALL refuse a package consumer older than 0.2.0, and name the version that it found.
+- The NIS2, CRA and NERC CIP submission profiles name the document kind `exposure-report`. They
+  need a package consumer that has this kind. It entered at v0.2.0-23; v0.2.0 refuses to load
+  these profiles. The version check above reads only `major.minor.patch`, so it does not refuse
+  such a consumer.
 - The README SHALL give commands that run as they are written, in the order of the README, in an
   empty home and an empty project. This applies to its sections "Install this module via npm" and
   "How this module is used". The commands install the module and check a first record.
