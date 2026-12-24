@@ -40,7 +40,8 @@ its trust level, nor the access grants of `role` and of the Governance
 ## Behavior
 
 - Every record SHALL have a non-blank `id` and `title` and the `type` of its
-  object type, and SHALL admit no key that its row below does not list.
+  object type, MAY have `object`, equal to that `type`, and SHALL admit no other
+  key that its row below does not list.
 - A fact that is not known SHALL be left out, or stated as the `unknown` member
   where the key is required. The module SHALL supply no default.
 - A date SHALL be a calendar day written `YYYY-MM-DD`. A reference to another

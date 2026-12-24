@@ -2,6 +2,7 @@
 id: ZONE-001
 title: "Example control zone"
 type: security_zone
+object: security_zone
 target_level: level_2
 assets:
   - ix://example-org/security-kb/ASSET-001

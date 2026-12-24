@@ -13,6 +13,10 @@
       "type": "string",
       "const": "patch_decision"
     },
+    "object": {
+      "type": "string",
+      "const": "patch_decision"
+    },
     "patch": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },
@@ -91,12 +95,28 @@
       "else": {
         "properties": {
           "action": false,
-          "responsible": false,
-          "due_on": false,
           "plan": false,
           "plan_dated_on": false,
           "completed_on": false,
           "completed_by": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "applicability"
+        ],
+        "properties": {
+          "applicability": {
+            "const": "not_applicable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "responsible": false,
+          "due_on": false
         }
       }
     },

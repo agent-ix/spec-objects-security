@@ -13,6 +13,10 @@
       "type": "string",
       "const": "security_zone"
     },
+    "object": {
+      "type": "string",
+      "const": "security_zone"
+    },
     "target_level": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/TargetSecurityLevel.json"
     },

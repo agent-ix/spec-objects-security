@@ -2,6 +2,7 @@
 id: PEVAL-001
 title: "Example firmware evaluation"
 type: patch_evaluation
+object: patch_evaluation
 source: ix://example-org/security-kb/PSRC-001
 evaluated_on: "2026-03-05"
 evaluated_by: "A. Person"

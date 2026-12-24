@@ -13,6 +13,10 @@
       "type": "string",
       "const": "asset_categorisation"
     },
+    "object": {
+      "type": "string",
+      "const": "asset_categorisation"
+    },
     "asset": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },

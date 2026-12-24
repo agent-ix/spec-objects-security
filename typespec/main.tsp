@@ -586,6 +586,7 @@ model AssetCategorisation {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "asset_categorisation";
+  object?: "asset_categorisation";
   asset: SemanticId;
   determination: ScopeDetermination;
   impact_rating: ImpactRating;
@@ -601,6 +602,7 @@ model SecurityZone {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "security_zone";
+  object?: "security_zone";
   target_level: TargetSecurityLevel;
   @minItems(1) @uniqueItems assets?: SemanticId[];
   @minItems(1) @uniqueItems boundaries?: SemanticId[];
@@ -614,6 +616,7 @@ model SecurityConduit {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "security_conduit";
+  object?: "security_conduit";
   target_level: TargetSecurityLevel;
   @minItems(1) @uniqueItems zones?: SemanticId[];
   @minItems(1) @uniqueItems connections?: SemanticId[];
@@ -627,6 +630,7 @@ model SecurityResponsibility {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "security_responsibility";
+  object?: "security_responsibility";
   party: NonWhitespaceText;
   party_role: PartyRole;
   @minItems(1) duties?: NonWhitespaceText[];
@@ -659,6 +663,7 @@ model PatchSource {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "patch_source";
+  object?: "patch_source";
   provider?: NonWhitespaceText;
   location?: NonWhitespaceText;
   @minItems(1) @uniqueItems assets?: SemanticId[];
@@ -671,6 +676,7 @@ model PatchEvaluation {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "patch_evaluation";
+  object?: "patch_evaluation";
   source?: SemanticId;
   evaluated_on?: RecordDate;
   evaluated_by?: NonWhitespaceText;
@@ -690,14 +696,16 @@ model PatchEvaluation {
       `else`: #{
         properties: #{
           action: false,
-          responsible: false,
-          due_on: false,
           plan: false,
           plan_dated_on: false,
           completed_on: false,
           completed_by: false,
         },
       },
+    },
+    #{
+      `if`: #{ required: #["applicability"], properties: #{ applicability: #{ `const`: "not_applicable" } } },
+      then: #{ properties: #{ responsible: false, due_on: false } }
     },
     #{
       `if`: #{ required: #["action"], properties: #{ action: #{ `const`: "undecided" } } },
@@ -710,6 +718,7 @@ model PatchDecision {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "patch_decision";
+  object?: "patch_decision";
   patch: NonWhitespaceText;
   unit: SemanticId;
   applicability: PatchApplicability;
@@ -750,6 +759,7 @@ model VulnerabilityAssessment {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "vulnerability_assessment";
+  object?: "vulnerability_assessment";
   assessed_on?: RecordDate;
   assessed_by?: NonWhitespaceText;
   method?: NonWhitespaceText;

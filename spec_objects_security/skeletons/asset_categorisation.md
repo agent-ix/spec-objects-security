@@ -2,6 +2,7 @@
 id: CAT-001
 title: "Example site categorisation"
 type: asset_categorisation
+object: asset_categorisation
 asset: ix://example-org/security-kb/ASSET-001
 determination: in_scope
 impact_rating: low

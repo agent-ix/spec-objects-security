@@ -2,6 +2,7 @@
 id: PDEC-001
 title: "Example decision on ADV-001"
 type: patch_decision
+object: patch_decision
 patch: "ADV-001"
 unit: ix://example-org/security-kb/ASSET-001
 applicability: applicable

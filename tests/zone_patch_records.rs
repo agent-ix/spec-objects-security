@@ -237,6 +237,18 @@ fn categorisation_and_zone_records_refuse_what_they_do_not_admit() {
         ),
     ];
     let accepted = check("zone-records", &cases);
+    assert_eq!(
+        keys(&accepted[0]),
+        [
+            "asset",
+            "determination",
+            "id",
+            "impact_rating",
+            "title",
+            "type"
+        ]
+    );
+    assert_eq!(keys(&accepted[3]), ["id", "target_level", "title", "type"]);
     assert_eq!(keys(&accepted[2]), ["id", "target_level", "title", "type"]);
     assert_eq!(
         keys(&accepted[4]),
@@ -266,6 +278,44 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
             None,
         ),
         case("vulnerability_assessment", "no_findings: true\n", None),
+        case("patch_evaluation", "", None),
+        case("vulnerability_assessment", "", None),
+        case(
+            "patch_decision",
+            decision("applicability: unknown\nresponsible: A. Person\ndue_on: \"2026-04-01\"\n"),
+            None,
+        ),
+        case(
+            "patch_decision",
+            decision("applicability: maybe\n"),
+            Some("applicability"),
+        ),
+        case(
+            "patch_decision",
+            applicable("action: ignore\n"),
+            Some("action"),
+        ),
+        case(
+            "patch_decision",
+            "patch: ADV-001\nunit: ASSET-001\napplicability: unknown\n",
+            Some("unit"),
+        ),
+        case(
+            "patch_decision",
+            decision("applicability: unknown\nseverity: high\n"),
+            Some("severity"),
+        ),
+        case(
+            "patch_decision",
+            decision("applicability: unknown\ndecided_on: \"2026-02-30\"\n"),
+            Some("decided_on"),
+        ),
+        case(
+            "vulnerability_assessment",
+            "actions:\n  - action: Patch.\n    priority: high\n",
+            Some("actions"),
+        ),
+        case("patch_source", "object: patch_decision\n", Some("object")),
         case(
             "patch_decision",
             format!("unit: {K}ASSET-001\napplicability: unknown\n"),
@@ -279,8 +329,13 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
         ),
         case(
             "patch_decision",
-            decision("applicability: unknown\ndue_on: \"2026-04-01\"\n"),
+            decision("applicability: not_applicable\ndue_on: \"2026-04-01\"\n"),
             Some("due_on"),
+        ),
+        case(
+            "patch_decision",
+            decision("applicability: unknown\nplan: Look.\n"),
+            Some("plan"),
         ),
         case(
             "patch_decision",
@@ -331,4 +386,6 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
         keys(&accepted[2]),
         ["applicability", "id", "patch", "title", "type", "unit"]
     );
+    assert_eq!(keys(&accepted[7]), ["id", "title", "type"]);
+    assert_eq!(keys(&accepted[8]), ["id", "title", "type"]);
 }

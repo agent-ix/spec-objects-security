@@ -2,6 +2,7 @@
 id: PSRC-001
 title: "Example firmware advisory feed"
 type: patch_source
+object: patch_source
 provider: "Example Turbine Works Ltd"
 location: "https://advisories.example.invalid/firmware"
 assets:

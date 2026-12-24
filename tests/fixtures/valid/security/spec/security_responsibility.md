@@ -2,6 +2,7 @@
 id: RESP-001
 title: "Example product supplier duties"
 type: security_responsibility
+object: security_responsibility
 party: "Example Turbine Works Ltd"
 party_role: product_supplier
 duties:

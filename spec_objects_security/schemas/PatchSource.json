@@ -13,6 +13,10 @@
       "type": "string",
       "const": "patch_source"
     },
+    "object": {
+      "type": "string",
+      "const": "patch_source"
+    },
     "provider": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json"
     },

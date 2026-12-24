@@ -13,6 +13,10 @@
       "type": "string",
       "const": "security_conduit"
     },
+    "object": {
+      "type": "string",
+      "const": "security_conduit"
+    },
     "target_level": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/TargetSecurityLevel.json"
     },
