@@ -1,6 +1,6 @@
 //! The two counting keywords of JSON Schema in the shipped schemas: no
 //! `minContains`, and `maxContains` only as the upper limit of one link at the
-//! three listed places. A validator that does not know `maxContains` must
+//! four listed places. A validator that does not know `maxContains` must
 //! refuse no valid record there, and Quire must refuse the record over the limit.
 
 mod support;
