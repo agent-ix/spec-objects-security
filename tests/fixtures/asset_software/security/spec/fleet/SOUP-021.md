@@ -5,6 +5,9 @@ type: soup_record
 object: soup_record
 purl: "pkg:generic/example-firmware@1.0.0"
 version: "1.0.0"
+relationships:
+  - target: ix://example-org/security-kb/FR-001
+    type: references
 serves:
   - ix://example-org/security-kb/FR-001
 ---

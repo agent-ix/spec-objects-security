@@ -373,3 +373,16 @@ fn each_invalid_case_raises_its_diagnostic() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+/// The module's own link targets resolve without the Governance module, whose
+/// types own a control through the `owning-unit` role this module declares.
+#[test]
+#[trace("FR-077-AC-3")]
+fn the_module_names_no_unknown_role_or_verb() {
+    let unknown: Vec<String> = validate(&fixtures().join("valid"))
+        .lines
+        .into_iter()
+        .filter(|line| line.starts_with("Unknown") && line.contains("'spec-objects-security'"))
+        .collect();
+    assert_eq!(unknown, [""; 0]);
+}
