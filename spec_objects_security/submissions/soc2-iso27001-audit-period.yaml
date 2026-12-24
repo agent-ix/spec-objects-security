@@ -6,11 +6,14 @@ description: >-
   Reader evidence layout for SOC 2 and ISO 27001 audit-period records. A
   section marked applies means the reader section was requested; it does not
   determine trust-services criteria, an ISO statement-of-applicability,
-  certification scope, control effectiveness or conformity.
+  certification scope, control effectiveness or conformity. The requirements
+  mapping matrix shows the state of each clause of the sets that the repository
+  declares and binds, with the reason for each clause it excludes; this profile
+  names no clause set itself.
 sections:
   - id: audit-boundary
     title: Audit period and system boundary
-    documents: [architecture, security-controls]
+    documents: [architecture, security-controls, rmm]
     clientProvided:
       - id: audit-period-and-system-boundary
         description: >-

@@ -27,6 +27,7 @@ const KNOWN_DOCUMENTS: &[&str] = &[
     "srs",
     "vulnerability-management-plan",
     "software-description",
+    "rmm",
 ];
 
 fn profile(name: &str) -> Yaml<'static> {
@@ -105,7 +106,7 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
             &[
                 (
                     "audit-boundary",
-                    &["architecture", "security-controls"],
+                    &["architecture", "security-controls", "rmm"],
                     &[
                         "audit-period-and-system-boundary",
                         "external-audit-material",
@@ -204,6 +205,16 @@ fn enterprise_profiles_have_exact_reader_sections_documents_and_client_inputs() 
             );
         }
     }
+}
+
+#[trace("FR-052-AC-6")]
+#[test]
+fn soc2_iso27001_profile_lists_the_requirements_mapping_matrix() {
+    let doc = profile("soc2-iso27001-audit-period");
+    assert!(
+        ids(section(&doc, "audit-boundary"), "documents").contains("rmm"),
+        "the audit-boundary section lists no requirements mapping matrix"
+    );
 }
 
 /// One clause set: its file name and its authority, id and version.
@@ -794,7 +805,7 @@ fn example_repository_generation_reports_sections_applicability_and_gaps() {
                     (
                         "audit-boundary",
                         "applies",
-                        &["DOS-ARCH", "DOS-SEC"][..],
+                        &["DOS-ARCH", "DOS-SEC", "DOS-RMM"][..],
                         &[
                             "audit-period-and-system-boundary",
                             "external-audit-material",
