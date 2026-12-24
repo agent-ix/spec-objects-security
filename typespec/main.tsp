@@ -1866,7 +1866,10 @@ model AuditQuestionV1 {
   /** The question in the words of the author of the list. */
   text: NonWhitespaceText;
 
-  /** The clauses the question is about. */
+  /**
+   * The clauses the question is about. A verdict is about the question, and a
+   * reader does not report a clause as met from it.
+   */
   @minItems(1)
   @uniqueItems
   clauses: ControlMapping[];

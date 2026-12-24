@@ -14,7 +14,7 @@
       },
       "minItems": 1,
       "uniqueItems": true,
-      "description": "The clauses the question is about."
+      "description": "The clauses the question is about. A verdict is about the question, and a\nreader does not report a clause as met from it."
     },
     "evidence": {
       "type": "array",
