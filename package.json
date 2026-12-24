@@ -16,6 +16,7 @@
     "manifest.yaml",
     "schemas/",
     "clauses/",
+    "questions/",
     "submissions/",
     "profiles/",
     "monitors/",

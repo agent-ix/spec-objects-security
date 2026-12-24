@@ -1,0 +1,499 @@
+{
+  "schema": "audit-question-list/v1",
+  "title": "NIS2 audit requests",
+  "regulation": "Directive (EU) 2022/2555 (NIS2) and Implementing Regulation (EU) 2024/2690",
+  "questions": {
+    "NIS2-GOV-1": {
+      "text": "Show which of your entities and services these duties apply to, on what grounds, who decided it and when.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "20.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-GOV-2": {
+      "text": "Show the security measures and policy that management approved, who approved them, when, and how their oversight is recorded.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "20.1"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-GOV-3": {
+      "text": "Show which members of the management body took security training in the period, and what training staff were offered.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "20.2"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-GOV-4": {
+      "text": "Show who owns each security measure and who is accountable for security, and the last review of that assignment.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.1"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.a"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-RISK-1": {
+      "text": "Show the current risk assessment and treatment plan, who accepted the remaining risk, and when it was last reviewed.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.2"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.1"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-RISK-2": {
+      "text": "Show each measure you do not yet meet or cannot show evidence for, its owner and the date it is due.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.2"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.4"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-RISK-3": {
+      "text": "Show how you measured whether the security measures work in the period, the results, and what you changed because of them.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.f"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.7"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-RISK-4": {
+      "text": "For a deficiency found in the period, show when it was found, what was done and how the correction was checked.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.4"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-ASSET-1": {
+      "text": "Show the inventory of the systems and devices your services depend on, the software each runs, and how old the information is.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.12"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-ACC-1": {
+      "text": "For a chosen system and time, show who could read, change or operate it, through which grant, and who approved that grant.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.11"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.i"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-ACC-2": {
+      "text": "Show the last review of privileged, supplier, shared and default accounts, what it covered and what was removed.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.11"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-ACC-3": {
+      "text": "Show how people and services are authenticated to the systems that operate your services, and where a stronger method is not used and why.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.j"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.11"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-CHG-1": {
+      "text": "For a chosen change to a system in service, show who asked for it and why, who approved it, the test of the same build that was installed, and what runs now.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.6"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.e"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-CHG-2": {
+      "text": "Show every change in the period that has no approval, and how you would know of one.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.6"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-VULN-1": {
+      "text": "For a chosen advisory, show which of your systems are affected, when you knew, what you decided and what was done on each.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.6"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.e"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-VULN-2": {
+      "text": "Show the vulnerabilities that are open today and when each component was last checked.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.6"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-INC-1": {
+      "text": "For each security event in the period, show how it was judged significant or not, by whom, on which criteria, including recurring events.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.3"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Art3"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Art4"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-INC-2": {
+      "text": "For each significant incident, show when you became aware of it, what was sent, to whom, when, and the receipt.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.1"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.4(a)"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.4(b)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-INC-3": {
+      "text": "Show the interim, progress and final reports that were due, which were sent and which are still open.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.4(c)"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.4(d)"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.4(e)"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-INC-4": {
+      "text": "Show which recipients of your services were told of an incident or a significant threat, what they were told and when.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.2"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "23.1"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-INC-5": {
+      "text": "For a chosen incident, show how it was detected, from which records, how it was contained and recovered, the check that closed it and what you changed after.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.3"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.b"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-SUP-1": {
+      "text": "Show the register of direct suppliers and service providers, the security terms agreed with each, and the last time you checked them.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.5"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.d"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-SUP-2": {
+      "text": "For a chosen supplier, show how you assessed its weaknesses and development practice, and what you required as a result.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.3"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-SUP-3": {
+      "text": "For a chosen piece of supplied software, show that it came from that supplier and was not altered, and that this was checked before installation.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.6"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.d"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-DATA-1": {
+      "text": "Show where data your services depend on is stored and sent, how it is protected there, and how keys are managed.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.h"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.9"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-MON-1": {
+      "text": "Show what is logged and monitored, who is alerted and how fast, how long records are kept, and each gap in the period.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.3"
+        }
+      ],
+      "evidence": [
+        "customer-artifact"
+      ]
+    },
+    "NIS2-BCK-1": {
+      "text": "Show what is backed up, the last test of a restore and of the crisis arrangements, and what the test found.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.4"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.c"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-HYG-1": {
+      "text": "Show the hygiene practices you require and the role-specific training each role completed in the period.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2.g"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.8"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-HR-1": {
+      "text": "For a person who joined, moved or left in the period, show the checks made, the duties set and the access changed.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.10"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    },
+    "NIS2-PHY-1": {
+      "text": "Show how the facilities and supporting services of your systems are protected against physical and environmental events.",
+      "clauses": [
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "2690.Annex.13"
+        },
+        {
+          "set": "eu/nis2-2024-2690@2024-10-17",
+          "clause": "21.2"
+        }
+      ],
+      "evidence": [
+        "run",
+        "scan",
+        "customer-artifact"
+      ]
+    }
+  }
+}

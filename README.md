@@ -196,6 +196,8 @@ supported links, reuse limits, and a synthetic example corpus.
   stable question ids, the text of each question, the clauses it names and the
   evidence producer kinds that answer it
   ([FR-073](spec/functional/FR-073-audit-question-list.md)).
+  `spec_objects_security/questions/` holds the NIS2, CRA and NERC CIP lists,
+  which ship in the npm package, and
   `spec_objects_security/examples/audit-question-list.json` is a small example.
 
 ### Run-time monitoring contracts
