@@ -21,31 +21,13 @@ must name the exact change assurance record IDs in `approvalRecords`.
 
 ## Run the acceptance test
 
-Use the package consumer described above and Quoin `0.45.1` for local module installation
-and the legacy refusal checks. Set `PACKAGE_CONSUMER` and `QUOIN` to their absolute executable
-paths. Set `OT_EXPORT_BIN_DIR` to the directory containing Pandoc `3.14` and
-Engineering Assurance `0.12.1`.
+Run `make modules`, then `make consumer-acceptance`. `PACKAGE_CONSUMER`, `PANDOC`,
+`ENGINEERING_ASSURANCE` and `MMDR` name the programs.
 
-Run `make modules` for the Quire CLI that the Makefile pins. Install the following published modules
-into a separate npm prefix. Set `OT_EXPORT_MODULES_DIR` to that prefix's
-`node_modules/@agent-ix` directory:
-
-- `spec-artifacts-iso` `0.30.0`
-- `spec-artifacts-process` `0.43.0`
-- `spec-objects-architecture` `0.15.0`
-- `spec-objects-business` `0.14.0`
-- `spec-objects-safety` `0.11.0`
-
-```bash
-ix-build run --units 2 --memory 6GB -- cargo test --locked -j 4 \
-    --features ot-export --test submissions --test ot_export -- --test-threads=4
-```
-
-The test installs this checkout's security module into an isolated IX home.
-For each impact level it selects the shipped source profile, evaluates the
-shipped SP 800-53 set, regenerates the submission into a scratch directory and
-compares it with the committed fixture. It exports the matching committed
-documents to DOCX and checks these witnesses:
+For each impact level the OT test installs this checkout's security module into
+an isolated IX home, selects the shipped source profile, evaluates the shipped
+SP 800-53 set, generates the submission in a scratch repository, exports it to
+DOCX and checks these witnesses:
 
 | Baseline | Selected | Added | Removed | Selected enhancement |
 |---|---|---|---|---|
@@ -56,7 +38,3 @@ documents to DOCX and checks these witnesses:
 Each export must also show `PM-1` as an organization-scope control, include
 the client gaps for physical and environmental protection and program
 management, and show the mapped software evidence for SA, CM, SI and SR.
-
-The legacy test checks that Quoin `0.45.1` refuses `source-profile-ot-v1`, and that
-both submission commands refuse the `requiredAssetFields` evidence requirement
-instead of writing an OT package with ordinary applicability.

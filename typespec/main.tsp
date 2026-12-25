@@ -223,6 +223,8 @@ enum ControlOptionType {
   ]
 )
 model ControlFrontmatter {
+  /** Where the control stands. A `rejected` control that names a risk or a threat with `mitigates` is reported as a warning. */
+  status?: unknown;
   @minItems(1)
   @uniqueItems
   safeguards?: Safeguard[];

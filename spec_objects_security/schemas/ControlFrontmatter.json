@@ -3,6 +3,9 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ControlFrontmatter.json",
   "type": "object",
   "properties": {
+    "status": {
+      "description": "Where the control stands. A `rejected` control that names a risk or a threat with `mitigates` is reported as a warning."
+    },
     "safeguards": {
       "type": "array",
       "items": {

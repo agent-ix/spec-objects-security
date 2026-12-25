@@ -18,6 +18,9 @@ relationships:
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: control, object: control.
      - Optional safeguards are the seven values in the Safeguard vocabulary.
+     - A `mitigates` relationship counts as treatment whatever `status` says. A
+       `status: rejected` control that keeps one is reported as a warning. No
+       check reads an expiry date.
      - Optional option_type is one of design, protective, information.
      - Optional verification_interval_days is a whole number of days, 1 or more:
        the longest time before the control is verified again.

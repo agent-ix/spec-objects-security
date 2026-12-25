@@ -15,7 +15,7 @@ relationships:
 A source profile says which security and compliance sources a kind of product answers to. The module ships source
 profiles as YAML files under `profiles/`. Quoin selects ordinary profiles declaring `source-profile-v1`
 ([quoin FR-180](ix://agent-ix/quoin/FR-180)). The package consumer (FR-070) selects the OT profile declaring `source-profile-ot-v1`
-([FR-042](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)). Legacy Quoin refuses the OT schema version.
+([FR-042](./FR-042-nist-sp800-82r3-ot-overlay-profile.md)).
 Consumers discover profiles by directory, so the module manifest declares no `profiles` key.
 
 A profile file has a `schemaVersion`, a `name`, a `title`, a `description`, a `clauseSets` list and an optional
@@ -61,7 +61,7 @@ A profile names sets by key and carries no clause or standard text, so it cannot
 
 FR-020-AC-1 through FR-020-AC-5 use inspection against the Behavior above. The former repository profile tests
 were removed with the Python tooling on 2026-12-20. Quoin validates ordinary profiles and the package consumer validates the OT
-profile when selecting it. FR-042 separately verifies OT selection and legacy refusal.
+profile when selecting it. FR-042 separately verifies OT selection.
 
 ## Dependencies
 

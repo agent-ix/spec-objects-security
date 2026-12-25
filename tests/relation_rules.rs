@@ -1545,3 +1545,44 @@ fn each_condition_of_a_starter_rule_decides_on_its_own() {
     }
     assert_eq!(expected.len(), 7, "{expected:?}");
 }
+
+/// A rejected control is reported, and still settles the risk (FR-080).
+#[test]
+#[trace("FR-080-AC-1", "FR-080-AC-2", "FR-080-AC-3", "FR-080-AC-4")]
+fn a_rejected_control_is_reported_and_no_other_is() {
+    let corpus = Corpus::with("rejected", &["threat-model-threat-without-treatment"]);
+    corpus.risk("RISK-NEW", "THREAT-UNASSESSED", "undecided");
+    let cases = [
+        ("", 0),
+        ("status: approved\n", 0),
+        ("status: rejected\n", 1),
+        ("verification_interval_days: 1\n", 0),
+    ];
+    for (key, expected) in cases {
+        for (id, target) in [
+            ("CTRL-RISK", "RISK-NEW"),
+            ("CTRL-THREAT", "THREAT-UNASSESSED"),
+        ] {
+            corpus.control(id, "pseudonymize", "mitigates", target);
+            corpus.edit(
+                &format!("controls/{id}.md"),
+                "object: control\n",
+                &format!("object: control\n{key}"),
+            );
+        }
+        let output = corpus.run(&["validate", "--okf"], &[]);
+        assert!(output.status.success(), "{key}: {}", said(&output));
+        for (check, id) in [
+            ("rejected-control-treats-risk", "CTRL-RISK"),
+            ("rejected-control-treats-threat", "CTRL-THREAT"),
+        ] {
+            let found = tagged(&corpus, &output, check);
+            assert_eq!(found.len(), expected, "{key}: {found:#?}");
+            assert!(found.iter().all(|line| line.contains(id)), "{found:#?}");
+        }
+        for check in ["untreated-risk", "threat-without-treatment"] {
+            let found = tagged(&corpus, &output, check);
+            assert!(found.is_empty(), "{key}: {found:#?}");
+        }
+    }
+}
