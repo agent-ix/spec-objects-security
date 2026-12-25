@@ -96,6 +96,8 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 
 The starter flow rules identify data paths that need review. They do not decide whether a safeguard is adequate or establish compliance. Threat-model flow rules require a threat on each covered classified connection crossing a boundary and each covered classified sink, and require every considered threat to have a mitigating control or an accepted, named risk. They do not generate threats or judge a person's risk decision.
 
+A control treats a risk or a threat with a `mitigates` entry in its frontmatter `relationships`. A control with `status: rejected` that has such an entry raises a `rejected-control-treats-risk` or `rejected-control-treats-threat` warning. The risk or threat still counts as treated by it. A control that is out of date also counts, with no warning: the module has no expiry date for a control and no check compares a date with today. Read a control's status and how recently it was verified before relying on it.
+
 - HIPAA transmission security: [45 CFR § 164.312(e)(1)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312).
 - HIPAA business associates: [45 CFR § 164.502(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502) and [§ 164.504(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504).
 - GDPR: [Articles 28 and 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/) cover processor obligations and security of processing, including pseudonymisation and encryption.
