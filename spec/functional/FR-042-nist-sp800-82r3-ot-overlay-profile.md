@@ -38,8 +38,7 @@ Program Management controls separately. The package consumer carries that evalua
 - The shared `sr` section SHALL route software evidence to the component inventory and release record. The package consumer requires
   exact repository record IDs for an approval trail, so a repository that needs that trail declares its IDs in its own
   submission profile.
-- The `cm` section SHALL require the `asset_kind` field of inventoried assets in the security controls document. An
-  older submission parser that cannot enforce this requirement refuses the profile.
+- The `cm` section SHALL require the `asset_kind` field of inventoried assets in the security controls document.
 - The profiles SHALL NOT claim that a control or enhancement is implemented or satisfied.
 - When a repository selects `nist-sp800-82r3-ot`, the package consumer SHALL preserve the selected Table 22 applicability, including
   baseline differences and enhancement membership, when generating and exporting the report.
