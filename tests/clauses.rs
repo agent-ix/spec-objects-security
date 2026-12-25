@@ -680,10 +680,22 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             ("CIP-010-4-R1.5", "baseline-records"),
             ("CIP-007-6-R2.1", "patch-source-records"),
             ("CIP-007-6-R2.2", "patch-evaluation-records"),
-            ("CIP-007-6-R2.3", "patch-action-records"),
             ("CIP-007-6-R2.4", "patch-plan-records"),
             ("CIP-010-4-R3", "vulnerability-assessment-records"),
         ],
+    );
+    // CIP-007-6 R2.3 lists release records beside its patch output.
+    let text = fs::read_to_string(clause_dir().join("nerc-cip-software-2026.json")).expect("set");
+    let set: Value = serde_json::from_str(&text).expect("set JSON");
+    let apply = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .find(|clause| clause["id"] == "CIP-007-6-R2.3")
+        .expect("CIP-007-6-R2.3");
+    assert_eq!(
+        apply["expectedOutputs"],
+        serde_json::json!(["patch-action-records", "release-records"])
     );
     verify_catalog(
         "dod-cmmc-level-2.json",
