@@ -39,6 +39,10 @@ name = "corpus"
 path = "tests/corpus.rs"
 
 [[test]]
+name = "evidence_kinds"
+path = "tests/evidence_kinds.rs"
+
+[[test]]
 name = "records"
 path = "tests/records.rs"
 
