@@ -12,7 +12,11 @@
 CARGO ?= cargo
 
 # The Quire CLI the tests run (FR-005).
-QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
+QUIRE_CLI_REV := 0607bbbbc21bf58e26a263b7efcf36848c80948f
+
+# The engine the Quire CLI is built with: the quire-rs commit that reads declared
+# reference fields, which no Quire CLI commit pins (FR-013).
+QUIRE_RS_REV := 0f5bc76efc7068f5945548999bb1017556c36250
 
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
@@ -42,7 +46,7 @@ help:
 	@echo "make consumer-acceptance - the ignored tests: submission packages made with the package consumer"
 	@echo "                      that PACKAGE_CONSUMER names, exported to DOCX. PANDOC,"
 	@echo "                      ENGINEERING_ASSURANCE and MMDR name the export tools, or they are"
-	@echo "                      taken from the PATH. Tests that wait for an engine change, or for the"
+	@echo "                      taken from the PATH. Tests that wait for the"
 	@echo "                      modules of CLAUSE_MODULES_DIR, are left out"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make monitor-integration - only the suites of make test that run the monitor rules with fsl"
@@ -71,7 +75,12 @@ modules:
 	git -C tools/spec-artifacts-process fetch -q --depth 1 https://github.com/agent-ix/spec-artifacts-process $(PROCESS_MODULE_REV)
 	git -C tools/spec-artifacts-process checkout -q FETCH_HEAD
 	cp -R tools/spec-artifacts-process/spec_artifacts_process tools/node_modules/@agent-ix/spec-artifacts-process
-	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
+	rm -rf tools/quire-cli
+	git init -q tools/quire-cli/source
+	git -C tools/quire-cli/source fetch -q --depth 1 https://github.com/agent-ix/quire-cli $(QUIRE_CLI_REV)
+	git -C tools/quire-cli/source checkout -q FETCH_HEAD
+	$(CARGO) update --manifest-path tools/quire-cli/source/Cargo.toml -p quire-rs --precise $(QUIRE_RS_REV)
+	$(CARGO) install --locked --path tools/quire-cli/source --root tools/quire-cli
 	rm -rf tools/spec-clauses-us-health
 	git init -q tools/spec-clauses-us-health
 	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
@@ -88,7 +97,7 @@ consumer-acceptance:
 	@$(call need,PANDOC,Pandoc)
 	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
 	@$(call need,MMDR,mmdr)
-	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip the_serves_key --skip has_a_publishable_module
+	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip has_a_publishable_module
 
 .PHONY: monitor-integration
 monitor-integration:
