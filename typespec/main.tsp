@@ -203,6 +203,16 @@ enum ControlOptionType {
   information,
 }
 
+/**
+ * Half-open validity interval: start is inclusive; optional end is exclusive.
+ * Timestamps require a UTC designator or offset.
+ */
+model ValidityInterval {
+  @format("date-time") start: string;
+  @format("date-time") end?: string;
+  ...Record<never>;
+}
+
 /** Frontmatter keys authored on a control document. */
 @extension(
   "allOf",
@@ -223,8 +233,10 @@ enum ControlOptionType {
   ]
 )
 model ControlFrontmatter {
-  /** Where the control stands. A `rejected` control that names a risk or a threat with `mitigates` is reported as a warning. */
+  /** Where the control stands. A `rejected` control treats no risk and no threat. */
   status?: unknown;
+  /** When the control is in force. Outside it the control treats nothing. */
+  validity_interval?: ValidityInterval;
   @minItems(1)
   @uniqueItems
   safeguards?: Safeguard[];
@@ -1618,6 +1630,8 @@ model Control {
   /** The longest time, in days, before the control is verified again. */
   @minValue(1)
   verification_interval_days?: int32;
+  /** When the control is in force. Outside it the control treats nothing. */
+  validity_interval?: ValidityInterval;
   mitigates?: SemanticId[];
   mappings?: ControlMapping[];
   ...Record<never>;

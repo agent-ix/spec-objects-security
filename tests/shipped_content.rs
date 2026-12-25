@@ -751,10 +751,6 @@ fn each_value_a_flow_rule_or_a_remediation_names_is_a_member_of_its_field() {
         if kind == "data_sink" {
             continue;
         }
-        // A control's `status` is free text: the rule reads one word of it.
-        if (kind, field) == ("control", "status") {
-            continue;
-        }
         let file = object_type(&manifest, kind)["frontmatter_schema_ref"]
             .as_str()
             .unwrap_or_else(|| panic!("{place}: {kind} has no frontmatter schema"));

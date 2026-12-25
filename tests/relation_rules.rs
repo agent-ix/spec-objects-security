@@ -6,10 +6,12 @@ mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
+use quire_rs::traceability::EvaluationDate;
+use quire_rs::{BundlePosture, Registry, validate_bundle_at};
 use serde_json::{Value, json};
 use support::shipped::{manifest, models, object_type, strings};
 use support::{
@@ -1546,43 +1548,119 @@ fn each_condition_of_a_starter_rule_decides_on_its_own() {
     assert_eq!(expected.len(), 7, "{expected:?}");
 }
 
-/// A rejected control is reported, and still settles the risk (FR-080).
-#[test]
-#[trace("FR-080-AC-1", "FR-080-AC-2", "FR-080-AC-3", "FR-080-AC-4")]
-fn a_rejected_control_is_reported_and_no_other_is() {
-    let corpus = Corpus::with("rejected", &["threat-model-threat-without-treatment"]);
+/// The `risk` and `threat` findings of the corpus on one evaluation date,
+/// taken from the engine itself so that the date can be fixed.
+fn untreated_on(corpus: &Corpus, date: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let args = module_args();
+    let modules: Vec<&Path> = args.chunks(2).map(|pair| Path::new(&pair[1])).collect();
+    let date: EvaluationDate = date.parse().expect("a date");
+    let registry = Registry::load_module_set(&modules)
+        .expect("load the modules")
+        .with_evaluation_date(date);
+    let report = validate_bundle_at(&corpus.root, &registry, BundlePosture::Okf);
+    let all = || report.errors.iter().chain(&report.warnings);
+    let about = |reason: &str, id: &str| -> Vec<String> {
+        all()
+            .filter(|finding| finding.reason == reason && finding.message.contains(id))
+            .map(|finding| finding.message.clone())
+            .collect()
+    };
+    let interval = all()
+        .map(|finding| finding.message.clone())
+        .filter(|message| message.contains("validity_interval"))
+        .collect();
+    (
+        about("untreated-risk", "RISK-NEW"),
+        about("threat-without-treatment", "THREAT-UNASSESSED"),
+        interval,
+    )
+}
+
+/// A risk and a threat, each with one control that states `keys`.
+fn treated_by(name: &str, keys: &str) -> Corpus {
+    let corpus = Corpus::with(name, &["threat-model-threat-without-treatment"]);
     corpus.risk("RISK-NEW", "THREAT-UNASSESSED", "undecided");
+    for (id, target) in [
+        ("CTRL-RISK", "RISK-NEW"),
+        ("CTRL-THREAT", "THREAT-UNASSESSED"),
+    ] {
+        corpus.control(id, "pseudonymize", "mitigates", target);
+        corpus.edit(
+            &format!("controls/{id}.md"),
+            "object: control\n",
+            &format!("object: control\n{keys}"),
+        );
+    }
+    corpus
+}
+
+const DATE: &str = "2026-06-15";
+
+/// A rejected, expired or future control leaves its risk and threat untreated.
+#[test]
+#[trace("FR-080-AC-1", "FR-080-AC-2")]
+fn a_control_not_in_force_treats_nothing() {
     let cases = [
-        ("", 0),
-        ("status: approved\n", 0),
-        ("status: rejected\n", 1),
-        ("verification_interval_days: 1\n", 0),
+        ("rejected", "status: Rejected\n"),
+        (
+            "expired",
+            "validity_interval: {start: \"2025-01-01T00:00:00Z\", end: \"2026-01-01T00:00:00Z\"}\n",
+        ),
+        (
+            "future",
+            "validity_interval: {start: \"2027-01-01T00:00:00Z\"}\n",
+        ),
     ];
-    for (key, expected) in cases {
-        for (id, target) in [
-            ("CTRL-RISK", "RISK-NEW"),
-            ("CTRL-THREAT", "THREAT-UNASSESSED"),
-        ] {
-            corpus.control(id, "pseudonymize", "mitigates", target);
-            corpus.edit(
-                &format!("controls/{id}.md"),
-                "object: control\n",
-                &format!("object: control\n{key}"),
-            );
+    for (name, keys) in cases {
+        let (risk, threat, _) = untreated_on(&treated_by(name, keys), DATE);
+        for (found, control) in [(risk, "CTRL-RISK"), (threat, "CTRL-THREAT")] {
+            assert_eq!(found.len(), 1, "{name}: {found:#?}");
+            assert!(found[0].contains(control), "{name}: {found:#?}");
         }
-        let output = corpus.run(&["validate", "--okf"], &[]);
-        assert!(output.status.success(), "{key}: {}", said(&output));
-        for (check, id) in [
-            ("rejected-control-treats-risk", "CTRL-RISK"),
-            ("rejected-control-treats-threat", "CTRL-THREAT"),
-        ] {
-            let found = tagged(&corpus, &output, check);
-            assert_eq!(found.len(), expected, "{key}: {found:#?}");
-            assert!(found.iter().all(|line| line.contains(id)), "{found:#?}");
-        }
-        for check in ["untreated-risk", "threat-without-treatment"] {
-            let found = tagged(&corpus, &output, check);
-            assert!(found.is_empty(), "{key}: {found:#?}");
-        }
+    }
+}
+
+/// A control in force treats, also beside a rejected one.
+#[test]
+#[trace("FR-080-AC-3")]
+fn a_control_in_force_treats_its_risk_and_threat() {
+    let cases = [
+        ("unstated", ""),
+        (
+            "approved",
+            "status: approved\nvalidity_interval: {start: \"2026-01-01T00:00:00Z\", end: \"2027-01-01T00:00:00Z\"}\n",
+        ),
+    ];
+    for (name, keys) in cases {
+        let corpus = treated_by(name, keys);
+        corpus.control("CTRL-OLD", "pseudonymize", "mitigates", "RISK-NEW");
+        corpus.edit(
+            "controls/CTRL-OLD.md",
+            "object: control\n",
+            "object: control\nstatus: rejected\n",
+        );
+        let (risk, threat, interval) = untreated_on(&corpus, DATE);
+        assert!(risk.is_empty(), "{name}: {risk:#?}");
+        assert!(threat.is_empty(), "{name}: {threat:#?}");
+        assert!(interval.is_empty(), "{name}: {interval:#?}");
+    }
+}
+
+/// An interval of another shape is refused on the control.
+#[test]
+#[trace("FR-080-AC-4")]
+fn a_malformed_validity_interval_is_refused() {
+    let cases = [
+        "{end: \"2027-01-01T00:00:00Z\"}",
+        "{start: \"2026-01-01T00:00:00Z\", until: \"2027-01-01T00:00:00Z\"}",
+        "{start: tomorrow}",
+    ];
+    for (index, value) in cases.iter().enumerate() {
+        let corpus = treated_by(
+            &format!("shape-{index}"),
+            &format!("validity_interval: {value}\n"),
+        );
+        let (_, _, interval) = untreated_on(&corpus, DATE);
+        assert!(!interval.is_empty(), "{value}");
     }
 }

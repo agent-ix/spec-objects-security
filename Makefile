@@ -14,6 +14,11 @@ CARGO ?= cargo
 # The Quire CLI the tests run (FR-005).
 QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
 
+# The quire-rs the pinned CLI is built with, ahead of the one it names: the
+# endpoint tests of FR-080 need quire-rs FR-104. Cargo.toml names the same
+# commit for the tests.
+QUIRE_RS_REV := 65cce6a5ff462fada4f0a56c6af01c013085dd25
+
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
 PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
@@ -71,7 +76,12 @@ modules:
 	git -C tools/spec-artifacts-process fetch -q --depth 1 https://github.com/agent-ix/spec-artifacts-process $(PROCESS_MODULE_REV)
 	git -C tools/spec-artifacts-process checkout -q FETCH_HEAD
 	cp -R tools/spec-artifacts-process/spec_artifacts_process tools/node_modules/@agent-ix/spec-artifacts-process
-	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
+	rm -rf tools/quire-rs
+	git init -q tools/quire-rs
+	git -C tools/quire-rs fetch -q --depth 1 https://github.com/agent-ix/quire-rs $(QUIRE_RS_REV)
+	git -C tools/quire-rs checkout -q FETCH_HEAD
+	$(CARGO) install --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
+		--config "patch.'https://github.com/agent-ix/quire-rs'.quire-rs.path='$(CURDIR)/tools/quire-rs'" quire-cli
 	rm -rf tools/spec-clauses-us-health
 	git init -q tools/spec-clauses-us-health
 	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
@@ -113,4 +123,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-artifacts-process tools/spec-clauses-us-health target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-artifacts-process tools/spec-clauses-us-health tools/quire-rs target
