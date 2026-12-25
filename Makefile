@@ -71,11 +71,7 @@ modules:
 	git -C tools/spec-artifacts-process fetch -q --depth 1 https://github.com/agent-ix/spec-artifacts-process $(PROCESS_MODULE_REV)
 	git -C tools/spec-artifacts-process checkout -q FETCH_HEAD
 	cp -R tools/spec-artifacts-process/spec_artifacts_process tools/node_modules/@agent-ix/spec-artifacts-process
-	rm -rf tools/quire-cli
-	git init -q tools/quire-cli/source
-	git -C tools/quire-cli/source fetch -q --depth 1 https://github.com/agent-ix/quire-cli $(QUIRE_CLI_REV)
-	git -C tools/quire-cli/source checkout -q FETCH_HEAD
-	$(CARGO) install --locked --path tools/quire-cli/source --root tools/quire-cli
+	$(CARGO) install --locked --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli quire-cli
 	rm -rf tools/spec-clauses-us-health
 	git init -q tools/spec-clauses-us-health
 	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
