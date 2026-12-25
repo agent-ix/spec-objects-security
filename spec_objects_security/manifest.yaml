@@ -970,6 +970,13 @@ object_types:
           from: section_body
           after_heading: Properties
           required: false
+    # serves is a reference field: each entry is a references edge (FR-013).
+    emit_edges:
+    - type: references
+      target:
+        from: frontmatter_field
+        path: [serves]
+        required: false
 - name: scope_exclusion
   data_schema:
     schema: schemas/ScopeExclusion.json
@@ -1999,11 +2006,11 @@ traceability:
     direction: outgoing
     check: unjustified-security-nfr
   # A component that serves no requirement is unjustified scope (PLAT-1598).
-  # The `serves` frontmatter list is the single authored source; the engine
-  # harvests each ix:// value in it as a `references` edge, which this rule reads
-  # (a manifest cannot bind a list field to a typed verb). Reviewer-authored;
-  # promotion never writes it. A cross-repository target satisfies the
-  # constrained `to` once the repositories are loaded together.
+  # The `serves` frontmatter list is the single authored source; the
+  # `emit_edges` entry of `soup_record` makes each of its values a `references`
+  # edge, which this rule reads. Reviewer-authored; promotion never writes it.
+  # A cross-repository target satisfies the constrained `to` once the
+  # repositories are loaded together.
   - name: soup-record-serves-requirement
     from: soup_record
     edges: [references]

@@ -12,7 +12,7 @@
 CARGO ?= cargo
 
 # The Quire CLI the tests run (FR-005).
-QUIRE_CLI_REV := d7eb315ecfd19ada14623551002f7b03dad276f2
+QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
 
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
@@ -88,7 +88,7 @@ consumer-acceptance:
 	@$(call need,PANDOC,Pandoc)
 	@$(call need,ENGINEERING_ASSURANCE,Engineering Assurance)
 	@$(call need,MMDR,mmdr)
-	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip the_serves_key --skip has_a_publishable_module
+	$(CARGO) test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 --skip has_a_publishable_module
 
 .PHONY: monitor-integration
 monitor-integration:
