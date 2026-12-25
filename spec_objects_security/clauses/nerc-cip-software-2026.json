@@ -57,7 +57,7 @@
   "outputCatalog": {
     "baseline-records": {"kind": "record", "description": "Configuration and change evidence supplied by the responsible entity", "producers": ["customer-artifact"]},
     "release-records": {"kind": "record", "description": "Software release and integrity evidence", "producers": ["run", "scan", "customer-artifact"]},
-    "patch-records": {"kind": "record", "description": "Patch evaluation and disposition evidence", "producers": ["run", "scan", "customer-artifact"]},
+    "patch-records": {"kind": "record", "description": "Patch evaluation and disposition evidence", "producers": ["run", "scan", "customer-artifact", "repository-record:patch_source", "repository-record:patch_evaluation", "repository-record:patch_decision", "repository-record:vulnerability_assessment"]},
     "supplier-evidence": {"kind": "record", "description": "Supplier security and coordinated vulnerability response evidence", "producers": ["customer-artifact"]},
     "incident-notices": {"kind": "record", "description": "Incident reports and submission receipts supplied by the responsible entity", "producers": ["customer-artifact"]}
   },

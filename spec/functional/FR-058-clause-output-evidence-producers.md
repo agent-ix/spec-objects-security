@@ -11,6 +11,15 @@ The module SHALL list one or more retained evidence producer kinds that
 meaningfully demonstrate the claim in every published output catalog entry.
 Each clause SHALL declare at least one expected output.
 
+An output that lists `customer-artifact` MAY also list `repository-record:<type>`
+for a typed record of the repository, where this module declares the type and the
+type has a place for what the description names. The customer then gives either
+one, and neither is judged. `patch-records` of the NERC CIP software set SHALL
+list `patch_source`, `patch_evaluation`, `patch_decision` and
+`vulnerability_assessment`
+([FR-075](./FR-075-patch-evaluation-and-vulnerability-assessment.md)) beside its
+other kinds.
+
 Quoin's existing FR-211 discharge prerequisites still apply: a matching
 retained kind alone does not establish a direct result.
 

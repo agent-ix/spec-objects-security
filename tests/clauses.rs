@@ -626,7 +626,18 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
         &[
             ("baseline-records", &["customer-artifact"]),
             ("release-records", &["run", "scan", "customer-artifact"]),
-            ("patch-records", &["run", "scan", "customer-artifact"]),
+            (
+                "patch-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:patch_source",
+                    "repository-record:patch_evaluation",
+                    "repository-record:patch_decision",
+                    "repository-record:vulnerability_assessment",
+                ],
+            ),
             ("supplier-evidence", &["customer-artifact"]),
             ("incident-notices", &["customer-artifact"]),
         ],
