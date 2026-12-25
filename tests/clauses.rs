@@ -392,7 +392,7 @@ fn reporting_extensions_leave_quire_clause_outcomes_unchanged_and_marker_is_opti
             "unresolved",
         ),
         (
-            ("nerc", "cip-software", "2026-12-23"),
+            ("nerc", "cip-software", "2026-12-23-data2"),
             "CIP-008-6-R4",
             "unresolved",
         ),
@@ -626,7 +626,51 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
         &[
             ("baseline-records", &["customer-artifact"]),
             ("release-records", &["run", "scan", "customer-artifact"]),
-            ("patch-records", &["run", "scan", "customer-artifact"]),
+            (
+                "patch-source-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:patch_source",
+                ],
+            ),
+            (
+                "patch-evaluation-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:patch_evaluation",
+                ],
+            ),
+            (
+                "patch-action-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:patch_decision",
+                ],
+            ),
+            (
+                "patch-plan-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:patch_decision",
+                ],
+            ),
+            (
+                "vulnerability-assessment-records",
+                &[
+                    "run",
+                    "scan",
+                    "customer-artifact",
+                    "repository-record:vulnerability_assessment",
+                ],
+            ),
             ("supplier-evidence", &["customer-artifact"]),
             ("incident-notices", &["customer-artifact"]),
         ],
@@ -634,8 +678,24 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
             ("CIP-013-2-R2", "supplier-evidence"),
             ("CIP-010-4-R1.4", "baseline-records"),
             ("CIP-010-4-R1.5", "baseline-records"),
-            ("CIP-007-6-R2.4", "patch-records"),
+            ("CIP-007-6-R2.1", "patch-source-records"),
+            ("CIP-007-6-R2.2", "patch-evaluation-records"),
+            ("CIP-007-6-R2.4", "patch-plan-records"),
+            ("CIP-010-4-R3", "vulnerability-assessment-records"),
         ],
+    );
+    // CIP-007-6 R2.3 lists release records beside its patch output.
+    let text = fs::read_to_string(clause_dir().join("nerc-cip-software-2026.json")).expect("set");
+    let set: Value = serde_json::from_str(&text).expect("set JSON");
+    let apply = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .find(|clause| clause["id"] == "CIP-007-6-R2.3")
+        .expect("CIP-007-6-R2.3");
+    assert_eq!(
+        apply["expectedOutputs"],
+        serde_json::json!(["patch-action-records", "release-records"])
     );
     verify_catalog(
         "dod-cmmc-level-2.json",
@@ -667,6 +727,36 @@ fn every_security_output_catalog_declares_supported_evidence_producers() {
         "owasp-asvs-5.0.0.json",
         &[("verification-record", &["run", "scan", "customer-artifact"])],
         &[("V1.1.1", "verification-record")],
+    );
+}
+
+#[trace("FR-058-AC-3")]
+#[test]
+fn a_patch_clause_lists_only_the_record_type_that_can_show_it() {
+    let text = fs::read_to_string(clause_dir().join("nerc-cip-software-2026.json")).expect("set");
+    let set: Value = serde_json::from_str(&text).expect("set JSON");
+    let catalog = &set["outputCatalog"];
+    let mut listed = Vec::new();
+    for clause in set["clauses"].as_array().expect("clauses") {
+        for output in clause["expectedOutputs"].as_array().expect("outputs") {
+            let output = output.as_str().expect("output id");
+            for producer in catalog[output]["producers"].as_array().expect("producers") {
+                let producer = producer.as_str().expect("producer");
+                if let Some(kind) = producer.strip_prefix("repository-record:") {
+                    listed.push((clause["id"].as_str().expect("clause id"), kind));
+                }
+            }
+        }
+    }
+    assert_eq!(
+        listed,
+        [
+            ("CIP-010-4-R3", "vulnerability_assessment"),
+            ("CIP-007-6-R2.1", "patch_source"),
+            ("CIP-007-6-R2.2", "patch_evaluation"),
+            ("CIP-007-6-R2.3", "patch_decision"),
+            ("CIP-007-6-R2.4", "patch_decision"),
+        ]
     );
 }
 

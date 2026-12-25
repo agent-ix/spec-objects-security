@@ -41,6 +41,25 @@ const ADAPTED: [&str; 10] = [
     "trust_boundary",
 ];
 
+/// The blank forms with their required keys. A clause accepts a record of the type,
+/// so the unedited skeleton must not be a valid record.
+const BLANK: [(&str, &[&str]); 4] = [
+    ("patch_source", &["provider", "assets"]),
+    (
+        "patch_evaluation",
+        &["source", "evaluated_on", "evaluated_by"],
+    ),
+    ("patch_decision", &["patch", "unit", "applicability"]),
+    (
+        "vulnerability_assessment",
+        &["assessed_on", "assessed_by", "method", "assets"],
+    ),
+];
+
+fn is_blank(stem: &str) -> bool {
+    BLANK.iter().any(|(kind, _)| *kind == stem)
+}
+
 fn skeleton_dir() -> std::path::PathBuf {
     root().join("spec_objects_security/skeletons")
 }
@@ -88,11 +107,15 @@ fn headings(text: &str) -> Vec<&str> {
 
 /// Error findings `quire validate` reports for one skeleton validated alone.
 fn errors_alone(name: &str) -> (bool, Vec<String>) {
-    let path = skeleton_dir().join(name);
+    errors_of(&skeleton_dir().join(name))
+}
+
+/// Error findings `quire validate` reports for the one file at `path`.
+fn errors_of(path: &std::path::Path) -> (bool, Vec<String>) {
     let output = Command::new(quire())
         .arg("validate")
         .args(module_args())
-        .arg(&path)
+        .arg(path)
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
     let text = format!(
@@ -142,6 +165,9 @@ fn every_exported_type_ships_a_skeleton_and_each_alternate_has_a_table_form() {
 fn every_skeleton_validates_alone_with_no_error() {
     let mut failures = Vec::new();
     for name in skeletons() {
+        if is_blank(name.trim_end_matches(".md")) {
+            continue;
+        }
         let (success, errors) = errors_alone(&name);
         if !success || !errors.is_empty() {
             failures.push(format!("{name}:\n  {}", errors.join("\n  ")));
@@ -171,7 +197,7 @@ fn the_valid_corpus_holds_every_table_skeleton() {
         let shipped = fs::read_to_string(skeleton_dir().join(&name)).expect("skeleton");
         let corpus = fs::read_to_string(fixtures().join("valid/security/spec").join(&name))
             .unwrap_or_else(|e| panic!("valid/security/spec/{name}: {e}"));
-        if ADAPTED.contains(&stem) {
+        if ADAPTED.contains(&stem) || is_blank(stem) {
             for key in ["id", "title", "type", "object"] {
                 assert_eq!(
                     frontmatter_value(&corpus, key),
@@ -215,4 +241,97 @@ fn each_sysml_skeleton_validates_in_place_of_its_table_form() {
         let _ = fs::remove_dir_all(&corpus);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The frontmatter entry of `key`: its line and the indented lines below it.
+fn entry(text: &str, key: &str) -> String {
+    let mut lines = text.split_inclusive('\n');
+    let first = lines
+        .by_ref()
+        .find(|line| line.starts_with(&format!("{key}:")))
+        .unwrap_or_else(|| panic!("no {key}"));
+    let rest: String = lines.take_while(|line| line.starts_with(' ')).collect();
+    format!("{first}{rest}")
+}
+
+fn an_unedited_skeleton_is_no_record_and_a_filled_one_is(kind: &str) {
+    let (_, required) = BLANK
+        .iter()
+        .find(|(blank, _)| *blank == kind)
+        .expect("a blank form");
+    let name = format!("{kind}.md");
+    let (success, errors) = errors_alone(&name);
+    assert!(!success && !errors.is_empty(), "{name} is a valid record");
+
+    let filled_path = fixtures().join("valid/security/spec").join(&name);
+    let (success, errors) = errors_of(&filled_path);
+    assert!(success && errors.is_empty(), "{}", errors.join("\n"));
+
+    let blank = fs::read_to_string(skeleton_dir().join(&name)).expect("skeleton");
+    let filled = fs::read_to_string(filled_path).expect("filled");
+    let dir = scratch(&format!("blank-{kind}"));
+    fs::create_dir_all(&dir).expect("scratch");
+    for key in *required {
+        let path = dir.join(&name);
+        let text = filled.replace(&entry(&filled, key), &entry(&blank, key));
+        fs::write(&path, text).expect("record");
+        let (success, errors) = errors_of(&path);
+        assert!(!success, "{name} with a blank {key} is a valid record");
+        assert!(
+            errors.iter().any(|error| error.contains(key)),
+            "{name}: no error names {key}: {errors:?}"
+        );
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
+macro_rules! blank_forms {
+    ($($kind:ident,)*) => {$(
+        #[trace("FR-005-AC-15")]
+        #[test]
+        fn $kind() {
+            an_unedited_skeleton_is_no_record_and_a_filled_one_is(stringify!($kind));
+        }
+    )*};
+}
+
+blank_forms! {
+    patch_source,
+    patch_evaluation,
+    patch_decision,
+    vulnerability_assessment,
+}
+
+#[trace("FR-005-AC-15")]
+#[test]
+fn each_type_accepted_by_a_clause_set_has_a_blank_form() {
+    let mut accepted = std::collections::BTreeSet::new();
+    for file in fs::read_dir(root().join("spec_objects_security/clauses")).expect("clauses") {
+        let path = file.expect("entry").path();
+        if path.extension().is_none_or(|end| end != "json") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("set");
+        let set: serde_json::Value = serde_json::from_str(&text).expect("JSON");
+        for entry in set["outputCatalog"]
+            .as_object()
+            .into_iter()
+            .flat_map(|catalog| catalog.values())
+        {
+            let producers: Vec<&str> = entry["producers"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(serde_json::Value::as_str)
+                .collect();
+            accepted.extend(
+                producers
+                    .iter()
+                    .filter_map(|kind| kind.strip_prefix("repository-record:"))
+                    .map(str::to_owned),
+            );
+        }
+    }
+    let blank = BLANK.iter().map(|(kind, _)| (*kind).to_owned()).collect();
+    assert_eq!(accepted, blank);
 }

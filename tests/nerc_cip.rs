@@ -109,7 +109,7 @@ fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)>
         .args(["clauses", "evaluate", "--json", "--module"])
         .arg(&directory)
         .args(["--authority", "nerc", "--set", SET])
-        .args(["--version", "2026-12-23"]);
+        .args(["--version", "2026-12-23-data2"]);
     for (dimension, value) in context {
         command.arg("--context").arg(format!("{dimension}={value}"));
     }
@@ -184,7 +184,7 @@ fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
     const NAME: &str = "nerc-cip-software-2026";
-    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23"];
+    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23-data2"];
     let work = scratch("nerc-consumer");
     let workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");
@@ -602,31 +602,31 @@ const CLAUSES: [(&str, &str, &[&str], bool); 20] = [
     (
         "CIP-010-4-R3",
         "Assess high and medium impact systems for vulnerabilities, with active assessments for high impact systems",
-        &["patch-records"],
+        &["vulnerability-assessment-records"],
         false,
     ),
     (
         "CIP-007-6-R2.1",
         "Run a patch management process with identified patch sources for high and medium impact systems",
-        &["patch-records"],
+        &["patch-source-records"],
         false,
     ),
     (
         "CIP-007-6-R2.2",
         "Evaluate released security patches at least every 35 days for high and medium impact systems",
-        &["patch-records"],
+        &["patch-evaluation-records"],
         false,
     ),
     (
         "CIP-007-6-R2.3",
         "Apply applicable patches or plan their mitigation within 35 days of the evaluation for high and medium impact systems",
-        &["patch-records", "release-records"],
+        &["patch-action-records", "release-records"],
         false,
     ),
     (
         "CIP-007-6-R2.4",
         "Implement each patch mitigation plan for high and medium impact systems within the timeframe in the plan, unless the CIP Senior Manager or delegate approves a revision or extension",
-        &["patch-records"],
+        &["patch-plan-records"],
         false,
     ),
     (

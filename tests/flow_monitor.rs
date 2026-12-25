@@ -10,14 +10,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use agent_ix_flow_monitor::{
-    CATEGORIES, ErrorCode, KINDS, REQUEST_FILE, RULE_FILE, check, generate, kinds,
+    CATEGORIES, Date, ErrorCode, KINDS, Month, REQUEST_FILE, RULE_FILE, check, generate, kinds,
     reading_watches_forms, watches, watches_line,
 };
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::flow::{
-    DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, facts, flow_monitor,
-    generated, report,
+    DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, day, edited, facts, flow_monitor,
+    generated, on, report, report_with_prompt_control,
 };
 use support::monitoring::{BASE, schemas};
 use support::root;
@@ -147,12 +147,12 @@ fn place(side: &str) -> &str {
 /// `text` gives no rule, for this cause, and the message names each of `names`.
 #[track_caller]
 fn assert_refused(report: &str, rule: &str, code: ErrorCode, names: &[&str]) {
-    let error = generate(report, rule).expect_err(&format!("{rule} with {names:?}"));
+    let error = generate(report, rule, on()).expect_err(&format!("{rule} with {names:?}"));
     assert_eq!(error.code(), code, "{error}");
     for name in names {
         assert!(error.to_string().contains(name), "no {name:?} in {error}");
     }
-    let compared = check(report, rule, None, None).expect_err("the same refusal");
+    let compared = check(report, rule, on(), None, None).expect_err("the same refusal");
     assert_eq!(compared, error);
 }
 
@@ -578,7 +578,7 @@ fn a_text_that_could_become_part_of_the_rule_is_refused() {
     ] {
         let shown = format!("{text:?}");
         for (what, report) in reports_with(text) {
-            let error = generate(&report, PROMPT).expect_err(&format!("{what} {shown}"));
+            let error = generate(&report, PROMPT, on()).expect_err(&format!("{what} {shown}"));
             assert_eq!(error.code(), ErrorCode::UnsafeText, "{what}: {error}");
             assert!(error.to_string().contains(&shown), "{what}: {error}");
         }
@@ -587,7 +587,7 @@ fn a_text_that_could_become_part_of_the_rule_is_refused() {
     let longest = "a".repeat(128);
     for text in [longest.as_str(), "ix://acme/p", "A.b_C:9-d"] {
         for (what, report) in reports_with(text) {
-            let rule = generate(&report, PROMPT).unwrap_or_else(|e| panic!("{what}: {e}"));
+            let rule = generate(&report, PROMPT, on()).unwrap_or_else(|e| panic!("{what}: {e}"));
             // The rule names no control.
             let is_held = rule.rule.contains(&format!("\"{text}\""));
             assert!(is_held || what == "a control id", "{what} {text}");
@@ -660,7 +660,7 @@ fn a_clause_name_states_the_kinds_of_its_rule() {
 fn a_comparison_names_each_file_that_differs() {
     let files = generated(report(), PROMPT);
     let (rule, request) = (files.rule.as_bytes(), files.request.as_bytes());
-    let compare = |rule, request| check(report(), PROMPT, rule, request).expect("a rule");
+    let compare = |rule, request| check(report(), PROMPT, on(), rule, request).expect("a rule");
     let nothing: [&str; 0] = [];
     assert_eq!(compare(Some(rule), Some(request)), nothing);
 
@@ -684,7 +684,7 @@ fn a_comparison_names_each_file_that_differs() {
                 RULE_FILE => (edited, other),
                 _ => (other, edited),
             };
-            let found = check(report(), PROMPT, Some(rule), Some(request)).expect("a rule");
+            let found = check(report(), PROMPT, on(), Some(rule), Some(request)).expect("a rule");
             assert_eq!(found, [name]);
         }
     }
@@ -695,7 +695,7 @@ fn a_comparison_names_each_file_that_differs() {
         "processor_agreement",
         Some("not_covered"),
     );
-    let found = check(&withdrawn, PROMPT, Some(rule), Some(request)).expect("a rule");
+    let found = check(&withdrawn, PROMPT, on(), Some(rule), Some(request)).expect("a rule");
     assert_eq!(found, [RULE_FILE]);
 }
 
@@ -1051,5 +1051,130 @@ fn the_line_for_a_clause_is_the_one_that_the_generator_writes() {
     ] {
         let error = watches_line(clause, &[category]).expect_err(clause);
         assert_eq!(error.code(), ErrorCode::Watches, "{clause:?} {category:?}");
+    }
+}
+
+/// Whether the rule about prompts, generated on `on`, holds the pseudonymize
+/// safeguard of `SINK-PSEUDO`. The other sink with it stays in every case.
+#[track_caller]
+fn pseudonymizes(report: &str, on: Date) -> bool {
+    let rule = generate(report, PROMPT, on).expect("a rule").rule;
+    let both = rule.contains(r#"set["SINK-AUDIT-LOG", "SINK-PSEUDO"]"#);
+    let other = rule.contains(r#"set["SINK-AUDIT-LOG"]"#);
+    assert!(both != other, "{rule}");
+    both
+}
+
+#[test]
+#[trace("FR-064-AC-19")]
+fn a_control_gives_a_safeguard_only_on_a_day_on_which_it_is_in_force() {
+    let report = report_with_prompt_control(
+        "status: approved\n\
+         validity_interval: {start: \"2026-03-01T00:00:00Z\", end: \"2026-09-01T00:00:00Z\"}\n",
+    );
+    let parsed: Value = serde_json::from_str(&report).expect("a JSON report");
+    let rules = parsed["rules"].as_array().expect("rules");
+    let prompt = rules.iter().find(|rule| rule["name"] == PROMPT);
+    assert_eq!(
+        prompt.expect("the rule")["unless_any"][0]["path"][0]["require"],
+        json!([
+            {"field": "status", "none_of": ["rejected"]},
+            {"field": "validity_interval", "in_effect": true},
+        ])
+    );
+    for (on, in_force) in [
+        (day(2026, Month::February, 28), false),
+        (day(2026, Month::March, 1), true),
+        (day(2026, Month::August, 31), true),
+        (day(2026, Month::September, 1), false),
+    ] {
+        assert_eq!(pseudonymizes(&report, on), in_force, "{on}");
+    }
+}
+
+#[test]
+#[trace("FR-064-AC-19")]
+fn a_rejected_or_unreadable_control_gives_no_safeguard() {
+    let rejected = report_with_prompt_control("status: Rejected\n");
+    assert!(!pseudonymizes(&rejected, on()));
+
+    let stated = |name: &str, value: Value| {
+        edited(|report| facts(report, "control", "CTRL-PSEUDO-PROMPT")["fields"][name] = value)
+    };
+    let interval = |value| stated("validity_interval", value);
+    for (report, in_force) in [
+        (stated("status", json!("approved")), true),
+        (stated("status", json!(" REJECTED ")), false),
+        (stated("status", json!(["approved", "rejected"])), false),
+        (stated("status", json!(null)), false),
+        (stated("status", json!("")), false),
+        (interval(json!({"start": "2026-06-01"})), true),
+        (
+            interval(json!({"start": "2026-06-01T00:00:00+01:00"})),
+            true,
+        ),
+        (
+            interval(json!({"start": "2026-06-01T00:00:00-01:00"})),
+            false,
+        ),
+        (
+            interval(json!({"start": "2026-01-01", "end": "2026-06-02"})),
+            true,
+        ),
+        (
+            interval(json!({"start": "2026-01-01", "end": "2026-06-01T23:59:59Z"})),
+            false,
+        ),
+        (interval(json!({"end": "2027-01-01"})), false),
+        (
+            interval(json!({"start": "2027-01-01", "end": "2026-01-01"})),
+            false,
+        ),
+        (
+            interval(json!({"start": "2026-01-01", "until": "2027-01-01"})),
+            false,
+        ),
+        (interval(json!({"start": "2026-01-01 00:00:00Z"})), false),
+        (interval(json!({"start": "soon"})), false),
+        (interval(json!("2026-01-01")), false),
+    ] {
+        assert_eq!(pseudonymizes(&report, on()), in_force, "{report}");
+    }
+}
+
+/// Each condition takes safeguards from the controls that pass its own tests, and a
+/// write is allowed when one condition allows it.
+#[test]
+#[trace("FR-064-AC-19")]
+fn each_condition_applies_its_own_tests() {
+    let rejected = report_with_prompt_control("status: rejected\n");
+    let mut report: Value = serde_json::from_str(&rejected).expect("a JSON report");
+    let conditions = rule_of(&mut report, PROMPT)["unless_any"]
+        .as_array_mut()
+        .expect("conditions");
+    conditions.push(safeguards(&["pseudonymize"]));
+    assert!(pseudonymizes(&report.to_string(), on()));
+}
+
+#[test]
+#[trace("FR-064-AC-20")]
+fn a_test_that_the_generator_cannot_apply_is_refused() {
+    let report = with_rule(PROMPT, |rule| {
+        rule["match"][1]["any_path"][1][0]["require"] =
+            json!([{"field": "status", "none_of": ["rejected"]}]);
+    });
+    let names = ["match[1]", "regulated_categories", "require"];
+    assert_refused(&report, PROMPT, ErrorCode::Condition, &names);
+    for test in [
+        json!({"field": "status"}),
+        json!({"field": "status", "none_of": []}),
+        json!({"field": "status", "in_effect": false}),
+        json!({"field": "status", "none_of": ["rejected"], "in_effect": true}),
+        json!({"field": "status", "one_of": ["approved"]}),
+    ] {
+        let report = with_rule(PROMPT, |rule| {
+            rule["unless_any"][0]["path"][0]["require"] = json!([test]);
+        });
+        assert_refused(&report, PROMPT, ErrorCode::Report, &[]);
     }
 }

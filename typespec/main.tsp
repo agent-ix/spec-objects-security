@@ -203,6 +203,16 @@ enum ControlOptionType {
   information,
 }
 
+/**
+ * Half-open validity interval: start is inclusive; optional end is exclusive.
+ * Timestamps require a UTC designator or offset.
+ */
+model ValidityInterval {
+  @format("date-time") start: string;
+  @format("date-time") end?: string;
+  ...Record<never>;
+}
+
 /** Frontmatter keys authored on a control document. */
 @extension(
   "allOf",
@@ -223,6 +233,10 @@ enum ControlOptionType {
   ]
 )
 model ControlFrontmatter {
+  /** Where the control stands. A `rejected` control treats no risk and no threat. */
+  status?: unknown;
+  /** When the control is in force. Outside it the control treats nothing. */
+  validity_interval?: ValidityInterval;
   @minItems(1)
   @uniqueItems
   safeguards?: Safeguard[];
@@ -684,22 +698,23 @@ model PatchSource {
   title: NonWhitespaceText;
   type: "patch_source";
   object?: "patch_source";
-  provider?: NonWhitespaceText;
+  provider: NonWhitespaceText;
   location?: NonWhitespaceText;
-  @minItems(1) @uniqueItems assets?: SemanticId[];
+  @minItems(1) @uniqueItems assets: SemanticId[];
   ...Record<never>;
 }
 
 /** One evaluation of a patch source. */
 @extension("not", #{ required: #["found", "nothing_found"] })
+@extension("anyOf", #[#{ required: #["found"] }, #{ required: #["nothing_found"] }])
 model PatchEvaluation {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "patch_evaluation";
   object?: "patch_evaluation";
-  source?: SemanticId;
-  evaluated_on?: RecordDate;
-  evaluated_by?: NonWhitespaceText;
+  source: SemanticId;
+  evaluated_on: RecordDate;
+  evaluated_by: NonWhitespaceText;
   @minItems(1) found?: NonWhitespaceText[];
   nothing_found?: true;
   inventory_as_of?: RecordDate;
@@ -772,7 +787,14 @@ model AssessmentAction {
   "allOf",
   #[
     #{ not: #{ required: #["no_findings", "findings"] } },
-    #{ not: #{ required: #["no_findings", "vulnerabilities"] } }
+    #{ not: #{ required: #["no_findings", "vulnerabilities"] } },
+    #{
+      anyOf: #[
+        #{ required: #["findings"] },
+        #{ required: #["vulnerabilities"] },
+        #{ required: #["no_findings"] },
+      ],
+    }
   ]
 )
 model VulnerabilityAssessment {
@@ -780,10 +802,10 @@ model VulnerabilityAssessment {
   title: NonWhitespaceText;
   type: "vulnerability_assessment";
   object?: "vulnerability_assessment";
-  assessed_on?: RecordDate;
-  assessed_by?: NonWhitespaceText;
-  method?: NonWhitespaceText;
-  @minItems(1) @uniqueItems assets?: SemanticId[];
+  assessed_on: RecordDate;
+  assessed_by: NonWhitespaceText;
+  method: NonWhitespaceText;
+  @minItems(1) @uniqueItems assets: SemanticId[];
   @minItems(1) @uniqueItems vulnerabilities?: SemanticId[];
   @minItems(1) findings?: NonWhitespaceText[];
   no_findings?: true;
@@ -1618,6 +1640,8 @@ model Control {
   /** The longest time, in days, before the control is verified again. */
   @minValue(1)
   verification_interval_days?: int32;
+  /** When the control is in force. Outside it the control treats nothing. */
+  validity_interval?: ValidityInterval;
   mitigates?: SemanticId[];
   mappings?: ControlMapping[];
   ...Record<never>;

@@ -54,6 +54,10 @@
       "maximum": 2147483647,
       "description": "The longest time, in days, before the control is verified again."
     },
+    "validity_interval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ValidityInterval.json",
+      "description": "When the control is in force. Outside it the control treats nothing."
+    },
     "mitigates": {
       "type": "array",
       "items": {

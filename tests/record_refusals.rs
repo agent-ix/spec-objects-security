@@ -371,22 +371,41 @@ fn an_applicable_patch_decision_states_its_action() {
 #[test]
 #[trace("FR-075-AC-4")]
 fn a_finding_and_its_denial_do_not_stand_together() {
-    let nothing = json!({ "nothing_found": true });
+    let evaluation = patched(
+        &record("patch_evaluation"),
+        json!({ "source": ASSET, "evaluated_on": "2026-03-05", "evaluated_by": "A. Person" }),
+    );
     check(
         "PatchEvaluation",
-        &record("patch_evaluation"),
-        &[nothing, json!({ "found": ["KB-1"] }), json!({})],
-        &[json!({ "found": ["KB-1"], "nothing_found": true })],
+        &evaluation,
+        &[
+            json!({ "nothing_found": true }),
+            json!({ "found": ["KB-1"] }),
+        ],
+        &[
+            json!({}),
+            json!({ "found": ["KB-1"], "nothing_found": true }),
+        ],
+    );
+    let assessment = patched(
+        &record("vulnerability_assessment"),
+        json!({
+            "assessed_on": "2026-03-10",
+            "assessed_by": "A. Person",
+            "method": "Review against advisories.",
+            "assets": [ASSET],
+        }),
     );
     check(
         "VulnerabilityAssessment",
-        &record("vulnerability_assessment"),
+        &assessment,
         &[
             json!({ "no_findings": true }),
             json!({ "findings": ["A weak password"] }),
             json!({ "vulnerabilities": [ASSET] }),
         ],
         &[
+            json!({}),
             json!({ "no_findings": true, "findings": ["A weak password"] }),
             json!({ "no_findings": true, "vulnerabilities": [ASSET] }),
         ],
