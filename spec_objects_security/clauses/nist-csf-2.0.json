@@ -769,7 +769,15 @@
       "styles": {},
       "expectedOutputs": [
         "control-implementation"
-      ]
+      ],
+      "needs": {
+        "control-implementation": {
+          "recovery-drill": [
+            "timed_restore",
+            "lessons"
+          ]
+        }
+      }
     },
     {
       "id": "ID.IM-03",
@@ -965,7 +973,15 @@
       "styles": {},
       "expectedOutputs": [
         "control-implementation"
-      ]
+      ],
+      "needs": {
+        "control-implementation": {
+          "recovery-drill": [
+            "backup_check",
+            "timed_restore"
+          ]
+        }
+      }
     },
     {
       "id": "PR.PS-01",
@@ -1455,7 +1471,15 @@
       "styles": {},
       "expectedOutputs": [
         "control-implementation"
-      ]
+      ],
+      "needs": {
+        "control-implementation": {
+          "recovery-drill": [
+            "plan",
+            "timed_restore"
+          ]
+        }
+      }
     },
     {
       "id": "RC.RP-02",
@@ -1483,7 +1507,15 @@
       "styles": {},
       "expectedOutputs": [
         "control-implementation"
-      ]
+      ],
+      "needs": {
+        "control-implementation": {
+          "recovery-drill": [
+            "backup_check",
+            "timed_restore"
+          ]
+        }
+      }
     },
     {
       "id": "RC.RP-04",
