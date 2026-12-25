@@ -1543,14 +1543,7 @@
       "styles": {},
       "expectedOutputs": [
         "control-implementation"
-      ],
-      "needs": {
-        "control-implementation": {
-          "recovery-drill": [
-            "timed_restore"
-          ]
-        }
-      }
+      ]
     },
     {
       "id": "RC.RP-06",
