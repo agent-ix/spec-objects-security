@@ -7,11 +7,11 @@
       "text": "For a chosen system, show its approved baseline, what runs on it now, and when the baseline was last updated after a change.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.1"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.3"
         }
       ],
@@ -23,11 +23,11 @@
       "text": "For a chosen change, show who requested and authorised it, why, the security controls it could affect and how they were checked.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.2"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.4"
         }
       ],
@@ -39,7 +39,7 @@
       "text": "For a chosen change to a high impact system, show the test made before production and that it was of the version installed.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.5"
         }
       ],
@@ -51,11 +51,11 @@
       "text": "For a chosen software release, show its source and integrity, and that both were verified before it was installed.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R1.6"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R1.2.5"
         }
       ],
@@ -69,7 +69,7 @@
       "text": "Show the baseline monitoring of the period and each unauthorised change it found with its investigation.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R2.1"
         }
       ],
@@ -81,7 +81,7 @@
       "text": "Show the last vulnerability assessment of each system, what it found and the plan for each finding.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-010-4-R3"
         }
       ],
@@ -95,11 +95,11 @@
       "text": "Show your patch sources for each system and the dated evaluation of every security patch released in the period.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-007-6-R2.1"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-007-6-R2.2"
         }
       ],
@@ -113,11 +113,11 @@
       "text": "For each applicable patch, show when it was applied or the mitigation plan, its due date and any approved extension.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-007-6-R2.3"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-007-6-R2.4"
         }
       ],
@@ -131,11 +131,11 @@
       "text": "Show the supply chain risk plan and, for a purchase in the period, the risks assessed and what was done about them.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R1.1"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R2"
         }
       ],
@@ -147,15 +147,15 @@
       "text": "For a chosen vendor, show what was agreed on incident response and vulnerability disclosure, and each notice received from it.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R1.2"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R1.2.2"
         },
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-013-2-R1.2.4"
         }
       ],
@@ -167,7 +167,7 @@
       "text": "Show the incident response plan with its criteria for a reportable incident and an attempt, and each event judged against them.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-008-6-R1"
         }
       ],
@@ -179,7 +179,7 @@
       "text": "For each reportable incident or attempt, show when it was determined, who was notified, when, and the receipt.",
       "clauses": [
         {
-          "set": "nerc/cip-software@2026-12-23",
+          "set": "nerc/cip-software@2026-12-23-data2",
           "clause": "CIP-008-6-R4"
         }
       ],

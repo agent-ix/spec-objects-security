@@ -16,7 +16,7 @@ description: >-
 clauseSets:
   - authority: nerc
     id: cip-software
-    version: "2026-12-23"
+    version: "2026-12-23-data2"
   - authority: nerc
     id: cip-access-logging
     version: "2026-12-23"

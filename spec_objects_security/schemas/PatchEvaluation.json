@@ -44,12 +44,27 @@
   "required": [
     "id",
     "title",
-    "type"
+    "type",
+    "source",
+    "evaluated_on",
+    "evaluated_by"
   ],
   "unevaluatedProperties": {
     "not": {}
   },
   "description": "One evaluation of a patch source.",
+  "anyOf": [
+    {
+      "required": [
+        "found"
+      ]
+    },
+    {
+      "required": [
+        "nothing_found"
+      ]
+    }
+  ],
   "not": {
     "required": [
       "found",

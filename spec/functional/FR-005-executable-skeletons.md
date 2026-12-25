@@ -26,6 +26,13 @@ fixtures that fail for a named reason, so that the skeletons are the module's
 executable positive fixtures and the negatives pin what the schemas and the
 engine refuse.
 
+The skeleton of a type that a clause set of this module accepts as
+`repository-record:<type>` SHALL be a blank form
+instead: every value that the author supplies, except `id` and `title`, is an empty
+string, so the unedited skeleton fails validation and is no evidence. The valid
+corpus holds the filled form. These types are `patch_source`, `patch_evaluation`,
+`patch_decision` and `vulnerability_assessment`.
+
 ## Inputs
 
 - The rewritten skeletons `skeletons/<type>.md`, one per object type, and the
@@ -85,7 +92,7 @@ engine refuse.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | Every shipped skeleton, including `scope_exclusion` and each alternate, passes `quire validate` against this module with no error finding. | Test |
+| FR-005-AC-1 | Every shipped skeleton, including `scope_exclusion` and each alternate, but not a blank form, passes `quire validate` against this module with no error finding. | Test |
 | FR-005-AC-2 | For `asset`, `secret`, and `threat`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. | Test |
 | FR-005-AC-3 | In a bundle holding the skeletons' declarations (the test corpus), every declaration extracts with no diagnostic, so no `semantic.unresolved-type` finding, and every non-kernel `type.target.value` (kind `SemanticId`) starts with that bundle's `ix://<org>/<repo>/type/`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for the twenty-one field-bearing types, `clauses` `available` for the six clause-bearing types, `operations` `available` for `auth_flow`; `not_applicable` for every other kind. | Test |
@@ -99,6 +106,7 @@ engine refuse.
 | FR-005-AC-12 | The module package includes the FSL access-monitor rule required by FR-055 at `spec_objects_security/monitors/access_logging.fsl`. | Inspection |
 | FR-005-AC-13 | For each flow rule and required relation of the manifest that can deny something, the check in brackets is a line of the `expected-diagnostic.txt` of an invalid case. No two of them share a check. | Test |
 | FR-005-AC-14 | The fact rules of the manifest are those that have expected facts. The flow report of the valid corpus holds each expected field value and edge, and a report made without the rule holds none of them. No fact rule denies a document. | Test |
+| FR-005-AC-15 | The blank forms are the skeletons of exactly the types that a clause set lists as `repository-record:<type>`. Each fails validation unedited and with any one required value left blank; the filled form in the valid corpus passes. | Test |
 
 ## Dependencies
 

@@ -6,14 +6,17 @@ mod support;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
+use quire_rs::traceability::EvaluationDate;
+use quire_rs::{BundlePosture, Registry, validate_bundle_at};
 use serde_json::{Value, json};
 use support::shipped::{manifest, models, object_type, strings};
 use support::{
     copy_tree, corpus_findings, files, fixtures, members, module_args, quire, root, scratch,
+    validate,
 };
 
 const STARTER: [&str; 6] = [
@@ -981,6 +984,13 @@ fn a_component_that_serves_nothing_is_one_finding() {
             .get("allowed_links")
             .is_none()
     );
+    assert_eq!(
+        object_type(&manifest, "soup_record")["body_extraction"]["emit_edges"],
+        json!([{
+            "type": "references",
+            "target": {"from": "frontmatter_field", "path": ["serves"], "required": false},
+        }])
+    );
     let relation = relation(&manifest, "soup-record-serves-requirement");
     for (key, value) in [
         ("from", json!("soup_record")),
@@ -1002,46 +1012,48 @@ fn a_component_that_serves_nothing_is_one_finding() {
 }
 
 #[test]
-#[trace("FR-013-AC-3", "FR-013-AC-6")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
-fn the_serves_key_alone_is_a_reference_to_the_requirement() {
+#[trace("FR-013-AC-3")]
+fn the_serves_key_alone_satisfies_the_relation() {
+    let check = "soup-serves-no-requirement";
+    let corpus = Corpus::with("serves-only", &[]);
+    for target in [
+        "ix://example-org/security-kb/FR-001",
+        "ix://example-org/security-kb/NFR-001",
+    ] {
+        corpus.write("soup_record.md", &serving(Stated::Key, target));
+        assert_eq!(corpus.findings(check), [""; 0], "{target}");
+    }
+}
+
+#[test]
+#[trace("FR-013-AC-6")]
+fn the_serves_key_is_listed_by_quire_extract() {
     let skeleton = root().join("spec_objects_security/skeletons/soup_record.md");
     let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
     assert!(!skeleton.lines().any(|line| line.starts_with("serves:")));
 
-    let target = "ix://example-org/security-kb/FR-001";
-    let read = |stated| {
-        let corpus = Corpus::with(&format!("serves-{stated:?}"), &[]);
-        corpus.write("soup_record.md", &serving(stated, target));
-        let found = corpus.findings("soup-serves-no-requirement");
-        let mut edges: Vec<_> = edges(&corpus, "soup_record.md")
-            .iter()
-            .map(|edge| (edge["type"].clone(), edge["target"].clone()))
-            .collect();
-        edges.sort_by_key(|edge| format!("{edge:?}"));
-        (found, edges)
-    };
-    let link = read(Stated::Link);
-    assert_eq!(link.0, [""; 0]);
-    assert!(
-        link.1.iter().any(|(verb, target)| verb == "references"
-            && target
-                .as_str()
-                .is_some_and(|target| target.ends_with("FR-001"))),
-        "{link:?}"
+    let corpus = Corpus::with("serves-extract", &[]);
+    corpus.write(
+        "soup_record.md",
+        &serving(Stated::Key, "ix://example-org/security-kb/FR-001"),
     );
-    assert_eq!(read(Stated::Key), link);
+    let edges = edges(&corpus, "soup_record.md");
+    assert!(
+        edges.contains(&json!({"type": "references", "target": "FR-001"})),
+        "{edges:?}"
+    );
 }
 
 /// `serves` alone gives the same number of findings as a link alone.
 #[test]
 #[trace("FR-013-AC-4", "FR-013-AC-7")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
 fn the_serves_key_counts_for_a_requirement_that_is_loaded() {
     let check = "soup-serves-no-requirement";
     let corpus = Corpus::with("serves-target", &[]);
     for (target, count) in [
         ("ix://example-org/shared-kb/FR-100", 0),
+        ("ix://example-org/shared-kb/FR-101", 0),
+        ("ix://example-org/security-kb/NFR-001", 0),
         ("ix://example-org/security-kb/THREAT-001", 1),
         ("ix://example-org/security-kb/FR-404", 1),
     ] {
@@ -1213,11 +1225,11 @@ fn a_link_in_the_text_of_a_component_asks_for_a_statement_too() {
 /// `serves` alone puts a requirement in scope, as a link alone does.
 #[test]
 #[trace("FR-030-AC-2", "FR-030-AC-9")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
 fn the_serves_key_alone_asks_for_a_statement() {
-    for (id, relation, check) in [
-        ("FR-003", FR_ROWS, FR_CHECK),
-        ("NFR-001", NFR_ROWS, NFR_CHECK),
+    for (repo, id, relation, check) in [
+        ("security-kb", "FR-003", FR_ROWS, FR_CHECK),
+        ("security-kb", "NFR-001", NFR_ROWS, NFR_CHECK),
+        ("shared-kb", "FR-101", FR_ROWS, FR_CHECK),
     ] {
         let corpus = Corpus::with(&format!("serves-only-{id}"), &[]);
         let quoted = format!("'{id}'");
@@ -1226,13 +1238,16 @@ fn the_serves_key_alone_asks_for_a_statement() {
             found.iter().filter(|line| line.contains(&quoted)).count()
         };
         assert_eq!(named(), 0, "{id} before");
-        let target = format!("ix://example-org/security-kb/{id}");
+        let target = format!("ix://example-org/{repo}/{id}");
+        let mut by_link = None;
         for stated in [Stated::Link, Stated::Key] {
             corpus.write("soup_record.md", &serving(stated, &target));
             let report = corpus.json(&["relations", "--json"]);
             let state = row(&report, relation, id);
             assert_eq!(state, uncovered(), "{stated:?} {id}");
             assert_eq!(named(), 1, "{stated:?} {id}");
+            let read = (corpus.findings(check), rows(&report, relation));
+            assert_eq!(by_link.get_or_insert_with(|| read.clone()), &read, "{id}");
         }
     }
 }
@@ -1532,4 +1547,196 @@ fn each_condition_of_a_starter_rule_decides_on_its_own() {
         assert_eq!(&found, subjects, "{check}");
     }
     assert_eq!(expected.len(), 7, "{expected:?}");
+}
+
+/// The `risk` and `threat` findings of the corpus on one evaluation date,
+/// taken from the engine itself so that the date can be fixed.
+fn untreated_on(corpus: &Corpus, date: &str) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let args = module_args();
+    let modules: Vec<&Path> = args.chunks(2).map(|pair| Path::new(&pair[1])).collect();
+    let date: EvaluationDate = date.parse().expect("a date");
+    let registry = Registry::load_module_set(&modules)
+        .expect("load the modules")
+        .with_evaluation_date(date);
+    let report = validate_bundle_at(&corpus.root, &registry, BundlePosture::Okf);
+    let all = || report.errors.iter().chain(&report.warnings);
+    let about = |reason: &str, id: &str| -> Vec<String> {
+        all()
+            .filter(|finding| finding.reason == reason && finding.message.contains(id))
+            .map(|finding| finding.message.clone())
+            .collect()
+    };
+    let interval = all()
+        .map(|finding| finding.message.clone())
+        .filter(|message| message.contains("validity_interval"))
+        .collect();
+    (
+        about("untreated-risk", "RISK-NEW"),
+        about("threat-without-treatment", "THREAT-UNASSESSED"),
+        interval,
+    )
+}
+
+/// A risk and a threat, each with one control that states `keys`.
+fn treated_by(name: &str, keys: &str) -> Corpus {
+    let corpus = Corpus::with(name, &["threat-model-threat-without-treatment"]);
+    corpus.risk("RISK-NEW", "THREAT-UNASSESSED", "undecided");
+    for (id, target) in [
+        ("CTRL-RISK", "RISK-NEW"),
+        ("CTRL-THREAT", "THREAT-UNASSESSED"),
+    ] {
+        corpus.control(id, "pseudonymize", "mitigates", target);
+        corpus.edit(
+            &format!("controls/{id}.md"),
+            "object: control\n",
+            &format!("object: control\n{keys}"),
+        );
+    }
+    corpus
+}
+
+const DATE: &str = "2026-06-15";
+
+/// A rejected, expired or future control leaves its risk and threat untreated.
+#[test]
+#[trace("FR-080-AC-1", "FR-080-AC-2")]
+fn a_control_not_in_force_treats_nothing() {
+    let cases = [
+        ("rejected", "status: Rejected\n"),
+        (
+            "expired",
+            "validity_interval: {start: \"2025-01-01T00:00:00Z\", end: \"2026-01-01T00:00:00Z\"}\n",
+        ),
+        (
+            "future",
+            "validity_interval: {start: \"2027-01-01T00:00:00Z\"}\n",
+        ),
+    ];
+    for (name, keys) in cases {
+        let (risk, threat, _) = untreated_on(&treated_by(name, keys), DATE);
+        for (found, control) in [(risk, "CTRL-RISK"), (threat, "CTRL-THREAT")] {
+            assert_eq!(found.len(), 1, "{name}: {found:#?}");
+            assert!(found[0].contains(control), "{name}: {found:#?}");
+        }
+    }
+}
+
+/// A control in force treats, also beside a rejected one.
+#[test]
+#[trace("FR-080-AC-3")]
+fn a_control_in_force_treats_its_risk_and_threat() {
+    let cases = [
+        ("unstated", ""),
+        (
+            "approved",
+            "status: approved\nvalidity_interval: {start: \"2026-01-01T00:00:00Z\", end: \"2027-01-01T00:00:00Z\"}\n",
+        ),
+    ];
+    for (name, keys) in cases {
+        let corpus = treated_by(name, keys);
+        for (id, target) in [
+            ("CTRL-OLD-RISK", "RISK-NEW"),
+            ("CTRL-OLD-THREAT", "THREAT-UNASSESSED"),
+        ] {
+            corpus.control(id, "pseudonymize", "mitigates", target);
+            corpus.edit(
+                &format!("controls/{id}.md"),
+                "object: control\n",
+                "object: control\nstatus: rejected\n",
+            );
+        }
+        let (risk, threat, interval) = untreated_on(&corpus, DATE);
+        assert!(risk.is_empty(), "{name}: {risk:#?}");
+        assert!(threat.is_empty(), "{name}: {threat:#?}");
+        assert!(interval.is_empty(), "{name}: {interval:#?}");
+    }
+}
+
+/// An interval of another shape is refused on the control.
+#[test]
+#[trace("FR-080-AC-4")]
+fn a_malformed_validity_interval_is_refused() {
+    let cases = [
+        ("{start: \"2026-01-01T00:00:00Z\"}", false),
+        ("{end: \"2027-01-01T00:00:00Z\"}", true),
+        (
+            "{start: \"2026-01-01T00:00:00Z\", until: \"2027-01-01T00:00:00Z\"}",
+            true,
+        ),
+        ("{start: tomorrow}", true),
+    ];
+    for (index, (value, refused)) in cases.into_iter().enumerate() {
+        let corpus = Corpus::with(&format!("shape-{index}"), &[]);
+        corpus.control("CTRL-SHAPE", "pseudonymize", "protects", "SINK-LOG");
+        corpus.edit(
+            "controls/CTRL-SHAPE.md",
+            "object: control\n",
+            &format!("object: control\nvalidity_interval: {value}\n"),
+        );
+        let lines = validate(&corpus.root).lines;
+        let found = lines.iter().any(|line| {
+            line.contains("CTRL-SHAPE.md")
+                && line.contains("semantic.record-invalid")
+                && line.contains("validity_interval")
+        });
+        assert_eq!(found, refused, "{value}: {lines:#?}");
+    }
+}
+
+/// Only a control in force clears a starter flow rule through `protects`.
+#[test]
+#[trace("FR-080-AC-5")]
+fn a_control_not_in_force_clears_no_starter_flow_rule() {
+    let states = [
+        ("status: rejected\n", false),
+        (
+            "validity_interval: {start: \"2000-01-01T00:00:00Z\", end: \"2001-01-01T00:00:00Z\"}\n",
+            false,
+        ),
+        (
+            "validity_interval: {start: \"2999-01-01T00:00:00Z\"}\n",
+            false,
+        ),
+        (
+            "status: approved\nvalidity_interval: {start: \"2000-01-01T00:00:00Z\"}\n",
+            true,
+        ),
+    ];
+    let rules = [
+        (
+            "encrypt-in-transit",
+            "flow-health-across-untrusted-boundary",
+            "CONN-HEALTH",
+        ),
+        (
+            "encrypt-in-transit",
+            "flow-personal-across-untrusted-boundary",
+            "CONN-PERSONAL",
+        ),
+        (
+            "anonymize",
+            "flow-regulated-data-to-uncovered-processor",
+            "SINK-NEW-EXPORT",
+        ),
+        ("anonymize", "flow-health-in-llm-prompt", "SINK-NEW-LLM"),
+        ("pseudonymize", "flow-health-in-log", "SINK-NEW-LOG"),
+        (
+            "validate-before-display",
+            "flow-health-display-unvalidated",
+            "SINK-NEW-UI",
+        ),
+    ];
+    for (check, (safeguard, case, subject)) in STARTER.into_iter().zip(rules) {
+        let corpus = Corpus::with(&format!("force-{check}"), &[case]);
+        for (keys, clears) in states {
+            corpus.control("CTRL-FIX", safeguard, "protects", subject);
+            corpus.edit(
+                "controls/CTRL-FIX.md",
+                "object: control\n",
+                &format!("object: control\n{keys}"),
+            );
+            let expected: &[&str] = if clears { &[] } else { &[subject] };
+            assert_eq!(denied(&corpus.flow(), check), expected, "{check}: {keys}");
+        }
+    }
 }

@@ -21,7 +21,7 @@ pub mod shipped;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub const ALLOWED: [&str; 2] = [
@@ -270,6 +270,21 @@ fn extract_document_members(
     document: &str,
     members: &[(String, String)],
 ) -> serde_json::Value {
+    let output = run_extract_members(corpus, document, members);
+    assert!(
+        output.status.success(),
+        "quire extract {document} failed:\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("quire extract prints JSON")
+}
+
+/// What `quire extract --semantic` does with one corpus document, refused or not.
+pub fn run_extract(corpus: &Path, document: &str) -> Output {
+    run_extract_members(corpus, document, &members())
+}
+
+fn run_extract_members(corpus: &Path, document: &str, members: &[(String, String)]) -> Output {
     let mut command = Command::new(quire());
     command
         .args(["--diagnostics-format", "json", "extract"])
@@ -281,11 +296,5 @@ fn extract_document_members(
             .arg("--repo")
             .arg(format!("{repo}={}", corpus.join(dir).display()));
     }
-    let output = command.output().expect("run quire extract");
-    assert!(
-        output.status.success(),
-        "quire extract {document} failed:\n{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    serde_json::from_slice(&output.stdout).expect("quire extract prints JSON")
+    command.output().expect("run quire extract")
 }

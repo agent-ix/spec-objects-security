@@ -109,7 +109,7 @@ fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)>
         .args(["clauses", "evaluate", "--json", "--module"])
         .arg(&directory)
         .args(["--authority", "nerc", "--set", SET])
-        .args(["--version", "2026-12-23"]);
+        .args(["--version", "2026-12-23-data2"]);
     for (dimension, value) in context {
         command.arg("--context").arg(format!("{dimension}={value}"));
     }
@@ -184,7 +184,7 @@ fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
     const NAME: &str = "nerc-cip-software-2026";
-    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23"];
+    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23-data2"];
     let work = scratch("nerc-consumer");
     let workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");
@@ -602,31 +602,31 @@ const CLAUSES: [(&str, &str, &[&str], bool); 20] = [
     (
         "CIP-010-4-R3",
         "Assess high and medium impact systems for vulnerabilities, with active assessments for high impact systems",
-        &["patch-records"],
+        &["vulnerability-assessment-records"],
         false,
     ),
     (
         "CIP-007-6-R2.1",
         "Run a patch management process with identified patch sources for high and medium impact systems",
-        &["patch-records"],
+        &["patch-source-records"],
         false,
     ),
     (
         "CIP-007-6-R2.2",
         "Evaluate released security patches at least every 35 days for high and medium impact systems",
-        &["patch-records"],
+        &["patch-evaluation-records"],
         false,
     ),
     (
         "CIP-007-6-R2.3",
         "Apply applicable patches or plan their mitigation within 35 days of the evaluation for high and medium impact systems",
-        &["patch-records", "release-records"],
+        &["patch-action-records", "release-records"],
         false,
     ),
     (
         "CIP-007-6-R2.4",
         "Implement each patch mitigation plan for high and medium impact systems within the timeframe in the plan, unless the CIP Senior Manager or delegate approves a revision or extension",
-        &["patch-records"],
+        &["patch-plan-records"],
         false,
     ),
     (
@@ -682,31 +682,30 @@ const CLAUSES: [(&str, &str, &[&str], bool); 20] = [
 #[trace("FR-049-AC-2", "FR-049-AC-7")]
 #[test]
 fn every_cip_clause_binds_a_utility_not_a_supplier_and_waits_for_an_answer() {
-    let expected = |outcome: fn(bool) -> &'static str, dimensions: &[&str]| {
+    type Outcome = (&'static str, &'static [&'static str]);
+    let expected = |outcome: fn(bool) -> Outcome| {
         CLAUSES
             .iter()
             .map(|(id, _, _, high_only)| {
+                let (state, dimensions) = outcome(*high_only);
                 let dimensions: Vec<_> = dimensions.iter().map(|d| (*d).to_owned()).collect();
-                (
-                    (*id).to_owned(),
-                    (outcome(*high_only).to_owned(), dimensions),
-                )
+                ((*id).to_owned(), (state.to_owned(), dimensions))
             })
             .collect::<BTreeMap<_, _>>()
     };
     assert_eq!(
         evaluate(&[]),
-        expected(|_| "unresolved", &["responsible-entity", "impact-rating"]),
+        expected(|_| ("unresolved", &["responsible-entity", "impact-rating"])),
         "no answer"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "utility")]),
-        expected(|_| "unresolved", &["impact-rating"]),
+        expected(|_| ("unresolved", &["impact-rating"])),
         "utility without a rating"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "utility"), ("impact-rating", "high")]),
-        expected(|_| "binding", &[]),
+        expected(|_| ("binding", &[])),
         "high impact utility"
     );
     assert_eq!(
@@ -714,15 +713,16 @@ fn every_cip_clause_binds_a_utility_not_a_supplier_and_waits_for_an_answer() {
             ("responsible-entity", "utility"),
             ("impact-rating", "medium")
         ]),
-        expected(
-            |high_only| if high_only { "not_binding" } else { "binding" },
-            &[]
-        ),
+        expected(|high_only| if high_only {
+            ("not_binding", &["impact-rating"])
+        } else {
+            ("binding", &[])
+        }),
         "medium impact utility"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "supplier")]),
-        expected(|_| "not_binding", &[]),
+        expected(|_| ("not_binding", &["responsible-entity"])),
         "supplier"
     );
 }

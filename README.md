@@ -96,6 +96,8 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 
 The starter flow rules identify data paths that need review. They do not decide whether a safeguard is adequate or establish compliance. Threat-model flow rules require a threat on each covered classified connection crossing a boundary and each covered classified sink, and require every considered threat to have a mitigating control or an accepted, named risk. They do not generate threats or judge a person's risk decision.
 
+A control treats a risk or a threat with a `mitigates` entry in its frontmatter `relationships`, and clears a starter flow rule with a `protects` entry and a safeguard, only while it is in force. A control with `status: rejected`, or whose `validity_interval` has ended or has not started, leaves the risk (`untreated-risk`) and the threat (`threat-without-treatment`) untreated, and the finding names it. It also leaves the flow-rule denial in place. State the interval as `validity_interval: {start: "2026-01-01T00:00:00Z", end: "2027-01-01T00:00:00Z"}`, where `end` is optional. A control with no `status` counts, and so does a control with no `validity_interval`: it states no limit, which is not a confirmation that it is current. No check reads `verification_interval_days`. These rules need a Quire with quire-rs FR-105.
+
 - HIPAA transmission security: [45 CFR § 164.312(e)(1)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312).
 - HIPAA business associates: [45 CFR § 164.502(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502) and [§ 164.504(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504).
 - GDPR: [Articles 28 and 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/) cover processor obligations and security of processing, including pseudonymisation and encryption.
@@ -250,10 +252,11 @@ with the recorded `fsl` verdicts and the result to expect. Raise the version in 
 
 The crate `agent-ix-flow-monitor` in `crates/flow-monitor/` turns a declared flow
 rule about data sinks into a rule and a request for `fsl monitor`. Its input is the
-output of `quire relations --flow --json`. It writes the sinks, processor agreements
-and controls of the model into the rule, so the module ships no finished one:
-generate the rule again when the model changes. Of the starter rules, the four about
-sinks can be generated and the two about an untrusted boundary cannot.
+output of `quire relations --flow --json` and the evaluation date that the caller
+supplies. It writes the sinks and processor agreements of the model, and the controls
+in force on that date, into the rule, so the module ships no finished one: generate
+the rule again when the model changes or a control ends. Of the starter rules, the
+four about sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
 what the generator refuses and what a pass does not prove. The crate also reads the
 `watches` lines of any rule file. A rule about readings states there which readings it
@@ -283,7 +286,7 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
 | `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 (R4 and R5 of it); module snapshot dated 2026-12-23; versions in force then, inactive after 2028-06-30; not independently verified |
-| `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
+| `nerc/cip-software@2026-12-23-data2` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
@@ -385,7 +388,7 @@ this pack in the same way. Update both together.
 | `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15-data2; FDA premarket cybersecurity guidance module version 2026-02-03-data2; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
 
 The NERC CIP profile asks for facts that only the utility can give. Without the
@@ -449,7 +452,9 @@ checks that each has one.
 `regulated_categories` checks what a carried classification without stated
 categories gives.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
-and that each `<type>.sysml.md` validates in place of its table form.
+and that each `<type>.sysml.md` validates in place of its table form. The
+skeletons of the record types that a clause set accepts are blank forms: each
+fails validation unedited, and its filled form in the corpus passes.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.

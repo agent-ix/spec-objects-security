@@ -1,6 +1,6 @@
 manifest_version: 1.0.0
 name: spec-objects-security
-version: 0.2.0
+version: 0.3.0
 description: 'Filament Module: tier-2 security and identity ObjectTypes (threats, controls, auth flows, secrets, policies)'
 depends_on:
 - name: spec-artifacts-process
@@ -743,6 +743,10 @@ object_types:
           from: frontmatter_field
           path: [verification_evidence_refs]
           required: false
+        validity_interval:
+          from: frontmatter_field
+          path: [validity_interval]
+          required: false
         verification_interval_days:
           from: frontmatter_field
           path: [verification_interval_days]
@@ -971,6 +975,13 @@ object_types:
           from: section_body
           after_heading: Properties
           required: false
+    # serves is a reference field: each entry is a references edge (FR-013).
+    emit_edges:
+    - type: references
+      target:
+        from: frontmatter_field
+        path: [serves]
+        required: false
 - name: scope_exclusion
   data_schema:
     schema: schemas/ScopeExclusion.json
@@ -1279,7 +1290,7 @@ object_types:
         provider:
           from: frontmatter_field
           path: [provider]
-          required: false
+          required: true
         location:
           from: frontmatter_field
           path: [location]
@@ -1287,7 +1298,7 @@ object_types:
         assets:
           from: frontmatter_field
           path: [assets]
-          required: false
+          required: true
 - name: patch_evaluation
   frontmatter_schema_ref: schemas/PatchEvaluation.json
   data_schema:
@@ -1301,15 +1312,15 @@ object_types:
         source:
           from: frontmatter_field
           path: [source]
-          required: false
+          required: true
         evaluated_on:
           from: frontmatter_field
           path: [evaluated_on]
-          required: false
+          required: true
         evaluated_by:
           from: frontmatter_field
           path: [evaluated_by]
-          required: false
+          required: true
         found:
           from: frontmatter_field
           path: [found]
@@ -1405,19 +1416,19 @@ object_types:
         assessed_on:
           from: frontmatter_field
           path: [assessed_on]
-          required: false
+          required: true
         assessed_by:
           from: frontmatter_field
           path: [assessed_by]
-          required: false
+          required: true
         method:
           from: frontmatter_field
           path: [method]
-          required: false
+          required: true
         assets:
           from: frontmatter_field
           path: [assets]
-          required: false
+          required: true
         vulnerabilities:
           from: frontmatter_field
           path: [vulnerabilities]
@@ -1530,6 +1541,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [encrypt-in-transit]
     check: health-across-untrusted-boundary
@@ -1555,6 +1569,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [encrypt-in-transit]
     check: personal-across-untrusted-boundary
@@ -1583,6 +1600,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [anonymize]
     - path: []
@@ -1617,6 +1637,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [anonymize, pseudonymize]
     - path: []
@@ -1648,6 +1671,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [pseudonymize]
     check: health-in-log
@@ -1676,6 +1702,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [validate-before-display]
     check: health-display-unvalidated
@@ -1755,6 +1784,9 @@ traceability:
       - edge: mitigates
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: id
       present: true
     - path:
@@ -1955,6 +1987,10 @@ traceability:
     where: {field: decision, values: [undecided, not_accepted]}
     edges: [mitigates]
     to: []
+    # FR-080: only a control in force treats a risk.
+    to_require:
+    - {field: status, none_of: [rejected]}
+    - {field: validity_interval, in_effect: true}
     direction: incoming
     check: untreated-risk
   - name: processing-activity-scopes-nothing
@@ -2000,11 +2036,11 @@ traceability:
     direction: outgoing
     check: unjustified-security-nfr
   # A component that serves no requirement is unjustified scope (PLAT-1598).
-  # The `serves` frontmatter list is the single authored source; the engine
-  # harvests each ix:// value in it as a `references` edge, which this rule reads
-  # (a manifest cannot bind a list field to a typed verb). Reviewer-authored;
-  # promotion never writes it. A cross-repository target satisfies the
-  # constrained `to` once the repositories are loaded together.
+  # The `serves` frontmatter list is the single authored source; the
+  # `emit_edges` entry of `soup_record` makes each of its values a `references`
+  # edge, which this rule reads. Reviewer-authored; promotion never writes it.
+  # A cross-repository target satisfies the constrained `to` once the
+  # repositories are loaded together.
   - name: soup-record-serves-requirement
     from: soup_record
     edges: [references]

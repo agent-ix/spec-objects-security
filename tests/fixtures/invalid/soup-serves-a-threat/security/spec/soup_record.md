@@ -5,7 +5,7 @@ type: soup_record
 object: soup_record
 purl: "pkg:cargo/example-http-client@1.4.2"
 serves:
-  - ix://example-org/security-kb/FR-001
+  - ix://example-org/security-kb/THREAT-001
 ---
 <!-- soup_record authoring skeleton (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):

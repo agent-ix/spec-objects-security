@@ -4,6 +4,7 @@
 use ix_trace_rs::implements;
 
 use crate::error::{Error, ErrorCode};
+use crate::in_force::EndpointTest;
 use crate::report::{Condition, Report, Rule, Step, safe};
 use crate::{CATEGORIES, KINDS};
 
@@ -38,6 +39,8 @@ pub struct Mapped<'a> {
     pub side: Side,
     pub source: Source,
     pub values: Vec<&'a str>,
+    /// The tests that a control has to pass to give its safeguards.
+    pub require: &'a [EndpointTest],
     /// The place in the declared rule, with path, field and values.
     pub origin: String,
 }
@@ -141,6 +144,22 @@ fn map<'a>(
     };
     let source = source(condition)
         .ok_or_else(|| refused("no event or model fact is mapped to this path and field"))?;
+    // A test of a document can be applied only where the generator picks the
+    // documents itself: the controls that protect a sink.
+    let mut steps = condition
+        .path
+        .iter()
+        .chain(condition.any_path.iter().flatten())
+        .flatten();
+    let require: &[EndpointTest] = match (source, condition.path.as_deref()) {
+        (Source::Safeguards, Some([step])) => &step.require,
+        _ if steps.any(|step| !step.require.is_empty()) => {
+            return Err(refused(
+                "a `require` on this path cannot be checked at run time",
+            ));
+        }
+        _ => &[],
+    };
     let values: Vec<&str> = values.iter().map(String::as_str).collect();
     if values.is_empty() {
         return Err(refused("the list of values is empty"));
@@ -167,11 +186,12 @@ fn map<'a>(
             values.join(", ")
         ),
         values,
+        require,
     })
 }
 
 /// Every condition of a rule, in its order: those of `match` first.
-#[implements("FR-064-AC-3", "FR-056-AC-3", "FR-059-AC-1")]
+#[implements("FR-064-AC-3", "FR-064-AC-20", "FR-056-AC-3", "FR-059-AC-1")]
 pub fn conditions<'a>(report: &Report, rule: &'a Rule) -> Result<Vec<Mapped<'a>>, Error> {
     let name = &rule.name;
     if rule.subject != ["data_sink"] {

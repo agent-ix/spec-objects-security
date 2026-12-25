@@ -1,6 +1,8 @@
 node_modules
 target/
+*-target/
 /tools/quire-cli/
+/tools/quire-rs/
 /tools/spec-artifacts-process/
 /tools/spec-clauses-us-health/
 *.log
