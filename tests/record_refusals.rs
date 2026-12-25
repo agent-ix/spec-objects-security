@@ -116,7 +116,7 @@ fn a_finding_that_does_not_conform_states_what_is_missing() {
 }
 
 #[test]
-#[trace("FR-054-AC-7", "FR-054-AC-8")]
+#[trace("FR-054-AC-14")]
 fn an_authorization_policy_relationship_governs_or_references() {
     check(
         "AuthorizationPolicyRelationship",
@@ -198,17 +198,44 @@ fn an_approved_reclassification_carries_its_evidence() {
 }
 
 #[test]
-#[trace("FR-077-AC-1", "FR-077-AC-2")]
+#[trace("FR-077-AC-2")]
 fn a_control_with_one_owner_keeps_its_other_relationships() {
     let owner = relation("owned_by_unit");
+    // A relationship that states no type is not counted as an owner.
+    let untyped = json!({ "target": ASSET });
     check(
         "ControlFrontmatter",
         &json!({}),
         &[
             json!({ "relationships": [owner, relation("mitigates")] }),
             json!({ "relationships": [relation("mitigates"), relation("references")] }),
+            json!({ "relationships": [untyped] }),
+            json!({ "relationships": [owner, untyped] }),
         ],
         &[json!({ "relationships": [owner, owner] })],
+    );
+}
+
+#[test]
+#[trace("FR-047-AC-3")]
+fn a_reclassification_names_each_endpoint_once() {
+    let from = relation("reclassifies_from");
+    let to = relation("reclassifies_to");
+    // A relationship that states no type is not counted as an endpoint.
+    let untyped = json!({ "target": ASSET });
+    check(
+        "ClassReclassificationFrontmatter",
+        &json!({ "status": "proposed" }),
+        &[
+            json!({ "relationships": [from, to] }),
+            json!({ "relationships": [untyped] }),
+            json!({ "relationships": [from, untyped] }),
+            json!({ "relationships": [to, untyped] }),
+        ],
+        &[
+            json!({ "relationships": [from, from] }),
+            json!({ "relationships": [to, to] }),
+        ],
     );
 }
 

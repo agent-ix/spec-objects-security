@@ -2330,7 +2330,7 @@ fn a_result_lists_at_most_100_gaps_and_violations() {
 
 #[test]
 #[trace("FR-061-AC-23")]
-fn a_result_with_an_unknown_outcome_reason_or_number_is_refused() {
+fn a_result_with_an_unknown_outcome_or_reason_is_refused() {
     let versions = [RESULT_V1, RESULT].map(validator);
     let incomplete = result("incomplete");
     for (path, value) in [("/outcome", json!("zz")), ("/reasons/0", json!("zz"))] {
@@ -2369,15 +2369,57 @@ fn a_result_with_an_unknown_outcome_reason_or_number_is_refused() {
              window_mismatch stream_cut no_window verdict_undecided monitor_failed rule_changed"
         )
     );
+}
 
-    // Any count: a number of lines has no other rule that could refuse it first.
-    let pass = result("pass");
+/// Each count at `paths` of the valid `document` takes 0 to 9007199254740991.
+#[track_caller]
+fn assert_counts_are_bounded(schema: &Validator, document: &Value, paths: &[String]) {
     let largest = 9_007_199_254_740_991_u64;
-    let results = &versions[1];
-    let lines = |count: Value| with(&pass, "/lines", "count", count);
-    assert_accepted(results, "the largest number", &lines(json!(largest)));
-    for count in [json!(-1), json!(largest + 1)] {
-        assert_refused(results, "a count", &lines(count), "/lines/count", "");
+    for path in paths {
+        let (object, member) = path.rsplit_once('/').expect("a path");
+        let set = |count: Value| with(document, object, member, count);
+        assert!(document.pointer(path).is_some(), "{path} exists");
+        assert_accepted(schema, path, &set(json!(largest)));
+        for (count, bound) in [
+            (json!(largest + 1), "greater than the maximum of"),
+            (json!(-1), "less than the minimum of 0"),
+        ] {
+            assert_refused(schema, path, &set(count), path, bound);
+        }
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-23")]
+fn every_count_of_a_result_and_a_window_close_is_bounded() {
+    let owned = |paths: &str| -> Vec<String> { paths.split(' ').map(str::to_owned).collect() };
+    let both = "/windows /events/expected /events/seen /subjects/expected /subjects/seen \
+                /gaps/count /violations/count";
+    let full = result("violation-with-gap");
+    assert_counts_are_bounded(&validator(RESULT_V1), &first_version(&full), &owned(both));
+    let added = format!("{both} /watched/count /watched/unclassified /lines/count");
+    assert_counts_are_bounded(&validator(RESULT), &full, &owned(&added));
+
+    let [_, _, access] = first_window();
+    let [_, _, sink] = sink_window();
+    let [_, reading, _] = reading_events();
+    let writes: Vec<String> = sink["window"]["writes"]
+        .as_object()
+        .expect("the writes")
+        .keys()
+        .map(|kind| format!("/window/writes/{kind}"))
+        .collect();
+    assert_eq!(writes.len(), 8, "a count for each kind of sink");
+    for (model, close, paths) in [
+        (EVENT, access, owned("/window/events /window/accesses")),
+        (SINK_EVENT, sink, [owned("/window/events"), writes].concat()),
+        (
+            READING_EVENT,
+            reading,
+            owned("/window/events /window/readings"),
+        ),
+    ] {
+        assert_counts_are_bounded(&validator(model), &close, &paths);
     }
 }
 
@@ -2417,19 +2459,21 @@ fn a_member_of_an_observation_has_its_type_its_value_and_nothing_else() {
 }
 
 #[test]
-#[trace("FR-061-AC-7")]
+#[trace("FR-061-AC-7", "FR-061-AC-8", "FR-061-AC-24")]
 fn a_result_of_version_1_without_any_one_member_is_refused_by_name() {
     let first = validator(RESULT_V1);
     let full = first_version(&result("violation-with-gap"));
     assert_accepted(&first, "version 1", &full);
-    for member in full.as_object().expect("an object").keys() {
-        assert_refused(
-            &first,
-            member,
-            &without(&full, "", member),
-            "",
-            &format!("\"{member}\" is a required property"),
-        );
+    for (object, members) in objects(&full) {
+        for member in members {
+            assert_refused(
+                &first,
+                &format!("{object}/{member}"),
+                &without(&full, &object, &member),
+                &object,
+                &format!("\"{member}\" is a required property"),
+            );
+        }
     }
     let other = with(&full, "", "schema", json!("monitoring-session-result/v2"));
     assert_refused(&first, "another version", &other, "/schema", "");
