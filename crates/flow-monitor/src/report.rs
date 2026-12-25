@@ -6,8 +6,10 @@ use ix_trace_rs::implements;
 use serde::Deserialize;
 use serde::de::IgnoredAny;
 use serde_json::Value;
+use time::Date;
 
 use crate::error::{Error, ErrorCode};
+use crate::in_force::EndpointTest;
 
 const SCHEMA: &str = "quire.flow-report/v1";
 const MAX_TEXT: usize = 128;
@@ -58,6 +60,9 @@ pub struct Step {
     pub edge: String,
     pub direction: String,
     pub to: Vec<String>,
+    /// The tests that a document has to pass to be reached (FR-105).
+    #[serde(default)]
+    pub require: Vec<EndpointTest>,
 }
 
 #[derive(Deserialize)]
@@ -208,6 +213,11 @@ impl Report {
 }
 
 impl Document {
+    /// Whether the document passes every test of a `require` list on `on`.
+    pub fn is_in_force(&self, require: &[EndpointTest], on: Date) -> bool {
+        require.iter().all(|test| test.passes(&self.fields, on))
+    }
+
     /// The one text of a field, or none when the document does not state it.
     pub fn text(&self, field: &str) -> Result<Option<&str>, Error> {
         match self.fields.get(field) {

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::LazyLock;
 
-use agent_ix_flow_monitor::{MonitorRule, REQUEST_FILE, RULE_FILE, generate};
+use agent_ix_flow_monitor::{Date, MonitorRule, Month, REQUEST_FILE, RULE_FILE, generate};
 use serde_json::Value;
 
 use super::{copy_tree, fixtures, module_args, own_name, quire, root, scratch};
@@ -128,8 +128,28 @@ pub fn facts<'a>(report: &'a mut Value, archetype: &str, id: &str) -> &'a mut Va
         .unwrap_or_else(|| panic!("no facts of {id}"))
 }
 
+pub fn day(year: i32, month: Month, day: u8) -> Date {
+    Date::from_calendar_date(year, month, day).expect("a date")
+}
+
+/// The evaluation date of a test that is not about one. No control of the fixture
+/// model states a validity.
+pub fn on() -> Date {
+    day(2026, Month::June, 1)
+}
+
+/// The report of the fixture model in which the control that pseudonymizes the
+/// prompts of `SINK-PSEUDO` states `keys` too.
+pub fn report_with_prompt_control(keys: &str) -> String {
+    report_of_changed_model(
+        "CTRL-PSEUDO-PROMPT.md",
+        "object: control\n",
+        &format!("object: control\n{keys}"),
+    )
+}
+
 pub fn generated(report: &str, rule: &str) -> MonitorRule {
-    generate(report, rule).unwrap_or_else(|e| panic!("{rule}: {e}"))
+    generate(report, rule, on()).unwrap_or_else(|e| panic!("{rule}: {e}"))
 }
 
 /// The files in the repository for a rule.

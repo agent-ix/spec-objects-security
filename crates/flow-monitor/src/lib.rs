@@ -9,9 +9,10 @@
 //! readings (FR-067), which readings.
 //!
 //! Nothing here decides whether a rule holds. The crate reads no file, starts no
-//! program and uses no network.
+//! program, reads no clock and uses no network.
 
 mod error;
+mod in_force;
 mod mapping;
 mod report;
 mod text;
@@ -22,6 +23,8 @@ use ix_trace_rs::implements;
 pub use error::{Error, ErrorCode};
 use mapping::Source;
 use report::{Report, safe};
+/// The evaluation date of [`generate`] and [`check`], and the month to make one with.
+pub use time::{Date, Month};
 pub use watches::{Watches, reading_watches_forms, watches, watches_line};
 
 /// The name of the rule file. The request names it.
@@ -59,6 +62,9 @@ pub struct MonitorRule {
 
 /// Generates the monitor rule for the rule `name` of a `quire.flow-report/v1`.
 ///
+/// `on` is the evaluation date: a control that does not pass the `require` of the
+/// rule on that day, such as a rejected or expired one, gives no safeguard.
+///
 /// # Errors
 ///
 /// When the report or the rule cannot be turned into a monitor rule that means the
@@ -68,9 +74,10 @@ pub struct MonitorRule {
     "FR-064-AC-6",
     "FR-064-AC-7",
     "FR-064-AC-8",
-    "FR-064-AC-10"
+    "FR-064-AC-10",
+    "FR-064-AC-19"
 )]
-pub fn generate(report: &str, name: &str) -> Result<MonitorRule, Error> {
+pub fn generate(report: &str, name: &str, on: Date) -> Result<MonitorRule, Error> {
     let report = Report::read(report)?;
     let rule = report.rule(name)?;
     let document = document_name(name)?;
@@ -91,7 +98,7 @@ pub fn generate(report: &str, name: &str) -> Result<MonitorRule, Error> {
         ));
     }
     Ok(MonitorRule {
-        rule: text::rule_file(&report, name, &clause, &conditions)?,
+        rule: text::rule_file(&report, name, &clause, &conditions, on)?,
         request: request(name, &document, &clause),
     })
 }
@@ -141,7 +148,8 @@ fn request(name: &str, document: &str, clause: &str) -> String {
 }
 
 /// The names of the files that differ from what [`generate`] gives now for the rule
-/// `name`. A file that does not exist is `None`, and differs.
+/// `name` on the evaluation date `on`. A file that does not exist is `None`, and
+/// differs.
 ///
 /// # Errors
 ///
@@ -150,10 +158,11 @@ fn request(name: &str, document: &str, clause: &str) -> String {
 pub fn check(
     report: &str,
     name: &str,
+    on: Date,
     rule: Option<&[u8]>,
     request: Option<&[u8]>,
 ) -> Result<Vec<&'static str>, Error> {
-    let now = generate(report, name)?;
+    let now = generate(report, name, on)?;
     let files = [
         (RULE_FILE, &now.rule, rule),
         (REQUEST_FILE, &now.request, request),

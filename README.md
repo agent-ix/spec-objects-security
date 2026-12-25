@@ -252,10 +252,11 @@ with the recorded `fsl` verdicts and the result to expect. Raise the version in 
 
 The crate `agent-ix-flow-monitor` in `crates/flow-monitor/` turns a declared flow
 rule about data sinks into a rule and a request for `fsl monitor`. Its input is the
-output of `quire relations --flow --json`. It writes the sinks, processor agreements
-and controls of the model into the rule, so the module ships no finished one:
-generate the rule again when the model changes. Of the starter rules, the four about
-sinks can be generated and the two about an untrusted boundary cannot.
+output of `quire relations --flow --json` and the evaluation date that the caller
+supplies. It writes the sinks and processor agreements of the model, and the controls
+in force on that date, into the rule, so the module ships no finished one: generate
+the rule again when the model changes or a control ends. Of the starter rules, the
+four about sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
 what the generator refuses and what a pass does not prove. The crate also reads the
 `watches` lines of any rule file. A rule about readings states there which readings it

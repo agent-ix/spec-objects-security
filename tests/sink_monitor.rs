@@ -14,7 +14,7 @@ use jsonschema::Validator;
 use serde_json::{Value, json};
 use support::flow::{
     DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, generated, report,
-    report_of_changed_model, report_of_changed_rule,
+    report_of_changed_model, report_of_changed_rule, report_with_prompt_control,
 };
 use support::fsl::{self, Run};
 use support::monitoring::{SINK_EVENT, sink_contract, sink_example, validator};
@@ -458,9 +458,34 @@ fn a_withdrawn_agreement_makes_the_same_write_a_violation() {
         Some(before.rule.as_bytes()),
         Some(before.request.as_bytes()),
     ];
-    let differs = check(&withdrawn, PROMPT, files[0], files[1]).expect("a rule");
+    let differs = check(&withdrawn, PROMPT, on(), files[0], files[1]).expect("a rule");
     assert_eq!(differs, [RULE_FILE]);
     assert_eq!(result(&generated(&withdrawn, PROMPT), &write), Violation);
+}
+
+#[test]
+#[trace("FR-064-AC-19")]
+fn a_control_that_is_not_in_force_leaves_the_write_a_violation() {
+    let write = health(LLM_PROMPT, "SINK-PSEUDO", "prov-x");
+    assert_eq!(result(&rule(PROMPT), &write), NonViolation);
+    for (keys, expected) in [
+        ("status: rejected\n", Violation),
+        (
+            "validity_interval: {start: \"2000-01-01T00:00:00Z\", end: \"2001-01-01T00:00:00Z\"}\n",
+            Violation,
+        ),
+        (
+            "validity_interval: {start: \"2999-01-01T00:00:00Z\"}\n",
+            Violation,
+        ),
+        (
+            "status: approved\nvalidity_interval: {start: \"2000-01-01T00:00:00Z\"}\n",
+            NonViolation,
+        ),
+    ] {
+        let files = generated(&report_with_prompt_control(keys), PROMPT);
+        assert_eq!(result(&files, &write), expected, "{keys}");
+    }
 }
 
 #[test]
