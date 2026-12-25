@@ -12,8 +12,8 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, corpus_findings, extract_semantic, fixtures, module_args, quire, root, scratch,
-    validate,
+    copy_tree, corpus_findings, extract_semantic, fixtures, members, module_args, quire, root,
+    scratch, validate,
 };
 
 /// A document of the valid corpus.
@@ -155,6 +155,50 @@ impl Corpus {
         assert_eq!(semantic["diagnostics"], json!([]), "{label}: {semantic}");
         semantic["record"].clone()
     }
+
+    /// The diagnostics of a case that `quire extract --semantic` refuses, as
+    /// `(kind, message)` pairs. It fails when a record is printed.
+    fn refused(&self, label: &str) -> Vec<(String, String)> {
+        let path = self.root.join(&self.document(label).path);
+        let mut command = Command::new(quire());
+        command
+            .args(["--diagnostics-format", "json", "extract"])
+            .arg(path)
+            .arg("--semantic")
+            .args(module_args());
+        for (repo, dir) in members() {
+            command
+                .arg("--repo")
+                .arg(format!("{repo}={}", self.root.join(dir).display()));
+        }
+        let output = command.output().expect("run quire extract");
+        let printed = String::from_utf8_lossy(&output.stdout);
+        let said = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(3), "{label}: {said}");
+        assert_eq!(printed, "", "{label}: no record of a refused document");
+        said.lines()
+            .map(|line| {
+                let value: Value = serde_json::from_str(line).expect("a JSON diagnostic");
+                let text = |key: &str| value[key].as_str().expect("a string").to_string();
+                (text("kind"), text("message"))
+            })
+            .collect()
+    }
+}
+
+/// Whether one diagnostic has this kind and holds this text.
+fn has(diagnostics: &[(String, String)], kind: &str, part: &str) -> bool {
+    diagnostics
+        .iter()
+        .any(|(found, message)| found == kind && message.contains(part))
+}
+
+/// The number, counted from 1, of the only line of `text` that is `line`.
+fn line_of(text: &str, line: &str) -> usize {
+    let mut found = text.lines().enumerate().filter(|(_, held)| *held == line);
+    let (at, _) = found.next().unwrap_or_else(|| panic!("no line {line:?}"));
+    assert!(found.next().is_none(), "two lines {line:?}");
+    at + 1
 }
 
 impl Drop for Corpus {
@@ -491,10 +535,8 @@ fn a_vulnerability_document_states_its_lifecycle_or_leaves_it_out() {
     assert_eq!(rest, bare, "nothing else changes");
 }
 
-/// Quire prints no record for a refused document, so the part of FR-015-AC-2
-/// about the record of a third column is not tested here.
 #[test]
-#[trace("FR-014-AC-3", "FR-014-AC-4", "FR-014-AC-5")]
+#[trace("FR-014-AC-3", "FR-014-AC-4", "FR-014-AC-5", "FR-015-AC-2")]
 fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     let good = valid("control.md");
     let skeleton = root().join("spec_objects_security/skeletons/control.md");
@@ -510,6 +552,7 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
         let text = replace(&text, "| EX-1 |", "| EX-1 | THIRD_COLUMN_ONE |");
         replace(&text, "| EX-2 |", "| EX-2 | THIRD_COLUMN_TWO |")
     };
+    let header = line_of(&third, "| Set | Clause | Title |");
     let corpus = Corpus::check(
         "control.md",
         &[
@@ -569,14 +612,64 @@ fn a_control_maps_two_columns_and_states_a_known_effectiveness() {
     for key in ["mappings", "effectiveness"] {
         assert!(bare.get(key).is_none(), "{key}: {bare}");
     }
-    let refused = corpus.document("a third column").findings.join("\n");
-    assert!(!refused.contains("THIRD_COLUMN"), "{refused}");
+    let code = "semantic.invalid-model-cell";
+    let unmatched = "header `Title` matches no property of the record key";
+    let found = &corpus.document("a third column").findings;
+    let at = format!("line {header}: {code}");
+    assert!(
+        found.iter().any(|line| !line.starts_with("warning: ")
+            && line.contains(&at)
+            && line.contains(unmatched)
+            && line.ends_with("[semantic]")),
+        "{found:#?}"
+    );
+    let diagnostics = corpus.refused("a third column");
+    let at = format!("at line {header}: {unmatched}");
+    assert!(has(&diagnostics, code, &at), "{diagnostics:#?}");
+    let said = format!("{found:?}{diagnostics:?}");
+    assert!(!said.contains("THIRD_COLUMN"), "{said}");
 }
 
-/// Quire prints no record for a refused document, so FR-023-AC-9 is not marked:
-/// the test shows its finding only.
 #[test]
-#[trace("FR-023-AC-8", "FR-023-AC-10")]
+#[trace("FR-024-AC-7")]
+fn a_trust_level_comes_from_the_frontmatter_and_not_from_the_properties_row() {
+    let good = valid("trust_boundary.md");
+    let row = "| trust_level | String |";
+    let without_key = drop_key(&good, "trust_level");
+    let (_, body) = good.split_once("\n---\n").expect("frontmatter");
+    assert!(without_key.contains(row) && body.contains(row));
+    let corpus = Corpus::check(
+        "trust_boundary.md",
+        &[
+            ("as shipped", good.clone(), &[]),
+            (
+                "no trust level key",
+                without_key,
+                &["\"trust_level\" is a required property"],
+            ),
+            ("no frontmatter", body.to_string(), &["[no-frontmatter]"]),
+        ],
+    );
+    assert_eq!(corpus.record("as shipped")["trust_level"], "untrusted");
+    let diagnostics = corpus.refused("no trust level key");
+    let missing = "required DSL key 'trust_level' (locator: frontmatter_field(trust_level))";
+    assert!(has(&diagnostics, "QuireError", missing), "{diagnostics:#?}");
+    let diagnostics = corpus.refused("no frontmatter");
+    let missing = "missing required 'type'";
+    assert!(has(&diagnostics, "QuireError", missing), "{diagnostics:#?}");
+    // A bundle only warns of a file with no frontmatter. `quire validate` of
+    // the file itself fails.
+    let status = Command::new(quire())
+        .arg("validate")
+        .arg(corpus.root.join(&corpus.document("no frontmatter").path))
+        .args(module_args())
+        .status()
+        .expect("run quire validate");
+    assert_eq!(status.code(), Some(3));
+}
+
+#[test]
+#[trace("FR-023-AC-8", "FR-023-AC-9", "FR-023-AC-10")]
 fn regulated_categories_come_from_the_frontmatter_only() {
     let good = valid("data_classification.md");
     let health = replace(
@@ -606,10 +699,15 @@ fn regulated_categories_come_from_the_frontmatter_only() {
         "{warned:#?}"
     );
     let refused = &corpus.document("section only").findings;
+    let from = "record key `regulatedCategories` is read from frontmatter, not from a section";
     assert!(
-        refused.iter().any(|line| !line.starts_with("warning: ")),
+        refused.iter().any(|line| !line.starts_with("warning: ")
+            && line.contains(code)
+            && line.contains(from)),
         "{refused:#?}"
     );
+    let diagnostics = corpus.refused("section only");
+    assert!(has(&diagnostics, code, from), "{diagnostics:#?}");
     let semantic = corpus.semantic("section and key");
     assert_eq!(
         semantic["record"]["regulatedCategories"],

@@ -999,7 +999,7 @@ fn field_reclassification_reports_uncovered_or_invalid_endpoints() {
     }
 }
 
-/// Implements: FR-024-AC-4, FR-024-AC-7.
+/// Implements: FR-024-AC-4.
 #[test]
 #[trace("FR-024-AC-4")]
 fn the_trust_level_is_the_authored_frontmatter_value() {

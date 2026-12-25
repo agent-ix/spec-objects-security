@@ -96,7 +96,8 @@ Status of this basis: not independently verified; authored and reviewed by AI ag
   `regulatedCategories` SHALL NOT be a record-sections key. The authored source of `level` stays as it is: its
   `## Properties` table row.
 - When a `## Regulated Categories` section appears without frontmatter `regulated_categories`, validation SHALL report an
-  error diagnostic `semantic.feature-not-extractable` with reason `frontmatter-owned`; the section data is never silently
+  error diagnostic `semantic.feature-not-extractable` saying that `regulatedCategories` is read from frontmatter,
+  not from a section; the section data is never silently
   dropped.
 - When a `## Regulated Categories` section and frontmatter `regulated_categories` both appear, validation SHALL report a
   warning, and the record SHALL use only the frontmatter list.
@@ -124,7 +125,8 @@ The module has `record-sections` enabled (FR-003), and by default quire-rs FR-08
 into any readable schema property of that name, which would accept a section form of `regulatedCategories`. The engine SHALL
 therefore make `regulatedCategories` a frontmatter-owned key in this module, using the module-scoped ownership mechanism of
 quoin FR-123. This is module-scoped ownership, not a precedent from the FR-075 systems members. The engine SHALL report the
-two section cases as stated in Behavior: an error (`semantic.feature-not-extractable`, reason `frontmatter-owned`) for a
+two section cases as stated in Behavior: an error (`semantic.feature-not-extractable`, saying that `regulatedCategories` is
+read from frontmatter, not from a section) for a
 section without frontmatter, and a warning for a section alongside frontmatter, with the record using only the frontmatter
 list. The engine changes and their test cases (a valid list, an unknown member, an empty list, a duplicated member, an absent
 field, a section-only error and a section-plus-frontmatter warning) are delivered by PLAT-1441. This requirement does not
@@ -153,7 +155,7 @@ used. Section forms are handled by the owned-key rule above.
 | FR-023-AC-6 | `[health, personal]` and `[financial]` validate; a classification with `level: restricted` and `regulated_categories: [health]` validates, and one with `regulated_categories: [health]` and no `personal` validates, so neither axis implies the other. | Test |
 | FR-023-AC-7 | The `data_classification` locator for `regulated_categories` has `required: false` and no `multiple: true`. | Inspection |
 | FR-023-AC-8 | The `data_classification` skeleton shows `regulated_categories` and validates with zero errors. | Test |
-| FR-023-AC-9 | A classification with a `## Regulated Categories` section and no frontmatter `regulated_categories` fails `quire validate` with an error diagnostic `semantic.feature-not-extractable`, reason `frontmatter-owned`, and the extracted record has no `regulatedCategories` key. | Test |
+| FR-023-AC-9 | A classification with a `## Regulated Categories` section and no frontmatter `regulated_categories` fails `quire validate` with an error diagnostic `semantic.feature-not-extractable` saying that `regulatedCategories` is read from frontmatter, not from a section. `quire extract --semantic` over the document exits non-zero with the same diagnostic and prints no record, so no `regulatedCategories` key reaches a consumer. | Test |
 | FR-023-AC-10 | A classification with a `## Regulated Categories` section and frontmatter `regulated_categories: [health]` reports a warning, and the extracted record carries `regulatedCategories: ["health"]` from the frontmatter only. | Test |
 | FR-023-AC-11 | A classification with `regulated_categories: [physical_operation]` validates, and its record carries `regulatedCategories: ["physical_operation"]`. A turbine asset that references it validates. A turbine-named classification that does not state the category has no `regulatedCategories` key. | Test |
 | FR-023-AC-12 | `quoin policy-analysis generate --watch physical_operation` (quoin FR-275), run over an authored policy with a turbine asset of that category and an asset without it, emits a question for each mapped role and verb without a direct grant on the turbine, and none for the other asset. A `--watch` value outside the vocabulary is refused with a message that lists all four members. | Test |
