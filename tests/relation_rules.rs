@@ -1674,3 +1674,61 @@ fn a_malformed_validity_interval_is_refused() {
         assert!(said.lines().any(refused), "{value}: {said}");
     }
 }
+
+/// Only a control in force clears a starter flow rule through `protects`.
+#[test]
+#[trace("FR-080-AC-5")]
+fn a_control_not_in_force_clears_no_starter_flow_rule() {
+    let states = [
+        ("status: rejected\n", false),
+        (
+            "validity_interval: {start: \"2000-01-01T00:00:00Z\", end: \"2001-01-01T00:00:00Z\"}\n",
+            false,
+        ),
+        (
+            "validity_interval: {start: \"2999-01-01T00:00:00Z\"}\n",
+            false,
+        ),
+        (
+            "status: approved\nvalidity_interval: {start: \"2000-01-01T00:00:00Z\"}\n",
+            true,
+        ),
+    ];
+    let rules = [
+        (
+            "encrypt-in-transit",
+            "flow-health-across-untrusted-boundary",
+            "CONN-HEALTH",
+        ),
+        (
+            "encrypt-in-transit",
+            "flow-personal-across-untrusted-boundary",
+            "CONN-PERSONAL",
+        ),
+        (
+            "anonymize",
+            "flow-regulated-data-to-uncovered-processor",
+            "SINK-NEW-EXPORT",
+        ),
+        ("anonymize", "flow-health-in-llm-prompt", "SINK-NEW-LLM"),
+        ("pseudonymize", "flow-health-in-log", "SINK-NEW-LOG"),
+        (
+            "validate-before-display",
+            "flow-health-display-unvalidated",
+            "SINK-NEW-UI",
+        ),
+    ];
+    for (check, (safeguard, case, subject)) in STARTER.into_iter().zip(rules) {
+        let corpus = Corpus::with(&format!("force-{check}"), &[case]);
+        for (keys, clears) in states {
+            corpus.control("CTRL-FIX", safeguard, "protects", subject);
+            corpus.edit(
+                "controls/CTRL-FIX.md",
+                "object: control\n",
+                &format!("object: control\n{keys}"),
+            );
+            let expected: &[&str] = if clears { &[] } else { &[subject] };
+            assert_eq!(denied(&corpus.flow(), check), expected, "{check}: {keys}");
+        }
+    }
+}
