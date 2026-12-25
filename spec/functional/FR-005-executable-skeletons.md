@@ -27,7 +27,7 @@ executable positive fixtures and the negatives pin what the schemas and the
 engine refuse.
 
 The skeleton of a type that a clause set of this module accepts as
-`repository-record:<type>` beside a customer document SHALL be a blank form
+`repository-record:<type>` SHALL be a blank form
 instead: every value that the author supplies, except `id` and `title`, is an empty
 string, so the unedited skeleton fails validation and is no evidence. The valid
 corpus holds the filled form. These types are `patch_source`, `patch_evaluation`,
@@ -106,7 +106,7 @@ corpus holds the filled form. These types are `patch_source`, `patch_evaluation`
 | FR-005-AC-12 | The module package includes the FSL access-monitor rule required by FR-055 at `spec_objects_security/monitors/access_logging.fsl`. | Inspection |
 | FR-005-AC-13 | For each flow rule and required relation of the manifest that can deny something, the check in brackets is a line of the `expected-diagnostic.txt` of an invalid case. No two of them share a check. | Test |
 | FR-005-AC-14 | The fact rules of the manifest are those that have expected facts. The flow report of the valid corpus holds each expected field value and edge, and a report made without the rule holds none of them. No fact rule denies a document. | Test |
-| FR-005-AC-15 | The blank forms are the skeletons of exactly the types that a clause set lists beside `customer-artifact`. Each fails validation unedited and with any one required value left blank; the filled form in the valid corpus passes. | Test |
+| FR-005-AC-15 | The blank forms are the skeletons of exactly the types that a clause set lists as `repository-record:<type>`. Each fails validation unedited and with any one required value left blank; the filled form in the valid corpus passes. | Test |
 
 ## Dependencies
 

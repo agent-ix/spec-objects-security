@@ -449,7 +449,9 @@ checks that each has one.
 `regulated_categories` checks what a carried classification without stated
 categories gives.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
-and that each `<type>.sysml.md` validates in place of its table form.
+and that each `<type>.sysml.md` validates in place of its table form. The
+skeletons of the record types that a clause set accepts are blank forms: each
+fails validation unedited, and its filled form in the corpus passes.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.

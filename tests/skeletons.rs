@@ -304,7 +304,7 @@ blank_forms! {
 
 #[trace("FR-005-AC-15")]
 #[test]
-fn each_type_accepted_beside_a_customer_document_has_a_blank_form() {
+fn each_type_accepted_by_a_clause_set_has_a_blank_form() {
     let mut accepted = std::collections::BTreeSet::new();
     for file in fs::read_dir(root().join("spec_objects_security/clauses")).expect("clauses") {
         let path = file.expect("entry").path();
@@ -324,14 +324,12 @@ fn each_type_accepted_beside_a_customer_document_has_a_blank_form() {
                 .flatten()
                 .filter_map(serde_json::Value::as_str)
                 .collect();
-            if producers.contains(&"customer-artifact") {
-                accepted.extend(
-                    producers
-                        .iter()
-                        .filter_map(|kind| kind.strip_prefix("repository-record:"))
-                        .map(str::to_owned),
-                );
-            }
+            accepted.extend(
+                producers
+                    .iter()
+                    .filter_map(|kind| kind.strip_prefix("repository-record:"))
+                    .map(str::to_owned),
+            );
         }
     }
     let blank = BLANK.iter().map(|(kind, _)| (*kind).to_owned()).collect();
