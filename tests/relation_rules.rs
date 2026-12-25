@@ -1633,12 +1633,17 @@ fn a_control_in_force_treats_its_risk_and_threat() {
     ];
     for (name, keys) in cases {
         let corpus = treated_by(name, keys);
-        corpus.control("CTRL-OLD", "pseudonymize", "mitigates", "RISK-NEW");
-        corpus.edit(
-            "controls/CTRL-OLD.md",
-            "object: control\n",
-            "object: control\nstatus: rejected\n",
-        );
+        for (id, target) in [
+            ("CTRL-OLD-RISK", "RISK-NEW"),
+            ("CTRL-OLD-THREAT", "THREAT-UNASSESSED"),
+        ] {
+            corpus.control(id, "pseudonymize", "mitigates", target);
+            corpus.edit(
+                &format!("controls/{id}.md"),
+                "object: control\n",
+                "object: control\nstatus: rejected\n",
+            );
+        }
         let (risk, threat, interval) = untreated_on(&corpus, DATE);
         assert!(risk.is_empty(), "{name}: {risk:#?}");
         assert!(threat.is_empty(), "{name}: {threat:#?}");
@@ -1656,11 +1661,16 @@ fn a_malformed_validity_interval_is_refused() {
         "{start: tomorrow}",
     ];
     for (index, value) in cases.iter().enumerate() {
-        let corpus = treated_by(
-            &format!("shape-{index}"),
-            &format!("validity_interval: {value}\n"),
+        let corpus = Corpus::with(&format!("shape-{index}"), &[]);
+        corpus.control("CTRL-SHAPE", "pseudonymize", "protects", "SINK-LOG");
+        corpus.edit(
+            "controls/CTRL-SHAPE.md",
+            "object: control\n",
+            &format!("object: control\nvalidity_interval: {value}\n"),
         );
-        let (_, _, interval) = untreated_on(&corpus, DATE);
-        assert!(!interval.is_empty(), "{value}");
+        let said = said(&corpus.run(&["validate", "--okf"], &[]));
+        let refused =
+            |line: &str| line.contains("CTRL-SHAPE") && line.contains("validity_interval");
+        assert!(said.lines().any(refused), "{value}: {said}");
     }
 }
