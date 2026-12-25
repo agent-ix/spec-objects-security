@@ -109,7 +109,7 @@ fn evaluate(context: &[(&str, &str)]) -> BTreeMap<String, (String, Vec<String>)>
         .args(["clauses", "evaluate", "--json", "--module"])
         .arg(&directory)
         .args(["--authority", "nerc", "--set", SET])
-        .args(["--version", "2026-12-23"]);
+        .args(["--version", "2026-12-23-data2"]);
     for (dimension, value) in context {
         command.arg("--context").arg(format!("{dimension}={value}"));
     }
@@ -184,7 +184,7 @@ fn the_impact_rating_decides_which_cip_clauses_bind_a_utility() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn utility_consumer_exports_applicability_and_missing_evidence() {
     const NAME: &str = "nerc-cip-software-2026";
-    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23"];
+    const KEY: [&str; 3] = ["nerc", SET, "2026-12-23-data2"];
     let work = scratch("nerc-consumer");
     let workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");

@@ -1,6 +1,6 @@
 manifest_version: 1.0.0
 name: spec-objects-security
-version: 0.2.0
+version: 0.3.0
 description: 'Filament Module: tier-2 security and identity ObjectTypes (threats, controls, auth flows, secrets, policies)'
 depends_on:
 - name: spec-artifacts-process

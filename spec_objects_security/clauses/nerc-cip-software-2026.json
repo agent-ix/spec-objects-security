@@ -3,7 +3,7 @@
   "authority": "nerc",
   "id": "cip-software",
   "title": "NERC CIP software and supply-chain requirements",
-  "version": "2026-12-23",
+  "version": "2026-12-23-data2",
   "reportingObligationSchema": "reporting-packs/v1",
   "rights": {
     "structure": "citation_only",

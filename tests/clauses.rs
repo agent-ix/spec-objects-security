@@ -392,7 +392,7 @@ fn reporting_extensions_leave_quire_clause_outcomes_unchanged_and_marker_is_opti
             "unresolved",
         ),
         (
-            ("nerc", "cip-software", "2026-12-23"),
+            ("nerc", "cip-software", "2026-12-23-data2"),
             "CIP-008-6-R4",
             "unresolved",
         ),
