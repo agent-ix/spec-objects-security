@@ -16,7 +16,7 @@ QUIRE_CLI_REV := 0607bbbbc21bf58e26a263b7efcf36848c80948f
 
 # The engine the Quire CLI is built with: the quire-rs commit that reads declared
 # reference fields, which no Quire CLI commit pins (FR-013).
-QUIRE_RS_REV := 0f5bc76efc7068f5945548999bb1017556c36250
+QUIRE_RS_REV := dd5813603e0d0c5f2de06c890782c2157d755d3d
 
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
