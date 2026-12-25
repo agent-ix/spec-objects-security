@@ -981,6 +981,13 @@ fn a_component_that_serves_nothing_is_one_finding() {
             .get("allowed_links")
             .is_none()
     );
+    assert_eq!(
+        object_type(&manifest, "soup_record")["body_extraction"]["emit_edges"],
+        json!([{
+            "type": "references",
+            "target": {"from": "frontmatter_field", "path": ["serves"], "required": false},
+        }])
+    );
     let relation = relation(&manifest, "soup-record-serves-requirement");
     for (key, value) in [
         ("from", json!("soup_record")),
@@ -1002,46 +1009,48 @@ fn a_component_that_serves_nothing_is_one_finding() {
 }
 
 #[test]
-#[trace("FR-013-AC-3", "FR-013-AC-6")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
-fn the_serves_key_alone_is_a_reference_to_the_requirement() {
+#[trace("FR-013-AC-3")]
+fn the_serves_key_alone_satisfies_the_relation() {
+    let check = "soup-serves-no-requirement";
+    let corpus = Corpus::with("serves-only", &[]);
+    for target in [
+        "ix://example-org/security-kb/FR-001",
+        "ix://example-org/security-kb/NFR-001",
+    ] {
+        corpus.write("soup_record.md", &serving(Stated::Key, target));
+        assert_eq!(corpus.findings(check), [""; 0], "{target}");
+    }
+}
+
+#[test]
+#[trace("FR-013-AC-6")]
+fn the_serves_key_is_listed_by_quire_extract() {
     let skeleton = root().join("spec_objects_security/skeletons/soup_record.md");
     let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
     assert!(!skeleton.lines().any(|line| line.starts_with("serves:")));
 
-    let target = "ix://example-org/security-kb/FR-001";
-    let read = |stated| {
-        let corpus = Corpus::with(&format!("serves-{stated:?}"), &[]);
-        corpus.write("soup_record.md", &serving(stated, target));
-        let found = corpus.findings("soup-serves-no-requirement");
-        let mut edges: Vec<_> = edges(&corpus, "soup_record.md")
-            .iter()
-            .map(|edge| (edge["type"].clone(), edge["target"].clone()))
-            .collect();
-        edges.sort_by_key(|edge| format!("{edge:?}"));
-        (found, edges)
-    };
-    let link = read(Stated::Link);
-    assert_eq!(link.0, [""; 0]);
-    assert!(
-        link.1.iter().any(|(verb, target)| verb == "references"
-            && target
-                .as_str()
-                .is_some_and(|target| target.ends_with("FR-001"))),
-        "{link:?}"
+    let corpus = Corpus::with("serves-extract", &[]);
+    corpus.write(
+        "soup_record.md",
+        &serving(Stated::Key, "ix://example-org/security-kb/FR-001"),
     );
-    assert_eq!(read(Stated::Key), link);
+    let edges = edges(&corpus, "soup_record.md");
+    assert!(
+        edges.contains(&json!({"type": "references", "target": "FR-001"})),
+        "{edges:?}"
+    );
 }
 
 /// `serves` alone gives the same number of findings as a link alone.
 #[test]
 #[trace("FR-013-AC-4", "FR-013-AC-7")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
 fn the_serves_key_counts_for_a_requirement_that_is_loaded() {
     let check = "soup-serves-no-requirement";
     let corpus = Corpus::with("serves-target", &[]);
     for (target, count) in [
         ("ix://example-org/shared-kb/FR-100", 0),
+        ("ix://example-org/shared-kb/FR-101", 0),
+        ("ix://example-org/security-kb/NFR-001", 0),
         ("ix://example-org/security-kb/THREAT-001", 1),
         ("ix://example-org/security-kb/FR-404", 1),
     ] {
@@ -1213,11 +1222,11 @@ fn a_link_in_the_text_of_a_component_asks_for_a_statement_too() {
 /// `serves` alone puts a requirement in scope, as a link alone does.
 #[test]
 #[trace("FR-030-AC-2", "FR-030-AC-9")]
-#[ignore = "PLAT-2916: the engine does not read serves as an edge"]
 fn the_serves_key_alone_asks_for_a_statement() {
-    for (id, relation, check) in [
-        ("FR-003", FR_ROWS, FR_CHECK),
-        ("NFR-001", NFR_ROWS, NFR_CHECK),
+    for (repo, id, relation, check) in [
+        ("security-kb", "FR-003", FR_ROWS, FR_CHECK),
+        ("security-kb", "NFR-001", NFR_ROWS, NFR_CHECK),
+        ("shared-kb", "FR-101", FR_ROWS, FR_CHECK),
     ] {
         let corpus = Corpus::with(&format!("serves-only-{id}"), &[]);
         let quoted = format!("'{id}'");
@@ -1226,13 +1235,16 @@ fn the_serves_key_alone_asks_for_a_statement() {
             found.iter().filter(|line| line.contains(&quoted)).count()
         };
         assert_eq!(named(), 0, "{id} before");
-        let target = format!("ix://example-org/security-kb/{id}");
+        let target = format!("ix://example-org/{repo}/{id}");
+        let mut by_link = None;
         for stated in [Stated::Link, Stated::Key] {
             corpus.write("soup_record.md", &serving(stated, &target));
             let report = corpus.json(&["relations", "--json"]);
             let state = row(&report, relation, id);
             assert_eq!(state, uncovered(), "{stated:?} {id}");
             assert_eq!(named(), 1, "{stated:?} {id}");
+            let read = (corpus.findings(check), rows(&report, relation));
+            assert_eq!(by_link.get_or_insert_with(|| read.clone()), &read, "{id}");
         }
     }
 }

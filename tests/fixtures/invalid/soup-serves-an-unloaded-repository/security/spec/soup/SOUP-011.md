@@ -8,7 +8,7 @@ name: example-parser-lib
 version: "2.4.0"
 supplier: unknown
 serves:
-  - ix://example-org/shared-kb/FR-100
+  - ix://example-org/unloaded-kb/FR-100
 known_anomalies:
   - statement: "Rejects inputs over 16 MiB without an error code."
     source_ref: ix://example-org/security-kb/ANOM-001
