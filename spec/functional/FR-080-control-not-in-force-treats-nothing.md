@@ -14,7 +14,7 @@ relationships:
 
 A `mitigates` edge alone does not show that a risk or a threat is treated: the control that writes it may have been
 rejected, may have ended or may not have started. The module SHALL count a control as treatment only when the control is
-in force. It states this with the endpoint tests of quire-rs FR-104.
+in force. It states this with the endpoint tests of quire-rs FR-105.
 
 ## Inputs
 
@@ -35,15 +35,15 @@ in force. It states this with the endpoint tests of quire-rs FR-104.
 - `validity_interval` is a mapping of `start` and an optional `end`, each an RFC 3339 date-time with a UTC designator or
   an offset. `start` is inclusive and `end` exclusive. It has the shape that `spec-objects-governance` gives its records.
   Any other key, a missing `start` or a value that is not a date-time is a validation error on the control.
-- A control SHALL count only when its interval covers the whole evaluation date, as quire-rs FR-104 reads it. An expired
+- A control SHALL count only when its interval covers the whole evaluation date, as quire-rs FR-105 reads it. An expired
   or not-yet-valid control SHALL NOT count.
 - A control with no `validity_interval` states no limit on its validity and SHALL count. A reader SHALL NOT take such a
   control to have been confirmed as current.
 - The evaluation date is the current UTC day unless the caller supplies one.
-- A finding SHALL name each control that was left out, with the field and the reason, as quire-rs FR-104 does.
+- A finding SHALL name each control that was left out, with the field and the reason, as quire-rs FR-105 does.
 - One control in force is enough: a rejected or expired control beside it raises no finding.
 - No rule compares `verification_interval_days` with a date. A control that states `expires_at` is refused.
-- The rules need a Quire with quire-rs FR-104. An older one does not load them.
+- The rules need a Quire with quire-rs FR-105. An older one does not load them.
 
 ## Acceptance Criteria
 

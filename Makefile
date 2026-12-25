@@ -15,9 +15,9 @@ CARGO ?= cargo
 QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
 
 # The quire-rs the pinned CLI is built with, ahead of the one it names: the
-# endpoint tests of FR-080 need quire-rs FR-104. Cargo.toml names the same
+# endpoint tests of FR-080 need quire-rs FR-105. Cargo.toml names the same
 # commit for the tests.
-QUIRE_RS_REV := 65cce6a5ff462fada4f0a56c6af01c013085dd25
+QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
@@ -80,7 +80,7 @@ modules:
 	git init -q tools/quire-rs
 	git -C tools/quire-rs fetch -q --depth 1 https://github.com/agent-ix/quire-rs $(QUIRE_RS_REV)
 	git -C tools/quire-rs checkout -q FETCH_HEAD
-	$(CARGO) install --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
+	$(CARGO) install --force --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
 		--config "patch.'https://github.com/agent-ix/quire-rs'.quire-rs.path='$(CURDIR)/tools/quire-rs'" quire-cli
 	rm -rf tools/spec-clauses-us-health
 	git init -q tools/spec-clauses-us-health
