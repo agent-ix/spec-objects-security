@@ -16,6 +16,7 @@ use serde_json::{Value, json};
 use support::shipped::{manifest, models, object_type, strings};
 use support::{
     copy_tree, corpus_findings, files, fixtures, members, module_args, quire, root, scratch,
+    validate,
 };
 
 const STARTER: [&str; 6] = [
@@ -1656,11 +1657,15 @@ fn a_control_in_force_treats_its_risk_and_threat() {
 #[trace("FR-080-AC-4")]
 fn a_malformed_validity_interval_is_refused() {
     let cases = [
-        "{end: \"2027-01-01T00:00:00Z\"}",
-        "{start: \"2026-01-01T00:00:00Z\", until: \"2027-01-01T00:00:00Z\"}",
-        "{start: tomorrow}",
+        ("{start: \"2026-01-01T00:00:00Z\"}", false),
+        ("{end: \"2027-01-01T00:00:00Z\"}", true),
+        (
+            "{start: \"2026-01-01T00:00:00Z\", until: \"2027-01-01T00:00:00Z\"}",
+            true,
+        ),
+        ("{start: tomorrow}", true),
     ];
-    for (index, value) in cases.iter().enumerate() {
+    for (index, (value, refused)) in cases.into_iter().enumerate() {
         let corpus = Corpus::with(&format!("shape-{index}"), &[]);
         corpus.control("CTRL-SHAPE", "pseudonymize", "protects", "SINK-LOG");
         corpus.edit(
@@ -1668,10 +1673,13 @@ fn a_malformed_validity_interval_is_refused() {
             "object: control\n",
             &format!("object: control\nvalidity_interval: {value}\n"),
         );
-        let said = said(&corpus.run(&["validate", "--okf"], &[]));
-        let refused =
-            |line: &str| line.contains("CTRL-SHAPE") && line.contains("validity_interval");
-        assert!(said.lines().any(refused), "{value}: {said}");
+        let lines = validate(&corpus.root).lines;
+        let found = lines.iter().any(|line| {
+            line.contains("CTRL-SHAPE.md")
+                && line.contains("semantic.record-invalid")
+                && line.contains("validity_interval")
+        });
+        assert_eq!(found, refused, "{value}: {lines:#?}");
     }
 }
 
