@@ -256,15 +256,48 @@ fn categorisation_and_zone_records_refuse_what_they_do_not_admit() {
     );
 }
 
+/// The required keys of an evaluation, without its result.
+fn evaluated() -> String {
+    format!("source: {K}PSRC-001\nevaluated_on: \"2026-03-05\"\nevaluated_by: A. Person\n")
+}
+
+/// The required keys of an assessment, without its result.
+fn assessed() -> String {
+    format!(
+        "assessed_on: \"2026-03-10\"\nassessed_by: A. Person\nmethod: Review.\nassets:\n  - {K}ASSET-001\n"
+    )
+}
+
+#[test]
+#[trace("FR-075-AC-2", "FR-075-AC-4")]
+fn a_bare_patch_or_assessment_record_is_refused() {
+    let cases = [
+        case("patch_source", "", Some("provider")),
+        case("patch_source", "provider: Maker\n", Some("assets")),
+        case("patch_evaluation", "", Some("source")),
+        case("patch_evaluation", evaluated(), Some("anyOf")),
+        case("vulnerability_assessment", "", Some("assessed_on")),
+        case("vulnerability_assessment", assessed(), Some("anyOf")),
+    ];
+    check("bare-patch-records", &cases);
+}
+
 #[test]
 #[trace("FR-075-AC-2", "FR-075-AC-3", "FR-075-AC-4", "FR-075-AC-5")]
 fn patch_and_assessment_records_refuse_what_contradicts_itself() {
     let decision = |rest: &str| format!("patch: ADV-001\nunit: {K}ASSET-001\n{rest}");
     let applicable = |rest: &str| decision(&format!("applicability: applicable\n{rest}"));
     let vulnerability = format!("vulnerabilities:\n  - {K}VULN-001\n");
+    let source = |rest: &str| format!("provider: Maker\nassets:\n  - {K}ASSET-001\n{rest}");
+    let evaluation = |rest: &str| format!("{}{rest}", evaluated());
+    let assessment = |rest: &str| format!("{}{rest}", assessed());
     let cases = [
-        case("patch_source", "", None),
-        case("patch_evaluation", "nothing_found: true\n", None),
+        case("patch_source", source(""), None),
+        case(
+            "patch_evaluation",
+            evaluation("nothing_found: true\n"),
+            None,
+        ),
         case("patch_decision", decision("applicability: unknown\n"), None),
         case(
             "patch_decision",
@@ -277,9 +310,21 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
             applicable("action: install\ncompleted_on: \"2026-04-01\"\n"),
             None,
         ),
-        case("vulnerability_assessment", "no_findings: true\n", None),
-        case("patch_evaluation", "", None),
-        case("vulnerability_assessment", "", None),
+        case(
+            "vulnerability_assessment",
+            assessment("no_findings: true\n"),
+            None,
+        ),
+        case(
+            "patch_evaluation",
+            evaluation("found:\n  - ADV-001\n"),
+            None,
+        ),
+        case(
+            "vulnerability_assessment",
+            assessment("findings:\n  - One.\n"),
+            None,
+        ),
         case(
             "patch_decision",
             decision("applicability: unknown\nresponsible: A. Person\ndue_on: \"2026-04-01\"\n"),
@@ -312,10 +357,14 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
         ),
         case(
             "vulnerability_assessment",
-            "actions:\n  - action: Patch.\n    priority: high\n",
+            assessment("no_findings: true\nactions:\n  - action: Patch.\n    priority: high\n"),
             Some("actions"),
         ),
-        case("patch_source", "object: patch_decision\n", Some("object")),
+        case(
+            "patch_source",
+            source("object: patch_decision\n"),
+            Some("object"),
+        ),
         case(
             "patch_decision",
             format!("unit: {K}ASSET-001\napplicability: unknown\n"),
@@ -354,38 +403,43 @@ fn patch_and_assessment_records_refuse_what_contradicts_itself() {
         ),
         case(
             "patch_evaluation",
-            "evaluated_on: \"03/05/2026\"\n",
+            evaluation("nothing_found: true\n").replace("2026-03-05", "03/05/2026"),
             Some("evaluated_on"),
         ),
-        case("patch_evaluation", "found: []\n", Some("found")),
+        case("patch_evaluation", evaluation("found: []\n"), Some("found")),
         case(
             "patch_evaluation",
-            "found:\n  - ADV-001\nnothing_found: true\n",
+            evaluation("found:\n  - ADV-001\nnothing_found: true\n"),
             Some("nothing_found"),
         ),
-        case("patch_source", "provider: \" \"\n", Some("provider")),
+        case(
+            "patch_source",
+            source("").replace("Maker", "\" \""),
+            Some("provider"),
+        ),
         case(
             "vulnerability_assessment",
-            "no_findings: true\nfindings:\n  - One.\n",
+            assessment("no_findings: true\nfindings:\n  - One.\n"),
             Some("no_findings"),
         ),
         case(
             "vulnerability_assessment",
-            format!("no_findings: true\n{vulnerability}"),
+            assessment(&format!("no_findings: true\n{vulnerability}")),
             Some("no_findings"),
         ),
         case(
             "vulnerability_assessment",
-            "actions:\n  - responsible: A. Person\n",
+            assessment("no_findings: true\nactions:\n  - responsible: A. Person\n"),
             Some("actions"),
         ),
     ];
     let accepted = check("patch-records", &cases);
-    assert_eq!(keys(&accepted[0]), ["id", "title", "type"]);
+    assert_eq!(
+        keys(&accepted[0]),
+        ["assets", "id", "provider", "title", "type"]
+    );
     assert_eq!(
         keys(&accepted[2]),
         ["applicability", "id", "patch", "title", "type", "unit"]
     );
-    assert_eq!(keys(&accepted[7]), ["id", "title", "type"]);
-    assert_eq!(keys(&accepted[8]), ["id", "title", "type"]);
 }

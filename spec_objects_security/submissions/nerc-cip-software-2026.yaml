@@ -16,7 +16,7 @@ sections:
   - id: configuration
     title: Configuration changes and baselines
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23-data2"}
         ids: [CIP-010-4-R1.1, CIP-010-4-R1.2, CIP-010-4-R1.3, CIP-010-4-R1.4, CIP-010-4-R1.5, CIP-010-4-R1.6, CIP-010-4-R2.1]
     documents: [software-description, release-record]
     clientProvided:
@@ -34,7 +34,7 @@ sections:
   - id: patch-management
     title: Security patch management
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23-data2"}
         ids: [CIP-010-4-R3, CIP-007-6-R2.1, CIP-007-6-R2.2, CIP-007-6-R2.3, CIP-007-6-R2.4]
     documents: [soup, anomalies, release-record]
     clientProvided:
@@ -57,7 +57,7 @@ sections:
   - id: supply-chain
     title: CIP-013 supplier security and response
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23-data2"}
         ids: [CIP-013-2-R1.1, CIP-013-2-R1.2, CIP-013-2-R2, CIP-013-2-R1.2.2, CIP-013-2-R1.2.4, CIP-013-2-R1.2.5]
     documents: [release-record, soup, anomalies, vulnerability-management-plan]
     clientProvided:
@@ -135,7 +135,7 @@ sections:
   - id: incident-reporting
     title: Cyber security incident reporting and response planning
     clauses:
-      - set: {authority: nerc, id: cip-software, version: "2026-12-23"}
+      - set: {authority: nerc, id: cip-software, version: "2026-12-23-data2"}
         ids: [CIP-008-6-R1, CIP-008-6-R4]
     documents: [incidents, exposure-report, anomalies, release-record]
     clientProvided:

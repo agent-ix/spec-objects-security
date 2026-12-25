@@ -285,7 +285,7 @@ the set does not apply, such as the impact rating of a system in the NERC CIP st
 | `eu/cra-2024-2847@2024-11-20` | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng), published 2024-11-20 |
 | `eu/nis2-2024-2690@2024-10-17` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and [Commission Implementing Regulation (EU) 2024/2690](https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj/eng), dated 2024-10-17 and published 2024-10-18 |
 | `nerc/cip-access-logging@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-003-9, CIP-004-7, CIP-005-7 and CIP-007-6 (R4 and R5 of it); module snapshot dated 2026-12-23; versions in force then, inactive after 2028-06-30; not independently verified |
-| `nerc/cip-software@2026-12-23` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
+| `nerc/cip-software@2026-12-23-data2` | [NERC CIP Reliability Standards](https://www.nerc.com/standards/reliability-standards/cip): CIP-010-4, CIP-007-6, CIP-013-2 and CIP-008-6; module snapshot dated 2026-12-23 |
 | `nist/csf@2.0` | [NIST CSF 2.0, NIST CSWP 29](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf), published 2024-02-26 |
 | `nist/sp800-53@5.2.0` | [NIST SP 800-53 Rev. 5, Release 5.2.0](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), issued 2025-08-27 |
 | `nist/ssdf@1.1` | [NIST SP 800-218, SSDF Version 1.1](https://doi.org/10.6028/NIST.SP.800-218), February 2022 |
@@ -387,7 +387,7 @@ this pack in the same way. Update both together.
 | `nerc-cip-software-2026` | NERC CIP CIP-003-9, CIP-004-7, CIP-005-7, CIP-007-6, CIP-008-6, CIP-010-4 and CIP-013-2; snapshot dated 2026-12-23 |
 | `nis2-2024-2690` | Directive (EU) 2022/2555, adopted 2022-12-14 and published 2022-12-27, and Commission Implementing Regulation (EU) 2024/2690, dated 2024-10-17 and published 2024-10-18 |
 | `nist-sp800-82r3-ot` | NIST SP 800-82 Rev. 3, September 2023, over SP 800-53 Rev. 5.2.0, issued 2025-08-27 |
-| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15; FDA premarket cybersecurity guidance module version 2026-02-03; HIPAA Security Rule module version 2026-12-21 |
+| `us-device-cybersecurity-hipaa` | FD&C Act § 524B module version 2026-10-15-data2; FDA premarket cybersecurity guidance module version 2026-02-03-data2; HIPAA Security Rule module version 2026-12-21 |
 | `web-app-baseline` | NIST SP 800-53 Rev. 5.2.0, issued 2025-08-27; OWASP ASVS 5.0.0, 2025-05-30 |
 
 The NERC CIP profile asks for facts that only the utility can give. Without the
@@ -451,7 +451,9 @@ checks that each has one.
 `regulated_categories` checks what a carried classification without stated
 categories gives.
 `skeletons` validates each shipped skeleton, checks that the corpus holds it
-and that each `<type>.sysml.md` validates in place of its table form.
+and that each `<type>.sysml.md` validates in place of its table form. The
+skeletons of the record types that a clause set accepts are blank forms: each
+fails validation unedited, and its filled form in the corpus passes.
 `records` checks what `quire extract --semantic` reads from the corpus.
 `bindings` checks what `quire validate` refuses in the `audit_event` access and
 sink bindings.

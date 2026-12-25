@@ -243,7 +243,7 @@ const LEGAL_PROFILES: [LegalProfile; 4] = [
         sets: &[
             (
                 "nerc-cip-software-2026",
-                ["nerc", "cip-software", "2026-12-23"],
+                ["nerc", "cip-software", "2026-12-23-data2"],
             ),
             (
                 "nerc-cip-access-logging-2026",
@@ -373,7 +373,7 @@ fn nerc_profiles_with_a_missing_clause_or_an_old_version_are_found() {
     let sets = [clause_set(name), clause_set("nerc-cip-access-logging-2026")];
     let submission = module_text(&format!("submissions/{name}.yaml"));
     let source = module_text(&format!("profiles/{name}.yaml"));
-    let keys = "nerc/cip-software@2026-12-23 or nerc/cip-access-logging@2026-12-23";
+    let keys = "nerc/cip-software@2026-12-23-data2 or nerc/cip-access-logging@2026-12-23";
     let old = format!("names nerc/cip-software@2026-12-21, not {keys}");
 
     assert_eq!(
@@ -390,19 +390,19 @@ fn nerc_profiles_with_a_missing_clause_or_an_old_version_are_found() {
             "does not reference CIP-010-4-R1.4"
         ]
     );
-    let software = "id: cip-software, version: \"2026-12-23\"";
+    let software = "id: cip-software, version: \"2026-12-23-data2\"";
     let older = "id: cip-software, version: \"2026-12-21\"";
     assert_eq!(
         coverage_findings(&altered(&submission, software, older), &sets),
         [old.clone(), old.clone(), old.clone(), old],
         "one finding for each section with clauses of the set"
     );
-    let selected = "id: cip-software\n    version: \"2026-12-23\"";
+    let selected = "id: cip-software\n    version: \"2026-12-23-data2\"";
     let selected_older = "id: cip-software\n    version: \"2026-12-21\"";
     assert_eq!(
         selection_findings(&altered(&source, selected, selected_older), &sets),
         [
-            r#"selects ["nerc/cip-software@2026-12-21", "nerc/cip-access-logging@2026-12-23"], not ["nerc/cip-software@2026-12-23", "nerc/cip-access-logging@2026-12-23"]"#
+            r#"selects ["nerc/cip-software@2026-12-21", "nerc/cip-access-logging@2026-12-23"], not ["nerc/cip-software@2026-12-23-data2", "nerc/cip-access-logging@2026-12-23"]"#
         ]
     );
 }

@@ -1,6 +1,6 @@
 manifest_version: 1.0.0
 name: spec-objects-security
-version: 0.2.0
+version: 0.3.0
 description: 'Filament Module: tier-2 security and identity ObjectTypes (threats, controls, auth flows, secrets, policies)'
 depends_on:
 - name: spec-artifacts-process
@@ -1285,7 +1285,7 @@ object_types:
         provider:
           from: frontmatter_field
           path: [provider]
-          required: false
+          required: true
         location:
           from: frontmatter_field
           path: [location]
@@ -1293,7 +1293,7 @@ object_types:
         assets:
           from: frontmatter_field
           path: [assets]
-          required: false
+          required: true
 - name: patch_evaluation
   frontmatter_schema_ref: schemas/PatchEvaluation.json
   data_schema:
@@ -1307,15 +1307,15 @@ object_types:
         source:
           from: frontmatter_field
           path: [source]
-          required: false
+          required: true
         evaluated_on:
           from: frontmatter_field
           path: [evaluated_on]
-          required: false
+          required: true
         evaluated_by:
           from: frontmatter_field
           path: [evaluated_by]
-          required: false
+          required: true
         found:
           from: frontmatter_field
           path: [found]
@@ -1411,19 +1411,19 @@ object_types:
         assessed_on:
           from: frontmatter_field
           path: [assessed_on]
-          required: false
+          required: true
         assessed_by:
           from: frontmatter_field
           path: [assessed_by]
-          required: false
+          required: true
         method:
           from: frontmatter_field
           path: [method]
-          required: false
+          required: true
         assets:
           from: frontmatter_field
           path: [assets]
-          required: false
+          required: true
         vulnerabilities:
           from: frontmatter_field
           path: [vulnerabilities]
