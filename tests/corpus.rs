@@ -319,7 +319,8 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-076-AC-3",
     "FR-077-AC-1",
     "FR-077-AC-2",
-    "FR-078-AC-1"
+    "FR-078-AC-1",
+    "FR-079-AC-1"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
@@ -377,9 +378,10 @@ fn each_invalid_case_raises_its_diagnostic() {
 
 /// The module's own link targets resolve without the Governance module, whose
 /// types own a control through the `owning-unit` role this module declares, and
-/// without a module whose types carry `assessable`.
+/// without a module whose types carry `assessable` or the roles of a policy or
+/// control of another module.
 #[test]
-#[trace("FR-077-AC-3", "FR-078-AC-2")]
+#[trace("FR-077-AC-3", "FR-078-AC-2", "FR-079-AC-2")]
 fn the_module_names_no_unknown_role_or_verb() {
     let unknown: Vec<String> = validate(&fixtures().join("valid"))
         .lines

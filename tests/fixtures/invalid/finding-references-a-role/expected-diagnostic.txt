@@ -1,0 +1,2 @@
+authored edge 'references' from 'FIND-001'
+does not satisfy the forward target list ["control", "vulnerability", "asset", "assessable", "auditable-control"] [disallowed-edge-target]
