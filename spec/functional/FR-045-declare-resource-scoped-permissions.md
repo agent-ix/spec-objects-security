@@ -15,6 +15,7 @@ relationships:
 A typed `permission` SHALL name one `acts_on` asset relationship, a tenant and one `verb`. Each verb identifies one action. `read`, `configure` and `operate` are independent permission declarations even when they use the same asset. The module SHALL refuse a declaration that combines both resource forms.
 
 A permission MAY continue to use the existing `resource` locator instead of the typed relationship.
+A permission SHALL state its resource in one of these two forms.
 
 ## Behavior
 
@@ -33,8 +34,9 @@ When the loaded Governance module exposes access families, select Governance's `
 | ID | Criteria | Verification |
 |---|---|---|
 | FR-045-AC-1 | A role preserves its permission relationships, and three typed permission records retain independent `read`, `configure` and `operate` verbs and their common asset. | Test |
-| FR-045-AC-2 | Quire rejects a typed permission without a tenant, with multiple resource targets, or with both legacy and typed resource forms. | Test |
+| FR-045-AC-2 | Quire rejects a typed permission without a tenant, without a verb, with an `acts_on` relationship that has no target, with multiple resource targets, or with both legacy and typed resource forms. | Test |
 | FR-045-AC-3 | The path families identify the authored role-to-permission and permission-to-asset edges and permit both directions under the security path policy. | Test |
+| FR-045-AC-4 | A permission with neither a `resource` locator nor an `acts_on` relationship fails validation. | Test |
 
 ## Dependencies
 

@@ -35,6 +35,7 @@ The security module SHALL let a person describe one processing activity and iden
 - When `role` is `controller`, `controller` SHALL be one non-empty name-and-contact string; `purposes`, `data_subject_categories` and `retention` SHALL each be present and non-empty.
 - When `role` is `processor`, `processor` SHALL be a non-empty name-and-contact string for the processor itself, and `controller` SHALL be a non-empty list of non-empty name-and-contact strings, one for each controller it acts for. `purposes`, `data_subject_categories` and `retention` MAY be absent; the dossier takes categories of processing from covered sinks.
 - `joint_controllers` SHALL be an optional list of non-empty name-and-contact strings for a controller activity. `representative` and `dpo_contact` SHALL be optional non-empty text.
+- A processor activity SHALL NOT carry `joint_controllers`.
 - Each `home_regions` member SHALL be an ISO 3166-1 alpha-2 country code or `eu` or `eea`, using the same vocabulary as `data_sink.region`.
 - The schema SHALL NOT provide a default for any authored field or derive a value from another field.
 
@@ -72,6 +73,7 @@ The security module SHALL let a person describe one processing activity and iden
 | FR-028-AC-7 | The module exports `processing_activity`; its generated schema and skeleton pass the module schema-drift and `quire validate` checks. | Test |
 | FR-028-AC-8 | Omitting any optional authored field leaves it absent in the extracted record; no omitted value is populated from another field, artifact, code or runtime source. | Test |
 | FR-028-AC-9 | FR-096 flow rules expose activity `role`, `controller`, `home_regions`, and any authored `processor`, `joint_controllers`, `representative`, `dpo_contact`, `purposes`, `data_subject_categories` and `retention`; activity `scopes` and part `delivers_to` edges; sink `processor`, `audience_roles`, `region` and `purpose`; and classification `title`, without a finding on documents with an authored `id`. | Test |
+| FR-028-AC-10 | A processor activity that carries `joint_controllers` fails validation. | Test |
 
 ## Dependencies
 
