@@ -82,3 +82,4 @@ description: "Index of artifacts in this directory."
 * [FR-075: Patch sources, evaluations, decisions and assessments record what a person did](./FR-075-patch-evaluation-and-vulnerability-assessment.md)
 * [FR-076: An asset names the software versions it runs](./FR-076-asset-runs-software.md)
 * [FR-077: A control names at most one owning unit](./FR-077-control-owning-unit.md)
+* [FR-080: A rejected control that names a risk or a threat is reported](./FR-080-rejected-control-does-not-pass-silently.md)
