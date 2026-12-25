@@ -42,7 +42,7 @@ The decision vocabulary on `risk` (`undecided`, `accepted`, `not_accepted`) is t
 `residual_risk` Determination. It is a frontmatter key here because `flow_rules` reads frontmatter only. The person who
 decided is named in the record; the date of the decision comes from git and is not a key.
 
-A threat is **treated** only when a `control` mitigates it, or when a `risk` that arises from it has `decision: accepted`
+A threat is **treated** only when a `control` in force ([FR-080](./FR-080-control-not-in-force-treats-nothing.md)) mitigates it, or when a `risk` that arises from it has `decision: accepted`
 and a named `decided_by`. A threat SHALL NOT count as treated on any other basis. The rules never derive a threat, a rating or
 an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-threats-ratings-and-acceptance-are-person-authored.md)).
 
@@ -96,7 +96,8 @@ an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-th
   for a threat as soon as a person adds a `threat_model` that `considers` it (`trace:threat-without-treatment`). A consumer
   who wants the old behaviour for unscoped threats adds a `threat_model` that considers them.
 - The manifest SHALL declare `risk-has-treatment` with `where: {field: decision, values: [undecided, not_accepted]}`
-  (quire-rs FR-058), so that a risk with `decision: accepted` owes no `mitigates` edge, and keep `to: []`.
+  (quire-rs FR-058), so that a risk with `decision: accepted` owes no `mitigates` edge, keep `to: []`, and give it the
+  `to_require` tests of [FR-080](./FR-080-control-not-in-force-treats-nothing.md).
 - This amends FR-008, whose text and AC-6 name `threat-has-control` and `risk-has-treatment`.
 
 ### Completeness rules
@@ -110,7 +111,7 @@ have a threat; a corpus without a `threat_model` yields no finding from any of t
 |---------------------|---------|-------|------------|
 | `crossing-without-threat` | `connection` | incoming `scopes` from a `threat_model` (`present`); outgoing `carries` to a `data_classification` (`present`); outgoing `crosses` to a `trust_boundary` (`present`) | incoming `threatens` from a `threat` (`present`) |
 | `classified-sink-without-threat` | `data_sink` | incoming `scopes` from a `threat_model` (`present`); `any_path` of `delivers_to` incoming then `carries` outgoing, together with the sink's own `carries`, reaching a `data_classification` (`present`) | incoming `threatens` from a `threat` (`present`) |
-| `threat-without-treatment` | `threat` | incoming `considers` from a `threat_model` (`present`) | incoming `mitigates` from a `control` (`present`); incoming `arises_from` from a `risk` whose `decision` is in `accepted` |
+| `threat-without-treatment` | `threat` | incoming `considers` from a `threat_model` (`present`) | incoming `mitigates` from a `control` in force, FR-080 (`present`); incoming `arises_from` from a `risk` whose `decision` is in `accepted` |
 
 - Every `any_of` value in these rules SHALL be a member of the enum of that field in the target archetype's frontmatter schema;
   `decision` is checked against `RiskFrontmatter.json`.
