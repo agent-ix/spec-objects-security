@@ -19,7 +19,6 @@ autoexamples = false
 autobenches = false
 
 [features]
-ot-export = []
 # The tests of FR-055, FR-064 and FR-067 that need the `fsl` executable named by `FSL_BIN`.
 monitor-integration = []
 
@@ -145,4 +144,3 @@ path = "tests/policy_questions.rs"
 [[test]]
 name = "ot_export"
 path = "tests/ot_export.rs"
-required-features = ["ot-export"]
