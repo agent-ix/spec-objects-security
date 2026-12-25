@@ -553,3 +553,309 @@ fn utility_and_supplier_profiles_keep_client_decisions_explicit() {
         assert!(supplier_items.contains(&expected));
     }
 }
+
+/// Each clause of the set: identifier, title, expected outputs, and whether the
+/// standard limits it to high impact systems.
+const CLAUSES: [(&str, &str, &[&str], bool); 20] = [
+    (
+        "CIP-010-4-R1.1",
+        "Establish a baseline configuration for high and medium impact systems",
+        &["baseline-records"],
+        false,
+    ),
+    (
+        "CIP-010-4-R1.2",
+        "Authorize and document changes from the baseline of high and medium impact systems",
+        &["baseline-records", "release-records"],
+        false,
+    ),
+    (
+        "CIP-010-4-R1.3",
+        "Update the baseline of high and medium impact systems within 30 days of completing a change",
+        &["baseline-records"],
+        false,
+    ),
+    (
+        "CIP-010-4-R1.4",
+        "Determine and verify the security controls that a change to high and medium impact systems could affect",
+        &["baseline-records"],
+        false,
+    ),
+    (
+        "CIP-010-4-R1.5",
+        "Test changes to high impact systems before production where technically feasible",
+        &["baseline-records"],
+        true,
+    ),
+    (
+        "CIP-010-4-R1.6",
+        "Verify software source identity and integrity before a change to high and medium impact systems when the source offers a method",
+        &["baseline-records", "release-records"],
+        false,
+    ),
+    (
+        "CIP-010-4-R2.1",
+        "Monitor high impact systems for baseline changes at least every 35 days and investigate unauthorized changes",
+        &["baseline-records"],
+        true,
+    ),
+    (
+        "CIP-010-4-R3",
+        "Assess high and medium impact systems for vulnerabilities, with active assessments for high impact systems",
+        &["patch-records"],
+        false,
+    ),
+    (
+        "CIP-007-6-R2.1",
+        "Run a patch management process with identified patch sources for high and medium impact systems",
+        &["patch-records"],
+        false,
+    ),
+    (
+        "CIP-007-6-R2.2",
+        "Evaluate released security patches at least every 35 days for high and medium impact systems",
+        &["patch-records"],
+        false,
+    ),
+    (
+        "CIP-007-6-R2.3",
+        "Apply applicable patches or plan their mitigation within 35 days of the evaluation for high and medium impact systems",
+        &["patch-records", "release-records"],
+        false,
+    ),
+    (
+        "CIP-007-6-R2.4",
+        "Implement each patch mitigation plan for high and medium impact systems within the timeframe in the plan, unless the CIP Senior Manager or delegate approves a revision or extension",
+        &["patch-records"],
+        false,
+    ),
+    (
+        "CIP-013-2-R1.1",
+        "Identify and assess supply-chain risks when planning procurement for high and medium impact systems",
+        &["supplier-evidence"],
+        false,
+    ),
+    (
+        "CIP-013-2-R1.2",
+        "Address applicable supply-chain risks in procurement processes for high and medium impact systems",
+        &["supplier-evidence"],
+        false,
+    ),
+    (
+        "CIP-013-2-R2",
+        "Implement the supply-chain risk management plan for high and medium impact systems",
+        &["supplier-evidence"],
+        false,
+    ),
+    (
+        "CIP-013-2-R1.2.2",
+        "Address coordinated responses to vendor-identified incidents in procurement for high and medium impact systems",
+        &["supplier-evidence", "incident-notices"],
+        false,
+    ),
+    (
+        "CIP-013-2-R1.2.4",
+        "Address vendor disclosure of known vulnerabilities in procurement for high and medium impact systems",
+        &["supplier-evidence"],
+        false,
+    ),
+    (
+        "CIP-013-2-R1.2.5",
+        "Address verification of software and patch integrity and authenticity in procurement for high and medium impact systems",
+        &["supplier-evidence", "release-records"],
+        false,
+    ),
+    (
+        "CIP-008-6-R1",
+        "Document incident response plans for high and medium impact systems, with criteria for reportable incidents and attempts to compromise",
+        &["incident-notices"],
+        false,
+    ),
+    (
+        "CIP-008-6-R4",
+        "Notify required recipients of reportable incidents and of attempts to compromise high and medium impact systems",
+        &["incident-notices"],
+        false,
+    ),
+];
+
+#[trace("FR-049-AC-2", "FR-049-AC-7")]
+#[test]
+fn every_cip_clause_binds_a_utility_not_a_supplier_and_waits_for_an_answer() {
+    let expected = |outcome: fn(bool) -> &'static str, dimensions: &[&str]| {
+        CLAUSES
+            .iter()
+            .map(|(id, _, _, high_only)| {
+                let dimensions: Vec<_> = dimensions.iter().map(|d| (*d).to_owned()).collect();
+                (
+                    (*id).to_owned(),
+                    (outcome(*high_only).to_owned(), dimensions),
+                )
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    assert_eq!(
+        evaluate(&[]),
+        expected(|_| "unresolved", &["responsible-entity", "impact-rating"]),
+        "no answer"
+    );
+    assert_eq!(
+        evaluate(&[("responsible-entity", "utility")]),
+        expected(|_| "unresolved", &["impact-rating"]),
+        "utility without a rating"
+    );
+    assert_eq!(
+        evaluate(&[("responsible-entity", "utility"), ("impact-rating", "high")]),
+        expected(|_| "binding", &[]),
+        "high impact utility"
+    );
+    assert_eq!(
+        evaluate(&[
+            ("responsible-entity", "utility"),
+            ("impact-rating", "medium")
+        ]),
+        expected(
+            |high_only| if high_only { "not_binding" } else { "binding" },
+            &[]
+        ),
+        "medium impact utility"
+    );
+    assert_eq!(
+        evaluate(&[("responsible-entity", "supplier")]),
+        expected(|_| "not_binding", &[]),
+        "supplier"
+    );
+}
+
+#[trace("FR-049-AC-1")]
+#[test]
+fn each_cip_clause_has_its_own_title() {
+    let set = clause_set();
+    let titles: Vec<_> = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| (clause["id"].as_str(), clause["title"].as_str()))
+        .collect();
+    let expected: Vec<_> = CLAUSES
+        .iter()
+        .map(|(id, title, _, _)| (Some(*id), Some(*title)))
+        .collect();
+    assert_eq!(titles, expected);
+}
+
+#[trace("FR-049-AC-9")]
+#[test]
+fn every_cip_clause_is_mandatory_with_its_expected_outputs() {
+    let set = clause_set();
+    let declared: Vec<_> = set["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| serde_json::json!([clause["id"], clause["force"], clause["expectedOutputs"]]))
+        .collect();
+    let expected: Vec<_> = CLAUSES
+        .iter()
+        .map(|(id, _, outputs, _)| serde_json::json!([id, "mandatory", outputs]))
+        .collect();
+    assert_eq!(declared, expected);
+}
+
+/// The sections of the submission profile that hold clauses of this set: the
+/// section, its clauses and its client items.
+const SECTIONS: [(&str, &[&str], &[&str]); 4] = [
+    (
+        "configuration",
+        &[
+            "CIP-010-4-R1.1",
+            "CIP-010-4-R1.2",
+            "CIP-010-4-R1.3",
+            "CIP-010-4-R1.4",
+            "CIP-010-4-R1.5",
+            "CIP-010-4-R1.6",
+            "CIP-010-4-R2.1",
+        ],
+        &["controlled-system-scope"],
+    ),
+    (
+        "patch-management",
+        &[
+            "CIP-010-4-R3",
+            "CIP-007-6-R2.1",
+            "CIP-007-6-R2.2",
+            "CIP-007-6-R2.3",
+            "CIP-007-6-R2.4",
+        ],
+        &["patch-source-and-disposition", "signed-release-evidence"],
+    ),
+    (
+        "supply-chain",
+        &[
+            "CIP-013-2-R1.1",
+            "CIP-013-2-R1.2",
+            "CIP-013-2-R2",
+            "CIP-013-2-R1.2.2",
+            "CIP-013-2-R1.2.4",
+            "CIP-013-2-R1.2.5",
+        ],
+        &[
+            "utility-supply-chain-plan",
+            "sbom-and-vulnerability-findings",
+        ],
+    ),
+    (
+        "incident-reporting",
+        &["CIP-008-6-R1", "CIP-008-6-R4"],
+        &["qualifying-incident-decisions-and-notices"],
+    ),
+];
+
+/// The `id` of each entry of a YAML sequence.
+fn ids_of(sequence: &Yaml) -> Vec<String> {
+    sequence
+        .as_sequence()
+        .expect("sequence")
+        .iter()
+        .map(|entry| entry["id"].as_str().expect("id").to_owned())
+        .collect()
+}
+
+/// The section `id` of the submission profile.
+fn section<'a>(profile: &'a Yaml<'static>, id: &str) -> &'a Yaml<'static> {
+    profile["sections"]
+        .as_sequence()
+        .expect("sections")
+        .iter()
+        .find(|section| section["id"].as_str() == Some(id))
+        .unwrap_or_else(|| panic!("no section {id}"))
+}
+
+#[trace("FR-049-AC-10")]
+#[test]
+fn each_cip_clause_sits_in_its_section() {
+    let profile = profile();
+    for (id, clauses, _) in SECTIONS {
+        let held: Vec<_> = section(&profile, id)["clauses"]
+            .as_sequence()
+            .expect("clause references")
+            .iter()
+            .filter(|reference| reference["set"]["id"].as_str() == Some(SET))
+            .flat_map(|reference| reference["ids"].as_sequence().expect("ids"))
+            .map(|clause| clause.as_str().expect("clause id"))
+            .collect();
+        assert_eq!(held, clauses, "{id}");
+    }
+}
+
+#[trace("FR-049-AC-10")]
+#[test]
+fn each_cip_section_asks_for_its_client_items() {
+    let profile = profile();
+    for (id, _, items) in SECTIONS {
+        assert_eq!(
+            ids_of(&section(&profile, id)["clientProvided"]),
+            items,
+            "{id}"
+        );
+    }
+}
