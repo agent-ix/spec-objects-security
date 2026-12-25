@@ -2448,7 +2448,12 @@ fn an_emptied_or_mistyped_member_is_refused() {
             let name = format!("{member} {blank}");
             assert!(!versions[1].is_valid(&document), "{name}");
             if !ADDED.contains(&member.as_str()) {
-                assert!(!versions[0].is_valid(&first_version(&document)), "{name}");
+                // `first_version` writes its own `schema`, so blank that one again.
+                let mut old = first_version(&document);
+                if member == "schema" {
+                    old = with(&old, "", member, blank);
+                }
+                assert!(!versions[0].is_valid(&old), "{name}");
             }
         }
     }
