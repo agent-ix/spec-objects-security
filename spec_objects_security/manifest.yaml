@@ -742,6 +742,10 @@ object_types:
           from: frontmatter_field
           path: [verification_evidence_refs]
           required: false
+        validity_interval:
+          from: frontmatter_field
+          path: [validity_interval]
+          required: false
         verification_interval_days:
           from: frontmatter_field
           path: [verification_interval_days]
@@ -1536,6 +1540,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [encrypt-in-transit]
     check: health-across-untrusted-boundary
@@ -1561,6 +1568,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [encrypt-in-transit]
     check: personal-across-untrusted-boundary
@@ -1589,6 +1599,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [anonymize]
     - path: []
@@ -1623,6 +1636,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [anonymize, pseudonymize]
     - path: []
@@ -1654,6 +1670,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [pseudonymize]
     check: health-in-log
@@ -1682,6 +1701,9 @@ traceability:
       - edge: protects
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: safeguards
       any_of: [validate-before-display]
     check: health-display-unvalidated
@@ -1761,6 +1783,9 @@ traceability:
       - edge: mitigates
         direction: incoming
         to: [control]
+        require:
+        - {field: status, none_of: [rejected]}
+        - {field: validity_interval, in_effect: true}
       field: id
       present: true
     - path:
@@ -1771,36 +1796,6 @@ traceability:
       any_of: [accepted]
     check: threat-without-treatment
     rationale: A threat considered in a threat model needs a mitigating control or an explicitly accepted risk.
-  # FR-080: `untreated-risk` and `threat-without-treatment` count every
-  # `mitigates` edge, whatever the status of the record that writes it.
-  - name: security-rejected-control-treats-risk
-    subject: [control]
-    match:
-    - path: []
-      field: status
-      any_of: [rejected]
-    - path:
-      - edge: mitigates
-        direction: outgoing
-        to: [risk]
-      field: id
-      present: true
-    check: rejected-control-treats-risk
-    rationale: This control is rejected but names a risk it mitigates. The risk still counts as treated by it, so remove the link or treat the risk another way.
-  - name: security-rejected-control-treats-threat
-    subject: [control]
-    match:
-    - path: []
-      field: status
-      any_of: [rejected]
-    - path:
-      - edge: mitigates
-        direction: outgoing
-        to: [threat]
-      field: id
-      present: true
-    check: rejected-control-treats-threat
-    rationale: This control is rejected but names a threat it mitigates. The threat still counts as treated by it, so remove the link or treat the threat another way.
   # FR-207 consumes model facts only through quire.flow-report/v1. These
   # no-finding selectors make the authored dossier fields and scope edges
   # part of that report without assigning them a security judgement.
@@ -1991,6 +1986,10 @@ traceability:
     where: {field: decision, values: [undecided, not_accepted]}
     edges: [mitigates]
     to: []
+    # FR-080: only a control in force treats a risk.
+    to_require:
+    - {field: status, none_of: [rejected]}
+    - {field: validity_interval, in_effect: true}
     direction: incoming
     check: untreated-risk
   - name: processing-activity-scopes-nothing

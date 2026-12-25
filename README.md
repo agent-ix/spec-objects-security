@@ -96,7 +96,7 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 
 The starter flow rules identify data paths that need review. They do not decide whether a safeguard is adequate or establish compliance. Threat-model flow rules require a threat on each covered classified connection crossing a boundary and each covered classified sink, and require every considered threat to have a mitigating control or an accepted, named risk. They do not generate threats or judge a person's risk decision.
 
-A control treats a risk or a threat with a `mitigates` entry in its frontmatter `relationships`. A control with `status: rejected` that has such an entry raises a `rejected-control-treats-risk` or `rejected-control-treats-threat` warning. The risk or threat still counts as treated by it. A control that is out of date also counts, with no warning: the module has no expiry date for a control and no check compares a date with today. Read a control's status and how recently it was verified before relying on it.
+A control treats a risk or a threat with a `mitigates` entry in its frontmatter `relationships`, and clears a starter flow rule with a `protects` entry and a safeguard, only while it is in force. A control with `status: rejected`, or whose `validity_interval` has ended or has not started, leaves the risk (`untreated-risk`) and the threat (`threat-without-treatment`) untreated, and the finding names it. It also leaves the flow-rule denial in place. State the interval as `validity_interval: {start: "2026-01-01T00:00:00Z", end: "2027-01-01T00:00:00Z"}`, where `end` is optional. A control with no `status` counts, and so does a control with no `validity_interval`: it states no limit, which is not a confirmation that it is current. No check reads `verification_interval_days`. These rules need a Quire with quire-rs FR-105.
 
 - HIPAA transmission security: [45 CFR § 164.312(e)(1)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312).
 - HIPAA business associates: [45 CFR § 164.502(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502) and [§ 164.504(e)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504).
@@ -252,10 +252,11 @@ with the recorded `fsl` verdicts and the result to expect. Raise the version in 
 
 The crate `agent-ix-flow-monitor` in `crates/flow-monitor/` turns a declared flow
 rule about data sinks into a rule and a request for `fsl monitor`. Its input is the
-output of `quire relations --flow --json`. It writes the sinks, processor agreements
-and controls of the model into the rule, so the module ships no finished one:
-generate the rule again when the model changes. Of the starter rules, the four about
-sinks can be generated and the two about an untrusted boundary cannot.
+output of `quire relations --flow --json` and the evaluation date that the caller
+supplies. It writes the sinks and processor agreements of the model, and the controls
+in force on that date, into the rule, so the module ships no finished one: generate
+the rule again when the model changes or a control ends. Of the starter rules, the
+four about sinks can be generated and the two about an untrusted boundary cannot.
 [FR-064](spec/functional/FR-064-monitor-rule-from-flow-rule.md) has the mapping,
 what the generator refuses and what a pass does not prove. The crate also reads the
 `watches` lines of any rule file. A rule about readings states there which readings it

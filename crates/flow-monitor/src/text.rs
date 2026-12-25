@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use ix_trace_rs::implements;
+use time::Date;
 
 use crate::error::{Error, ErrorCode};
 use crate::mapping::{Mapped, Side, Source, UNKNOWN};
@@ -148,17 +149,27 @@ impl Facts {
         Ok(())
     }
 
+    /// The safeguards that the controls of each sink give it for the conditions on
+    /// them. Each condition takes them only from the controls that pass its own
+    /// `require` on `on`; one such condition allows a write, so their union is what
+    /// the rule allows.
+    #[implements("FR-064-AC-19")]
     fn safeguards(
         &mut self,
         report: &Report,
         sinks: &[Document],
-        named: &[&str],
+        conditions: &[&Mapped<'_>],
+        on: Date,
     ) -> Result<(), Error> {
         let mut groups = Groups::new();
         for sink in sinks {
             for control in report.controls(sink)? {
-                for name in control.texts("safeguards")? {
-                    if named.contains(&name) {
+                let names = control.texts("safeguards")?;
+                for condition in conditions {
+                    if !control.is_in_force(condition.require, on) {
+                        continue;
+                    }
+                    for name in names.iter().filter(|name| condition.values.contains(name)) {
                         insert(&mut groups, format!("name = \"{name}\""), sink);
                     }
                 }
@@ -219,6 +230,7 @@ pub fn rule_file(
     name: &str,
     clause: &str,
     conditions: &[Mapped<'_>],
+    on: Date,
 ) -> Result<String, Error> {
     // The values that the conditions on one source name.
     let named = |source| -> Vec<&str> {
@@ -237,9 +249,12 @@ pub fn rule_file(
     if !named(Source::Agreement).is_empty() {
         facts.agreements(report, sinks)?;
     }
-    let safeguards = named(Source::Safeguards);
+    let safeguards: Vec<&Mapped<'_>> = conditions
+        .iter()
+        .filter(|condition| condition.source == Source::Safeguards)
+        .collect();
     if !safeguards.is_empty() {
-        facts.safeguards(report, sinks, &safeguards)?;
+        facts.safeguards(report, sinks, &safeguards, on)?;
     }
 
     let denied: Vec<String> = conditions

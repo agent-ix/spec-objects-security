@@ -4,7 +4,11 @@
   "type": "object",
   "properties": {
     "status": {
-      "description": "Where the control stands. A `rejected` control that names a risk or a threat with `mitigates` is reported as a warning."
+      "description": "Where the control stands. A `rejected` control treats no risk and no threat."
+    },
+    "validity_interval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ValidityInterval.json",
+      "description": "When the control is in force. Outside it the control treats nothing."
     },
     "safeguards": {
       "type": "array",

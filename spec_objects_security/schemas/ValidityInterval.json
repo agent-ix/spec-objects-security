@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/ValidityInterval.json",
+  "type": "object",
+  "properties": {
+    "start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "start"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Half-open validity interval: start is inclusive; optional end is exclusive.\nTimestamps require a UTC designator or offset."
+}
