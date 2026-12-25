@@ -109,6 +109,19 @@ without making compliance or incident-reporting decisions.
   utility context and whose dossier report lists missing records and client-provided evidence.
   The generated package report SHALL carry those applicability and gap results.
   DOCX export SHALL preserve content for registered supporting dossier kinds.
+- Each clause of the set SHALL have the force `mandatory`. It SHALL declare as
+  expected outputs `baseline-records` for CIP-010-4 R1 and R2, with
+  `release-records` also for R1.2 and R1.6; `patch-records` for CIP-010-4 R3 and
+  CIP-007-6 R2, with `release-records` also for R2.3; `supplier-evidence` for
+  CIP-013-2, with `incident-notices` also for R1.2.2 and `release-records` also
+  for R1.2.5; and `incident-notices` for CIP-008-6.
+- The submission profile SHALL hold the clauses of the set in these sections, and
+  each section SHALL ask for these client items. `configuration`: CIP-010-4 R1 and
+  R2; `controlled-system-scope`. `patch-management`: CIP-010-4 R3 and CIP-007-6
+  R2; `patch-source-and-disposition` and `signed-release-evidence`.
+  `supply-chain`: CIP-013-2; `utility-supply-chain-plan` and
+  `sbom-and-vulnerability-findings`. `incident-reporting`: CIP-008-6;
+  `qualifying-incident-decisions-and-notices`.
 - The package SHALL NOT claim that a clause or evidence item is satisfied.
   CIP-010-5 and CIP-008-7.1 remain future-enforcement standards effective
   2028-07-01. Incident deadline-clock behavior and inter-release change-report
@@ -126,6 +139,8 @@ without making compliance or incident-reporting decisions.
 | FR-049-AC-6 | The `selection` names impact rating, external routable connectivity, the exemption and CIP-003. Each of the eight requirements outside the selection gives the applicable systems of its parts. Each clause title names its impact ratings, with only high impact for CIP-010-4 R1.5 and R2.1. The title of CIP-007-6 R2.4 and the submission profile name the timeframe in the plan and the CIP Senior Manager or delegate as approver of a revision or extension. | Test and inspection |
 | FR-049-AC-7 | For a `utility`, evaluation without `impact-rating` leaves every clause of the set unresolved with a reason that names `impact-rating`; `low` and `none` leave every clause not binding; `medium` binds every clause except CIP-010-4 R1.5 and R2.1, which do not bind; `high` binds every clause. For a `supplier` every clause is not binding, with or without a rating. | Test |
 | FR-049-AC-8 | The submission profile names `exposure-report` in its `incident-reporting` section and in no other section. | Test |
+| FR-049-AC-9 | Every clause of the set is `mandatory` and declares exactly the expected outputs that Behavior gives for it. | Test |
+| FR-049-AC-10 | The `configuration`, `patch-management`, `supply-chain` and `incident-reporting` sections of the submission profile hold exactly the clauses of the set and ask for exactly the client items that Behavior gives for them. | Test |
 
 ## Dependencies
 

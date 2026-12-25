@@ -569,3 +569,45 @@ fn a_month_after_the_notification_counts_from_the_report_that_was_sent() {
         assert!(!set.to_string().contains("after_notification_month"));
     }
 }
+
+#[trace("FR-051-AC-4", "FR-051-AC-8")]
+#[test]
+fn each_cip008_notice_goes_to_its_named_recipient() {
+    let [_, _, set] = all_reporting_sets();
+    let notices: Vec<_> = obligations(clause(&set, "CIP-008-6-R4"))
+        .iter()
+        .map(|notice| {
+            json!([
+                notice["regime"],
+                notice["stage"],
+                notice["recipient"],
+                notice["recipientKinds"],
+            ])
+        })
+        .collect();
+    let eisac = "E-ISAC or its successors";
+    let nccic = "NCCIC or its successors";
+    let kinds = ["authority", "regulator"];
+    let expected: Vec<_> = [
+        ("cip008-reportable", "CIP-008 initial notification", eisac),
+        (
+            "cip008-reportable",
+            "CIP-008 NCCIC initial notification",
+            nccic,
+        ),
+        ("cip008-attempt", "CIP-008 initial notification", eisac),
+        (
+            "cip008-attempt",
+            "CIP-008 NCCIC initial notification",
+            nccic,
+        ),
+        ("cip008-reportable", "CIP-008 update", eisac),
+        ("cip008-reportable", "CIP-008 NCCIC update", nccic),
+        ("cip008-attempt", "CIP-008 update", eisac),
+        ("cip008-attempt", "CIP-008 NCCIC update", nccic),
+    ]
+    .iter()
+    .map(|(regime, stage, recipient)| json!([regime, stage, recipient, kinds]))
+    .collect();
+    assert_eq!(notices, expected);
+}
