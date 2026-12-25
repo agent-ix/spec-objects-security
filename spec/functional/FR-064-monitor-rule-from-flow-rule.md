@@ -3,6 +3,10 @@ id: FR-064
 title: "A generator turns a declared flow rule into a run-time monitor rule"
 type: FR
 relationships:
+  - target: "ix://agent-ix/spec-objects-security/FR-080"
+    type: "depends_on"
+  - target: "ix://agent-ix/quire-rs/FR-105"
+    type: "depends_on"
   - target: "ix://agent-ix/spec-objects-security/FR-025"
     type: "depends_on"
   - target: "ix://agent-ix/spec-objects-security/FR-059"
@@ -37,6 +41,8 @@ sinks of one model.
 - The output of `quire relations --flow --json`, `quire.flow-report/v1`,
   unchanged. Its `denials` are not used.
 - The name of one rule in that report.
+- The evaluation date, a calendar day in UTC, which the caller supplies. The
+  generator reads no clock.
 
 ## Outputs
 
@@ -62,7 +68,7 @@ when it has a condition that the table refuses or does not list.
 | `regulated_categories`, by the paths `delivers_to` (incoming, from `connection`) then `carries` (outgoing, to `data_classification`), and `carries` alone, both given | The categories in the event | It holds when one of them is in the list | Refused |
 | `purpose` of the sink | The purpose in the event | Refused | It holds when the purpose is in the list. An unknown purpose is in no list |
 | `processor_agreement` of the sink | The agreement that the model states for this sink with this provider | Only when the list has `unknown`. It holds when the agreement is in the list | Only when the list does not have `unknown`. It holds when the agreement is in the list |
-| `safeguards`, by the path `protects` (incoming, from `control`) | The safeguards of the controls that protect this sink in the model | Refused | It holds when one of them is in the list. A sink that the model does not state has none |
+| `safeguards`, by the path `protects` (incoming, from `control`) | The safeguards of the controls that protect this sink in the model and are in force on the evaluation date | Refused | It holds when one of them is in the list. A sink that the model does not state has none |
 
 - A subject other than `data_sink` alone, and `present` or `absent`, SHALL be
   refused.
@@ -84,6 +90,24 @@ when it has a condition that the table refuses or does not list.
   screen may serve two purposes, and only the write for the wrong one is a
   violation.
 
+### Controls that are in force
+
+A step of a path may state `require` tests (quire-rs
+[FR-105](ix://agent-ix/quire-rs/FR-105)). The starter rules of FR-025 state them on
+`protects`, so that a rejected, expired or not-yet-valid control clears nothing
+([FR-080](./FR-080-control-not-in-force-treats-nothing.md)). The report holds the
+tests and the fields that they read, so the generator applies them.
+
+- For each condition on `safeguards`, a control SHALL give its safeguards only when
+  it passes every test of that condition's step on the evaluation date.
+- A test SHALL be read as FR-105 reads it. `none_of` compares after trimming and
+  ignoring ASCII case. `in_effect` needs the interval `{start, end?}` to cover the
+  whole day in UTC, `start` inclusive and `end` exclusive. A field that the control
+  does not state passes. A value that cannot be read does not.
+- A `require` on any other step SHALL be refused, naming the condition: the
+  generator does not pick those documents, so it cannot apply the test. A test of
+  another form SHALL be refused.
+
 ### The generated rule
 
 - The rule SHALL hold the conditions of the declared rule and the facts of the
@@ -102,7 +126,7 @@ when it has a condition that the table refuses or does not list.
   about all eight.
 - `formal_revision` of the request SHALL be 1. The digests of the files tell two
   versions of a generated rule apart.
-- The same report and rule name SHALL give the same bytes.
+- The same report, rule name and evaluation date SHALL give the same bytes.
 - The generator SHALL NOT read a file, start a program or use the network. It
   takes and returns text.
 
@@ -213,6 +237,9 @@ such as one that shows health data on a screen only for the purpose `treatment`.
   when the rule was generated. After a change of the model, an old rule file goes
   on giving its old verdicts. A session does not notice; comparing the files with
   a new result does.
+- **That a control is still in force.** The rule holds the controls that were in
+  force on the evaluation date. One that ends later stays in the rule file until it
+  is generated again; comparing the files for a later date reports it.
 - **That the role was allowed.** A rule about a purpose checks the purpose that
   the source states. A write for the role `billing` that states `treatment`
   passes. The model does not say which role has which purpose.
@@ -257,6 +284,8 @@ such as one that shows health data on a screen only for the purpose `treatment`.
 | FR-064-AC-16 | The generated rule has one `watches` line for its clause, `health` for the four rules about health data and `health` or `personal` for the rule about processors. A rule with two category conditions has two lines, and one without such a condition has `any category`. | Test |
 | FR-064-AC-17 | With a line for `health` or `personal`, the reading function counts an event with either one or with both, and none with `financial` only or without a category. With two lines both have to be met. With `any category` each event counts. Lines for another clause change nothing, and without a line for the clause the function gives none. An unknown, a repeated or no category, another word, a missing colon, a missing clause name and one with another character are each an error, and so are `//watches`, `//  watches`, `/// watches` and `// Watches`, also beside a good line for the clause. A comment that has the word at another place, or a longer word, is none. | Test |
 | FR-064-AC-18 | The writing function gives the line that the generator writes, with the categories in the order of FR-063 and each once, and `any category` for none. The reading function reads each such line back. An unknown category and a clause name with another character are refused. | Test |
+| FR-064-AC-19 | With the flow report of the real Quire, which states `require` on the `protects` step, a control gives a safeguard when it is in force on the evaluation date, and none when it is rejected, expired, not yet valid or states a value that cannot be read. In `fsl monitor`, the write that the control allowed is then a `violation`. A condition without a test takes the same control. | Test |
+| FR-064-AC-20 | A `require` on a step other than `protects` is refused, naming the condition, and so is a test of another form. | Test |
 
 ## Dependencies
 
