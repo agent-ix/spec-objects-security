@@ -2273,3 +2273,90 @@ fn each_unaudited_access_differs_from_a_sound_one_in_one_member() {
     );
     assert_eq!(example(name).expected.outcome, "pass");
 }
+
+#[test]
+#[trace("FR-061-AC-3")]
+fn a_window_with_a_further_member_is_refused() {
+    let events = validator(EVENT);
+    let [_, _, close] = first_window();
+    for member in ["actor", "item", "writes"] {
+        assert_refused(
+            &events,
+            member,
+            &with(&close, "/window", member, json!("u1")),
+            "/window",
+            &format!("'{member}' was unexpected"),
+        );
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-10")]
+fn a_result_lists_at_most_100_gaps_and_violations() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let full = result("violation-with-gap");
+    for (object, member) in [("/gaps", "ranges"), ("/violations", "positions")] {
+        let path = format!("{object}/{member}");
+        let entry = full.pointer(&path).expect("a list")[0].clone();
+        let listed = |length: usize| {
+            let document = with(&full, object, "count", json!(length));
+            with(
+                &document,
+                object,
+                member,
+                json!(vec![entry.clone(); length]),
+            )
+        };
+        assert_accepted(&versions[1], &path, &listed(100));
+        assert_refused_by_both(&versions, &path, &listed(101), &path);
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-23")]
+fn a_result_with_an_unknown_outcome_reason_or_number_is_refused() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let incomplete = result("incomplete");
+    for (path, value) in [("/outcome", json!("zz")), ("/reasons/0", json!("zz"))] {
+        let mut document = incomplete.clone();
+        *document.pointer_mut(path).expect("a member") = value;
+        assert_refused_by_both(&versions, path, &document, path);
+    }
+    // A schema that adds one name must be refused whatever the name is.
+    let schemas = schemas();
+    let listed = |model: &str| -> BTreeSet<String> {
+        let names = schemas[&format!("{BASE}{model}.json")]["enum"].as_array();
+        let names = names.expect("a closed list").iter();
+        names
+            .map(|name| name.as_str().unwrap().to_owned())
+            .collect()
+    };
+    let set = |names: &str| -> BTreeSet<String> { names.split(' ').map(str::to_owned).collect() };
+    assert_eq!(
+        listed("MonitoringOutcomeV1"),
+        set("pass nothing_observed violation incomplete")
+    );
+    assert_eq!(
+        listed("MonitoringFaultV1"),
+        set(
+            "cancelled killed late limit monitor_stopped no_end out_of_order refused repeated unclear"
+        )
+    );
+    assert_eq!(
+        listed("MonitoringReasonV1"),
+        set(
+            "rule_violated no_subject_event sequence_gap sequence_conflict event_refused \
+             window_mismatch stream_cut no_window verdict_undecided monitor_failed rule_changed"
+        )
+    );
+
+    // Any count: a number of lines has no other rule that could refuse it first.
+    let pass = result("pass");
+    let largest = 9_007_199_254_740_991_u64;
+    let results = &versions[1];
+    let lines = |count: Value| with(&pass, "/lines", "count", count);
+    assert_accepted(results, "the largest number", &lines(json!(largest)));
+    for count in [json!(-1), json!(largest + 1)] {
+        assert_refused(results, "a count", &lines(count), "/lines/count", "");
+    }
+}
