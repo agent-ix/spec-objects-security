@@ -2417,7 +2417,51 @@ fn a_result_of_version_1_without_any_one_member_is_refused_by_name() {
     }
     let other = with(&full, "", "schema", json!("monitoring-session-result/v2"));
     assert_refused(&first, "another version", &other, "/schema", "");
-    let reason = full["reasons"][0].clone();
-    let twice = with(&full, "", "reasons", json!([reason.clone(), reason]));
-    assert_refused(&first, "a reason twice", &twice, "/reasons", "");
+    for (object, _) in objects(&full) {
+        let added = with(&full, &object, "actor", json!("x1"));
+        assert_refused(&first, &object, &added, &object, "'actor' was unexpected");
+    }
+    // Every reason stays listed, so only the repeat can refuse it.
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let mut twice = result("violation-with-gap");
+    let reasons = twice["reasons"].as_array_mut().expect("a list");
+    reasons.push(reasons[0].clone());
+    assert_refused_by_both(&versions, "a reason twice", &twice, "/reasons");
+}
+
+/// Values that a hand edit can leave behind: none of them is a member's value.
+fn blanks(found: &Value) -> Vec<Value> {
+    let other = |value: Value| (value.is_object() != found.is_object()).then_some(value);
+    let mut blanks = vec![Value::Null, json!(""), json!(-1)];
+    blanks.extend(other(json!({})));
+    blanks
+}
+
+#[test]
+#[trace("FR-061-AC-4", "FR-061-AC-23")]
+fn an_emptied_or_mistyped_member_is_refused() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let full = result("violation-with-gap");
+    for (member, found) in full.as_object().expect("an object") {
+        for blank in blanks(found) {
+            let document = with(&full, "", member, blank.clone());
+            let name = format!("{member} {blank}");
+            assert!(!versions[1].is_valid(&document), "{name}");
+            if !ADDED.contains(&member.as_str()) {
+                assert!(!versions[0].is_valid(&first_version(&document)), "{name}");
+            }
+        }
+    }
+    for (model, [first, ..]) in [(EVENT, first_window()), (SINK_EVENT, sink_window())] {
+        let events = validator(model);
+        let sample = &first["observation"]["sample"];
+        for blank in [Value::Null, json!({}), json!([]), json!("u1")] {
+            let document = with(&first, "/observation", "sample", blank.clone());
+            assert!(!events.is_valid(&document), "{model}: sample {blank}");
+            for member in sample.as_object().expect("sample").keys() {
+                let document = with(&first, "/observation/sample", member, blank.clone());
+                assert!(!events.is_valid(&document), "{model}: {member} {blank}");
+            }
+        }
+    }
 }
