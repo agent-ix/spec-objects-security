@@ -2337,6 +2337,10 @@ fn a_result_with_an_unknown_outcome_reason_or_number_is_refused() {
         set("pass nothing_observed violation incomplete")
     );
     assert_eq!(
+        listed("MonitoringRecordV1"),
+        set("numbered-monitor-event/v1 numbered-sink-event/v1 numbered-reading-event/v1")
+    );
+    assert_eq!(
         listed("MonitoringFaultV1"),
         set(
             "cancelled killed late limit monitor_stopped no_end out_of_order refused repeated unclear"
@@ -2359,4 +2363,61 @@ fn a_result_with_an_unknown_outcome_reason_or_number_is_refused() {
     for count in [json!(-1), json!(largest + 1)] {
         assert_refused(results, "a count", &lines(count), "/lines/count", "");
     }
+}
+
+#[test]
+#[trace("FR-061-AC-4")]
+fn a_member_of_an_observation_has_its_type_its_value_and_nothing_else() {
+    for (model, [first, ..]) in [(EVENT, first_window()), (SINK_EVENT, sink_window())] {
+        let events = validator(model);
+        assert_accepted(&events, model, &first);
+        let refused = |name: &str, document: &Value| {
+            assert!(!events.is_valid(document), "{model}: {name}");
+        };
+        refused("no sample", &without(&first, "/observation", "sample"));
+        refused(
+            "beside the sample",
+            &with(&first, "/observation", "zz", json!("u1")),
+        );
+        let sample = first["observation"]["sample"].as_object().expect("sample");
+        for (name, member) in sample {
+            let object = format!("/observation/sample/{name}");
+            for key in member.as_object().expect("an object").keys() {
+                refused(
+                    &format!("{name} without {key}"),
+                    &without(&first, &object, key),
+                );
+            }
+            refused(
+                &format!("{name} with a further member"),
+                &with(&first, &object, "zz", json!("u1")),
+            );
+            if member.get("kind").is_some() {
+                let other = with(&first, &object, "kind", json!("zz"));
+                refused(&format!("{name} of another kind"), &other);
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-7")]
+fn a_result_of_version_1_without_any_one_member_is_refused_by_name() {
+    let first = validator(RESULT_V1);
+    let full = first_version(&result("violation-with-gap"));
+    assert_accepted(&first, "version 1", &full);
+    for member in full.as_object().expect("an object").keys() {
+        assert_refused(
+            &first,
+            member,
+            &without(&full, "", member),
+            "",
+            &format!("\"{member}\" is a required property"),
+        );
+    }
+    let other = with(&full, "", "schema", json!("monitoring-session-result/v2"));
+    assert_refused(&first, "another version", &other, "/schema", "");
+    let reason = full["reasons"][0].clone();
+    let twice = with(&full, "", "reasons", json!([reason.clone(), reason]));
+    assert_refused(&first, "a reason twice", &twice, "/reasons", "");
 }
