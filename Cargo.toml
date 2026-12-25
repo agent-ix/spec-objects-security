@@ -123,6 +123,10 @@ name = "skeletons"
 path = "tests/skeletons.rs"
 
 [[test]]
+name = "clause_needs"
+path = "tests/clause_needs.rs"
+
+[[test]]
 name = "clauses"
 path = "tests/clauses.rs"
 

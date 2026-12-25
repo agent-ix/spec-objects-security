@@ -289,7 +289,16 @@
       "styles": {},
       "expectedOutputs": [
         "policy-documentation"
-      ]
+      ],
+      "needs": {
+        "policy-documentation": {
+          "company-policy": [
+            "statement",
+            "owner",
+            "revision"
+          ]
+        }
+      }
     },
     {
       "id": "GV.PO-02",
@@ -303,7 +312,16 @@
       "styles": {},
       "expectedOutputs": [
         "policy-documentation"
-      ]
+      ],
+      "needs": {
+        "policy-documentation": {
+          "company-policy": [
+            "statement",
+            "revision",
+            "review_cycle"
+          ]
+        }
+      }
     },
     {
       "id": "GV.OV-01",

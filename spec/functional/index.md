@@ -83,3 +83,4 @@ description: "Index of artifacts in this directory."
 * [FR-076: An asset names the software versions it runs](./FR-076-asset-runs-software.md)
 * [FR-077: A control names at most one owning unit](./FR-077-control-owning-unit.md)
 * [FR-080: Say which evidence a DPIA record shows](./FR-080-say-which-evidence-a-dpia-record-shows.md)
+* [FR-081: Clauses name the kind of evidence and the facts that they need](./FR-081-clauses-name-the-evidence-they-need.md)
