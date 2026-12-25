@@ -75,7 +75,7 @@ quotes no paywalled standard.
   (the enum of FR-023), emitted as `spec_objects_security/schemas/DataClassificationFrontmatter.json` and referenced by the
   `data_classification` manifest entry through `frontmatter_schema_ref`.
 - A `frontmatter_field` locator on the `control` manifest entry.
-- `protects: [externally-exposed, asset, connection, data_sink]` on the `control` manifest entry.
+- `protects: [externally-exposed, asset, connection, data_sink]` on the `control` manifest entry, to which [FR-078](./FR-078-control-and-risk-name-any-assessable-record.md) adds a role.
 - `traceability.remediations`: one entry per `Safeguard` member, plus `obtain-processor-agreement` and `remove-from-sink`
   (nine entries).
 - `traceability.flow_rules`: the six starter rules below, and the rule `classification-categories-not-stated`.

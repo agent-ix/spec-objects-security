@@ -78,6 +78,7 @@ clause_sets:
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
   owning-unit: {description: An organizational unit or team that can own a declaration.}
+  assessable: {description: "A record that a control, policy, risk, incident or exception can be about."}
 nav:
   category:
     slug: security
@@ -712,7 +713,7 @@ object_types:
   allowed_links:
     mitigates: [threat, risk, vulnerability, hazard, failure_mode]
     implements: [policy]
-    protects: [externally-exposed, asset, connection, data_sink]
+    protects: [externally-exposed, asset, connection, data_sink, assessable]
     owned_by_unit: [owning-unit]
   data_schema:
     schema: schemas/Control.json
@@ -761,7 +762,7 @@ object_types:
   frontmatter_schema_ref: schemas/RiskFrontmatter.json
   allowed_links:
     arises_from: [threat, vulnerability]
-    references: [asset]
+    references: [asset, assessable]
   data_schema:
     schema: schemas/Risk.json
   body_extraction:
