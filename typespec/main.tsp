@@ -682,22 +682,23 @@ model PatchSource {
   title: NonWhitespaceText;
   type: "patch_source";
   object?: "patch_source";
-  provider?: NonWhitespaceText;
+  provider: NonWhitespaceText;
   location?: NonWhitespaceText;
-  @minItems(1) @uniqueItems assets?: SemanticId[];
+  @minItems(1) @uniqueItems assets: SemanticId[];
   ...Record<never>;
 }
 
 /** One evaluation of a patch source. */
 @extension("not", #{ required: #["found", "nothing_found"] })
+@extension("anyOf", #[#{ required: #["found"] }, #{ required: #["nothing_found"] }])
 model PatchEvaluation {
   id: NonWhitespaceText;
   title: NonWhitespaceText;
   type: "patch_evaluation";
   object?: "patch_evaluation";
-  source?: SemanticId;
-  evaluated_on?: RecordDate;
-  evaluated_by?: NonWhitespaceText;
+  source: SemanticId;
+  evaluated_on: RecordDate;
+  evaluated_by: NonWhitespaceText;
   @minItems(1) found?: NonWhitespaceText[];
   nothing_found?: true;
   inventory_as_of?: RecordDate;
@@ -770,7 +771,14 @@ model AssessmentAction {
   "allOf",
   #[
     #{ not: #{ required: #["no_findings", "findings"] } },
-    #{ not: #{ required: #["no_findings", "vulnerabilities"] } }
+    #{ not: #{ required: #["no_findings", "vulnerabilities"] } },
+    #{
+      anyOf: #[
+        #{ required: #["findings"] },
+        #{ required: #["vulnerabilities"] },
+        #{ required: #["no_findings"] },
+      ],
+    }
   ]
 )
 model VulnerabilityAssessment {
@@ -778,10 +786,10 @@ model VulnerabilityAssessment {
   title: NonWhitespaceText;
   type: "vulnerability_assessment";
   object?: "vulnerability_assessment";
-  assessed_on?: RecordDate;
-  assessed_by?: NonWhitespaceText;
-  method?: NonWhitespaceText;
-  @minItems(1) @uniqueItems assets?: SemanticId[];
+  assessed_on: RecordDate;
+  assessed_by: NonWhitespaceText;
+  method: NonWhitespaceText;
+  @minItems(1) @uniqueItems assets: SemanticId[];
   @minItems(1) @uniqueItems vulnerabilities?: SemanticId[];
   @minItems(1) findings?: NonWhitespaceText[];
   no_findings?: true;

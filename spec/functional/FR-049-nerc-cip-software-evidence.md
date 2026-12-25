@@ -111,8 +111,10 @@ without making compliance or incident-reporting decisions.
   DOCX export SHALL preserve content for registered supporting dossier kinds.
 - Each clause of the set SHALL have the force `mandatory`. It SHALL declare as
   expected outputs `baseline-records` for CIP-010-4 R1 and R2, with
-  `release-records` also for R1.2 and R1.6; `patch-records` for CIP-010-4 R3 and
-  CIP-007-6 R2, with `release-records` also for R2.3; `supplier-evidence` for
+  `release-records` also for R1.2 and R1.6; `vulnerability-assessment-records`
+  for CIP-010-4 R3; `patch-source-records`, `patch-evaluation-records`,
+  `patch-action-records` and `patch-plan-records` for CIP-007-6 R2.1, R2.2, R2.3
+  and R2.4, with `release-records` also for R2.3; `supplier-evidence` for
   CIP-013-2, with `incident-notices` also for R1.2.2 and `release-records` also
   for R1.2.5; and `incident-notices` for CIP-008-6.
 - The submission profile SHALL hold the clauses of the set in these sections, and
