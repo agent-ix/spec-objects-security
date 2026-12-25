@@ -53,7 +53,6 @@ Program Management controls separately. The package consumer carries that evalua
 | FR-042-AC-3 | The `sa`, `cm`, `si` and `sr` sections use registered software evidence. The `cm` section requires asset kinds. All other listed families have client-provided evidence, and `ir` the `incidents` document as well. Neither profile contains copied control text. | Test and inspection |
 | FR-042-AC-4 | The npm archive contains both OT profile files at their source paths with byte-for-byte identical content. | Test |
 | FR-042-AC-5 | A repository that selects the shipped profile exports a DOCX for each impact level. Each DOCX shows the named Table 22 selections, additions, removals and enhancements, the mapped software evidence, and the missing client evidence gaps in the acceptance procedure. | Test |
-| FR-042-AC-6 | Quoin 0.45.1 refuses the installed OT source profile at schema validation and the OT submission at section validation. Neither command emits an ordinary result under the OT profile name. | Test |
 
 ## Dependencies
 
