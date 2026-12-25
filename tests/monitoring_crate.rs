@@ -210,3 +210,21 @@ fn a_changed_rule_file_needs_a_new_formal_revision() {
     assert!(!is_the_kept_rule(revision, &weakened));
     assert!(!is_the_kept_rule(revision + 1, RULE));
 }
+
+#[test]
+#[trace("FR-055-AC-22")]
+fn the_shipped_request_is_the_one_the_requirement_shows() {
+    let mut request: Value = serde_json::from_str(REQUEST).expect("request");
+    request["request"]["program"]["source"]["formal_revision"] = Value::Null;
+    assert_eq!(
+        request,
+        serde_json::json!({"format": "native-monitor/1", "request": {
+            "models": [],
+            "program": {"source": {"file": "access_logging.fsl", "authority": "agent-ix",
+                "identity": "access-logging", "document": "AccessLogging",
+                "formal_revision": null}},
+            "clocks": {"observations": {"kind": "timed", "unit": "position"}},
+            "clauses": [{"name": "AccessIsAudited"}],
+            "trace": {"kind": "timed"}}})
+    );
+}

@@ -1,10 +1,11 @@
-//! The make targets that need an external program stop when it is missing.
+//! The make targets that need an external program stop when it is missing, and CI runs them.
 
 mod support;
 
 use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
+use saphyr::{LoadableYamlNode, Yaml};
 use support::root;
 
 /// Make with `echo` in the place of Cargo, so the test command is printed and
@@ -84,5 +85,36 @@ fn make_consumer_acceptance_needs_its_programs_and_runs_the_ignored_tests() {
         ],
         "test --locked -j 4 --no-fail-fast -- --ignored --test-threads=4 \
          --skip has_a_publishable_module",
+    );
+}
+
+#[trace("FR-070-AC-6")]
+#[test]
+fn ci_installs_fsl_and_then_runs_make_test() {
+    let text = std::fs::read_to_string(root().join(".github/workflows/ci.yml")).expect("ci.yml");
+    let workflow = Yaml::load_from_str(&text).expect("ci.yml is YAML");
+    let steps = workflow[0]
+        .as_mapping_get("jobs")
+        .and_then(|jobs| jobs.as_mapping_get("check"))
+        .and_then(|job| job.as_mapping_get("steps"))
+        .and_then(Yaml::as_vec)
+        .expect("the steps of the check job");
+    let runs: Vec<&str> = steps
+        .iter()
+        .map(|step| {
+            step.as_mapping_get("run")
+                .and_then(Yaml::as_str)
+                .unwrap_or("")
+        })
+        .collect();
+    let test = runs
+        .iter()
+        .position(|run| run.trim() == "make test")
+        .unwrap_or_else(|| panic!("no step runs `make test`: {runs:?}"));
+    assert!(
+        runs[..test]
+            .iter()
+            .any(|run| run.contains("fsl-v") && run.contains("GITHUB_PATH")),
+        "no step before `make test` puts fsl on the PATH: {runs:?}"
     );
 }

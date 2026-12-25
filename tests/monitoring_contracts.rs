@@ -839,6 +839,13 @@ fn a_sink_event_has_a_listed_kind_and_listed_categories() {
     }
     assert_refused(
         &events,
+        "a category without its number",
+        &with(&write, "/observation/sample/categories", "set", json!([{}])),
+        "/observation/sample/categories/set/0",
+        "\"integer\" is a required property",
+    );
+    assert_refused(
+        &events,
         "a repeated category",
         &categories(&["0", "0"]),
         "/observation/sample/categories/set",
@@ -957,6 +964,7 @@ fn a_reading_event_has_named_integers_and_booleans_and_nothing_else() {
             SAMPLE,
         ),
         ("a window close without a value", bare(&close), SAMPLE),
+        ("an emptied value", of_reading("alarm", json!({})), SAMPLE),
         (
             "a window close with a number",
             of_close("temperature_c", json!({"integer": "9"})),
@@ -991,6 +999,14 @@ fn a_reading_event_has_named_integers_and_booleans_and_nothing_else() {
         (&close, "/window", "readings"),
         (&fault, "", "fault"),
         (&fault, "/fault", "cause"),
+        (&reading, "", "schema"),
+        (&reading, "", "source"),
+        (&reading, "", "sequence"),
+        (&reading, "", "time"),
+        (&reading, "", "observation"),
+        (&reading, "/observation", "sample"),
+        (&reading, SAMPLE, "kind"),
+        (&reading, "/observation/sample/kind", "integer"),
     ] {
         let message = format!("\"{member}\" is a required property");
         let event = without(event, object, member);
@@ -2272,4 +2288,245 @@ fn each_unaudited_access_differs_from_a_sound_one_in_one_member() {
         unwatched.filter(|class| *class != "health").collect()
     );
     assert_eq!(example(name).expected.outcome, "pass");
+}
+
+#[test]
+#[trace("FR-061-AC-3")]
+fn a_window_with_a_further_member_is_refused() {
+    let events = validator(EVENT);
+    let [_, _, close] = first_window();
+    for member in ["actor", "item", "writes"] {
+        assert_refused(
+            &events,
+            member,
+            &with(&close, "/window", member, json!("u1")),
+            "/window",
+            &format!("'{member}' was unexpected"),
+        );
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-10")]
+fn a_result_lists_at_most_100_gaps_and_violations() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let full = result("violation-with-gap");
+    for (object, member) in [("/gaps", "ranges"), ("/violations", "positions")] {
+        let path = format!("{object}/{member}");
+        let entry = full.pointer(&path).expect("a list")[0].clone();
+        let listed = |length: usize| {
+            let document = with(&full, object, "count", json!(length));
+            with(
+                &document,
+                object,
+                member,
+                json!(vec![entry.clone(); length]),
+            )
+        };
+        assert_accepted(&versions[1], &path, &listed(100));
+        assert_refused_by_both(&versions, &path, &listed(101), &path);
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-23")]
+fn a_result_with_an_unknown_outcome_or_reason_is_refused() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let incomplete = result("incomplete");
+    for (path, value) in [("/outcome", json!("zz")), ("/reasons/0", json!("zz"))] {
+        let mut document = incomplete.clone();
+        *document.pointer_mut(path).expect("a member") = value;
+        assert_refused_by_both(&versions, path, &document, path);
+    }
+    // A schema that adds one name must be refused whatever the name is.
+    let schemas = schemas();
+    let listed = |model: &str| -> BTreeSet<String> {
+        let names = schemas[&format!("{BASE}{model}.json")]["enum"].as_array();
+        let names = names.expect("a closed list").iter();
+        names
+            .map(|name| name.as_str().unwrap().to_owned())
+            .collect()
+    };
+    let set = |names: &str| -> BTreeSet<String> { names.split(' ').map(str::to_owned).collect() };
+    assert_eq!(
+        listed("MonitoringOutcomeV1"),
+        set("pass nothing_observed violation incomplete")
+    );
+    assert_eq!(
+        listed("MonitoringRecordV1"),
+        set("numbered-monitor-event/v1 numbered-sink-event/v1 numbered-reading-event/v1")
+    );
+    assert_eq!(
+        listed("MonitoringFaultV1"),
+        set(
+            "cancelled killed late limit monitor_stopped no_end out_of_order refused repeated unclear"
+        )
+    );
+    assert_eq!(
+        listed("MonitoringReasonV1"),
+        set(
+            "rule_violated no_subject_event sequence_gap sequence_conflict event_refused \
+             window_mismatch stream_cut no_window verdict_undecided monitor_failed rule_changed"
+        )
+    );
+}
+
+/// Each count at `paths` of the valid `document` takes 0 to 9007199254740991.
+#[track_caller]
+fn assert_counts_are_bounded(schema: &Validator, document: &Value, paths: &[String]) {
+    let largest = 9_007_199_254_740_991_u64;
+    for path in paths {
+        let (object, member) = path.rsplit_once('/').expect("a path");
+        let set = |count: Value| with(document, object, member, count);
+        assert!(document.pointer(path).is_some(), "{path} exists");
+        assert_accepted(schema, path, &set(json!(largest)));
+        for (count, bound) in [
+            (json!(largest + 1), "greater than the maximum of"),
+            (json!(-1), "less than the minimum of 0"),
+        ] {
+            assert_refused(schema, path, &set(count), path, bound);
+        }
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-23")]
+fn every_count_of_a_result_and_a_window_close_is_bounded() {
+    let owned = |paths: &str| -> Vec<String> { paths.split(' ').map(str::to_owned).collect() };
+    let both = "/windows /events/expected /events/seen /subjects/expected /subjects/seen \
+                /gaps/count /violations/count";
+    let full = result("violation-with-gap");
+    assert_counts_are_bounded(&validator(RESULT_V1), &first_version(&full), &owned(both));
+    let added = format!("{both} /watched/count /watched/unclassified /lines/count");
+    assert_counts_are_bounded(&validator(RESULT), &full, &owned(&added));
+
+    let [_, _, access] = first_window();
+    let [_, _, sink] = sink_window();
+    let [_, reading, _] = reading_events();
+    let writes: Vec<String> = sink["window"]["writes"]
+        .as_object()
+        .expect("the writes")
+        .keys()
+        .map(|kind| format!("/window/writes/{kind}"))
+        .collect();
+    assert_eq!(writes.len(), 8, "a count for each kind of sink");
+    for (model, close, paths) in [
+        (EVENT, access, owned("/window/events /window/accesses")),
+        (SINK_EVENT, sink, [owned("/window/events"), writes].concat()),
+        (
+            READING_EVENT,
+            reading,
+            owned("/window/events /window/readings"),
+        ),
+    ] {
+        assert_counts_are_bounded(&validator(model), &close, &paths);
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-4")]
+fn a_member_of_an_observation_has_its_type_its_value_and_nothing_else() {
+    for (model, [first, ..]) in [(EVENT, first_window()), (SINK_EVENT, sink_window())] {
+        let events = validator(model);
+        assert_accepted(&events, model, &first);
+        let refused = |name: &str, document: &Value| {
+            assert!(!events.is_valid(document), "{model}: {name}");
+        };
+        refused("no sample", &without(&first, "/observation", "sample"));
+        refused(
+            "beside the sample",
+            &with(&first, "/observation", "zz", json!("u1")),
+        );
+        let sample = first["observation"]["sample"].as_object().expect("sample");
+        for (name, member) in sample {
+            let object = format!("/observation/sample/{name}");
+            for key in member.as_object().expect("an object").keys() {
+                refused(
+                    &format!("{name} without {key}"),
+                    &without(&first, &object, key),
+                );
+            }
+            refused(
+                &format!("{name} with a further member"),
+                &with(&first, &object, "zz", json!("u1")),
+            );
+            if member.get("kind").is_some() {
+                let other = with(&first, &object, "kind", json!("zz"));
+                refused(&format!("{name} of another kind"), &other);
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-061-AC-7", "FR-061-AC-8", "FR-061-AC-24")]
+fn a_result_of_version_1_without_any_one_member_is_refused_by_name() {
+    let first = validator(RESULT_V1);
+    let full = first_version(&result("violation-with-gap"));
+    assert_accepted(&first, "version 1", &full);
+    for (object, members) in objects(&full) {
+        for member in members {
+            assert_refused(
+                &first,
+                &format!("{object}/{member}"),
+                &without(&full, &object, &member),
+                &object,
+                &format!("\"{member}\" is a required property"),
+            );
+        }
+    }
+    let other = with(&full, "", "schema", json!("monitoring-session-result/v2"));
+    assert_refused(&first, "another version", &other, "/schema", "");
+    for (object, _) in objects(&full) {
+        let added = with(&full, &object, "actor", json!("x1"));
+        assert_refused(&first, &object, &added, &object, "'actor' was unexpected");
+    }
+    // Every reason stays listed, so only the repeat can refuse it.
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let mut twice = result("violation-with-gap");
+    let reasons = twice["reasons"].as_array_mut().expect("a list");
+    reasons.push(reasons[0].clone());
+    assert_refused_by_both(&versions, "a reason twice", &twice, "/reasons");
+}
+
+/// Values that a hand edit can leave behind: none of them is a member's value.
+fn blanks(found: &Value) -> Vec<Value> {
+    let other = |value: Value| (value.is_object() != found.is_object()).then_some(value);
+    let mut blanks = vec![Value::Null, json!(""), json!(-1)];
+    blanks.extend(other(json!({})));
+    blanks
+}
+
+#[test]
+#[trace("FR-061-AC-4", "FR-061-AC-23")]
+fn an_emptied_or_mistyped_member_is_refused() {
+    let versions = [RESULT_V1, RESULT].map(validator);
+    let full = result("violation-with-gap");
+    for (member, found) in full.as_object().expect("an object") {
+        for blank in blanks(found) {
+            let document = with(&full, "", member, blank.clone());
+            let name = format!("{member} {blank}");
+            assert!(!versions[1].is_valid(&document), "{name}");
+            if !ADDED.contains(&member.as_str()) {
+                // `first_version` writes its own `schema`, so blank that one again.
+                let mut old = first_version(&document);
+                if member == "schema" {
+                    old = with(&old, "", member, blank);
+                }
+                assert!(!versions[0].is_valid(&old), "{name}");
+            }
+        }
+    }
+    for (model, [first, ..]) in [(EVENT, first_window()), (SINK_EVENT, sink_window())] {
+        let events = validator(model);
+        let sample = &first["observation"]["sample"];
+        for blank in [Value::Null, json!({}), json!([]), json!("u1")] {
+            let document = with(&first, "/observation", "sample", blank.clone());
+            assert!(!events.is_valid(&document), "{model}: sample {blank}");
+            for member in sample.as_object().expect("sample").keys() {
+                let document = with(&first, "/observation/sample", member, blank.clone());
+                assert!(!events.is_valid(&document), "{model}: {member} {blank}");
+            }
+        }
+    }
 }

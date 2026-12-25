@@ -137,6 +137,7 @@ source.
 | FR-054-AC-11 | An `authorization_policy` record without `cedar_entities` remains valid. A present mapping with all four keys and typed values, including EntityUIDs whose ids hold a dot, a colon, a space, a non-ASCII letter, or an escaped quote, is retained on extraction. A missing mapping member, unexpected map member, unexpected outer `cedar_entities` member, malformed map property name, malformed entity type, or malformed EntityUID (no quotes, an unclosed quote, text after the closing quote, or an empty type) is refused with a diagnostic naming the field. | Test |
 | FR-054-AC-12 | One declaration can contain distinct `AuthorizationPolicyTraceBinding` rows for role/asset/verb and principal-type/action-EntityUID/resource-type keys, and extraction retains each row with only the fields of its own key form. A row that mixes the two forms is refused. | Test |
 | FR-054-AC-13 | Binding records with neither key form, either incomplete form (including missing action or resource type in the environment form), mixed forms, an empty `question_trace_bindings` array, empty `trace_ids`, duplicate trace ids, whitespace-only role/asset/verb or trace ids, malformed principal/resource type, or malformed action EntityUID are refused with a located diagnostic identifying the binding field. | Test |
+| FR-054-AC-14 | An authorization-policy relationship record with a `type` other than `governs` or `references` fails its schema. | Test |
 
 ## Dependencies
 

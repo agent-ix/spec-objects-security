@@ -265,6 +265,7 @@ of it under the event-position profile, over a progressed trace, reported
 | FR-055-AC-19 | Case 21 (one audit for each action, the `read` audit for two accesses) gives category `success`, `refused` 0 and exit 0. | Test |
 | FR-055-AC-20 | For the empty classification and each of the four categories, one access without an audit gives a violation with the shipped rule exactly when its `watches` line has that category. | Test |
 | FR-055-AC-21 | The shipped rule file has the digest kept for the shipped `formal_revision`, which is the last revision kept. A rule file with other text under the same revision, and a higher revision without a kept digest, each fail the test. | Test |
+| FR-055-AC-22 | The shipped `request.json` is the request shown here in every member but `formal_revision`, which FR-055-AC-21 governs: the source authority `agent-ix` and identity `access-logging`, the one clause `AccessIsAudited`, and the timed clock `observations`. | Test |
 
 ## Dependencies
 
