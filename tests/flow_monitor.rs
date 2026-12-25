@@ -676,6 +676,18 @@ fn a_comparison_names_each_file_that_differs() {
     assert_eq!(compare(None, Some(request)), [RULE_FILE]);
     assert_eq!(compare(Some(rule), None), [REQUEST_FILE]);
     assert_eq!(compare(Some(b"\xff"), None), [RULE_FILE, REQUEST_FILE]);
+    // A hand edit that only adds to a file, or takes from its end.
+    for (file, name, other) in [(rule, RULE_FILE, request), (request, REQUEST_FILE, rule)] {
+        let added = [file, b"\n".as_slice()].concat();
+        for edited in [added.as_slice(), &file[..file.len() - 1], b""] {
+            let (rule, request) = match name {
+                RULE_FILE => (edited, other),
+                _ => (other, edited),
+            };
+            let found = check(report(), PROMPT, Some(rule), Some(request)).expect("a rule");
+            assert_eq!(found, [name]);
+        }
+    }
 
     let withdrawn = field(
         "data_sink",

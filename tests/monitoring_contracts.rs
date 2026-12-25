@@ -839,6 +839,13 @@ fn a_sink_event_has_a_listed_kind_and_listed_categories() {
     }
     assert_refused(
         &events,
+        "a category without its number",
+        &with(&write, "/observation/sample/categories", "set", json!([{}])),
+        "/observation/sample/categories/set/0",
+        "\"integer\" is a required property",
+    );
+    assert_refused(
+        &events,
         "a repeated category",
         &categories(&["0", "0"]),
         "/observation/sample/categories/set",
@@ -957,6 +964,7 @@ fn a_reading_event_has_named_integers_and_booleans_and_nothing_else() {
             SAMPLE,
         ),
         ("a window close without a value", bare(&close), SAMPLE),
+        ("an emptied value", of_reading("alarm", json!({})), SAMPLE),
         (
             "a window close with a number",
             of_close("temperature_c", json!({"integer": "9"})),
@@ -991,6 +999,14 @@ fn a_reading_event_has_named_integers_and_booleans_and_nothing_else() {
         (&close, "/window", "readings"),
         (&fault, "", "fault"),
         (&fault, "/fault", "cause"),
+        (&reading, "", "schema"),
+        (&reading, "", "source"),
+        (&reading, "", "sequence"),
+        (&reading, "", "time"),
+        (&reading, "", "observation"),
+        (&reading, "/observation", "sample"),
+        (&reading, SAMPLE, "kind"),
+        (&reading, "/observation/sample/kind", "integer"),
     ] {
         let message = format!("\"{member}\" is a required property");
         let event = without(event, object, member);
