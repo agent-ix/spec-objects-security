@@ -13,7 +13,7 @@ use ix_trace_rs::trace;
 use jsonschema::Validator;
 use serde_json::{Value, json};
 use support::flow::{
-    DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, generated, report,
+    DISPLAY, LOG, PROMPT, PURPOSE, REGULATED, RULES, committed, edited, generated, on, report,
     report_of_changed_model, report_of_changed_rule, report_with_prompt_control,
 };
 use support::fsl::{self, Run};
