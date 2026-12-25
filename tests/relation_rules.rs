@@ -1033,10 +1033,12 @@ fn the_serves_key_alone_is_a_reference_to_the_requirement() {
         };
         let link = read(Stated::Link);
         assert_eq!(link.0, [""; 0], "{target}");
+        // An extracted edge names its target by id.
+        let id = target.rsplit('/').next().expect("an id");
         assert!(
             link.1
                 .iter()
-                .any(|(verb, to)| verb == "references" && to == target),
+                .any(|(verb, to)| verb == "references" && to == id),
             "{link:?}"
         );
         assert_eq!(read(Stated::Key), link, "{target}");
