@@ -15,7 +15,11 @@ it, with `owned_by_unit`, when that type carries the `owning-unit` role
 ([FR-077](../spec/functional/FR-077-control-owning-unit.md)). A `control` can
 protect, and a `risk` can reference, any record whose type carries the
 `assessable` role ([FR-078](../spec/functional/FR-078-control-and-risk-name-any-assessable-record.md)),
-such as a system in an inventory. The four types do not otherwise link directly
+such as a system in an inventory. A `control` can also `implement` a policy whose
+type carries `implementable-policy`, and an `audit_finding` can reference a
+control whose type carries `auditable-control` or any `assessable` record
+([FR-079](../spec/functional/FR-079-control-and-finding-name-general-policies-and-controls.md)).
+The four types do not otherwise link directly
 to Governance's organizational units, teams, principals, role assignments, or
 Process's `RoleSpec`. The module's `role` means a security permission set, not
 an organizational role.
@@ -38,8 +42,8 @@ The field contracts also limit reuse:
   causal links name threats and vulnerabilities; its `decision` and
   `decided_by` fields record treatment, not a general enterprise risk process.
 - `audit_finding` requires a recommendation, a status and the evidence read. Its `traces_to` link
-  names a risk, and `references` is limited to controls, vulnerabilities, and
-  assets.
+  names a risk, and `references` is limited to controls, vulnerabilities,
+  assets, and records of the two roles above.
 
 Do not use these types for a non-security corporate policy, control, risk, or
 finding by treating their security fields as generic. The smallest extension

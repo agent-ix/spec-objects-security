@@ -79,6 +79,8 @@ roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
   owning-unit: {description: An organizational unit or team that can own a declaration.}
   assessable: {description: "A record that a control, policy, risk, incident or exception can be about."}
+  implementable-policy: {description: A policy of another module that a control can carry out.}
+  auditable-control: {description: A control of another module that an audit finding can be about.}
 nav:
   category:
     slug: security
@@ -712,7 +714,7 @@ object_types:
   frontmatter_schema_ref: schemas/ControlFrontmatter.json
   allowed_links:
     mitigates: [threat, risk, vulnerability, hazard, failure_mode]
-    implements: [policy]
+    implements: [policy, implementable-policy]
     protects: [externally-exposed, asset, connection, data_sink, assessable]
     owned_by_unit: [owning-unit]
   data_schema:
@@ -911,7 +913,7 @@ object_types:
 - name: audit_finding
   allowed_links:
     traces_to: [risk]
-    references: [control, vulnerability, asset]
+    references: [control, vulnerability, asset, assessable, auditable-control]
   data_schema:
     schema: schemas/AuditFinding.json
   body_extraction:
