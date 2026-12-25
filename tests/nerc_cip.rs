@@ -682,31 +682,30 @@ const CLAUSES: [(&str, &str, &[&str], bool); 20] = [
 #[trace("FR-049-AC-2", "FR-049-AC-7")]
 #[test]
 fn every_cip_clause_binds_a_utility_not_a_supplier_and_waits_for_an_answer() {
-    let expected = |outcome: fn(bool) -> &'static str, dimensions: &[&str]| {
+    type Outcome = (&'static str, &'static [&'static str]);
+    let expected = |outcome: fn(bool) -> Outcome| {
         CLAUSES
             .iter()
             .map(|(id, _, _, high_only)| {
+                let (state, dimensions) = outcome(*high_only);
                 let dimensions: Vec<_> = dimensions.iter().map(|d| (*d).to_owned()).collect();
-                (
-                    (*id).to_owned(),
-                    (outcome(*high_only).to_owned(), dimensions),
-                )
+                ((*id).to_owned(), (state.to_owned(), dimensions))
             })
             .collect::<BTreeMap<_, _>>()
     };
     assert_eq!(
         evaluate(&[]),
-        expected(|_| "unresolved", &["responsible-entity", "impact-rating"]),
+        expected(|_| ("unresolved", &["responsible-entity", "impact-rating"])),
         "no answer"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "utility")]),
-        expected(|_| "unresolved", &["impact-rating"]),
+        expected(|_| ("unresolved", &["impact-rating"])),
         "utility without a rating"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "utility"), ("impact-rating", "high")]),
-        expected(|_| "binding", &[]),
+        expected(|_| ("binding", &[])),
         "high impact utility"
     );
     assert_eq!(
@@ -714,15 +713,16 @@ fn every_cip_clause_binds_a_utility_not_a_supplier_and_waits_for_an_answer() {
             ("responsible-entity", "utility"),
             ("impact-rating", "medium")
         ]),
-        expected(
-            |high_only| if high_only { "not_binding" } else { "binding" },
-            &[]
-        ),
+        expected(|high_only| if high_only {
+            ("not_binding", &["impact-rating"])
+        } else {
+            ("binding", &[])
+        }),
         "medium impact utility"
     );
     assert_eq!(
         evaluate(&[("responsible-entity", "supplier")]),
-        expected(|_| "not_binding", &[]),
+        expected(|_| ("not_binding", &["responsible-entity"])),
         "supplier"
     );
 }

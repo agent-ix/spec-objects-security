@@ -1024,7 +1024,6 @@ fn the_serves_key_alone_satisfies_the_relation() {
 
 #[test]
 #[trace("FR-013-AC-6")]
-#[ignore = "quire extract does not list the edges of a declared reference field"]
 fn the_serves_key_is_listed_by_quire_extract() {
     let skeleton = root().join("spec_objects_security/skeletons/soup_record.md");
     let skeleton = fs::read_to_string(skeleton).expect("the skeleton");
