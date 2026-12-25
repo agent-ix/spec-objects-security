@@ -1,16 +1,16 @@
 ---
-id: FR-081
+id: FR-082
 title: "Clauses name the kind of evidence and the facts that they need"
 type: FR
 relationships:
   - target: "ix://agent-ix/spec-objects-security/US-001"
     type: implements
-  - target: "ix://agent-ix/quire-rs/FR-105"
+  - target: "ix://agent-ix/quire-rs/FR-106"
     type: references
   - target: "ix://agent-ix/spec-artifacts-process/FR-029"
     type: references
 ---
-# FR-081: Clauses name the kind of evidence and the facts that they need
+# FR-082: Clauses name the kind of evidence and the facts that they need
 
 ## Description
 
@@ -44,11 +44,12 @@ kind of evidence and the facts that the record must show, and no record type.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-081-AC-1 | The clauses that name `needs`, and what each names, are those of the table. | Test |
-| FR-081-AC-2 | Each output under `needs` is an expected output of its clause. | Test |
+| FR-082-AC-1 | The clauses that name `needs`, and what each names, are those of the table. | Test |
+| FR-082-AC-2 | Each output under `needs` is an expected output of its clause. | Test |
 
 ## Dependencies
 
-- **Upstream**: quire-rs FR-105, which reads `needs`, and spec-artifacts-process FR-029,
-  which declares the kinds. An engine without FR-105 ignores `needs`.
+- **Upstream**: quire-rs FR-106, which reads `needs`, and spec-artifacts-process FR-029,
+  which declares the kinds. An engine without FR-106 ignores `needs`,
+  or refuses the clause set when it checks the members of one (quire-rs FR-073-AC-15).
 - **Downstream**: `agent-ix/dossier`, which accepts a record by the facts that it shows.

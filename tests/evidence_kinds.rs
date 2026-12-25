@@ -1,4 +1,4 @@
-//! FR-080: the evidence that the records of this module show.
+//! FR-081: the evidence that the records of this module show.
 
 use std::fs;
 use std::path::PathBuf;
@@ -33,7 +33,7 @@ fn entry(name: &str) -> String {
     rest.map(|line| format!("{line}\n")).collect()
 }
 
-#[trace("FR-080-AC-1")]
+#[trace("FR-081-AC-1")]
 #[test]
 fn the_types_say_where_their_records_hold_each_fact() {
     let manifest = fs::read_to_string(root().join("spec_objects_security/manifest.yaml")).unwrap();
@@ -44,7 +44,7 @@ fn the_types_say_where_their_records_hold_each_fact() {
     assert_eq!(declared.count(), TYPES.len());
 }
 
-#[trace("FR-080-AC-2")]
+#[trace("FR-081-AC-2")]
 #[test]
 fn each_place_is_a_field_or_a_link_of_the_type() {
     for (name, provides) in TYPES {

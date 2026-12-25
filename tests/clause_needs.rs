@@ -1,4 +1,4 @@
-//! FR-081: the clauses that name the kind of evidence and the facts they need.
+//! FR-082: the clauses that name the kind of evidence and the facts they need.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -37,10 +37,10 @@ fn names(cell: &str) -> Vec<String> {
         .collect()
 }
 
-#[trace("FR-081-AC-1")]
+#[trace("FR-082-AC-1")]
 #[test]
 fn the_clauses_need_what_the_requirement_lists() {
-    let path = "spec/functional/FR-081-clauses-name-the-evidence-they-need.md";
+    let path = "spec/functional/FR-082-clauses-name-the-evidence-they-need.md";
     let requirement = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap();
     let mut listed = Needs::new();
     for row in requirement.lines().filter(|line| line.starts_with("| `")) {
@@ -75,7 +75,7 @@ fn the_clauses_need_what_the_requirement_lists() {
     assert_eq!(declared, listed);
 }
 
-#[trace("FR-081-AC-2")]
+#[trace("FR-082-AC-2")]
 #[test]
 fn a_clause_needs_facts_only_for_an_output_that_it_expects() {
     for set in clause_sets() {

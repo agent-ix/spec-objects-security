@@ -1,14 +1,14 @@
 ---
-id: FR-080
+id: FR-081
 title: "Say which evidence a DPIA record shows"
 type: FR
 relationships:
-  - target: "ix://agent-ix/quire-rs/FR-105"
+  - target: "ix://agent-ix/quire-rs/FR-106"
     type: references
   - target: "ix://agent-ix/spec-artifacts-process/FR-029"
     type: references
 ---
-# FR-080: Say which evidence a DPIA record shows
+# FR-081: Say which evidence a DPIA record shows
 
 ## Description
 
@@ -43,11 +43,11 @@ where a record holds each fact.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-080-AC-1 | The manifest declares the kind, facts and places of the table, and no others. | Test |
-| FR-080-AC-2 | Each field that a place names is a match key of the same type, and each link is one that the type allows. | Test |
+| FR-081-AC-1 | The manifest declares the kind, facts and places of the table, and no others. | Test |
+| FR-081-AC-2 | Each field that a place names is a match key of the same type, and each link is one that the type allows. | Test |
 
 ## Dependencies
 
-- **Upstream**: spec-artifacts-process FR-029 for the kinds, and quire-rs FR-105
-  for how `provides` is read. An engine without FR-105 ignores `provides`.
+- **Upstream**: spec-artifacts-process FR-029 for the kinds, and quire-rs FR-106
+  for how `provides` is read. An engine without FR-106 ignores `provides`.
 - **Downstream**: the clause packs, which name the kinds.
