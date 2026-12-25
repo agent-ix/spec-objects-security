@@ -40,6 +40,10 @@ name = "corpus"
 path = "tests/corpus.rs"
 
 [[test]]
+name = "evidence_kinds"
+path = "tests/evidence_kinds.rs"
+
+[[test]]
 name = "records"
 path = "tests/records.rs"
 
@@ -118,6 +122,10 @@ path = "tests/monitoring_crate.rs"
 [[test]]
 name = "skeletons"
 path = "tests/skeletons.rs"
+
+[[test]]
+name = "clause_needs"
+path = "tests/clause_needs.rs"
 
 [[test]]
 name = "clauses"

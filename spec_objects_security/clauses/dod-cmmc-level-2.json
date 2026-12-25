@@ -584,7 +584,17 @@
       "styles": {},
       "expectedOutputs": [
         "training-records"
-      ]
+      ],
+      "needs": {
+        "training-records": {
+          "completed-training": [
+            "person",
+            "subject",
+            "completed",
+            "date"
+          ]
+        }
+      }
     },
     {
       "id": "AT.L2-3.2.2",
@@ -598,7 +608,17 @@
       "styles": {},
       "expectedOutputs": [
         "training-records"
-      ]
+      ],
+      "needs": {
+        "training-records": {
+          "completed-training": [
+            "person",
+            "subject",
+            "completed",
+            "date"
+          ]
+        }
+      }
     },
     {
       "id": "AT.L2-3.2.3",
@@ -612,7 +632,17 @@
       "styles": {},
       "expectedOutputs": [
         "training-records"
-      ]
+      ],
+      "needs": {
+        "training-records": {
+          "completed-training": [
+            "person",
+            "subject",
+            "completed",
+            "date"
+          ]
+        }
+      }
     },
     {
       "id": "AU.L2-3.3.1",

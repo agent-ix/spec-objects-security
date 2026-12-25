@@ -1516,6 +1516,30 @@ fn a_dpia_requires_nonblank_authored_assessment_fields() {
     let _ = fs::remove_dir_all(&corpus);
 }
 
+/// Implements: FR-048-AC-8.
+#[trace("FR-048-AC-8")]
+#[test]
+fn a_dpia_may_name_its_own_type_as_its_object_and_no_other() {
+    let corpus = scratch("dpia-object");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    let path = corpus.join(spec("dpia.md"));
+    let contents = fs::read_to_string(&path).expect("read DPIA fixture");
+    let stated = "object: dpia\n";
+    assert!(contents.contains(stated), "the fixture names its object");
+    for (object, valid) in [(stated, true), ("", true), ("object: finding\n", false)] {
+        fs::write(&path, contents.replacen(stated, object, 1)).expect("write DPIA");
+        let output = Command::new(quire())
+            .args(["--diagnostics-format", "json", "validate", "--strict"])
+            .args(module_args())
+            .arg(&path)
+            .output()
+            .expect("run Quire");
+        let diagnostic = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.success(), valid, "{object}: {diagnostic}");
+    }
+    let _ = fs::remove_dir_all(&corpus);
+}
+
 /// Implements: FR-048-AC-4.
 #[trace("FR-048-AC-4")]
 #[test]

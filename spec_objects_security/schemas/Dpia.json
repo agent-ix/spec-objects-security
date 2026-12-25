@@ -13,6 +13,10 @@
       "type": "string",
       "const": "dpia"
     },
+    "object": {
+      "type": "string",
+      "const": "dpia"
+    },
     "relationships": {
       "type": "array",
       "items": {}

@@ -1121,6 +1121,13 @@ object_types:
     scopes: [connection, data_sink, part]
   data_schema:
     schema: schemas/Dpia.json
+  provides:
+    impact-assessment:
+      processing: {link: assesses}
+      risks: risks
+      measures: measures
+      officer_advice: dpo_advice
+      sign_off: sign_off
   body_extraction:
     yield_pattern:
       match:
