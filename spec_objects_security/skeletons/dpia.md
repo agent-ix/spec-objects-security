@@ -2,6 +2,7 @@
 id: DPIA-001
 title: Example data protection impact assessment
 type: dpia
+object: dpia
 relationships:
   - target: ix://example-org/security-kb/PA-001
     type: assesses

@@ -496,6 +496,7 @@ model DpiaFrontmatter {
   id: NonBlankText;
   title: NonBlankText;
   type: "dpia";
+  object?: "dpia";
   risks: DpiaText;
   measures: DpiaText;
   dpo_advice: DpiaText;
@@ -514,6 +515,7 @@ model Dpia {
   id: NonBlankText;
   title: NonBlankText;
   type: "dpia";
+  object?: "dpia";
   relationships?: unknown[];
   risks: DpiaText;
   measures: DpiaText;
