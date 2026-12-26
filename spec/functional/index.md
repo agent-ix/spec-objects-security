@@ -85,3 +85,4 @@ description: "Index of artifacts in this directory."
 * [FR-080: A rejected, expired or not-yet-valid control treats no risk and no threat](./FR-080-control-not-in-force-treats-nothing.md)
 * [FR-081: Say which evidence a DPIA record shows](./FR-081-say-which-evidence-a-dpia-record-shows.md)
 * [FR-082: Clauses name the kind of evidence and the facts that they need](./FR-082-clauses-name-the-evidence-they-need.md)
+* [FR-083: A Rust crate gives clause packs their test support](./FR-083-clause-pack-test-support-crate.md)

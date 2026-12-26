@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "agent-ix-clause-pack-test-support"
+version = "0.1.0"
+dependencies = [
+ "ix-trace-rs",
+ "saphyr",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "agent-ix-flow-monitor"
 version = "0.4.0"
 dependencies = [
@@ -1227,6 +1237,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 name = "spec-objects-security-tests"
 version = "0.0.0"
 dependencies = [
+ "agent-ix-clause-pack-test-support",
  "agent-ix-flow-monitor",
  "agent-ix-monitoring-contracts 0.1.0",
  "agent-ix-monitoring-contracts 0.4.1",

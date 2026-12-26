@@ -39,6 +39,7 @@ This document specifies the requirements for `spec-objects-security`, a Filament
 - The source profiles under `profiles/` (a named list of clause-set keys plus an applicability context) and the default profiles built only from publishable clause sets.
 - The scope of each clause set: what it holds of its source, what it leaves out and whether that was compared ([FR-065](./functional/FR-065-clause-pack-scope.md)).
 - Submission profiles whose sections on incidents show the recorded incidents ([FR-066](./functional/FR-066-submission-profiles-show-incidents.md)).
+- A Rust crate for clause pack tests ([FR-083](./functional/FR-083-clause-pack-test-support-crate.md)).
 - Checks of the module with the programs that use it ([FR-070](./functional/FR-070-checks-with-the-programs-that-use-the-module.md)).
 - NERC CIP clause sets that ask for the impact rating of a system ([FR-049](./functional/FR-049-nerc-cip-software-evidence.md), [FR-071](./functional/FR-071-nerc-cip-access-logging-set.md)).
 - One published format for a list of audit questions ([FR-073](./functional/FR-073-audit-question-list.md)).
@@ -117,11 +118,12 @@ This document specifies the requirements for `spec-objects-security`, a Filament
   encrypts anything. The module declares the vocabulary a specification uses
   to describe those mechanisms.
 
+
 ## System Overview
 
 ### System Description
 
-`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064). The module is consumed as a Filament Module: Quoin installs it into the module registry of a user, and Quoin and Quire then read the declared object types and artifact types from it.
+`spec-objects-security` is a data-only npm package: a hand-written manifest, JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`, authoring skeletons, clause sets and source profiles. The npm package ships no runtime code. Beside it, the repository holds two Rust crates for run-time monitoring, which other repositories use from a revision of it (FR-062 and FR-064), and a Rust crate for clause pack tests (FR-083). The module is consumed as a Filament Module: Quoin installs it into the module registry of a user, and Quoin and Quire then read the declared object types and artifact types from it.
 
 ### Intended Users
 
