@@ -262,6 +262,13 @@ what the generator refuses and what a pass does not prove. The crate also reads 
 `watches` lines of any rule file. A rule about readings states there which readings it
 is about ([FR-067](spec/functional/FR-067-numbered-reading-event.md)).
 
+### Clause pack test support
+
+Sibling clause packs can pin a revision of this repository to use
+`agent-ix-clause-pack-test-support` as a Rust dev-dependency. Its
+[README](crates/clause-pack-test-support/README.md) documents the test API
+and [FR-083](spec/functional/FR-083-clause-pack-test-support-crate.md) defines it.
+
 ## Verification status
 
 Status for every artifact below: not independently verified; authored and
