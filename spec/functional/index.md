@@ -82,6 +82,7 @@ description: "Index of artifacts in this directory."
 * [FR-075: Patch sources, evaluations, decisions and assessments record what a person did](./FR-075-patch-evaluation-and-vulnerability-assessment.md)
 * [FR-076: An asset names the software versions it runs](./FR-076-asset-runs-software.md)
 * [FR-077: A control names at most one owning unit](./FR-077-control-owning-unit.md)
+* [FR-078: A control protects, and a risk names, any record that can be assessed](./FR-078-control-and-risk-name-any-assessable-record.md)
 * [FR-080: A rejected, expired or not-yet-valid control treats no risk and no threat](./FR-080-control-not-in-force-treats-nothing.md)
 * [FR-081: Say which evidence a DPIA record shows](./FR-081-say-which-evidence-a-dpia-record-shows.md)
 * [FR-082: Clauses name the kind of evidence and the facts that they need](./FR-082-clauses-name-the-evidence-they-need.md)

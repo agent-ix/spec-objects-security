@@ -1,0 +1,2 @@
+authored edge 'references' from 'RISK-001'
+does not satisfy the forward target list ["asset", "assessable"] [disallowed-edge-target]

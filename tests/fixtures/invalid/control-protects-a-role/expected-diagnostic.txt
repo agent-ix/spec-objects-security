@@ -1,0 +1,2 @@
+authored edge 'protects' from 'CTRL-001'
+does not satisfy the forward target list ["externally-exposed", "asset", "connection", "data_sink", "assessable"] [disallowed-edge-target]
