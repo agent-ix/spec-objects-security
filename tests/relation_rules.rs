@@ -1311,13 +1311,17 @@ fn the_design_matrix_appends_soup_relations_after_architecture() {
         fr.iter()
             .map(|block| block["relation"].as_str().expect("relation name"))
             .collect::<Vec<_>>(),
-        [
-            "fr-has-design-element",
-            "fr-has-segregation",
-            "fr-has-soup-requirements"
-        ]
+        ["fr-has-design-element", "fr-has-soup-requirements"]
     );
-    assert_eq!(fr[2]["state"], "uncovered");
+    assert_eq!(fr[1]["state"], "uncovered");
+
+    let nfr = design("NFR-004");
+    assert_eq!(
+        nfr.iter()
+            .map(|block| block["relation"].as_str().expect("relation name"))
+            .collect::<Vec<_>>(),
+        ["nfr-has-design-element", "nfr-has-soup-requirements"]
+    );
 
     let outside_names = design("FR-003");
     let outside_names = outside_names
