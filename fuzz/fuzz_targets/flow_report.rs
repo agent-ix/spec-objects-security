@@ -4,9 +4,9 @@ use std::fs;
 use std::process::Command;
 
 use agent_ix_flow_monitor::{Date, Month, REQUEST_FILE, RULE_FILE, generate};
-use ix_trace_rs::implements;
 use libfuzzer_sys::fuzz_target;
 use serde_json::{Value, json};
+use spec_objects_security_fuzz::summary_checks_clause;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(text) = std::str::from_utf8(data) else {
@@ -16,7 +16,7 @@ fuzz_target!(|data: &[u8]| {
 });
 
 /// For a generated rule, FSL must evaluate one declared clause over an event.
-#[implements("FR-064-AC-1")]
+#[ix_trace_rs::trace("FR-064-AC-1")]
 fn check_report(text: &str) {
     let on = Date::from_calendar_date(2026, Month::June, 1).expect("a valid fuzz date");
     let parsed = serde_json::from_str::<Value>(text).ok();
@@ -51,7 +51,7 @@ fn assert_fsl_checks_a_clause(rule: &str, request: &str) {
     let log = [
         json!({
             "observation": {"sample": {
-                "kind": {"integer": "1"},
+                "kind": {"integer": "2"},
                 "sink": {"kind": "string", "text": "sink-1"},
                 "categories": {"set": []},
                 "actor_role": {"kind": "string", "text": ""},
@@ -60,6 +60,18 @@ fn assert_fsl_checks_a_clause(rule: &str, request: &str) {
                 "region": {"kind": "string", "text": ""}
             }},
             "stamp": "0"
+        }),
+        json!({
+            "observation": {"sample": {
+                "kind": {"integer": "0"},
+                "sink": {"kind": "string", "text": ""},
+                "categories": {"set": []},
+                "actor_role": {"kind": "string", "text": ""},
+                "purpose": {"kind": "string", "text": ""},
+                "provider": {"kind": "string", "text": ""},
+                "region": {"kind": "string", "text": ""}
+            }},
+            "stamp": "1"
         }),
         json!({"end": true}),
     ]
@@ -91,20 +103,15 @@ fn assert_fsl_checks_a_clause(rule: &str, request: &str) {
         .lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .last();
+    let checked = summary
+        .as_ref()
+        .is_some_and(|value| summary_checks_clause(value, expected_name, 3));
+    let expected_status = summary
+        .as_ref()
+        .and_then(|value| value["clauses"][0]["category"].as_str())
+        .map(|category| if category == "violation" { 10 } else { 0 });
     assert!(
-        summary.as_ref().is_some_and(|value| {
-            value.get("format").and_then(Value::as_str) == Some("filament.monitor-summary/1")
-                && value.get("refused").and_then(Value::as_u64) == Some(0)
-                && value.get("records").and_then(Value::as_u64) == Some(2)
-                && value
-                    .get("clauses")
-                    .and_then(Value::as_array)
-                    .is_some_and(|clauses| {
-                        clauses.len() == 1
-                            && clauses[0].get("name").and_then(Value::as_str) == Some(expected_name)
-                            && clauses[0].get("category").and_then(Value::as_str).is_some()
-                    })
-        }),
+        checked && output.status.code() == expected_status,
         "FSL did not evaluate the generated clause: exit {:?}; stdout {}; stderr {}",
         output.status.code(),
         stdout,
