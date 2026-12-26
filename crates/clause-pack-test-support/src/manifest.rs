@@ -190,6 +190,39 @@ pub(crate) fn read_set(module: &Path, file: &str) -> Result<ClauseSetFile, Probl
     if clauses.iter().any(|clause| clause["id"].as_str().is_none()) {
         return Err(unreadable("a clause without an `id`".to_string()));
     }
+    for clause in clauses {
+        if clause.get("expectedOutputs").is_some_and(|outputs| {
+            !outputs
+                .as_array()
+                .is_some_and(|items| items.iter().all(Value::is_string))
+        }) {
+            return Err(unreadable(
+                "expectedOutputs must be a list of strings".to_string(),
+            ));
+        }
+    }
+    if document.get("outputCatalog").is_some_and(|catalog| {
+        !catalog.as_object().is_some_and(|entries| {
+            entries
+                .values()
+                .all(|entry| entry["kind"].is_string() && entry["description"].is_string())
+        })
+    }) {
+        return Err(unreadable(
+            "outputCatalog must map names to entries with a kind and description".to_string(),
+        ));
+    }
+    if document.get("crosswalks").is_some_and(|crosswalks| {
+        !crosswalks.as_array().is_some_and(|rows| {
+            rows.iter().all(|row| {
+                row["sourceClause"].is_string() && ClauseRef::from_json(&row["target"]).is_some()
+            })
+        })
+    }) {
+        return Err(unreadable(
+            "crosswalks must list entries with a sourceClause and target".to_string(),
+        ));
+    }
     Ok(ClauseSetFile {
         file: file.to_string(),
         authority,
@@ -214,6 +247,7 @@ pub fn check_module(dir: &Path) -> Result<ClauseModule, Problems> {
 
     let mut problems = Vec::new();
     let mut seen = BTreeSet::new();
+    let mut identities = BTreeSet::new();
     let mut sets: Vec<ClauseSetFile> = Vec::new();
     for file in &listed {
         if !seen.insert(file.as_str()) {
@@ -222,7 +256,8 @@ pub fn check_module(dir: &Path) -> Result<ClauseModule, Problems> {
         }
         match read_set(dir, file) {
             Ok(set) => {
-                if sets.iter().any(|other| other.key() == set.key()) {
+                if !identities.insert((set.authority.clone(), set.id.clone(), set.version.clone()))
+                {
                     problems.push(Problem::DuplicateSet {
                         key: set.key(),
                         file: file.clone(),

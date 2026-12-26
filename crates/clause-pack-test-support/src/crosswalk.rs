@@ -62,7 +62,7 @@ pub enum Absent {
 /// The clause ids of each clause set that some modules hold.
 #[derive(Debug, Clone, Default)]
 pub struct ClauseIndex {
-    sets: BTreeMap<String, BTreeSet<String>>,
+    sets: BTreeMap<(String, String, String), BTreeSet<String>>,
 }
 
 impl ClauseIndex {
@@ -84,11 +84,14 @@ impl ClauseIndex {
             };
             for file in listed {
                 match read_set(module, &file) {
-                    Ok(set) => index
-                        .sets
-                        .entry(set.key())
-                        .or_default()
-                        .extend(set.clause_ids()),
+                    Ok(set) => {
+                        let clauses = set.clause_ids();
+                        index
+                            .sets
+                            .entry((set.authority, set.id, set.version))
+                            .or_default()
+                            .extend(clauses);
+                    }
                     Err(problem) => problems.push(problem),
                 }
             }
@@ -103,12 +106,16 @@ impl ClauseIndex {
     /// Whether `target` is held, and if not, what is absent.
     #[implements("FR-083-AC-4")]
     pub fn resolve(&self, target: &ClauseRef) -> Result<(), Absent> {
-        let set = target.set_key();
-        match self.sets.get(&set) {
-            None => Err(Absent::Set(set)),
+        let identity = (
+            target.authority.clone(),
+            target.id.clone(),
+            target.version.clone(),
+        );
+        match self.sets.get(&identity) {
+            None => Err(Absent::Set(target.set_key())),
             Some(clauses) if clauses.contains(&target.clause) => Ok(()),
             Some(_) => Err(Absent::Clause {
-                set,
+                set: target.set_key(),
                 clause: target.clause.clone(),
             }),
         }

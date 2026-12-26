@@ -279,6 +279,54 @@ fn an_unreadable_dependency_set_gives_no_index() {
         matches!(&found[..], [Problem::Unreadable { file, .. }] if file == "clauses/base.json"),
         "{found:?}"
     );
+    for (field, value) in [
+        ("crosswalks", json!({})),
+        ("crosswalks", json!([{"sourceClause": "1"}])),
+        ("outputCatalog", json!([])),
+        ("clauses", json!([{"id": "1", "expectedOutputs": "ledger"}])),
+    ] {
+        let mut malformed = set("base");
+        malformed[field] = value;
+        module(&dir, &["base"], &[("base", malformed)]);
+        let found = ClauseIndex::load(&[&dir]).expect_err("malformed field").0;
+        let expected_field = if field == "clauses" {
+            "expectedOutputs"
+        } else {
+            field
+        };
+        assert!(
+            matches!(&found[..], [Problem::Unreadable { file, reason }]
+                if file == "clauses/base.json" && reason.contains(expected_field)),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-083-AC-3", "FR-083-AC-4")]
+fn set_identity_keeps_id_and_version_separate() {
+    let dir = work("identity");
+    let first = set("base@draft");
+    let mut second = set("base");
+    second["version"] = json!("draft@1");
+    second["clauses"] = json!([{"id": "3"}]);
+    module(
+        &dir,
+        &["first", "second"],
+        &[("first", first), ("second", second)],
+    );
+
+    assert_eq!(
+        check_module(&dir).expect("distinct identities").sets.len(),
+        2
+    );
+    let index = ClauseIndex::load(&[&dir]).expect("index");
+    assert_eq!(index.resolve(&target("base@draft", "1")), Ok(()));
+    let mut other = target("base", "3");
+    other.version = "draft@1".to_string();
+    assert_eq!(index.resolve(&other), Ok(()));
+    other.clause = "1".to_string();
+    assert!(matches!(index.resolve(&other), Err(Absent::Clause { .. })));
 }
 
 #[test]
