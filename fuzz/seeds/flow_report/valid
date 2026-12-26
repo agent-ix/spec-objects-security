@@ -1,0 +1,22 @@
+{
+  "schema": "quire.flow-report/v1",
+  "rules": [
+    {
+      "name": "health-in-log",
+      "subject": ["data_sink"],
+      "match": [{"path": [], "field": "kind", "any_of": ["log"]}],
+      "unless_any": [],
+      "check": [],
+      "remediations": [],
+      "rationale": ""
+    }
+  ],
+  "vocabularies": {
+    "data_sink": {
+      "kind": ["ui_screen", "log", "export_file", "analytics_event", "llm_prompt", "tool_call", "outbound_message", "datastore"]
+    }
+  },
+  "facts": {"data_sink": [], "control": []},
+  "denials": [],
+  "remediations": []
+}
