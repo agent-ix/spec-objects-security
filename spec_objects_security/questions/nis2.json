@@ -2,6 +2,7 @@
   "schema": "audit-question-list/v1",
   "title": "NIS2 audit requests",
   "regulation": "Directive (EU) 2022/2555 (NIS2) and Implementing Regulation (EU) 2024/2690",
+  "list_version": "1.1.0",
   "questions": {
     "NIS2-GOV-2": {
       "text": "Show the security measures and policy that management approved, who approved them, when, and how their oversight is recorded.",
@@ -141,7 +142,10 @@
         "run",
         "scan",
         "customer-artifact"
-      ]
+      ],
+      "point_in_time": "The audit point declared for this question in audit-scope.md. If policy time is simulated, keep it distinct from fresh execution receipts.",
+      "population": "The complete declared population of in-scope systems, principals, and access grants at the audit point, including every relevant category; distinguish observed-empty categories, unobserved categories, and explicit exclusions with reasons.",
+      "required_evidence": "Require actual observed access and authorization outcomes tied to the identified grant and approver. A dated, attributable documented attestation may support policy or approval facts only when separately labeled; it cannot substitute for observed access behavior."
     },
     "NIS2-ACC-2": {
       "text": "Show the last review of privileged, supplier, shared and default accounts, what it covered and what was removed.",
@@ -155,7 +159,10 @@
         "run",
         "scan",
         "customer-artifact"
-      ]
+      ],
+      "point_in_time": "The review cutoff declared for this question in audit-scope.md. If policy time is simulated, keep it distinct from fresh execution receipts.",
+      "population": "The complete declared population of privileged, supplier/service, shared, and default accounts, plus every other category declared in audit-scope.md; identify every member and distinguish observed-empty, unobserved, and explicitly excluded categories with reasons.",
+      "required_evidence": "Require an actually executed authorized review of the complete population, with per-member decisions. Where a decision calls for removal, require the actual removal or revocation action receipt and post-action probes of every affected live credential. Documented attestation cannot substitute for the review, required action, or post-probes."
     },
     "NIS2-ACC-3": {
       "text": "Show how people and services are authenticated to the systems that operate your services, and where a stronger method is not used and why.",
@@ -173,7 +180,10 @@
         "run",
         "scan",
         "customer-artifact"
-      ]
+      ],
+      "point_in_time": "The audit point declared for this question in audit-scope.md. If policy time is simulated, keep it distinct from fresh execution receipts.",
+      "population": "The complete declared population of people and services authenticated to the in-scope systems, with category membership and observed-empty, unobserved, and explicitly excluded categories distinguished.",
+      "required_evidence": "Require actual observed allowed and refused authentication outcomes for the in-scope systems. A dated, attributable documented exception attestation may explain where a stronger method is not used and its boundary, but is not evidence that stronger authentication was observed."
     },
     "NIS2-CHG-1": {
       "text": "For a chosen change to a system in service, show who asked for it and why, who approved it, the test of the same build that was installed, and what runs now.",

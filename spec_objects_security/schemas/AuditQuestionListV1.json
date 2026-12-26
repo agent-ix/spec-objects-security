@@ -14,6 +14,10 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
       "description": "The regulation or standard the questions are about."
     },
+    "list_version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "A revision of list data; distinct from the schema version above."
+    },
     "questions": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuditQuestionsV1.json"
     }

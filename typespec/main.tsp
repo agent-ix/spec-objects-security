@@ -2164,6 +2164,15 @@ model AuditQuestionV1 {
   @minItems(1)
   @uniqueItems
   evidence: EvidenceKindName[];
+
+  /** The point in time the evidence for this question is meant to represent. */
+  point_in_time?: NonWhitespaceText;
+
+  /** The population this question requires evidence to cover. */
+  population?: NonWhitespaceText;
+
+  /** Evidence sufficiency, including whether direct observation or documented attestation is allowed. */
+  required_evidence?: NonWhitespaceText;
   ...Record<never>;
 }
 
@@ -2185,6 +2194,9 @@ model AuditQuestionListV1 {
   title: NonWhitespaceText;
   /** The regulation or standard the questions are about. */
   regulation: NonWhitespaceText;
+
+  /** A revision of list data; distinct from the schema version above. */
+  list_version?: NonWhitespaceText;
 
   questions: AuditQuestionsV1;
   ...Record<never>;
