@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "spec-objects-security-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+agent-ix-flow-monitor = { path = "../crates/flow-monitor" }
+libfuzzer-sys = "0.4"
+serde_json = "1"
+tempfile = "3"
+
+[[bin]]
+name = "flow_report"
+path = "fuzz_targets/flow_report.rs"
+test = false
+doc = false
+bench = false
