@@ -43,6 +43,15 @@ a score.
 - A question SHALL have a non-blank `text` in the author's own words, `clauses`
   with at least one clause reference and `evidence` with at least one evidence
   kind.
+- A question MAY have non-blank `point_in_time`, `population` and
+  `required_evidence` statements. `point_in_time` names the point the evidence
+  represents; `population` names the population the question requires evidence
+  to cover; and `required_evidence` states sufficiency, distinguishing observed
+  evidence from any permitted documented attestation. These are descriptive
+  statements, not an executable policy language. Existing lists may omit them.
+- A list MAY have non-blank `list_version` data-revision metadata. It does not
+  change the required `schema` value `audit-question-list/v1`; existing list
+  bytes may omit `list_version` and remain valid.
 - A clause reference SHALL be the `ControlMapping` record of
   [FR-014](./FR-014-control-mappings-are-clause-references.md): a clause set key
   `authority/id@version` and a clause id.
@@ -77,6 +86,9 @@ a score.
 | FR-073-AC-4 | Every list in `questions/` and the example validate, every clause they name is held by a clause set of this module, and every evidence kind of a question is a producer kind of an expected output of one of its clauses. | Test |
 | FR-073-AC-5 | The npm package carries each file of `questions/`. | Test |
 | FR-073-AC-6 | No question text of a shipped list is text of the regulation or standard. | Inspection |
+| FR-073-AC-7 | A list with no `list_version` and questions with none of the three additive members remain valid under `audit-question-list/v1`; when present, each additive member is a non-blank string, and the list schema tag remains `audit-question-list/v1`. | Test |
+| FR-073-AC-8 | The NIS2 list data revision `1.1.0` adds `point_in_time`, `population` and `required_evidence` to `NIS2-ACC-1`, `NIS2-ACC-2` and `NIS2-ACC-3`, while preserving their IDs, clauses and producer kinds and leaving other question entries without those additions. | Test |
+| FR-073-AC-9 | The three revised NIS2 access questions distinguish direct observed support from any permitted documented attestation, and the list and questions still reject unknown members, answers, verdicts and scores. | Test |
 
 ## Dependencies
 

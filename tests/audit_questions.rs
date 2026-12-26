@@ -104,6 +104,143 @@ fn a_question_that_is_incomplete_or_carries_an_answer_is_refused() {
     ]);
 }
 
+#[test]
+#[trace("FR-073-AC-7")]
+fn additive_list_and_question_members_are_optional_nonblank_strings() {
+    let format = validator("AuditQuestionListV1");
+    let legacy = example();
+    assert!(format.is_valid(&legacy), "legacy list without additions");
+
+    let mut revised = legacy.clone();
+    revised["list_version"] = json!("1.1.0");
+    revised["questions"]["EX-GOV-1"]["point_in_time"] =
+        json!("The point named in the associated scope statement.");
+    revised["questions"]["EX-GOV-1"]["population"] =
+        json!("The complete declared population for this question.");
+    revised["questions"]["EX-GOV-1"]["required_evidence"] =
+        json!("Directly observed evidence is required.");
+    assert!(format.is_valid(&revised), "valid additive members");
+
+    refuses([
+        ("/list_version", Some(json!(" "))),
+        ("/questions/EX-GOV-1/point_in_time", Some(json!(""))),
+        ("/questions/EX-GOV-1/population", Some(json!([]))),
+        ("/questions/EX-GOV-1/required_evidence", Some(json!("  \t"))),
+    ]);
+}
+
+#[test]
+#[trace("FR-073-AC-8")]
+fn nis2_access_data_revision_adds_terms_without_changing_other_questions() {
+    let path = root().join(QUESTIONS).join("nis2.json");
+    let list = read_json(&path);
+    assert_eq!(list["schema"], "audit-question-list/v1");
+    assert_eq!(list["list_version"], "1.1.0");
+
+    let expected = [
+        (
+            "NIS2-ACC-1",
+            [
+                "eu/nis2-2024-2690@2024-10-17#2690.Annex.11",
+                "eu/nis2-2024-2690@2024-10-17#21.2.i",
+            ]
+            .as_slice(),
+        ),
+        (
+            "NIS2-ACC-2",
+            ["eu/nis2-2024-2690@2024-10-17#2690.Annex.11"].as_slice(),
+        ),
+        (
+            "NIS2-ACC-3",
+            [
+                "eu/nis2-2024-2690@2024-10-17#21.2.j",
+                "eu/nis2-2024-2690@2024-10-17#2690.Annex.11",
+            ]
+            .as_slice(),
+        ),
+    ];
+    let original_kinds = ["run", "scan", "customer-artifact"];
+    for (id, clauses) in expected {
+        let question = &list["questions"][id];
+        for member in ["point_in_time", "population", "required_evidence"] {
+            assert!(
+                question[member]
+                    .as_str()
+                    .is_some_and(|value| !value.trim().is_empty()),
+                "{id} has no nonblank {member}"
+            );
+        }
+        let actual_clauses: Vec<_> = question["clauses"]
+            .as_array()
+            .expect("clauses")
+            .iter()
+            .map(|reference| {
+                format!(
+                    "{}#{}",
+                    reference["set"].as_str().expect("set"),
+                    reference["clause"].as_str().expect("clause")
+                )
+            })
+            .collect();
+        assert_eq!(actual_clauses, clauses, "{id} clauses");
+        let actual_kinds: Vec<_> = question["evidence"]
+            .as_array()
+            .expect("evidence")
+            .iter()
+            .map(|kind| kind.as_str().expect("kind"))
+            .collect();
+        assert_eq!(actual_kinds, original_kinds, "{id} producer kinds");
+    }
+
+    for (id, question) in list["questions"].as_object().expect("questions") {
+        if !id.starts_with("NIS2-ACC-") {
+            for member in ["point_in_time", "population", "required_evidence"] {
+                assert!(
+                    question.get(member).is_none(),
+                    "unexpected {member} on {id}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-073-AC-9")]
+fn nis2_access_evidence_text_separates_observation_from_attestation() {
+    let list = read_json(&root().join(QUESTIONS).join("nis2.json"));
+    let acc1 = list["questions"]["NIS2-ACC-1"]["required_evidence"]
+        .as_str()
+        .expect("ACC-1 required evidence");
+    assert!(acc1.contains("actual observed access"));
+    assert!(acc1.contains("attestation"));
+    assert!(acc1.contains("cannot substitute"));
+
+    let acc2 = list["questions"]["NIS2-ACC-2"]["required_evidence"]
+        .as_str()
+        .expect("ACC-2 required evidence");
+    assert!(acc2.contains("actually executed"));
+    assert!(acc2.contains("Where a decision calls for removal"));
+    assert!(acc2.contains("post-action probes"));
+    assert!(acc2.contains("cannot substitute"));
+
+    let acc3 = list["questions"]["NIS2-ACC-3"]["required_evidence"]
+        .as_str()
+        .expect("ACC-3 required evidence");
+    assert!(acc3.contains("actual observed allowed and refused authentication outcomes"));
+    assert!(acc3.contains("documented exception attestation"));
+    assert!(acc3.contains("not evidence that stronger authentication was observed"));
+
+    let format = validator("AuditQuestionListV1");
+    for member in ["answer", "verdict", "score", "unexpected"] {
+        let mut extra = list.clone();
+        extra["questions"]["NIS2-ACC-1"][member] = json!("not allowed");
+        assert!(
+            !format.is_valid(&extra),
+            "{member} member must remain forbidden"
+        );
+    }
+}
+
 /// The clause sets of this module, by `authority/id@version`.
 fn clause_sets() -> Vec<(String, Value)> {
     let dir = root().join("spec_objects_security/clauses");

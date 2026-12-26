@@ -24,6 +24,18 @@
       "minItems": 1,
       "uniqueItems": true,
       "description": "The evidence producer kinds that answer it, as a clause set states them (FR-058)."
+    },
+    "point_in_time": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The point in time the evidence for this question is meant to represent."
+    },
+    "population": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "The population this question requires evidence to cover."
+    },
+    "required_evidence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/NonWhitespaceText.json",
+      "description": "Evidence sufficiency, including whether direct observation or documented attestation is allowed."
     }
   },
   "required": [
