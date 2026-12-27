@@ -1267,7 +1267,14 @@ fn the_design_matrix_appends_soup_relations_after_architecture() {
             .traceability()
             .expect("the modules have traceability")
             .design_relations,
-        [FR_ROWS, NFR_ROWS],
+        [
+            "fr-has-design-element",
+            "nfr-has-design-element",
+            "fr-has-segregation",
+            "nfr-has-segregation",
+            FR_ROWS,
+            NFR_ROWS,
+        ],
         "the joined design sections follow the declared relation order"
     );
 
