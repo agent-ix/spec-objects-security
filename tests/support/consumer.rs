@@ -124,7 +124,11 @@ impl Workspace {
     /// Installs the modules with Quoin into an empty home under `work`, and
     /// makes `repository` a Git repository with what `files` puts there.
     pub fn new(work: &Path, files: impl FnOnce(&Path)) -> Self {
-        let modules = module_args_with_companions();
+        Self::new_with_modules(work, module_args_with_companions(), files)
+    }
+
+    /// Same as [`Self::new`] with an explicit set of installed modules.
+    pub fn new_with_modules(work: &Path, modules: Vec<String>, files: impl FnOnce(&Path)) -> Self {
         let workspace = Self {
             consumer: package_consumer(),
             home: work.join("home"),

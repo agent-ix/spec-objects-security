@@ -11,7 +11,7 @@ use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 use support::consumer::{Workspace, client_gaps, document, index_row};
-use support::{copy_tree, quire, root, scratch};
+use support::{copy_tree, module_args_excluding, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const FILE: &str = "nerc-cip-recovery-6.json";
@@ -480,16 +480,21 @@ fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
     let work = scratch("nerc-cip-recovery-consumer");
-    let mut workspace = Workspace::new(&work, |repository| {
-        fs::create_dir(repository.join("spec")).expect("scope");
-        fs::write(repository.join("spec/README.md"), "# Fictional utility\n").expect("write scope");
-        fs::create_dir(repository.join("evidence")).expect("evidence directory");
-        fs::write(
-            repository.join("evidence/lesson-update.md"),
-            "Confirmed recovery lessons update.\n",
-        )
-        .expect("write confirmed evidence");
-    });
+    let mut workspace = Workspace::new_with_modules(
+        &work,
+        module_args_excluding("spec-objects-governance"),
+        |repository| {
+            fs::create_dir(repository.join("spec")).expect("scope");
+            fs::write(repository.join("spec/README.md"), "# Fictional utility\n")
+                .expect("write scope");
+            fs::create_dir(repository.join("evidence")).expect("evidence directory");
+            fs::write(
+                repository.join("evidence/lesson-update.md"),
+                "Confirmed recovery lessons update.\n",
+            )
+            .expect("write confirmed evidence");
+        },
+    );
     let mut revision_command = Command::new("git");
     revision_command
         .current_dir(&workspace.repository)

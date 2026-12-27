@@ -115,6 +115,11 @@ pub fn module_args_with_companions() -> Vec<String> {
     module_args_where(|_| true)
 }
 
+/// [`module_args_with_companions`] without one named companion module.
+pub fn module_args_excluding(excluded: &str) -> Vec<String> {
+    module_args_where(|name| name != excluded)
+}
+
 fn module_args_where(loads: impl Fn(&str) -> bool) -> Vec<String> {
     let dir = env::var_os("MODULES_DIR").map_or_else(
         || root().join("tools/node_modules/@agent-ix"),
