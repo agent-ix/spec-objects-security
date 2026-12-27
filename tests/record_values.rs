@@ -788,6 +788,37 @@ fn an_audit_event_records_access_schema_requires_each_field_binding() {
 }
 
 #[test]
+#[trace("FR-060-AC-2")]
+fn an_audit_event_records_sink_schema_requires_all_six_field_bindings() {
+    let schema = validator("AuditEventRecordsSink");
+    let valid = json!({
+        "sink_field": "sink",
+        "categories_field": "categories",
+        "role_field": "role",
+        "purpose_field": "purpose",
+        "provider_field": "provider",
+        "region_field": "region",
+    });
+    assert!(
+        schema.is_valid(&valid),
+        "valid records_sink binding rejected"
+    );
+    for key in [
+        "sink_field",
+        "categories_field",
+        "role_field",
+        "purpose_field",
+        "provider_field",
+        "region_field",
+    ] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(!schema.is_valid(&missing), "missing {key} accepted");
+    }
+    assert!(!schema.is_valid(&json!("not a binding object")));
+}
+
+#[test]
 #[trace("FR-024-AC-5")]
 fn a_trust_boundary_takes_a_level_and_no_crossing() {
     let boundary = Case::new("TrustBoundary");
