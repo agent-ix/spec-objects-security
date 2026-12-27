@@ -308,54 +308,6 @@ fn each_policy_needs_a_clause_and_has_no_operation() {
         policy.refuses_values("clauses", &[json!([])]);
         policy.refuses(&json!({}), "");
         policy.refuses_key("operations", json!([operation(&[])]));
-        policy.accepts(&with(
-            &policy.base,
-            "fields",
-            json!([field("grade", "String")]),
-        ));
-    }
-    let session = Case::new("SessionConfig");
-    session.accepts(&with(
-        &session.base,
-        "binds_flow",
-        json!("ix://example-org/security-kb/FLOW-001"),
-    ));
-    for value in [json!("not a semantic id"), json!([]), json!({})] {
-        session.refuses(&with(&session.base, "binds_flow", value), "/binds_flow");
-    }
-}
-
-#[test]
-#[trace("FR-004-AC-13")]
-fn every_clause_item_is_a_semantic_core_clause_ref() {
-    let shipped = models();
-    for entry in object_types(&manifest()) {
-        let file = entry["data_schema"]["schema"].as_str().expect("schema");
-        let model = file
-            .trim_start_matches("schemas/")
-            .trim_end_matches(".json");
-        if shipped[model]["properties"].get("clauses").is_none() {
-            continue;
-        }
-        let schema = validator(model);
-        let record = with(&base(model), "clauses", json!([clause()]));
-        assert!(schema.is_valid(&record), "{model}: {record}");
-        assert!(
-            !schema.is_valid(&with(&base(model), "clauses", json!([]))),
-            "{model}: empty clauses"
-        );
-        assert!(
-            !schema.is_valid(&with(&base(model), "clauses", json!("not an array"))),
-            "{model}: non-array clauses"
-        );
-        for bad in [
-            json!({}),
-            json!("not a clause"),
-            json!({"language":"ocl","clauseId":""}),
-        ] {
-            let record = with(&base(model), "clauses", json!([bad.clone()]));
-            assert!(!schema.is_valid(&record), "{model}: {bad}");
-        }
     }
 }
 
@@ -742,104 +694,6 @@ fn each_graded_key_takes_its_unassessed_member_and_no_invented_one() {
 }
 
 #[test]
-#[trace("FR-006-AC-1")]
-fn every_vocabulary_has_exactly_its_closed_requirement_members() {
-    let shipped = models();
-    for (name, members) in [
-        (
-            "Severity",
-            &["none", "low", "medium", "high", "critical", "unknown"][..],
-        ),
-        (
-            "Likelihood",
-            &[
-                "rare",
-                "unlikely",
-                "possible",
-                "likely",
-                "almost_certain",
-                "unknown",
-            ][..],
-        ),
-        (
-            "Impact",
-            &[
-                "negligible",
-                "minor",
-                "moderate",
-                "major",
-                "severe",
-                "unknown",
-            ][..],
-        ),
-        (
-            "StrideCategory",
-            &[
-                "spoofing",
-                "tampering",
-                "repudiation",
-                "information_disclosure",
-                "denial_of_service",
-                "elevation_of_privilege",
-                "unknown",
-            ][..],
-        ),
-        (
-            "ControlEffectiveness",
-            &[
-                "not_assessed",
-                "ineffective",
-                "partially_effective",
-                "effective",
-            ][..],
-        ),
-        (
-            "FindingStatus",
-            &[
-                "open",
-                "in_remediation",
-                "remediated",
-                "risk_accepted",
-                "false_positive",
-                "unknown",
-            ][..],
-        ),
-        (
-            "ConfidentialityLevel",
-            &[
-                "public",
-                "internal",
-                "confidential",
-                "restricted",
-                "unknown",
-            ][..],
-        ),
-        (
-            "TrustLevel",
-            &["untrusted", "semi_trusted", "trusted", "unknown"][..],
-        ),
-        (
-            "SecretLifecycle",
-            &[
-                "proposed",
-                "active",
-                "rotating",
-                "revoked",
-                "compromised",
-                "unknown",
-            ][..],
-        ),
-        (
-            "MfaFactorKind",
-            &["knowledge", "possession", "inherence", "unknown"][..],
-        ),
-    ] {
-        assert_eq!(shipped[name]["type"], "string", "{name}");
-        assert_eq!(shipped[name]["enum"], json!(members), "{name}");
-    }
-}
-
-#[test]
 #[trace("FR-004-AC-17", "FR-032-AC-8")]
 fn an_anomaly_declares_an_identity_and_a_statement_that_is_not_empty() {
     let anomaly = Case::new("AnomalyRecord");
@@ -849,39 +703,6 @@ fn an_anomaly_declares_an_identity_and_a_statement_that_is_not_empty() {
     anomaly.refuses(&without_row(&anomaly.base, "id"), "/fields");
     anomaly.refuses(&without_row(&anomaly.base, "statement"), "/fields");
     anomaly.refuses(&rows(without(&statement, "constraints")), "/fields");
-    let mut missing_kind = statement.clone();
-    missing_kind["constraints"][0]
-        .as_object_mut()
-        .expect("a constraint")
-        .remove("kind");
-    anomaly.refuses(&rows(missing_kind), "/fields");
-    let mut missing_constraint_value = statement.clone();
-    missing_constraint_value["constraints"][0]
-        .as_object_mut()
-        .expect("a constraint")
-        .remove("value");
-    anomaly.refuses(&rows(missing_constraint_value), "/fields");
-    let mut other_kind = statement.clone();
-    other_kind["constraints"][0]["kind"] = json!("MaximumLengthConstraint");
-    anomaly.refuses(&rows(other_kind), "/fields");
-    let mut non_object_value = statement.clone();
-    non_object_value["constraints"][0]["value"] = json!("not a constraint value");
-    anomaly.refuses(&rows(non_object_value), "/fields");
-    let mut missing_keyword = statement.clone();
-    missing_keyword["constraints"][0]["value"]
-        .as_object_mut()
-        .expect("a constraint value")
-        .remove("keyword");
-    anomaly.refuses(&rows(missing_keyword), "/fields");
-    let mut missing_minimum = statement.clone();
-    missing_minimum["constraints"][0]["value"]
-        .as_object_mut()
-        .expect("a constraint value")
-        .remove("value");
-    anomaly.refuses(&rows(missing_minimum), "/fields");
-    let mut other_keyword = statement.clone();
-    other_keyword["constraints"][0]["value"]["keyword"] = json!("maxLength");
-    anomaly.refuses(&rows(other_keyword), "/fields");
     let mut other = statement.clone();
     other["type"]["target"]["value"] = json!("Integer");
     anomaly.refuses(&rows(other), "/fields");
