@@ -101,7 +101,7 @@ without making compliance or incident-reporting decisions.
   supplier exports retain vendor prompts under the nonbinding supplier context
   while omitting the utility's procurement-plan prompt.
 - The module SHALL also ship a versioned clause set and evidence profile for
-  CIP-009-6 recovery plans, tests and lessons. The set SHALL include every
+  CIP-009-6 recovery plans, tests and lessons. The set SHALL account for every
   numbered requirement part, express high and medium impact applicability,
   leave low impact systems not binding, and represent the 15-month, 36-month,
   90-day and 60-day limits as machine-readable timing data. Its submission

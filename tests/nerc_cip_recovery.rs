@@ -605,16 +605,6 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
             gaps, expected,
             "{rating} at control-center={control_center}: {report}"
         );
-        let lessons_cell = index_row(&index, "recovery-lessons-and-updates")[5];
-        assert!(
-            lessons_cell.contains("recovery-lessons") && lessons_cell.contains("supplied at"),
-            "confirmed lesson is absent from the evidence cell: {index}"
-        );
-        assert!(
-            lessons_cell.contains("recovery-change-plan-update")
-                && lessons_cell.contains("unconfirmed"),
-            "missing change update is absent from the evidence cell: {index}"
-        );
         for (clause, section, output) in [
             (
                 "CIP-009-6-R1.1",
@@ -679,20 +669,27 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
             ),
         ] {
             if expected_clauses.contains(&clause) {
-                assert!(
-                    index.contains(clause),
-                    "no report row for {clause}: {index}"
-                );
-                let evidence = index_row(&index, section)[5];
-                assert!(
-                    evidence.contains(output),
-                    "{clause} lacks its {output} evidence cell: {index}"
-                );
+                let row = index_row(&index, section);
+                assert!(row[3].contains(clause), "no {clause} in {section}: {index}");
+                let evidence = row[5]
+                    .split("; ")
+                    .find(|item| item.starts_with(&format!("{output}:")))
+                    .unwrap_or_else(|| {
+                        panic!("{clause} lacks its {output} evidence item: {index}")
+                    });
                 let should_gap = output != "recovery-lessons";
                 assert_eq!(
                     gaps.contains(&(section.to_owned(), output.to_owned())),
                     should_gap,
                     "{clause} status for {output}: {index}"
+                );
+                assert!(
+                    evidence.contains(if should_gap {
+                        "unconfirmed"
+                    } else {
+                        "supplied at"
+                    }),
+                    "{clause} evidence entry has the wrong status: {evidence}"
                 );
             }
         }
