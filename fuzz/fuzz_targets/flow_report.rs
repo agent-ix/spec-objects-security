@@ -4,10 +4,12 @@ use std::fs;
 use std::process::Command;
 
 use agent_ix_flow_monitor::{Date, Month, REQUEST_FILE, RULE_FILE, generate};
+use ix_trace_rs::trace;
 use libfuzzer_sys::fuzz_target;
 use serde_json::{Value, json};
 use spec_objects_security_fuzz::summary_checks_clause;
 
+#[trace("FR-064-AC-1")]
 fuzz_target!(|data: &[u8]| {
     let Ok(text) = std::str::from_utf8(data) else {
         return;
@@ -16,7 +18,6 @@ fuzz_target!(|data: &[u8]| {
 });
 
 /// For a generated rule, FSL must evaluate one declared clause over an event.
-#[ix_trace_rs::trace("FR-064-AC-1")]
 fn check_report(text: &str) {
     let on = Date::from_calendar_date(2026, Month::June, 1).expect("a valid fuzz date");
     let parsed = serde_json::from_str::<Value>(text).ok();
