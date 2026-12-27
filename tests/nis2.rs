@@ -617,7 +617,7 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
             fs::write(&profile_path, profile).expect("write fixture submission profile");
             fs::write(
                 overlay.join("manifest.yaml"),
-                "manifest_version: 1.0.0\nname: spec-objects-security\nversion: 0.3.0\nclause_sets:\n- clauses/nis2-2024-2690.json\n",
+                "manifest_version: 1.0.0\nname: spec-objects-security\nversion: 0.3.0\nclause_sets:\n- clauses/nis2-2024-2690.json\ntraceability:\n  trace_targets: []\n",
             )
             .expect("write overlay manifest");
             vec!["--module".to_owned(), overlay.display().to_string()]
