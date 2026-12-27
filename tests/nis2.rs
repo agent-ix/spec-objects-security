@@ -131,6 +131,8 @@ fn nis2_clause_set_has_cited_original_summaries() {
         "23.4(d)",
         "23.4(e)",
         "2690.Annex.5",
+        "2690.Annex.4.1",
+        "2690.Annex.4.2",
         "2690.Art14",
     ] {
         assert!(
@@ -484,6 +486,8 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         assert_eq!(binding["2690.Art5"], "not_binding");
         let service = if covered { "binding" } else { "not_binding" };
         assert_eq!(binding["2690.Annex.6"], service);
+        assert_eq!(binding["2690.Annex.4.1"], service);
+        assert_eq!(binding["2690.Annex.4.2"], service);
 
         let (report, index) = workspace.generate(NAME, &applicability);
         assert_gaps(&report);

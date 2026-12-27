@@ -122,7 +122,7 @@ sections:
     title: Implementing Regulation technical and methodological measures
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: [2690.Annex.1, 2690.Annex.2, 2690.Annex.3, 2690.Annex.4, 2690.Annex.5, 2690.Annex.6, 2690.Annex.7, 2690.Annex.8, 2690.Annex.9, 2690.Annex.10, 2690.Annex.11, 2690.Annex.12, 2690.Annex.13]
+        ids: [2690.Annex.1, 2690.Annex.2, 2690.Annex.3, 2690.Annex.4, 2690.Annex.4.1, 2690.Annex.4.2, 2690.Annex.5, 2690.Annex.6, 2690.Annex.7, 2690.Annex.8, 2690.Annex.9, 2690.Annex.10, 2690.Annex.11, 2690.Annex.12, 2690.Annex.13]
     documents: [threat-model, soup, anomalies, incidents, release-record, verification-report, vulnerability-management-plan]
     clientProvided:
       - id: implementing-regulation-assessment

@@ -72,7 +72,7 @@ scope and reporting decisions.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-043-AC-1 | The clause set includes cited Article 20 management approval, oversight and training, Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. | Test and inspection |
+| FR-043-AC-1 | The clause set includes cited Article 20 management approval, oversight and training, Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. Annex points 4.1 and 4.2 are separate clauses while the existing point 4 clause remains available to existing reports. | Test and inspection |
 | FR-043-AC-2 | The declared profile selects general NIS2 clauses for essential and important entities and selects only the applicable implementing regulation provisions for their services. When entity type is missing or unrecognized, no clause binds and the applicable-service routes are unresolved. A repository without a selection evaluates no set. | Test |
 | FR-043-AC-3 | The profile maps Article 20 to management approval and training records that the client supplies, covers threat model and security-controls documents, maps Article 21(2)(e) to SBOM, vulnerability findings and change records, and names all-hazards and supplier-programme evidence supplied by the client. | Test |
 | FR-043-AC-4 | A declared NIS2 repository exports the package with applicable and excluded sections and concrete missing-evidence gaps visible. | Test |
