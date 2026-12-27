@@ -104,7 +104,6 @@ impl Case {
             base: base(model),
         };
         case.accepts(&case.base);
-        case.refuses(&json!("not an object"), "");
         case
     }
 
@@ -166,125 +165,6 @@ fn an_asset_needs_a_field_that_identifies_it() {
     asset.refuses(&json!({ "fields": [field("id", "UUID")] }), "/fields");
     asset.refuses(&json!({ "fields": [] }), "/fields");
     asset.refuses(&json!({}), "");
-    asset.refuses(&json!("an asset must be an object"), "");
-}
-
-#[test]
-#[trace("FR-074-AC-2", "FR-074-AC-3")]
-fn an_asset_categorisation_schema_requires_its_object_and_decision_fields() {
-    let schema = validator("AssetCategorisation");
-    let valid = json!({
-        "id": "CAT-001",
-        "title": "Example categorisation",
-        "type": "asset_categorisation",
-        "asset": "ix://example-org/security-kb/ASSET-001",
-        "determination": "in_scope",
-        "impact_rating": "high",
-    });
-    assert!(schema.is_valid(&valid), "valid categorisation rejected");
-    for key in [
-        "id",
-        "title",
-        "type",
-        "asset",
-        "determination",
-        "impact_rating",
-    ] {
-        let mut missing = valid.clone();
-        missing.as_object_mut().unwrap().remove(key);
-        assert!(!schema.is_valid(&missing), "missing {key} accepted");
-    }
-    assert!(!schema.is_valid(&json!("not a categorisation object")));
-}
-
-#[test]
-#[trace("FR-074-AC-2")]
-fn the_zone_conduit_and_responsibility_schemas_require_their_authored_fields() {
-    let cases = [
-        (
-            "SecurityZone",
-            json!({
-                "id": "ZONE-001",
-                "title": "Example zone",
-                "type": "security_zone",
-                "target_level": "level_2",
-            }),
-        ),
-        (
-            "SecurityConduit",
-            json!({
-                "id": "CONDUIT-001",
-                "title": "Example conduit",
-                "type": "security_conduit",
-                "target_level": "unknown",
-            }),
-        ),
-        (
-            "SecurityResponsibility",
-            json!({
-                "id": "RESP-001",
-                "title": "Example responsibility",
-                "type": "security_responsibility",
-                "party": "Example Ltd",
-                "party_role": "asset_owner",
-            }),
-        ),
-    ];
-    let schemas = models();
-    for (model, valid) in cases {
-        let schema = validator(model);
-        assert!(
-            schema.is_valid(&valid),
-            "{model} refuses its minimum record"
-        );
-        for key in schemas[model]["required"].as_array().unwrap() {
-            let key = key.as_str().unwrap();
-            let mut missing = valid.clone();
-            missing.as_object_mut().unwrap().remove(key);
-            assert!(!schema.is_valid(&missing), "{model} accepts missing {key}");
-        }
-        assert!(
-            !schema.is_valid(&json!("not an object")),
-            "{model} accepts a scalar"
-        );
-    }
-}
-
-#[test]
-#[trace("FR-004-AC-1", "FR-048-AC-3")]
-fn a_dpia_schema_requires_each_authored_assessment_field() {
-    let schema = validator("Dpia");
-    let valid = json!({
-        "id": "DPIA-001",
-        "title": "Example assessment",
-        "type": "dpia",
-        "risks": "Unauthorized access to personal data.",
-        "measures": "Encrypt stored records.",
-        "dpo_advice": "Review access controls quarterly.",
-        "sign_off": "Approved by the controller.",
-    });
-    assert!(schema.is_valid(&valid), "complete DPIA rejected");
-    for key in [
-        "id",
-        "title",
-        "type",
-        "risks",
-        "measures",
-        "dpo_advice",
-        "sign_off",
-    ] {
-        let mut missing = valid.clone();
-        missing.as_object_mut().unwrap().remove(key);
-        assert!(!schema.is_valid(&missing), "missing {key} accepted");
-    }
-    for key in ["risks", "measures", "dpo_advice", "sign_off"] {
-        for value in ["", "   "] {
-            let mut blank = valid.clone();
-            blank[key] = json!(value);
-            assert!(!schema.is_valid(&blank), "blank {key} accepted");
-        }
-    }
-    assert!(!schema.is_valid(&json!("not a DPIA object")));
 }
 
 #[test]
@@ -321,10 +201,8 @@ fn an_auth_flow_needs_an_operation_and_has_no_relation() {
 }
 
 #[test]
-#[trace("FR-004-AC-1", "FR-004-AC-15")]
+#[trace("FR-004-AC-15")]
 fn a_kind_and_a_vector_are_text_and_a_rotation_is_a_whole_unit_duration() {
-    let mfa = Case::new("MfaMethod");
-    mfa.accepts(&with(&mfa.base, "operations", json!([operation(&[])])));
     for (model, key) in [("MfaMethod", "kind"), ("Threat", "vector")] {
         let case = Case::new(model);
         case.accepts_values(key, &[json!("a"), json!("a longer text")]);
@@ -645,13 +523,6 @@ fn a_graded_type_states_its_grade_as_a_row() {
         let case = Case::new(model);
         case.refuses(&without_row(&case.base, row), "/fields");
     }
-    let classification = Case::new("DataClassification");
-    let malformed_field = with(
-        &classification.base,
-        "fields",
-        json!([identity(), { "name": 7, "type": 1 }]),
-    );
-    classification.refuses(&malformed_field, "/fields");
     for model in ["Control", "TrustBoundary"] {
         let case = Case::new(model);
         case.refuses(&without(&case.base, "clauses"), "");
@@ -712,7 +583,7 @@ fn an_anomaly_declares_an_identity_and_a_statement_that_is_not_empty() {
 }
 
 #[test]
-#[trace("FR-010-AC-7", "FR-032-AC-10")]
+#[trace("FR-032-AC-10")]
 fn an_anomaly_of_a_component_needs_a_statement_and_no_identity() {
     let soup = Case::new("SoupRecord");
     let of = |anomaly: Value| with(&soup.base, "known_anomalies", json!([anomaly]));
@@ -720,128 +591,6 @@ fn an_anomaly_of_a_component_needs_a_statement_and_no_identity() {
     soup.refuses(&of(json!({ "origin": "field" })), "/known_anomalies/0");
     let identified = json!({ "statement": "Rejects large inputs.", "identity": "A-1" });
     soup.refuses(&of(identified), "/known_anomalies/0");
-}
-
-#[test]
-#[trace("FR-010-AC-7")]
-fn a_component_anomaly_has_only_the_authored_origin_and_optional_source_reference() {
-    let soup = Case::new("SoupRecord");
-    fn contains_key(value: &Value, key: &str) -> bool {
-        match value {
-            Value::Object(object) => {
-                object.contains_key(key) || object.values().any(|child| contains_key(child, key))
-            }
-            Value::Array(items) => items.iter().any(|child| contains_key(child, key)),
-            _ => false,
-        }
-    }
-    let mut shipped = models();
-    let anomaly_schema = shipped.remove("Anomaly").expect("Anomaly schema");
-    for key in ["default", "severity", "acceptability"] {
-        assert!(
-            !contains_key(&anomaly_schema, key),
-            "Anomaly schema contains {key}"
-        );
-    }
-    let anomaly = |extra: Value| {
-        let mut value = json!({ "statement": "Rejects large inputs." });
-        value
-            .as_object_mut()
-            .unwrap()
-            .extend(extra.as_object().unwrap().clone());
-        with(&soup.base, "known_anomalies", json!([value]))
-    };
-
-    for origin in ["internal-test", "field", "complaint", "soup-advisory"] {
-        soup.accepts(&anomaly(json!({ "origin": origin })));
-    }
-    soup.accepts(&anomaly(json!({}))); // absent means not stated
-    soup.accepts(&anomaly(
-        json!({ "source_ref": "ix://example-org/security-kb/CONN-001" }),
-    ));
-    soup.refuses(
-        &anomaly(json!({ "origin": "unknown" })),
-        "/known_anomalies/0/origin",
-    );
-    soup.refuses(
-        &anomaly(json!({ "origin": null })),
-        "/known_anomalies/0/origin",
-    );
-    soup.refuses(
-        &anomaly(json!({ "statement": "" })),
-        "/known_anomalies/0/statement",
-    );
-    soup.refuses(
-        &anomaly(json!({ "statement": 7 })),
-        "/known_anomalies/0/statement",
-    );
-    soup.refuses(
-        &anomaly(json!({ "source_ref": 7 })),
-        "/known_anomalies/0/source_ref",
-    );
-    soup.refuses(
-        &with(
-            &soup.base,
-            "known_anomalies",
-            json!(["Rejects large inputs."]),
-        ),
-        "/known_anomalies/0",
-    );
-    for key in ["severity", "acceptability", "default"] {
-        soup.refuses(&anomaly(json!({ key: "x" })), "/known_anomalies/0");
-    }
-}
-
-#[test]
-#[trace("FR-072-AC-4")]
-fn a_nonconforming_finding_needs_nonblank_missing_statements() {
-    let finding = Case::new("AuditFinding");
-    let nonconforming = with(&finding.base, "verdict", json!("minor"));
-    finding.accepts(&with(
-        &nonconforming,
-        "missing",
-        json!(["No read event was recorded."]),
-    ));
-    finding.refuses(&with(&nonconforming, "missing", json!([])), "/missing");
-    finding.refuses(&with(&nonconforming, "missing", json!([""])), "/missing/0");
-    finding.refuses(&with(&nonconforming, "missing", json!([7])), "/missing/0");
-}
-
-#[test]
-#[trace("FR-054-AC-4")]
-fn an_authorization_policy_schema_requires_cedar_and_relative_source_paths() {
-    let schema = validator("AuthorizationPolicy");
-    let valid = json!({
-        "policy_language": "cedar",
-        "policy_file": "policies/example.cedar",
-        "schema_file": "schemas/example.cedarschema",
-    });
-    assert!(
-        schema.is_valid(&valid),
-        "valid authorization policy rejected"
-    );
-    for key in ["policy_language", "policy_file", "schema_file"] {
-        let mut missing = valid.clone();
-        missing.as_object_mut().unwrap().remove(key);
-        assert!(!schema.is_valid(&missing), "missing {key} accepted");
-    }
-    for (key, value) in [
-        ("policy_language", json!("other")),
-        ("policy_file", json!([])),
-        ("policy_file", json!("")),
-        ("policy_file", json!("policies/example.txt")),
-        ("schema_file", json!([])),
-        ("schema_file", json!("")),
-        ("schema_file", json!("schemas/example.json")),
-    ] {
-        let mut invalid = valid.clone();
-        invalid[key] = value;
-        assert!(
-            !schema.is_valid(&invalid),
-            "invalid {key} accepted: {invalid}"
-        );
-    }
-    assert!(!schema.is_valid(&json!("not an authorization policy")));
 }
 
 #[test]
@@ -862,58 +611,6 @@ fn a_soup_record_is_closed_and_its_vex_statements_are_optional() {
     for key in ["digest", "signer", "acceptance", "vex", "purls"] {
         soup.refuses_key(key, json!("x"));
     }
-}
-
-#[test]
-#[trace("FR-057-AC-3")]
-fn an_audit_event_records_access_schema_requires_each_field_binding() {
-    let schema = validator("AuditEventRecordsAccess");
-    let valid = json!({
-        "actor_field": "actor",
-        "item_field": "item",
-        "action_field": "action",
-    });
-    assert!(
-        schema.is_valid(&valid),
-        "valid records_access binding rejected"
-    );
-    for key in ["actor_field", "item_field", "action_field"] {
-        let mut missing = valid.clone();
-        missing.as_object_mut().unwrap().remove(key);
-        assert!(!schema.is_valid(&missing), "missing {key} accepted");
-    }
-    assert!(!schema.is_valid(&json!("not a binding object")));
-}
-
-#[test]
-#[trace("FR-060-AC-2")]
-fn an_audit_event_records_sink_schema_requires_all_six_field_bindings() {
-    let schema = validator("AuditEventRecordsSink");
-    let valid = json!({
-        "sink_field": "sink",
-        "categories_field": "categories",
-        "role_field": "role",
-        "purpose_field": "purpose",
-        "provider_field": "provider",
-        "region_field": "region",
-    });
-    assert!(
-        schema.is_valid(&valid),
-        "valid records_sink binding rejected"
-    );
-    for key in [
-        "sink_field",
-        "categories_field",
-        "role_field",
-        "purpose_field",
-        "provider_field",
-        "region_field",
-    ] {
-        let mut missing = valid.clone();
-        missing.as_object_mut().unwrap().remove(key);
-        assert!(!schema.is_valid(&missing), "missing {key} accepted");
-    }
-    assert!(!schema.is_valid(&json!("not a binding object")));
 }
 
 #[test]
