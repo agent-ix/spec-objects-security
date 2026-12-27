@@ -1,0 +1,16 @@
+[package]
+name = "agent-ix-module-assets"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+description = "Compile-time embedded Agent IX security module assets"
+repository = "https://github.com/agent-ix/spec-objects-security"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

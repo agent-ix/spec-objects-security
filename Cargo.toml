@@ -8,6 +8,7 @@ members = [
     "crates/clause-pack-test-support",
     "crates/flow-monitor",
     "crates/monitoring-contracts",
+    "crates/module-assets",
 ]
 # A worktree of another branch is not part of this workspace.
 exclude = [".worktrees"]
