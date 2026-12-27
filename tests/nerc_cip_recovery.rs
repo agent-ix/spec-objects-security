@@ -11,7 +11,7 @@ use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 use support::consumer::{Workspace, client_gaps, document, index_row};
-use support::{copy_tree, module_args_excluding, quire, root, scratch};
+use support::{module_args_excluding, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const FILE: &str = "nerc-cip-recovery-6.json";
@@ -480,9 +480,8 @@ fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
     let work = scratch("nerc-cip-recovery-consumer");
-    let mut workspace = Workspace::new_with_modules(
+    let workspace = Workspace::new_with_module_setup(
         &work,
-        module_args_excluding("spec-objects-governance"),
         |repository| {
             fs::create_dir(repository.join("spec")).expect("scope");
             fs::write(repository.join("spec/README.md"), "# Fictional utility\n")
@@ -494,45 +493,68 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
             )
             .expect("write confirmed evidence");
         },
+        |repository| {
+            let revision = Command::new("git")
+                .current_dir(repository)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .expect("read fixture revision");
+            assert!(
+                revision.status.success(),
+                "read fixture commit: {}",
+                String::from_utf8_lossy(&revision.stderr)
+            );
+            let revision = String::from_utf8(revision.stdout)
+                .expect("revision utf-8")
+                .trim()
+                .to_owned();
+            assert_eq!(revision.len(), 40, "full fixture revision");
+
+            let overlay = work.join("module-overlay");
+            for directory in ["clauses", "data", "profiles", "submissions"] {
+                fs::create_dir_all(overlay.join(directory)).expect("module overlay directory");
+            }
+            let source = root().join(MODULE);
+            for (directory, file) in [
+                ("clauses", FILE),
+                ("data", "nerc-cip-recovery-6-timing.json"),
+                ("profiles", "nerc-cip-recovery-6.yaml"),
+                ("submissions", "nerc-cip-recovery-6.yaml"),
+            ] {
+                fs::copy(
+                    source.join(directory).join(file),
+                    overlay.join(directory).join(file),
+                )
+                .expect("copy recovery artifact into the staged module");
+            }
+            let profile_path = overlay.join("submissions").join(format!("{PROFILE}.yaml"));
+            let profile_text =
+                fs::read_to_string(&profile_path).expect("read copied submission profile");
+            let marker = "      - id: recovery-lessons\n        description:";
+            let confirmed = format!(
+                "      - id: recovery-lessons\n        confirmation: {{path: evidence/lesson-update.md, revision: {revision}}}\n        description:"
+            );
+            assert!(
+                profile_text.contains(marker),
+                "lesson evidence item is unique"
+            );
+            fs::write(&profile_path, profile_text.replacen(marker, &confirmed, 1))
+                .expect("confirm evidence");
+            fs::write(
+                overlay.join("manifest.yaml"),
+                format!(
+                    "manifest_version: 1.0.0\nname: spec-objects-security\nversion: 0.3.0\nclause_sets:\n- clauses/{FILE}\n"
+                ),
+            )
+            .expect("write clause-only manifest");
+
+            let mut modules = module_args_excluding("spec-objects-governance");
+            *modules
+                .last_mut()
+                .expect("module arguments include this module") = overlay.display().to_string();
+            modules
+        },
     );
-    let mut revision_command = Command::new("git");
-    revision_command
-        .current_dir(&workspace.repository)
-        .args(["rev-parse", "HEAD"]);
-    let revision = revision_command.output().expect("read fixture revision");
-    assert!(
-        revision.status.success(),
-        "read fixture commit: {}",
-        String::from_utf8_lossy(&revision.stderr)
-    );
-    let revision = String::from_utf8(revision.stdout)
-        .expect("revision utf-8")
-        .trim()
-        .to_owned();
-    assert_eq!(revision.len(), 40, "full fixture revision");
-    let overlay = work.join("module-overlay");
-    fs::create_dir_all(&overlay).expect("module overlay directory");
-    copy_tree(&root().join(MODULE), &overlay.join(MODULE));
-    let profile_path = overlay
-        .join(MODULE)
-        .join("submissions")
-        .join(format!("{PROFILE}.yaml"));
-    let profile_text = fs::read_to_string(&profile_path).expect("read copied submission profile");
-    let marker = "      - id: recovery-lessons\n        description:";
-    let confirmed = format!(
-        "      - id: recovery-lessons\n        confirmation: {{path: evidence/lesson-update.md, revision: {revision}}}\n        description:"
-    );
-    assert!(
-        profile_text.contains(marker),
-        "lesson evidence item is unique"
-    );
-    fs::write(&profile_path, profile_text.replacen(marker, &confirmed, 1))
-        .expect("confirm evidence");
-    *workspace
-        .modules
-        .last_mut()
-        .expect("module arguments include this module") =
-        overlay.join(MODULE).display().to_string();
 
     for (rating, control_center, expected_clauses, expected_items) in [
         (
