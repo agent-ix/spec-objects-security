@@ -22,7 +22,7 @@ QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
 PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
-FCD_REV := bd679ae6fd6b18fe060f805b23fa4544856341b5
+FCD_REV := 61ab19b32f6691bc7c6a79107a999f8fc2219ca8
 FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
 FCD_DIR := tools/native
 NATIVE_BIN := tools/native-bin
@@ -89,6 +89,10 @@ modules:
 	git -C tools/quire-rs checkout -q FETCH_HEAD
 	$(CARGO) install --force --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
 		--config "patch.'https://github.com/agent-ix/quire-rs'.quire-rs.path='$(CURDIR)/tools/quire-rs'" quire-cli
+	rm -rf tools/spec-clauses-us-health
+	git init -q tools/spec-clauses-us-health
+	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
+	git -C tools/spec-clauses-us-health checkout -q FETCH_HEAD
 
 .PHONY: native-compiler
 native-compiler:
@@ -107,10 +111,6 @@ native-setup: install modules native-compiler
 .PHONY: native-lower
 native-lower: install modules native-compiler
 	$(MODULE_PACKAGE) check --repository . --module spec_objects_security
-	rm -rf tools/spec-clauses-us-health
-	git init -q tools/spec-clauses-us-health
-	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
-	git -C tools/spec-clauses-us-health checkout -q FETCH_HEAD
 
 .PHONY: test
 test:

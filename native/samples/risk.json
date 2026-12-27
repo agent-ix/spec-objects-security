@@ -1,0 +1,1 @@
+{"fields":[{"name":"id","type":{"target":{"kind":"KernelScalar","value":"String"}},"identity":true},{"name":"likelihood","type":{"target":{"kind":"KernelScalar","value":"String"}}},{"name":"impact","type":{"target":{"kind":"KernelScalar","value":"String"}}}],"decision":"undecided"}

@@ -1,0 +1,1 @@
+{"fields":[{"name":"statement","type":{"target":{"kind":"KernelScalar","value":"String"}},"identity":true,"constraints":[{"kind":"MinLengthConstraint","value":{"keyword":"minLength","value":1}}]}]}

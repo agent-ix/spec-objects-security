@@ -1,0 +1,1 @@
+{"id":"decision-example","title":"Example patch decision","type":"patch_decision","patch":"patch-1","unit":"ix://agent-ix/security/asset/example","applicability":"applicable","action":"install"}
