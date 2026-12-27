@@ -15,7 +15,13 @@
     },
     "object_types": {
       "auth_flow": { "record": "native/samples/auth_flow.json" },
-      "authorization_policy": { "record": "native/samples/authorization_policy.json" },
+      "authorization_policy": {
+        "record": "native/samples/authorization_policy.json",
+        "refused": [
+          "native/samples/authorization_policy_missing_binding_key.json",
+          "native/samples/authorization_policy_mixed_binding_keys.json"
+        ]
+      },
       "permission": { "record": "native/samples/permission.json" },
       "scope": { "record": "native/samples/scope.json" },
       "role": { "record": "native/samples/role.json" },
@@ -50,7 +56,13 @@
       "security_conduit": { "record": "native/samples/security_conduit.json" },
       "security_responsibility": { "record": "native/samples/security_responsibility.json" },
       "patch_source": { "record": "native/samples/patch_source.json" },
-      "patch_evaluation": { "record": "native/samples/patch_evaluation.json" },
+      "patch_evaluation": {
+        "record": "native/samples/patch_evaluation.json",
+        "refused": [
+          "native/samples/patch_evaluation_missing_presence.json",
+          "native/samples/patch_evaluation_both_presence.json"
+        ]
+      },
       "patch_decision": { "record": "native/samples/patch_decision.json" },
       "vulnerability_assessment": { "record": "native/samples/vulnerability_assessment.json" }
     }

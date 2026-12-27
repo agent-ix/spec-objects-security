@@ -1,0 +1,1 @@
+{"id":"evaluation-invalid-both","title":"Example evaluation","type":"patch_evaluation","source":"ix://agent-ix/security/source/example","evaluated_on":"2026-12-27","evaluated_by":"Example reviewer","found":["Synthetic patch advisory"],"nothing_found":true}

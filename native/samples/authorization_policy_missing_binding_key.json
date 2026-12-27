@@ -1,0 +1,1 @@
+{"policy_language":"cedar","policy_file":"policies/example.cedar","schema_file":"policies/example.cedarschema","question_trace_bindings":[{"trace_ids":["example-trace-invalid"]}]}
