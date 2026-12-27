@@ -40,7 +40,7 @@ clock are outside this edition's applicability calculation.
 ## Behavior
 
 - The manifest `clause_sets` list SHALL name `clauses/eu-cra-2024-2847.json`,
-  keyed `eu/cra-2024-2847@2024-11-20`.
+  keyed `eu/cra-2024-2847@2024-11-20-data2`.
 - The set SHALL use the cited article or annex provision as each clause id, short original
   titles and no reproduced legislative text. It SHALL include every numbered or lettered
   requirement of Annex I Parts I and II, Annex V and Annex VII, Article 13(1)–(9) and (12)–(23),

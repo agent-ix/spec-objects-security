@@ -232,11 +232,17 @@ const LEGAL_PROFILES: [LegalProfile; 5] = [
     },
     LegalProfile {
         name: "eu-cra-2024-2847",
-        sets: &[("eu-cra-2024-2847", ["eu", "cra-2024-2847", "2024-11-20"])],
+        sets: &[(
+            "eu-cra-2024-2847",
+            ["eu", "cra-2024-2847", "2024-11-20-data2"],
+        )],
     },
     LegalProfile {
         name: "nis2-2024-2690",
-        sets: &[("nis2-2024-2690", ["eu", "nis2-2024-2690", "2024-10-17"])],
+        sets: &[(
+            "nis2-2024-2690",
+            ["eu", "nis2-2024-2690", "2024-10-17-data2"],
+        )],
     },
     LegalProfile {
         name: "nerc-cip-software-2026",

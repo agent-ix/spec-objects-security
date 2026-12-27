@@ -54,7 +54,7 @@ to that data also gives control of the equipment. An asset that is in the catego
 categories.
 
 **Basis.** The basis only names a law that the category relates to: Article 21(1) and (2) of Directive (EU) 2022/2555 (NIS2),
-as this module's clause set `eu/nis2-2024-2690@2024-10-17` ([FR-043](./FR-043-nis2-risk-management-and-reporting.md))
+as this module's clause set `eu/nis2-2024-2690@2024-10-17-data2` ([FR-043](./FR-043-nis2-risk-management-and-reporting.md))
 summarizes them in clauses 21.1 and 21.2: proportionate security measures that reduce service impacts, and an all-hazards
 approach that safeguards systems and their physical environment. The directive does not define or require this category.
 Naming it does not say that it applies to an asset or its operator, and is no legal conclusion.
