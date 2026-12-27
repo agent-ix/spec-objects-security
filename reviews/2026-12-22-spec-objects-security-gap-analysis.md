@@ -60,8 +60,11 @@ The following counts describe the original audit.
 
 PR #125 added explicit accounting for missing clauses. At the comparison
 revision, `tests/clause_scope.rs:53–105` checks the union of included and
-omitted IDs against the source IDs in both directions. It reports duplicates
-and missing holders. A fixed count could miss an omitted ID replaced by a
+omitted IDs against the checked-in source lists in
+`tests/data/clause-source-ids/` in both directions. It reports duplicates
+and missing holders. A clause missing from both a list and its pack would
+escape this test. The original comparison with published sources was a
+separate check. A fixed count could miss an omitted ID replaced by a
 different one. This check addresses FND-001 and FND-002. The design matrix
 also reported dropped relations. The tag counts below say nothing about
 completeness of that design model. No independent legal assessment was made.
