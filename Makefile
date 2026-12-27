@@ -22,6 +22,11 @@ QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
 PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
+FCD_REV := 782299cb7d3a677fe3d45e3c706d73c73a1674f7
+FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
+FCD_DIR := tools/native
+NATIVE_BIN := tools/native-bin
+MODULE_PACKAGE := $(NATIVE_BIN)/bin/module-package
 
 # The US health-law pack whose clause sets the US device profile names (FR-021).
 US_HEALTH_PACK_REV := ed45b0a1a4461b93eb4fa9b5b9244a8630fb70fa
@@ -55,6 +60,8 @@ help:
 	@echo "make ci             - everything CI runs"
 	@echo "make pack           - npm pack --dry-run"
 	@echo "make clean          - remove installed tools and build output"
+	@echo "make native-setup   - build the pinned native compiler and install its dependencies"
+	@echo "make native-lower   - check native declarations and samples"
 
 .PHONY: install
 install:
@@ -86,6 +93,24 @@ modules:
 	git init -q tools/spec-clauses-us-health
 	git -C tools/spec-clauses-us-health fetch -q --depth 1 https://github.com/agent-ix/spec-clauses-us-health $(US_HEALTH_PACK_REV)
 	git -C tools/spec-clauses-us-health checkout -q FETCH_HEAD
+
+.PHONY: native-compiler
+native-compiler:
+	test -d $(FCD_DIR)/.git || git init --quiet $(FCD_DIR)
+	git -C $(FCD_DIR) fetch --quiet --depth 1 $(FCD_REPOSITORY) $(FCD_REV)
+	git -C $(FCD_DIR) checkout --quiet --detach $(FCD_REV)
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false CARGO_TARGET_DIR=target $(CARGO) install --locked \
+		--path crates/semantic-compiler --root $(CURDIR)/$(NATIVE_BIN)
+
+.PHONY: native-setup
+native-setup: install modules native-compiler
+	cd $(FCD_DIR) && pnpm install --frozen-lockfile
+	cd $(FCD_DIR) && poetry env use python3.13 && poetry install
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false $(CARGO) fetch --locked --manifest-path crates/module-dataclass/Cargo.toml
+
+.PHONY: native-lower
+native-lower: install modules native-compiler
+	$(MODULE_PACKAGE) check --repository . --module spec_objects_security
 
 .PHONY: test
 test:
@@ -123,4 +148,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-artifacts-process tools/spec-clauses-us-health tools/quire-rs target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/spec-artifacts-process tools/spec-clauses-us-health tools/quire-rs target $(FCD_DIR) $(NATIVE_BIN)

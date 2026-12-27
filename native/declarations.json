@@ -1,0 +1,70 @@
+{
+  "providers": {
+    "module": [
+      "node_modules/@agent-ix/semantic-core/generated/json-schema"
+    ],
+    "compiler": [
+      "packages/semantic-core/relation-carrier/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "artifact_types": {
+      "vulnerability_management_plan": {
+        "record": "native/samples/vulnerability_management_plan.json"
+      }
+    },
+    "object_types": {
+      "auth_flow": { "record": "native/samples/auth_flow.json" },
+      "authorization_policy": {
+        "record": "native/samples/authorization_policy.json",
+        "refused": [
+          "native/samples/authorization_policy_missing_binding_key.json",
+          "native/samples/authorization_policy_mixed_binding_keys.json"
+        ]
+      },
+      "permission": { "record": "native/samples/permission.json" },
+      "scope": { "record": "native/samples/scope.json" },
+      "role": { "record": "native/samples/role.json" },
+      "secret": { "record": "native/samples/secret.json" },
+      "encryption_key": { "record": "native/samples/encryption_key.json" },
+      "session_config": { "record": "native/samples/session_config.json" },
+      "data_classification": { "record": "native/samples/data_classification.json" },
+      "class_reclassification": { "record": "native/samples/class_reclassification.json" },
+      "trust_boundary": { "record": "native/samples/trust_boundary.json" },
+      "audit_event": { "record": "native/samples/audit_event.json" },
+      "csrf_token": { "record": "native/samples/csrf_token.json" },
+      "cors_policy": { "record": "native/samples/cors_policy.json" },
+      "password_policy": { "record": "native/samples/password_policy.json" },
+      "mfa_method": { "record": "native/samples/mfa_method.json" },
+      "jwt_claim": { "record": "native/samples/jwt_claim.json" },
+      "threat": { "record": "native/samples/threat.json" },
+      "control": { "record": "native/samples/control.json" },
+      "risk": { "record": "native/samples/risk.json" },
+      "vulnerability": { "record": "native/samples/vulnerability.json" },
+      "anomaly": { "record": "native/samples/anomaly.json" },
+      "asset": { "record": "native/samples/asset.json" },
+      "attack_surface": { "record": "native/samples/attack_surface.json" },
+      "policy": { "record": "native/samples/policy.json" },
+      "audit_finding": { "record": "native/samples/audit_finding.json" },
+      "soup_record": { "record": "native/samples/soup_record.json" },
+      "scope_exclusion": { "record": "native/samples/scope_exclusion.json" },
+      "threat_model": { "record": "native/samples/threat_model.json" },
+      "processing_activity": { "record": "native/samples/processing_activity.json" },
+      "dpia": { "record": "native/samples/dpia.json" },
+      "asset_categorisation": { "record": "native/samples/asset_categorisation.json" },
+      "security_zone": { "record": "native/samples/security_zone.json" },
+      "security_conduit": { "record": "native/samples/security_conduit.json" },
+      "security_responsibility": { "record": "native/samples/security_responsibility.json" },
+      "patch_source": { "record": "native/samples/patch_source.json" },
+      "patch_evaluation": {
+        "record": "native/samples/patch_evaluation.json",
+        "refused": [
+          "native/samples/patch_evaluation_missing_presence.json",
+          "native/samples/patch_evaluation_both_presence.json"
+        ]
+      },
+      "patch_decision": { "record": "native/samples/patch_decision.json" },
+      "vulnerability_assessment": { "record": "native/samples/vulnerability_assessment.json" }
+    }
+  }
+}

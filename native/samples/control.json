@@ -1,0 +1,1 @@
+{"clauses":[{"language":"filament","clauseId":"example_clause"}],"fields":[{"name":"effectiveness","type":{"target":{"kind":"KernelScalar","value":"String"}}}]}

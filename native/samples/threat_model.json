@@ -1,0 +1,1 @@
+{"fields":[{"name":"id","type":{"target":{"kind":"KernelScalar","value":"String"}},"identity":true}],"method":"stride_per_element","reviewed_by":"Example reviewer"}
