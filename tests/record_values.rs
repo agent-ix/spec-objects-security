@@ -747,6 +747,21 @@ fn a_component_anomaly_has_only_the_authored_origin_and_optional_source_referenc
 }
 
 #[test]
+#[trace("FR-072-AC-4")]
+fn a_nonconforming_finding_needs_nonblank_missing_statements() {
+    let finding = Case::new("AuditFinding");
+    let nonconforming = with(&finding.base, "verdict", json!("minor"));
+    finding.accepts(&with(
+        &nonconforming,
+        "missing",
+        json!(["No read event was recorded."]),
+    ));
+    finding.refuses(&with(&nonconforming, "missing", json!([])), "/missing");
+    finding.refuses(&with(&nonconforming, "missing", json!([""])), "/missing/0");
+    finding.refuses(&with(&nonconforming, "missing", json!([7])), "/missing/0");
+}
+
+#[test]
 #[trace("FR-009-CON-1", "FR-022-AC-9")]
 fn a_soup_record_is_closed_and_its_vex_statements_are_optional() {
     let soup = Case::new("SoupRecord");
