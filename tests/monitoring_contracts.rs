@@ -2379,6 +2379,10 @@ fn assert_counts_are_bounded(schema: &Validator, document: &Value, paths: &[Stri
         let (object, member) = path.rsplit_once('/').expect("a path");
         let set = |count: Value| with(document, object, member, count);
         assert!(document.pointer(path).is_some(), "{path} exists");
+        assert!(
+            !schema.is_valid(&set(json!("0"))),
+            "{path} accepts a string count"
+        );
         assert_accepted(schema, path, &set(json!(largest)));
         for (count, bound) in [
             (json!(largest + 1), "greater than the maximum of"),

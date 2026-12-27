@@ -583,7 +583,7 @@ fn an_anomaly_declares_an_identity_and_a_statement_that_is_not_empty() {
 }
 
 #[test]
-#[trace("FR-032-AC-10")]
+#[trace("FR-010-AC-7", "FR-032-AC-10")]
 fn an_anomaly_of_a_component_needs_a_statement_and_no_identity() {
     let soup = Case::new("SoupRecord");
     let of = |anomaly: Value| with(&soup.base, "known_anomalies", json!([anomaly]));
@@ -591,6 +591,72 @@ fn an_anomaly_of_a_component_needs_a_statement_and_no_identity() {
     soup.refuses(&of(json!({ "origin": "field" })), "/known_anomalies/0");
     let identified = json!({ "statement": "Rejects large inputs.", "identity": "A-1" });
     soup.refuses(&of(identified), "/known_anomalies/0");
+}
+
+#[test]
+#[trace("FR-010-AC-7")]
+fn a_component_anomaly_has_only_the_authored_origin_and_optional_source_reference() {
+    let soup = Case::new("SoupRecord");
+    fn contains_key(value: &Value, key: &str) -> bool {
+        match value {
+            Value::Object(object) => {
+                object.contains_key(key) || object.values().any(|child| contains_key(child, key))
+            }
+            Value::Array(items) => items.iter().any(|child| contains_key(child, key)),
+            _ => false,
+        }
+    }
+    let mut shipped = models();
+    let anomaly_schema = shipped.remove("Anomaly").expect("Anomaly schema");
+    for key in ["default", "severity", "acceptability"] {
+        assert!(
+            !contains_key(&anomaly_schema, key),
+            "Anomaly schema contains {key}"
+        );
+    }
+    let anomaly = |extra: Value| {
+        let mut value = json!({ "statement": "Rejects large inputs." });
+        value
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        with(&soup.base, "known_anomalies", json!([value]))
+    };
+
+    for origin in ["internal-test", "field", "complaint", "soup-advisory"] {
+        soup.accepts(&anomaly(json!({ "origin": origin })));
+    }
+    soup.accepts(&anomaly(json!({}))); // absent means not stated
+    soup.accepts(&anomaly(
+        json!({ "source_ref": "ix://example-org/security-kb/CONN-001" }),
+    ));
+    soup.refuses(
+        &anomaly(json!({ "origin": "unknown" })),
+        "/known_anomalies/0/origin",
+    );
+    soup.refuses(
+        &anomaly(json!({ "origin": null })),
+        "/known_anomalies/0/origin",
+    );
+    soup.refuses(
+        &anomaly(json!({ "statement": "" })),
+        "/known_anomalies/0/statement",
+    );
+    soup.refuses(
+        &anomaly(json!({ "statement": 7 })),
+        "/known_anomalies/0/statement",
+    );
+    soup.refuses(
+        &anomaly(json!({ "source_ref": 7 })),
+        "/known_anomalies/0/source_ref",
+    );
+    soup.refuses(
+        &with(&soup.base, "known_anomalies", json!(["Rejects large inputs."])),
+        "/known_anomalies/0",
+    );
+    for key in ["severity", "acceptability", "default"] {
+        soup.refuses(&anomaly(json!({ key: "x" })), "/known_anomalies/0");
+    }
 }
 
 #[test]

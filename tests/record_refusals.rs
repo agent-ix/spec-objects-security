@@ -217,7 +217,7 @@ fn a_control_with_one_owner_keeps_its_other_relationships() {
 }
 
 #[test]
-#[trace("FR-047-AC-3")]
+#[trace("FR-047-AC-1", "FR-047-AC-3")]
 fn a_reclassification_names_each_endpoint_once() {
     let from = relation("reclassifies_from");
     let to = relation("reclassifies_to");
@@ -233,6 +233,7 @@ fn a_reclassification_names_each_endpoint_once() {
             json!({ "relationships": [to, untyped] }),
         ],
         &[
+            json!({ "status": null }),
             json!({ "relationships": [from, from] }),
             json!({ "relationships": [to, to] }),
         ],

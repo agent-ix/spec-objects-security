@@ -1016,7 +1016,7 @@ fn the_trust_level_is_the_authored_frontmatter_value() {
 /// Implements: FR-014-AC-3, FR-025-AC-9, FR-029-AC-3,
 /// NFR-003-AC-2.
 #[test]
-#[trace("FR-029-AC-3", "NFR-003-AC-2", "NFR-003-M-2")]
+#[trace("FR-029-AC-3", "FR-080-AC-4", "NFR-003-AC-2", "NFR-003-M-2")]
 fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguards() {
     assert_eq!(
         record("control.md"),
@@ -1027,6 +1027,7 @@ fn a_control_record_holds_only_its_authored_mappings_effectiveness_and_safeguard
             ],
             "effectiveness": "not_assessed",
             "safeguards": ["encrypt-in-transit"],
+            "validity_interval": { "start": "2026-01-01T00:00:00Z" },
         })
     );
     assert_eq!(
@@ -1150,7 +1151,7 @@ fn verification_evidence_and_retention_are_authored_and_never_derived() {
 /// Implements: FR-009-AC-5, FR-010-AC-2, FR-010-AC-7, FR-011-AC-2,
 /// FR-011-AC-5, NFR-001-AC-2.
 #[test]
-#[trace("FR-011-AC-2", "NFR-001-AC-2", "NFR-001-M-2")]
+#[trace("FR-010-AC-7", "FR-011-AC-2", "NFR-001-AC-2", "NFR-001-M-2")]
 fn a_soup_record_emits_exactly_the_keys_written() {
     let full = record("soup/SOUP-010.md");
     assert_eq!(
