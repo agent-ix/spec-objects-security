@@ -321,8 +321,10 @@ fn an_auth_flow_needs_an_operation_and_has_no_relation() {
 }
 
 #[test]
-#[trace("FR-004-AC-15")]
+#[trace("FR-004-AC-1", "FR-004-AC-15")]
 fn a_kind_and_a_vector_are_text_and_a_rotation_is_a_whole_unit_duration() {
+    let mfa = Case::new("MfaMethod");
+    mfa.accepts(&with(&mfa.base, "operations", json!([operation(&[])])));
     for (model, key) in [("MfaMethod", "kind"), ("Threat", "vector")] {
         let case = Case::new(model);
         case.accepts_values(key, &[json!("a"), json!("a longer text")]);
