@@ -606,6 +606,13 @@ fn a_graded_type_states_its_grade_as_a_row() {
         let case = Case::new(model);
         case.refuses(&without_row(&case.base, row), "/fields");
     }
+    let classification = Case::new("DataClassification");
+    let malformed_field = with(
+        &classification.base,
+        "fields",
+        json!([identity(), { "name": 7, "type": 1 }]),
+    );
+    classification.refuses(&malformed_field, "/fields");
     for model in ["Control", "TrustBoundary"] {
         let case = Case::new(model);
         case.refuses(&without(&case.base, "clauses"), "");
