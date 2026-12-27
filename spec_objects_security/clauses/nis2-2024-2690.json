@@ -18,7 +18,7 @@
   },
   "scope": {
     "schema": "clause-pack-scope/v1",
-    "selection": "A selection. From the Directive: management duties (Article 20), risk-management measures (Article 21(1) to (4)) and incident notification (Article 23(1) to (4)). From the Implementing Regulation: the incident criteria (Articles 3 to 14) and the 13 headings of the Annex. Counted are paragraphs or their lettered points in Articles 20, 21 and 23, each other article and annex of the Directive as one, each article of the Regulation, and each numbered point of its Annex. The Directive reaches an entity through the national law that transposes it, which is not part of the source. The Regulation applies only to the services in its Article 1. The pack applies the declared entity type and service. It does not apply the conditions inside a provision, such as a significant incident, a request, or a measure that applies only where appropriate.",
+    "selection": "A selection. From the Directive: management duties (Article 20), risk-management measures (Article 21(1) to (4)) and incident notification (Article 23(1) to (4)). From the Implementing Regulation: the incident criteria (Articles 3 to 14), all 13 Annex headings, and the 10 separate leaf requirements under points 4.1.1 to 4.1.4 and 4.2.1 to 4.2.6. The 4.1 and 4.2 headings are structural and are listed as omissions; the legacy point 4 clause remains. Counted are paragraphs or their lettered points in Articles 20, 21 and 23, each other article and annex of the Directive as one, each article of the Regulation, and each numbered point of its Annex. The Directive reaches an entity through the national law that transposes it, which is not part of the source. The Regulation applies only to the services in its Article 1. The pack applies the declared entity type and service. It does not apply the conditions inside a provision, such as a significant incident, a request, or a measure that applies only where appropriate.",
     "omissions": [
       {
         "what": "Directive Articles 1, 2 and 4 to 6, Annexes I and II",
@@ -163,7 +163,7 @@
         "ids": [
           "2690.Art2"
         ],
-        "reason": "The Article binds only the providers in Article 1 of the Regulation. Article 2(1) makes the Annex binding for them, and the pack holds the Annex by its headings. Article 2(2) also requires them to apply a suitable level of security, and to document why a conditional requirement is not applied. The pack has no clause for that. Check it with the Annex."
+        "reason": "The Article binds only the providers in Article 1 of the Regulation. Article 2(1) makes the Annex binding for them, and the pack holds the Annex by its headings plus the leaf requirements under 4.1 and 4.2. Article 2(2) also requires them to apply a suitable level of security, and to document why a conditional requirement is not applied. The pack has no clause for that. Check it with the Annex."
       },
       {
         "what": "Regulation 2024/2690, Annex, points under heading 1",

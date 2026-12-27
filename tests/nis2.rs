@@ -361,14 +361,7 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
             assert!(section_items.contains("supplier-risk-programme"));
         }
         if section_clauses.contains("2690.Annex.4.1.1") {
-            for id in [
-                "2690.Annex.4.1.1",
-                "2690.Annex.4.1.2",
-                "2690.Annex.4.1.3",
-                "2690.Annex.4.1.4",
-            ] {
-                assert!(section_clauses.contains(id), "continuity section lacks {id}");
-            }
+            assert_eq!(section_clauses, BTreeSet::from(["2690.Annex.4.1.1"]));
             assert!(section_items.contains("continuity-plan-evidence"));
         }
         if section_clauses.contains("2690.Annex.4.2.6") {
@@ -612,13 +605,16 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
                 overlay.join("profiles/nis2-2024-2690.yaml"),
             )
             .expect("copy source profile");
-            fs::write(
-                overlay.join("submissions/nis2-recovery-evidence.yaml"),
-                format!(
-                    "schemaVersion: submission-profile-v1\nname: nis2-recovery-evidence\ntitle: NIS2 recovery evidence\nbundleId: NIS2\ndescription: Recovery test fixture.\nsections:\n  - id: implementing-continuity-plan\n    title: Business continuity and disaster recovery plan\n    clauses:\n      - set: {{authority: eu, id: nis2-2024-2690, version: \"2024-10-17\"}}\n        ids: [2690.Annex.4.1.1]\n    clientProvided:\n      - id: continuity-plan-evidence\n        confirmation: {{path: evidence/continuity-plan.md, revision: {revision}}}\n        description: The continuity plan is supplied.\n  - id: implementing-restore-test\n    title: Backup recovery test\n    clauses:\n      - set: {{authority: eu, id: nis2-2024-2690, version: \"2024-10-17\"}}\n        ids: [2690.Annex.4.2.6]\n    clientProvided:\n      - id: restore-test-evidence\n        description: A backup recovery test record.\n"
-                ),
-            )
-            .expect("write focused submission profile");
+            let profile_path = overlay.join("submissions/nis2-2024-2690.yaml");
+            let mut profile = fs::read_to_string(source.join("submissions/nis2-2024-2690.yaml"))
+                .expect("read shipped submission profile");
+            let marker = "      - id: continuity-plan-evidence\n        description:";
+            let confirmed = format!(
+                "      - id: continuity-plan-evidence\n        confirmation: {{path: evidence/continuity-plan.md, revision: {revision}}}\n        description:"
+            );
+            assert!(profile.contains(marker), "plan evidence item is unique");
+            profile = profile.replacen(marker, &confirmed, 1);
+            fs::write(&profile_path, profile).expect("write fixture submission profile");
             fs::write(
                 overlay.join("manifest.yaml"),
                 "manifest_version: 1.0.0\nname: spec-objects-security\nversion: 0.3.0\nclause_sets:\n- clauses/nis2-2024-2690.json\n",
@@ -634,7 +630,7 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
     let binding = binding_outcomes(&evaluation["sets"][0]["report"]);
     assert_eq!(binding["2690.Annex.4.1.1"], "binding");
     assert_eq!(binding["2690.Annex.4.2.6"], "binding");
-    let (report, index) = workspace.generate("nis2-recovery-evidence", &applicability);
+    let (report, index) = workspace.generate(NAME, &applicability);
     let package = document(&report, "DOS-PKG");
     let missing: BTreeSet<_> = client_gaps(package)
         .into_iter()
@@ -642,7 +638,11 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
         .collect();
     assert!(!missing.contains(&("implementing-continuity-plan".into(), "continuity-plan-evidence".into())));
     assert!(missing.contains(&("implementing-restore-test".into(), "restore-test-evidence".into())));
-    assert_eq!(index_row(&index, "implementing-continuity-plan")[2], "applies");
-    assert_eq!(index_row(&index, "implementing-restore-test")[2], "applies");
+    let plan_row = index_row(&index, "implementing-continuity-plan");
+    let restore_row = index_row(&index, "implementing-restore-test");
+    assert!(plan_row[3].contains("2690.Annex.4.1.1"), "{index}");
+    assert!(plan_row[5].contains("continuity-plan-evidence:") && plan_row[5].contains("supplied at"), "{index}");
+    assert!(restore_row[3].contains("2690.Annex.4.2.6"), "{index}");
+    assert!(restore_row[5].contains("restore-test-evidence:") && restore_row[5].contains("unconfirmed"), "{index}");
     fs::remove_dir_all(work).expect("remove fixture");
 }

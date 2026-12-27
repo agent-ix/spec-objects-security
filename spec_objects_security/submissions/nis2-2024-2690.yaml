@@ -131,16 +131,35 @@ sections:
           reasons where a conditional measure is inappropriate, inapplicable
           or infeasible, including organisational and physical measures.
   - id: implementing-continuity-plan
-    title: Business continuity and disaster recovery plan
+    title: Establish and maintain a business continuity and disaster recovery plan
     clauses:
       - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
-        ids: [2690.Annex.4.1.1, 2690.Annex.4.1.2, 2690.Annex.4.1.3, 2690.Annex.4.1.4]
+        ids: [2690.Annex.4.1.1]
     clientProvided:
       - id: continuity-plan-evidence
         description: >-
-          The business continuity and disaster recovery plan, its business impact
-          analysis and continuity requirements, and records of planned testing,
-          review, updates and lessons learned.
+          The business continuity and disaster recovery plan for the services
+          in scope.
+  - id: implementing-continuity-requirements
+    title: Plan contents and business impact analysis
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Annex.4.1.2, 2690.Annex.4.1.3]
+    clientProvided:
+      - id: continuity-plan-details
+        description: >-
+          Plan scope, roles, contacts, activation, recovery order, resources,
+          resumption, the business impact analysis and continuity requirements.
+  - id: implementing-continuity-test
+    title: Test and review continuity and recovery plans
+    clauses:
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+        ids: [2690.Annex.4.1.4]
+    clientProvided:
+      - id: continuity-test-evidence
+        description: >-
+          Records of planned and event-triggered testing and review, updates
+          where appropriate, and lessons learned.
   - id: implementing-backup-plan
     title: Backup and redundancy arrangements
     clauses:
