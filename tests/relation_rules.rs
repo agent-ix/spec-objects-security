@@ -1257,6 +1257,20 @@ fn the_serves_key_alone_asks_for_a_statement() {
 fn the_design_matrix_appends_soup_relations_after_architecture() {
     let corpus = Corpus::with("design-matrix", &["soup-requirements-fr-uncovered"]);
     let available = module_args();
+    let registry_modules: Vec<&Path> = available
+        .chunks_exact(2)
+        .map(|pair| Path::new(&pair[1]))
+        .collect();
+    let registry = Registry::load_module_set(&registry_modules).expect("load the modules");
+    assert_eq!(
+        registry
+            .traceability()
+            .expect("the modules have traceability")
+            .design_relations,
+        [FR_ROWS, NFR_ROWS],
+        "the joined design sections follow the declared relation order"
+    );
+
     let mut modules = Vec::new();
     for pair in available.chunks_exact(2) {
         if pair[1].ends_with("spec-objects-architecture") {
