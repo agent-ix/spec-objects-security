@@ -1,3 +1,5 @@
+//! Generates the compile-time table of files in the module asset directory.
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
