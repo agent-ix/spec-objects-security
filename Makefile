@@ -24,7 +24,7 @@ QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
 
 # The US health-law pack whose clause sets the US device profile names (FR-021).
-US_HEALTH_PACK_REV := 577b1097ac9dbbb6dea1e17296e83ca5fd6c7563
+US_HEALTH_PACK_REV := ed45b0a1a4461b93eb4fa9b5b9244a8630fb70fa
 
 # The programs that `make modules` does not install (FR-070).
 FSL_BIN ?= $(shell command -v fsl)
