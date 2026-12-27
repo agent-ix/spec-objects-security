@@ -100,6 +100,14 @@ without making compliance or incident-reporting decisions.
   section without attaching utility CIP legal clauses, so
   supplier exports retain vendor prompts under the nonbinding supplier context
   while omitting the utility's procurement-plan prompt.
+- The module SHALL also ship a versioned clause set and evidence profile for
+  CIP-009-6 recovery plans, tests and lessons. The set SHALL include every
+  numbered requirement part, express high and medium impact applicability,
+  leave low impact systems not binding, and represent the 15-month, 36-month,
+  90-day and 60-day limits as machine-readable timing data. Its submission
+  profile SHALL put each applicable recovery part with its corresponding
+  client evidence item so package output reports the supplied evidence or its
+  missing-evidence gap for high impact and medium impact Control Center contexts.
 - The `incident-reporting` section SHALL name the `exposure-report` document kind
   (`DOS-EXP`), the page of potential and observed exposure for an incident or affected
   release. The utility supplies the exposure request to the package consumer (FR-070);
@@ -143,6 +151,7 @@ without making compliance or incident-reporting decisions.
 | FR-049-AC-8 | The submission profile names `exposure-report` in its `incident-reporting` section and in no other section. | Test |
 | FR-049-AC-9 | Every clause of the set is `mandatory` and declares exactly the expected outputs that Behavior gives for it. | Test |
 | FR-049-AC-10 | The `configuration`, `patch-management`, `supply-chain` and `incident-reporting` sections of the submission profile hold exactly the clauses of the set and ask for exactly the client items that Behavior gives for them. | Test |
+| FR-049-AC-11 | The versioned CIP-009-6 set accounts for every numbered requirement part, uses the stated impact applicability and timing limits, and its consumer report maps each applicable part to its corresponding supplied evidence or evidence gap for high impact and medium impact Control Center contexts. | Test and inspection |
 
 ## Dependencies
 
