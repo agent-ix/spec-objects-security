@@ -251,6 +251,43 @@ fn the_zone_conduit_and_responsibility_schemas_require_their_authored_fields() {
 }
 
 #[test]
+#[trace("FR-004-AC-1", "FR-048-AC-3")]
+fn a_dpia_schema_requires_each_authored_assessment_field() {
+    let schema = validator("Dpia");
+    let valid = json!({
+        "id": "DPIA-001",
+        "title": "Example assessment",
+        "type": "dpia",
+        "risks": "Unauthorized access to personal data.",
+        "measures": "Encrypt stored records.",
+        "dpo_advice": "Review access controls quarterly.",
+        "sign_off": "Approved by the controller.",
+    });
+    assert!(schema.is_valid(&valid), "complete DPIA rejected");
+    for key in [
+        "id",
+        "title",
+        "type",
+        "risks",
+        "measures",
+        "dpo_advice",
+        "sign_off",
+    ] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(!schema.is_valid(&missing), "missing {key} accepted");
+    }
+    for key in ["risks", "measures", "dpo_advice", "sign_off"] {
+        for value in ["", "   "] {
+            let mut blank = valid.clone();
+            blank[key] = json!(value);
+            assert!(!schema.is_valid(&blank), "blank {key} accepted");
+        }
+    }
+    assert!(!schema.is_valid(&json!("not a DPIA object")));
+}
+
+#[test]
 #[trace("FR-004-AC-3")]
 fn a_role_has_no_operation_and_a_permission_or_scope_no_relation() {
     let operations = json!([operation(&[])]);
