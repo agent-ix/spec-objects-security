@@ -2038,6 +2038,46 @@ fn a_result_with_a_number_or_reason_of_another_outcome_is_refused() {
     }
 }
 
+#[test]
+fn version_1_requires_a_list_of_reasons() {
+    // FR-061 (Outputs): reasons are a closed list, including in version 1.
+    let results = validator(RESULT_V1);
+    let mut incomplete = read_json(&monitoring("results/v1/incomplete-no-window.json"));
+    // With a gap and no window, both related rules require a reason instead
+    // of ruling one out. That lets this case isolate the list type check.
+    incomplete["gaps"] = json!({"count": 1, "ranges": [{"first": 45, "last": 45}]});
+    incomplete["reasons"] = json!(["no_window", "sequence_gap"]);
+    assert_accepted(&results, "version 1 gap without a window", &incomplete);
+    assert_refused(
+        &results,
+        "a reason supplied as a string",
+        &with(&incomplete, "", "reasons", json!("sequence_gap")),
+        "/reasons",
+        "",
+    );
+}
+
+#[test]
+fn version_2_refuses_faults_when_no_reading_was_observed() {
+    // FR-061 (The tool that writes the result): faults are empty for
+    // nothing_observed, even though reading sessions can report faults.
+    let results = validator(RESULT);
+    let reading = with(
+        &result("nothing-observed"),
+        "",
+        "record",
+        json!("numbered-reading-event/v1"),
+    );
+    assert_accepted(&results, "nothing observed in a reading session", &reading);
+    assert_refused(
+        &results,
+        "nothing observed with a reading fault",
+        &with(&reading, "", "faults", json!(["late"])),
+        "/faults",
+        "",
+    );
+}
+
 /// Each case is a valid result with one member of version 2 replaced.
 #[test]
 #[trace("FR-061-AC-23")]
