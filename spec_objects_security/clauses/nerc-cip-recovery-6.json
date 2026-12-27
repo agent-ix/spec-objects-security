@@ -139,28 +139,9 @@
       "expectedOutputs": ["recovery-change-notice"]
     }
   ],
-  "timing": [
-    {"clauseId": "CIP-009-6-R2.1", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_plan_test"},
-    {"clauseId": "CIP-009-6-R2.2", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_information_test"},
-    {"clauseId": "CIP-009-6-R2.3", "kind": "maximum_interval", "value": 36, "unit": "calendar_months", "trigger": "operational_recovery_exercise"},
-    {"clauseId": "CIP-009-6-R3.1.1", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
-    {"clauseId": "CIP-009-6-R3.1.2", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
-    {"clauseId": "CIP-009-6-R3.1.3", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
-    {"clauseId": "CIP-009-6-R3.2.1", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"},
-    {"clauseId": "CIP-009-6-R3.2.2", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"}
-  ],
-  "evidenceRetention": {
-    "minimum": 3,
-    "unit": "calendar_years",
-    "appliesTo": "each_requirement",
-    "exceptions": [
-      {"when": "noncompliance", "retainUntil": "mitigation_complete_and_approved_or_three_years_whichever_is_longer"},
-      {"when": "compliance_enforcement_authority_investigation", "retainUntil": "directed_period"}
-    ]
-  },
   "scope": {
     "schema": "clause-pack-scope/v1",
-    "selection": "CIP-009-6 requirements R1 to R3 and their numbered parts cover recovery plan contents, testing, lessons, updates and notifications. The impact rating is assigned under CIP-002-5.1. Parts R1.1, R1.2, R1.3 and R1.5 apply to high and medium impact BES Cyber Systems and associated EACMS and PACS; R1.4, R2.1, R2.2, R3.1 and R3.2 apply to high impact BES Cyber Systems and associated EACMS and PACS, and to medium impact systems at Control Centers and their associated EACMS and PACS. R2.3 applies only to high impact BES Cyber Systems. CIP-009-6 excludes Canadian Nuclear Safety Commission facilities, communication networks and links between discrete Electronic Security Perimeters, NRC-regulated systems under 10 C.F.R. 73.54, Distribution Provider facilities outside section 4.2.1, and Responsible Entities with no high or medium impact BES Cyber Systems. Low impact systems are not applicable to this set; their recovery duties are in CIP-003-9. Version 6 is kept as a separate set version for CIP-009-6. Evidence retention for each requirement is at least three calendar years, with the exceptions represented in evidenceRetention.",
+    "selection": "CIP-009-6 requirements R1 to R3 and their numbered parts cover recovery plan contents, testing, lessons, updates and notifications. The impact rating is assigned under CIP-002-5.1. Parts R1.1, R1.2, R1.3 and R1.5 apply to high and medium impact BES Cyber Systems and associated EACMS and PACS; R1.4, R2.1, R2.2, R3.1 and R3.2 apply to high impact BES Cyber Systems and associated EACMS and PACS, and to medium impact systems at Control Centers and their associated EACMS and PACS. R2.3 applies only to high impact BES Cyber Systems. CIP-009-6 excludes Canadian Nuclear Safety Commission facilities, communication networks and links between discrete Electronic Security Perimeters, NRC-regulated systems under 10 C.F.R. 73.54, Distribution Provider facilities outside section 4.2.1, and Responsible Entities with no high or medium impact BES Cyber Systems. Low impact systems are not applicable to this set; their recovery duties are in CIP-003-9. Version 6 is kept as a separate set version for CIP-009-6. Evidence retention and timing limits, including their retention exceptions, are recorded in the packaged `data/nerc-cip-recovery-6-timing.json` sidecar.",
     "omissions": [
       {"what": "CIP-009-6 R1, the requirement sentence", "ids": ["CIP-009-6-R1"], "reason": "The requirement sentence is fulfilled through its applicable Table R1 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R1.1", "CIP-009-6-R1.2", "CIP-009-6-R1.3", "CIP-009-6-R1.4", "CIP-009-6-R1.5"]},
       {"what": "CIP-009-6 R2, the requirement sentence", "ids": ["CIP-009-6-R2"], "reason": "The requirement sentence is fulfilled through its applicable Table R2 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R2.1", "CIP-009-6-R2.2", "CIP-009-6-R2.3"]},

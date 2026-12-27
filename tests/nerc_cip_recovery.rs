@@ -41,6 +41,13 @@ fn set() -> Value {
     .expect("CIP-009-6 clause set JSON")
 }
 
+fn timing_contract() -> Value {
+    serde_json::from_str(include_str!(
+        "../spec_objects_security/data/nerc-cip-recovery-6-timing.json"
+    ))
+    .expect("CIP-009-6 timing contract JSON")
+}
+
 fn module(name: &str, include_scope: bool) -> std::path::PathBuf {
     let directory = scratch(name);
     fs::create_dir_all(directory.join("clauses")).expect("clauses directory");
@@ -208,8 +215,12 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
 #[trace("FR-065-AC-6")]
 #[test]
 fn test_intervals_and_evidence_retention_are_machine_readable() {
-    let set = set();
-    let intervals: BTreeMap<_, _> = set["timing"]
+    let contract = timing_contract();
+    assert_eq!(
+        contract["clauseSet"],
+        serde_json::json!({"authority":"nerc", "id":"cip-009-recovery", "version":"6"})
+    );
+    let intervals: BTreeMap<_, _> = contract["timing"]
         .as_array()
         .expect("timing records")
         .iter()
@@ -302,11 +313,14 @@ fn test_intervals_and_evidence_retention_are_machine_readable() {
             ),
         ])
     );
-    assert_eq!(set["evidenceRetention"]["minimum"], 3);
-    assert_eq!(set["evidenceRetention"]["unit"], "calendar_years");
-    assert_eq!(set["evidenceRetention"]["appliesTo"], "each_requirement");
+    assert_eq!(contract["evidenceRetention"]["minimum"], 3);
+    assert_eq!(contract["evidenceRetention"]["unit"], "calendar_years");
     assert_eq!(
-        set["evidenceRetention"]["exceptions"]
+        contract["evidenceRetention"]["appliesTo"],
+        "each_requirement"
+    );
+    assert_eq!(
+        contract["evidenceRetention"]["exceptions"]
             .as_array()
             .unwrap()
             .len(),
