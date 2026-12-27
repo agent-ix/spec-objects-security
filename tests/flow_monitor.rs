@@ -235,6 +235,16 @@ fn a_condition_that_the_table_does_not_list_is_refused_by_name() {
         single(&both[1]),
         // A field that no row has, and a listed field with another path.
         own("region", &["eu"]),
+        other(
+            own("kind", &["log"]),
+            "path",
+            json!([step("carries", "outgoing", "data_classification")]),
+        ),
+        other(
+            own("processor_agreement", &["unknown"]),
+            "path",
+            json!([step("carries", "outgoing", "data_classification")]),
+        ),
         own("safeguards", &["anonymize"]),
         other(
             own("purpose", &["treatment"]),
@@ -1093,6 +1103,27 @@ fn a_control_gives_a_safeguard_only_on_a_day_on_which_it_is_in_force() {
 }
 
 #[test]
+/// Provenance: PLAT-2701.
+#[trace("FR-064-AC-19")]
+fn a_control_that_does_not_protect_the_sink_gives_no_safeguard() {
+    let mut report: Value = serde_json::from_str(&report_with_prompt_control(
+        "safeguards: [pseudonymize]\n",
+    ))
+    .expect("a JSON report");
+    let edges = facts(&mut report, "data_sink", "SINK-PSEUDO")["edges"]
+        .as_array_mut()
+        .expect("sink edges");
+    let edge = edges
+        .iter_mut()
+        .find(|edge| edge["target"]["id"] == "CTRL-PSEUDO-PROMPT")
+        .expect("the prompt control edge");
+    edge["direction"] = json!("outgoing");
+
+    assert!(!pseudonymizes(&report.to_string(), on()));
+}
+
+#[test]
+/// Provenance: PLAT-2701.
 #[trace("FR-064-AC-19")]
 fn a_rejected_or_unreadable_control_gives_no_safeguard() {
     let rejected = report_with_prompt_control("status: Rejected\n");
@@ -1106,6 +1137,7 @@ fn a_rejected_or_unreadable_control_gives_no_safeguard() {
         (stated("status", json!("approved")), true),
         (stated("status", json!(" REJECTED ")), false),
         (stated("status", json!(["approved", "rejected"])), false),
+        (stated("status", json!([])), false),
         (stated("status", json!(null)), false),
         (stated("status", json!("")), false),
         (interval(json!({"start": "2026-06-01"})), true),

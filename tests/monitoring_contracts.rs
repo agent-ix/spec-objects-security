@@ -2052,6 +2052,7 @@ fn a_result_whose_new_members_contradict_it_is_refused() {
         ("pass", "", "criterion", json!("one two")),
         ("pass", "", "record", json!("numbered-monitor-event/v2")),
         ("pass", "", "faults", json!(["late"])),
+        ("nothing-observed", "", "faults", json!(["late"])),
         ("incomplete", "", "faults", json!(["late"])),
         ("incomplete-readings", "", "faults", json!(["asleep"])),
         ("incomplete-readings", "", "faults", json!(["late", "late"])),
@@ -2379,6 +2380,10 @@ fn assert_counts_are_bounded(schema: &Validator, document: &Value, paths: &[Stri
         let (object, member) = path.rsplit_once('/').expect("a path");
         let set = |count: Value| with(document, object, member, count);
         assert!(document.pointer(path).is_some(), "{path} exists");
+        assert!(
+            !schema.is_valid(&set(json!("0"))),
+            "{path} accepts a string count"
+        );
         assert_accepted(schema, path, &set(json!(largest)));
         for (count, bound) in [
             (json!(largest + 1), "greater than the maximum of"),
@@ -2516,6 +2521,27 @@ fn an_emptied_or_mistyped_member_is_refused() {
                 assert!(!versions[0].is_valid(&old), "{name}");
             }
         }
+    }
+    for wrong in [Value::Null, json!([]), json!("not a result"), json!(0)] {
+        for (version, schema) in versions.iter().enumerate() {
+            assert_refused(
+                schema,
+                &format!("non-object version {}", version + 1),
+                &wrong,
+                "",
+                "",
+            );
+        }
+    }
+    let passed = result("pass");
+    for wrong in [Value::Null, json!("not a list"), json!(-1), json!({})] {
+        let document = with(&passed, "", "reasons", wrong.clone());
+        assert_refused_by_both(
+            &versions,
+            &format!("pass with mistyped reasons {wrong}"),
+            &document,
+            "/reasons",
+        );
     }
     for (model, [first, ..]) in [(EVENT, first_window()), (SINK_EVENT, sink_window())] {
         let events = validator(model);
