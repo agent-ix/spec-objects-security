@@ -767,6 +767,27 @@ fn a_soup_record_is_closed_and_its_vex_statements_are_optional() {
 }
 
 #[test]
+#[trace("FR-057-AC-3")]
+fn an_audit_event_records_access_schema_requires_each_field_binding() {
+    let schema = validator("AuditEventRecordsAccess");
+    let valid = json!({
+        "actor_field": "actor",
+        "item_field": "item",
+        "action_field": "action",
+    });
+    assert!(
+        schema.is_valid(&valid),
+        "valid records_access binding rejected"
+    );
+    for key in ["actor_field", "item_field", "action_field"] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(!schema.is_valid(&missing), "missing {key} accepted");
+    }
+    assert!(!schema.is_valid(&json!("not a binding object")));
+}
+
+#[test]
 #[trace("FR-024-AC-5")]
 fn a_trust_boundary_takes_a_level_and_no_crossing() {
     let boundary = Case::new("TrustBoundary");
