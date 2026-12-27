@@ -165,6 +165,7 @@ fn an_asset_needs_a_field_that_identifies_it() {
     asset.refuses(&json!({ "fields": [field("id", "UUID")] }), "/fields");
     asset.refuses(&json!({ "fields": [] }), "/fields");
     asset.refuses(&json!({}), "");
+    asset.refuses(&json!("an asset must be an object"), "");
 }
 
 #[test]
