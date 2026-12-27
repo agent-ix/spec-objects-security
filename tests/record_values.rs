@@ -198,6 +198,59 @@ fn an_asset_categorisation_schema_requires_its_object_and_decision_fields() {
 }
 
 #[test]
+#[trace("FR-074-AC-2")]
+fn the_zone_conduit_and_responsibility_schemas_require_their_authored_fields() {
+    let cases = [
+        (
+            "SecurityZone",
+            json!({
+                "id": "ZONE-001",
+                "title": "Example zone",
+                "type": "security_zone",
+                "target_level": "level_2",
+            }),
+        ),
+        (
+            "SecurityConduit",
+            json!({
+                "id": "CONDUIT-001",
+                "title": "Example conduit",
+                "type": "security_conduit",
+                "target_level": "unknown",
+            }),
+        ),
+        (
+            "SecurityResponsibility",
+            json!({
+                "id": "RESP-001",
+                "title": "Example responsibility",
+                "type": "security_responsibility",
+                "party": "Example Ltd",
+                "party_role": "asset_owner",
+            }),
+        ),
+    ];
+    let schemas = models();
+    for (model, valid) in cases {
+        let schema = validator(model);
+        assert!(
+            schema.is_valid(&valid),
+            "{model} refuses its minimum record"
+        );
+        for key in schemas[model]["required"].as_array().unwrap() {
+            let key = key.as_str().unwrap();
+            let mut missing = valid.clone();
+            missing.as_object_mut().unwrap().remove(key);
+            assert!(!schema.is_valid(&missing), "{model} accepts missing {key}");
+        }
+        assert!(
+            !schema.is_valid(&json!("not an object")),
+            "{model} accepts a scalar"
+        );
+    }
+}
+
+#[test]
 #[trace("FR-004-AC-3")]
 fn a_role_has_no_operation_and_a_permission_or_scope_no_relation() {
     let operations = json!([operation(&[])]);
