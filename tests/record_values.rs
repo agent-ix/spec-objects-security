@@ -170,6 +170,34 @@ fn an_asset_needs_a_field_that_identifies_it() {
 }
 
 #[test]
+#[trace("FR-074-AC-2", "FR-074-AC-3")]
+fn an_asset_categorisation_schema_requires_its_object_and_decision_fields() {
+    let schema = validator("AssetCategorisation");
+    let valid = json!({
+        "id": "CAT-001",
+        "title": "Example categorisation",
+        "type": "asset_categorisation",
+        "asset": "ix://example-org/security-kb/ASSET-001",
+        "determination": "in_scope",
+        "impact_rating": "high",
+    });
+    assert!(schema.is_valid(&valid), "valid categorisation rejected");
+    for key in [
+        "id",
+        "title",
+        "type",
+        "asset",
+        "determination",
+        "impact_rating",
+    ] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(!schema.is_valid(&missing), "missing {key} accepted");
+    }
+    assert!(!schema.is_valid(&json!("not a categorisation object")));
+}
+
+#[test]
 #[trace("FR-004-AC-3")]
 fn a_role_has_no_operation_and_a_permission_or_scope_no_relation() {
     let operations = json!([operation(&[])]);
