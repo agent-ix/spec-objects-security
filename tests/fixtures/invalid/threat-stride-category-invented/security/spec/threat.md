@@ -6,7 +6,7 @@ object: threat
 stride_category: assume_ok
 vector: "exfiltrated refresh token replayed from attacker infrastructure"
 ---
-<!-- threat authoring skeleton (spec-objects-security). Fill every section with
+<!-- threat authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: threat, object: threat,
        stride_category (STRIDE class) and vector (the attack vector).

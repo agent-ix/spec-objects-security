@@ -6,7 +6,7 @@ object: permission
 resource: "ix://tenant/records"
 verb: export
 ---
-<!-- permission authoring skeleton (spec-objects-security). Fill every section with
+<!-- permission authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: permission, object: permission,
        resource (what is acted on) and verb (the action).

@@ -4,7 +4,7 @@ title: "LeastPrivilegeAccessPolicy"
 type: policy
 object: policy
 ---
-<!-- policy authoring skeleton (spec-objects-security). Fill every section with
+<!-- policy authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: policy, object: policy.
      - "## Policy" (H2, required): the rule in prose.

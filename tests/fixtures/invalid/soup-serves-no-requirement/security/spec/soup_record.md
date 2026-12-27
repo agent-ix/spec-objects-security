@@ -5,7 +5,7 @@ type: soup_record
 object: soup_record
 purl: "pkg:cargo/example-http-client@1.4.2"
 ---
-<!-- soup_record authoring skeleton (spec-objects-security). Fill every section with
+<!-- soup_record authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: soup_record,
        object: soup_record and purl, the component's package URL, which is

@@ -18,7 +18,7 @@ relationships:
   - target: POL-001
     type: implements
 ---
-<!-- control authoring skeleton (spec-objects-security). Fill every section with
+<!-- control authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: control, object: control.
      - Optional safeguards are the seven values in the Safeguard vocabulary.

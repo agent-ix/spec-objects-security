@@ -56,7 +56,7 @@ build.
 - If any emitted file differs from the committed output, a committed file under `spec_objects_security/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.
 - If nothing differs, then the check SHALL exit zero.
 - The generator SHALL write files under `spec_objects_security/schemas/` only.
-- The npm package SHALL ship only `manifest.yaml`, `schemas/`, `clauses/`, `questions/`, `profiles/`, `submissions/`, `monitors/`, `skeletons/`, `README.md` and `LICENSE` (its `files` list). The Python wheel and sdist were retired on 2026-12-20 with the module's Python tooling; the npm package is the only distribution.
+- The npm package SHALL ship only `manifest.yaml`, `schemas/`, `clauses/`, `questions/`, `profiles/`, `submissions/`, `monitors/`, `templates/`, `README.md` and `LICENSE` (its `files` list). The Python wheel and sdist were retired on 2026-12-20 with the module's Python tooling; the npm package is the only distribution.
 - The repository SHALL mark `*.json`, `*.tsp`, `*.yaml` and `*.md` as `eol=lf` in `.gitattributes`.
 - `scripts/stage-npm.mjs` SHALL copy `schemas/` beside `manifest.yaml` at pack time, so the npm tarball ships the schemas the manifest references.
 - `scripts/stage-npm.mjs` SHALL remove the staged copies again on `postpack`.
@@ -82,7 +82,7 @@ build.
 | FR-002-AC-6 | Retired (2026-12-20): the Python wheel was removed with the module's Python tooling. FR-002-AC-7 states what the npm package ships. | Inspection |
 | FR-002-AC-7 | The npm tarball produced by `npm pack` contains `manifest.yaml` and a sibling `schemas/<File>` for every emitted schema, so a manifest-relative `schema:` path and every `$ref` it reaches resolve inside the tarball. | Test |
 | FR-002-AC-9 | `make schemas-check` on a committed tree carrying an extra `spec_objects_security/schemas/Stale.json` with no emitted counterpart exits non-zero naming that file, and writes nothing. | Test |
-| FR-002-AC-11 | `.gitattributes` marks `*.json`, `*.tsp`, `*.yaml` and `*.md` `eol=lf`, and `npm pack` leaves no staged `manifest.yaml`, `schemas/` or `skeletons/` at the repository root. | Test |
+| FR-002-AC-11 | `.gitattributes` marks `*.json`, `*.tsp`, `*.yaml` and `*.md` `eol=lf`, and `npm pack` leaves no staged `manifest.yaml`, `schemas/` or `templates/` at the repository root. | Test |
 
 ## Dependencies
 

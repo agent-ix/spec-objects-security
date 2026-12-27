@@ -21,7 +21,7 @@ The module SHALL NOT assign a score, rating, class, tier or level to a component
 
 ## Scope
 
-- Applies to: the `soup_record` schema, skeleton and manifest entry.
+- Applies to: the `soup_record` schema, template and manifest entry.
 - Out of scope: the `severity` of a `vulnerability`, which is that object's own stated field.
 
 ## Rationale

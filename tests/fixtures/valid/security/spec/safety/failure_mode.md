@@ -4,7 +4,7 @@ title: "BrakeControllerStopsPublishing"
 type: failure_mode
 object: failure_mode
 ---
-<!-- failure_mode authoring skeleton (spec-objects-safety). Fill every section
+<!-- failure_mode authoring template (spec-objects-safety). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: failure_mode,
        object: failure_mode.

@@ -35,7 +35,7 @@ stay as they are.
 ## Inputs
 
 The module directory `spec_objects_security/`, containing `manifest.yaml`,
-`schemas/`, and `skeletons/`.
+`schemas/`, and `templates/`.
 
 ## Test Procedure
 

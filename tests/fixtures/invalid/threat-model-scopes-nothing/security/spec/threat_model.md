@@ -6,7 +6,7 @@ object: threat_model
 method: stride_per_interaction
 reviewed_by: "A. Person"
 ---
-<!-- threat_model authoring skeleton (spec-objects-security). Fill every section
+<!-- threat_model authoring template (spec-objects-security). Fill every section
      with substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: threat_model,
        object: threat_model, method (stride_per_element or

@@ -4,7 +4,7 @@ title: "TenantPasswordPolicy"
 type: password_policy
 object: password_policy
 ---
-<!-- password_policy authoring skeleton (spec-objects-security). Fill every section with
+<!-- password_policy authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: password_policy,
        object: password_policy.

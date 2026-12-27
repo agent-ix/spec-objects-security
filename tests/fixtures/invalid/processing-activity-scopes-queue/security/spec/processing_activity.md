@@ -16,7 +16,7 @@ relationships:
   - target: queue_001
     type: scopes
 ---
-<!-- Processing activity authoring skeleton. Choose one role form:
+<!-- Processing activity authoring template. Choose one role form:
 
 Controller form:
   role: controller

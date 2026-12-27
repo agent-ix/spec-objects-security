@@ -7,7 +7,7 @@ relationships:
   - type: grants
     target: PERM-001
 ---
-<!-- role authoring skeleton (spec-objects-security). Fill every section with
+<!-- role authoring template (spec-objects-security). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: role, object: role.
      - Frontmatter grants relationships identify each permission.

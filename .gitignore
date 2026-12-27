@@ -13,7 +13,7 @@ target/
 /manifest.yaml
 /data/
 /schemas/
-/skeletons/
+/templates/
 /clauses/
 /questions/
 /profiles/
