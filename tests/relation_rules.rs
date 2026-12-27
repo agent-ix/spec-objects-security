@@ -1110,7 +1110,7 @@ fn uncovered() -> (String, Vec<String>) {
 }
 
 #[test]
-#[trace("FR-030-AC-1", "FR-030-AC-7")]
+#[trace("FR-030-AC-1", "FR-030-AC-7", "FR-030-AC-11")]
 fn two_relations_ask_for_requirements_on_a_component() {
     let manifest = manifest();
     let verb = &manifest["edge_types"]["soup_requirement_for"];
