@@ -215,6 +215,7 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
 #[trace("FR-065-AC-6")]
 #[test]
 fn test_intervals_and_evidence_retention_are_machine_readable() {
+    let clause_set = set();
     let contract = timing_contract();
     assert_eq!(
         contract["clauseSet"],
@@ -326,7 +327,9 @@ fn test_intervals_and_evidence_retention_are_machine_readable() {
             .len(),
         2
     );
-    let scope = set["scope"]["selection"].as_str().expect("scope selection");
+    let scope = clause_set["scope"]["selection"]
+        .as_str()
+        .expect("scope selection");
     for limit in [
         "EACMS",
         "PACS",
