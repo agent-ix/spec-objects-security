@@ -1110,7 +1110,7 @@ fn uncovered() -> (String, Vec<String>) {
 }
 
 #[test]
-#[trace("FR-030-AC-1", "FR-030-AC-7")]
+#[trace("FR-030-AC-1", "FR-030-AC-7", "FR-030-AC-11")]
 fn two_relations_ask_for_requirements_on_a_component() {
     let manifest = manifest();
     let verb = &manifest["edge_types"]["soup_requirement_for"];
@@ -1250,6 +1250,109 @@ fn the_serves_key_alone_asks_for_a_statement() {
             assert_eq!(by_link.get_or_insert_with(|| read.clone()), &read, "{id}");
         }
     }
+}
+
+#[test]
+#[trace("FR-030-AC-11")]
+fn the_design_matrix_appends_soup_relations_after_architecture() {
+    let corpus = Corpus::with("design-matrix", &["soup-requirements-fr-uncovered"]);
+    let available = module_args();
+    let registry_modules: Vec<&Path> = available
+        .chunks_exact(2)
+        .map(|pair| Path::new(&pair[1]))
+        .collect();
+    let registry = Registry::load_module_set(&registry_modules).expect("load the modules");
+    assert_eq!(
+        registry
+            .traceability()
+            .expect("the modules have traceability")
+            .design_relations,
+        [
+            "fr-has-design-element",
+            "nfr-has-design-element",
+            "fr-has-segregation",
+            "nfr-has-segregation",
+            FR_ROWS,
+            NFR_ROWS,
+        ],
+        "the joined design sections follow the declared relation order"
+    );
+
+    let mut modules = Vec::new();
+    for pair in available.chunks_exact(2) {
+        if pair[1].ends_with("spec-objects-architecture") {
+            modules.extend(pair.iter().cloned());
+        }
+    }
+    assert_eq!(modules.len(), 2, "the architecture module is installed");
+    modules.extend([
+        "--module".to_string(),
+        root().join("spec_objects_security").display().to_string(),
+    ]);
+
+    let output = corpus.run_with(
+        &[
+            "--diagnostics-format",
+            "json",
+            "matrix",
+            "--format",
+            "json",
+            "--strict",
+        ],
+        &[],
+        &modules,
+    );
+    assert_eq!(output.status.code(), Some(1), "{}", said(&output));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.lines().any(|line| {
+            line.contains("security-kb")
+                && line.contains("FR-001")
+                && line.contains("fr-without-soup-requirements")
+        }),
+        "{stderr}"
+    );
+
+    let report: Value = serde_json::from_slice(&output.stdout).expect("a design matrix");
+    let entries = report["coverage_matrix"]["entries"]
+        .as_array()
+        .expect("matrix entries");
+    let design = |id: &str| {
+        entries
+            .iter()
+            .find(|entry| entry["repo"] == "example-org/security-kb" && entry["id"] == id)
+            .unwrap_or_else(|| panic!("no security-kb {id} matrix entry"))["design"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no design blocks for {id}"))
+            .iter()
+            .collect::<Vec<_>>()
+    };
+    let fr = design("FR-001");
+    assert_eq!(
+        fr.iter()
+            .map(|block| block["relation"].as_str().expect("relation name"))
+            .collect::<Vec<_>>(),
+        ["fr-has-design-element", "fr-has-soup-requirements"]
+    );
+    assert_eq!(fr[1]["state"], "uncovered");
+
+    let nfr = design("NFR-004");
+    assert_eq!(
+        nfr.iter()
+            .map(|block| block["relation"].as_str().expect("relation name"))
+            .collect::<Vec<_>>(),
+        ["nfr-has-design-element", "nfr-has-soup-requirements"]
+    );
+
+    let outside_names = design("FR-003");
+    let outside_names = outside_names
+        .iter()
+        .map(|block| block["relation"].as_str().expect("relation name"))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        outside_names,
+        ["fr-has-design-element", "fr-has-segregation"]
+    );
 }
 
 #[test]
