@@ -336,18 +336,31 @@ description, which the generated package prints.
 ### Clauses with a corrected title
 
 Many clause titles are summaries written for this module. When a title said less than
-its provision, or something else, a later release corrects it. The version of the set
-names the edition of the source, so it stays the same, and evidence recorded for the
-clause still counts. No report warns you that this evidence can be too narrow.
+its provision, or something else, a later release corrects it. For a title correction
+under the same set key, existing facts still count. Review the evidence against the
+new title and source provision, because an earlier summary can have asked for less.
 
 The CRA and NIS2 title corrections since 0.30.0 are part of the `data2` set
-revisions. Those revisions identify changes to this pack's data and retain the
-source publication dates above. Update exact set references when upgrading,
-and compare existing evidence with the new clause titles and source provisions.
+revisions. The suffix identifies the pack revision and the date identifies the
+source edition. Update exact set references when upgrading.
 
-A set that got a new version is not listed. Facts recorded under its old version do not
-count for the new one, so its evidence has to be recorded again.
-[FR-065](spec/functional/FR-065-clause-pack-scope.md) has the rule for versions.
+| v0.31.0 data revision | Corrected clause titles |
+| --- | --- |
+| `eu/cra-2024-2847@2024-11-20-data2` | `Art13(4)`, `Art13(6)`, `Art13(12)`, `Art13(17)`, `Art28(1)`, `Art28(2)`, `Art28(3)`, `Art31(1)`, `Art31(2)`, `Art31(3)`, `Art31(4)`, `Art32(1)`, `Art32(4)`, `Annex-V.7`, `Annex-VII.2(a)`, `Annex-VII.2(b)`, `Annex-VII.5` |
+| `eu/nis2-2024-2690@2024-10-17-data2` | `21.1`, `2690.Annex.2`, `2690.Annex.4`, `2690.Annex.5`, `2690.Annex.6`, `2690.Annex.9`, `2690.Annex.10`, `2690.Annex.12`, `2690.Art5`, `2690.Art6`, `2690.Art7`, `2690.Art8`, `2690.Art9`, `2690.Art10`, `2690.Art11`, `2690.Art12`, `2690.Art13`, `2690.Art14` |
+
+The same-version title correction list has no entries for v0.31.0. For the
+versioned sets in the table below, record relevant evidence against the new key
+so that it counts for the updated set. [FR-065](spec/functional/FR-065-clause-pack-scope.md)
+describes the version rule.
+
+### Clause sets updated in v0.31.0
+
+| Previous set key | New set key | Added clauses |
+| --- | --- | --- |
+| `eu/cra-2024-2847@2024-11-20` | `eu/cra-2024-2847@2024-11-20-data2` | `Art13(1)`, `Art13(15)`, `Art13(16)`, `Art13(21)`, `Art13(22)`, `Art13(23)`, `Art14(5)`, `Art32(5a)` |
+| `eu/nis2-2024-2690@2024-10-17` | `eu/nis2-2024-2690@2024-10-17-data2` | `20.1`, `20.2` |
+| `nerc/cip-software@2026-12-21` | `nerc/cip-software@2026-12-23-data2` | `CIP-007-6-R2.4`, `CIP-010-4-R1.4`, `CIP-010-4-R1.5` |
 
 ### Reporting deadlines
 
