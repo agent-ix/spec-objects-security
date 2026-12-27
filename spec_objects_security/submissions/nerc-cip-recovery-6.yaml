@@ -9,11 +9,11 @@ description: >-
   Low impact systems are outside CIP-009-6; their recovery duties are in
   CIP-003-9.
 sections:
-  - id: recovery-plan
+  - id: recovery-plan-content
     title: Recovery plan contents and incident data
     clauses:
       - set: {authority: nerc, id: cip-009-recovery, version: "6"}
-        ids: [CIP-009-6-R1.1, CIP-009-6-R1.2, CIP-009-6-R1.3, CIP-009-6-R1.4, CIP-009-6-R1.5]
+        ids: [CIP-009-6-R1.1, CIP-009-6-R1.2, CIP-009-6-R1.3, CIP-009-6-R1.5]
     documents: [security-controls]
     clientProvided:
       - id: recovery-plan-activation
@@ -25,17 +25,24 @@ sections:
       - id: recovery-backup-storage
         description: >-
           The utility supplies its backup and storage process for information needed to recover system functionality.
-      - id: recovery-backup-verification
-        description: >-
-          The utility supplies checks that backups completed and records showing how failures were addressed.
       - id: recovery-incident-data-preservation
         description: >-
           The utility supplies its process for preserving data needed to determine the cause of an incident without impeding recovery.
+  - id: recovery-backup-verification
+    title: Backup completion and failure handling
+    clauses:
+      - set: {authority: nerc, id: cip-009-recovery, version: "6"}
+        ids: [CIP-009-6-R1.4]
+    documents: [security-controls]
+    clientProvided:
+      - id: recovery-backup-verification
+        description: >-
+          The utility supplies checks that backups completed and records showing how failures were addressed.
   - id: recovery-tests
     title: Recovery plan and information tests
     clauses:
       - set: {authority: nerc, id: cip-009-recovery, version: "6"}
-        ids: [CIP-009-6-R2.1, CIP-009-6-R2.2, CIP-009-6-R2.3]
+        ids: [CIP-009-6-R2.1, CIP-009-6-R2.2]
     documents: [security-controls]
     clientProvided:
       - id: recovery-plan-test
@@ -44,6 +51,13 @@ sections:
       - id: recovery-information-test
         description: >-
           The utility supplies dated evidence that a representative sample of recovery information was usable and compatible with current configurations.
+  - id: recovery-operational-exercise
+    title: High impact operational recovery exercise
+    clauses:
+      - set: {authority: nerc, id: cip-009-recovery, version: "6"}
+        ids: [CIP-009-6-R2.3]
+    documents: [security-controls]
+    clientProvided:
       - id: recovery-operational-exercise
         description: >-
           The utility supplies a production-representative operational exercise or qualifying actual recovery for a high impact recovery plan.
@@ -57,9 +71,15 @@ sections:
       - id: recovery-lessons
         description: >-
           The utility supplies dated lessons learned or a dated statement that there were none after each plan test or actual recovery.
-      - id: recovery-plan-update
+      - id: recovery-lessons-plan-update
         description: >-
-          The utility supplies recovery plan updates made for lessons or for a material change to roles, responders or technology.
-      - id: recovery-update-notice
+          The utility supplies recovery plan updates made for lessons learned.
+      - id: recovery-lessons-notice
         description: >-
-          The utility supplies notices to people with defined recovery plan roles when a plan update is required.
+          The utility supplies notices to people with defined recovery plan roles when a lessons-based update is required.
+      - id: recovery-change-plan-update
+        description: >-
+          The utility supplies recovery plan updates made after a material change to roles, responders or technology.
+      - id: recovery-change-notice
+        description: >-
+          The utility supplies notices to people with defined recovery plan roles after a material change update.

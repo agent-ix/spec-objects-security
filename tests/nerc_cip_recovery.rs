@@ -131,6 +131,16 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
             ("impact-rating", "low"),
             ("control-center", "no"),
         ],
+        vec![
+            ("responsible-entity", "utility"),
+            ("impact-rating", "none"),
+            ("control-center", "no"),
+        ],
+        vec![
+            ("responsible-entity", "supplier"),
+            ("impact-rating", "high"),
+            ("control-center", "no"),
+        ],
     ] {
         let scoped = evaluate(&with_scope, &context);
         let unscoped = evaluate(&without_scope, &context);
@@ -142,6 +152,11 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
             .find(|(dimension, _)| *dimension == "impact-rating")
             .map(|(_, value)| *value)
             .expect("impact rating");
+        let entity = context
+            .iter()
+            .find(|(dimension, _)| *dimension == "responsible-entity")
+            .map(|(_, value)| *value)
+            .expect("responsible entity");
         let control_center = context
             .iter()
             .find(|(dimension, _)| *dimension == "control-center")
@@ -152,7 +167,9 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
             .filter(|(_, (outcome, _))| outcome == "binding")
             .map(|(id, _)| id.as_str())
             .collect();
-        let expected: BTreeSet<_> = if rating == "high" {
+        let expected: BTreeSet<_> = if entity != "utility" {
+            BTreeSet::new()
+        } else if rating == "high" {
             CLAUSES.iter().copied().collect()
         } else if rating == "medium" && control_center == "yes" {
             CLAUSES
@@ -175,10 +192,16 @@ fn impact_applicability_is_exact_and_scope_does_not_change_it() {
         assert_eq!(binding, expected, "{context:?}");
         for id in &CLAUSES {
             assert_eq!(actual[*id].1.len(), 1, "{id} expected evidence output");
+            assert_eq!(
+                actual[*id].0,
+                if expected.contains(id) { "binding" } else { "not_binding" },
+                "{id} outcome for {context:?}"
+            );
         }
     }
 }
 
+#[trace("FR-065-AC-6")]
 #[test]
 fn test_intervals_and_evidence_retention_are_machine_readable() {
     let set = set();
@@ -275,12 +298,17 @@ fn test_intervals_and_evidence_retention_are_machine_readable() {
             ),
         ])
     );
-    assert_eq!(
-        set["evidenceRetention"],
-        serde_json::json!({"value": 3, "unit": "calendar_years", "appliesTo": "each_requirement"})
-    );
+    assert_eq!(set["evidenceRetention"]["minimum"], 3);
+    assert_eq!(set["evidenceRetention"]["unit"], "calendar_years");
+    assert_eq!(set["evidenceRetention"]["appliesTo"], "each_requirement");
+    assert_eq!(set["evidenceRetention"]["exceptions"].as_array().unwrap().len(), 2);
+    let scope = set["scope"]["selection"].as_str().expect("scope selection");
+    for limit in ["EACMS", "PACS", "R2.3 applies only to high impact BES Cyber Systems", "Canadian Nuclear Safety Commission", "NRC-regulated systems", "Distribution Provider", "no high or medium impact"] {
+        assert!(scope.contains(limit), "missing scope limit {limit}");
+    }
 }
 
+#[trace("FR-065-AC-5")]
 #[test]
 fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
     let set = set();
@@ -300,6 +328,43 @@ fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
     assert_eq!(documents.len(), 1);
     let profile = documents.remove(0);
     assert_eq!(profile["name"].as_str(), Some(PROFILE));
+    let mut mappings = BTreeMap::new();
+    for section in profile["sections"].as_sequence().expect("sections") {
+        let section_id = section["id"].as_str().expect("section id");
+        let outputs: BTreeSet<_> = section["clientProvided"]
+            .as_sequence()
+            .expect("client evidence")
+            .iter()
+            .map(|item| item["id"].as_str().expect("client evidence id"))
+            .collect();
+        for clause in section["clauses"].as_sequence().expect("section clauses") {
+            for id in clause["ids"].as_sequence().expect("clause ids") {
+                let id = id.as_str().expect("clause id");
+                let expected = set["clauses"].as_array().unwrap().iter().find(|item| item["id"] == id).expect("catalogued clause");
+                let output = expected["expectedOutputs"][0].as_str().expect("clause output");
+                assert!(outputs.contains(output), "{id} maps to {output} in section {section_id}");
+                assert!(mappings.insert(id, (section_id, output)).is_none(), "duplicate profile mapping for {id}");
+            }
+        }
+    }
+    assert_eq!(mappings.len(), CLAUSES.len());
+    for (id, section, output) in [
+        ("CIP-009-6-R1.1", "recovery-plan-content", "recovery-plan-activation"),
+        ("CIP-009-6-R1.2", "recovery-plan-content", "recovery-responder-roles"),
+        ("CIP-009-6-R1.3", "recovery-plan-content", "recovery-backup-storage"),
+        ("CIP-009-6-R1.4", "recovery-backup-verification", "recovery-backup-verification"),
+        ("CIP-009-6-R1.5", "recovery-plan-content", "recovery-incident-data-preservation"),
+        ("CIP-009-6-R2.1", "recovery-tests", "recovery-plan-test"),
+        ("CIP-009-6-R2.2", "recovery-tests", "recovery-information-test"),
+        ("CIP-009-6-R2.3", "recovery-operational-exercise", "recovery-operational-exercise"),
+        ("CIP-009-6-R3.1.1", "recovery-lessons-and-updates", "recovery-lessons"),
+        ("CIP-009-6-R3.1.2", "recovery-lessons-and-updates", "recovery-lessons-plan-update"),
+        ("CIP-009-6-R3.1.3", "recovery-lessons-and-updates", "recovery-lessons-notice"),
+        ("CIP-009-6-R3.2.1", "recovery-lessons-and-updates", "recovery-change-plan-update"),
+        ("CIP-009-6-R3.2.2", "recovery-lessons-and-updates", "recovery-change-notice"),
+    ] {
+        assert_eq!(mappings[id], (section, output), "mapping for {id}");
+    }
     let supplied: BTreeSet<_> = profile["sections"]
         .as_sequence()
         .expect("sections")
@@ -348,8 +413,10 @@ fn high_impact_report_lists_each_recovery_part_and_missing_evidence_gap() {
             "recovery-information-test",
             "recovery-operational-exercise",
             "recovery-lessons",
-            "recovery-plan-update",
-            "recovery-update-notice",
+            "recovery-lessons-plan-update",
+            "recovery-lessons-notice",
+            "recovery-change-plan-update",
+            "recovery-change-notice",
         ])
     );
 }

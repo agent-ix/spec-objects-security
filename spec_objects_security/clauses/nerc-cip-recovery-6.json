@@ -14,8 +14,8 @@
     "officialUrl": "https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-009-6.pdf"
   },
   "classificationDimensions": {
-    "responsible-entity": {"values": ["utility"]},
-    "impact-rating": {"values": ["high", "medium", "low"]},
+    "responsible-entity": {"values": ["utility", "supplier"]},
+    "impact-rating": {"values": ["high", "medium", "low", "none"]},
     "control-center": {"values": ["yes", "no"]}
   },
   "outputCatalog": {
@@ -28,8 +28,10 @@
     "recovery-information-test": {"kind": "record", "description": "Usability and compatibility test for recovery information"},
     "recovery-operational-exercise": {"kind": "record", "description": "Operational recovery exercise or qualifying actual recovery"},
     "recovery-lessons": {"kind": "record", "description": "Documented lessons or documented absence of lessons"},
-    "recovery-plan-update": {"kind": "document", "description": "Recovery plan update based on lessons or a qualifying change"},
-    "recovery-update-notice": {"kind": "record", "description": "Notice to people with defined recovery plan roles"}
+    "recovery-lessons-plan-update": {"kind": "document", "description": "Recovery plan update based on lessons"},
+    "recovery-lessons-notice": {"kind": "record", "description": "Notice to defined recovery plan roles about lesson-based updates"},
+    "recovery-change-plan-update": {"kind": "document", "description": "Recovery plan update after a qualifying change"},
+    "recovery-change-notice": {"kind": "record", "description": "Notice to defined recovery plan roles about updates after a qualifying change"}
   },
   "clauses": [
     {
@@ -110,7 +112,7 @@
       "title": "Within 90 calendar days after a plan test or actual recovery, update the recovery plan for documented lessons learned",
       "subjects": ["utility"],
       "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
-      "expectedOutputs": ["recovery-plan-update"]
+      "expectedOutputs": ["recovery-lessons-plan-update"]
     },
     {
       "id": "CIP-009-6-R3.1.3",
@@ -118,7 +120,7 @@
       "title": "Within 90 calendar days after a plan test or actual recovery, notify each defined recovery plan role of lesson-based updates",
       "subjects": ["utility"],
       "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
-      "expectedOutputs": ["recovery-update-notice"]
+      "expectedOutputs": ["recovery-lessons-notice"]
     },
     {
       "id": "CIP-009-6-R3.2.1",
@@ -126,7 +128,7 @@
       "title": "Within 60 calendar days of a material change to roles, responders or technology, update the recovery plan",
       "subjects": ["utility"],
       "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
-      "expectedOutputs": ["recovery-plan-update"]
+      "expectedOutputs": ["recovery-change-plan-update"]
     },
     {
       "id": "CIP-009-6-R3.2.2",
@@ -134,7 +136,7 @@
       "title": "Within 60 calendar days of a material change to roles, responders or technology, notify each defined recovery plan role of updates",
       "subjects": ["utility"],
       "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
-      "expectedOutputs": ["recovery-update-notice"]
+      "expectedOutputs": ["recovery-change-notice"]
     }
   ],
   "timing": [
@@ -147,10 +149,18 @@
     {"clauseId": "CIP-009-6-R3.2.1", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"},
     {"clauseId": "CIP-009-6-R3.2.2", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"}
   ],
-  "evidenceRetention": {"value": 3, "unit": "calendar_years", "appliesTo": "each_requirement"},
+  "evidenceRetention": {
+    "minimum": 3,
+    "unit": "calendar_years",
+    "appliesTo": "each_requirement",
+    "exceptions": [
+      {"when": "noncompliance", "retainUntil": "mitigation_complete_and_approved_or_three_years_whichever_is_longer"},
+      {"when": "compliance_enforcement_authority_investigation", "retainUntil": "directed_period"}
+    ]
+  },
   "scope": {
     "schema": "clause-pack-scope/v1",
-    "selection": "CIP-009-6 requirements R1 to R3 and their numbered requirement parts for recovery plan contents, testing, lessons, updates and notifications. The clause set version is 6; this source edition is CIP-009-6. Low impact systems are not applicable to this set; the low impact duties are in CIP-003-9. NERC states that each requirement's evidence is retained for three calendar years in the CIP-009-6 compliance section, represented separately in evidenceRetention.",
+    "selection": "CIP-009-6 requirements R1 to R3 and their numbered parts cover recovery plan contents, testing, lessons, updates and notifications. The impact rating is assigned under CIP-002-5.1. Parts R1.1, R1.2, R1.3 and R1.5 apply to high and medium impact BES Cyber Systems and associated EACMS and PACS; R1.4, R2.1, R2.2, R3.1 and R3.2 apply to high impact BES Cyber Systems and associated EACMS and PACS, and to medium impact systems at Control Centers and their associated EACMS and PACS. R2.3 applies only to high impact BES Cyber Systems. CIP-009-6 excludes Canadian Nuclear Safety Commission facilities, communication networks and links between discrete Electronic Security Perimeters, NRC-regulated systems under 10 C.F.R. 73.54, Distribution Provider facilities outside section 4.2.1, and Responsible Entities with no high or medium impact BES Cyber Systems. Low impact systems are not applicable to this set; their recovery duties are in CIP-003-9. Version 6 is kept as a separate set version for CIP-009-6. Evidence retention for each requirement is at least three calendar years, with the exceptions represented in evidenceRetention.",
     "omissions": [
       {"what": "CIP-009-6 R1, the requirement sentence", "ids": ["CIP-009-6-R1"], "reason": "The requirement sentence is fulfilled through its applicable Table R1 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R1.1", "CIP-009-6-R1.2", "CIP-009-6-R1.3", "CIP-009-6-R1.4", "CIP-009-6-R1.5"]},
       {"what": "CIP-009-6 R2, the requirement sentence", "ids": ["CIP-009-6-R2"], "reason": "The requirement sentence is fulfilled through its applicable Table R2 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R2.1", "CIP-009-6-R2.2", "CIP-009-6-R2.3"]},
