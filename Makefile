@@ -22,7 +22,7 @@ QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 # The process module at a commit: no release accepts the producer name that the
 # package consumer writes into the documents it generates.
 PROCESS_MODULE_REV := 73565ca659bc7f74c7316bdd8822ed9eb23629d8
-FCD_REV := 559897544a26c96398c3a286fcedcfdb324fc708
+FCD_REV := b8c783d1f10102692a23d806ca41024f85f31aae
 FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
 FCD_DIR := tools/native
 NATIVE_BIN := tools/native-bin
