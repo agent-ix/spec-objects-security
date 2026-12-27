@@ -11,7 +11,7 @@ use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
 use support::consumer::{Workspace, client_gaps, document, index_row};
-use support::{module_args_excluding, quire, root, scratch};
+use support::{quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const FILE: &str = "nerc-cip-recovery-6.json";
@@ -548,11 +548,7 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
             )
             .expect("write clause-only manifest");
 
-            let mut modules = module_args_excluding("spec-objects-governance");
-            *modules
-                .last_mut()
-                .expect("module arguments include this module") = overlay.display().to_string();
-            modules
+            vec!["--module".to_owned(), overlay.display().to_string()]
         },
     );
 
