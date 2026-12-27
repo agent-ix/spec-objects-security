@@ -14,6 +14,7 @@
   ],
   "files": [
     "manifest.yaml",
+    "data/",
     "schemas/",
     "clauses/",
     "questions/",

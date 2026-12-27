@@ -124,17 +124,30 @@ impl Workspace {
     /// Installs the modules with Quoin into an empty home under `work`, and
     /// makes `repository` a Git repository with what `files` puts there.
     pub fn new(work: &Path, files: impl FnOnce(&Path)) -> Self {
-        let modules = module_args_with_companions();
-        let workspace = Self {
+        Self::new_with_module_setup(work, files, |_| module_args_with_companions())
+    }
+
+    /// Initializes the fixture repository before installing a module list
+    /// derived from its committed fixture files.
+    pub fn new_with_module_setup(
+        work: &Path,
+        files: impl FnOnce(&Path),
+        modules: impl FnOnce(&Path) -> Vec<String>,
+    ) -> Self {
+        let mut workspace = Self {
             consumer: package_consumer(),
             home: work.join("home"),
             repository: work.join("repository"),
-            modules,
+            modules: Vec::new(),
         };
         fs::create_dir_all(&workspace.home).expect("create the home");
         fs::create_dir_all(workspace.repository.join(".ix")).expect("create the repository");
-        // The artifact modules hold the contracts that the others import, and
-        // Governance imports this module.
+        files(&workspace.repository);
+        workspace.git(&["init", "--quiet"]);
+        workspace.git(&["remote", "add", "origin", ORIGIN]);
+        workspace.commit("Add the records");
+        workspace.modules = modules(&workspace.repository);
+
         let mut roots: Vec<&String> = workspace.modules.iter().skip(1).step_by(2).collect();
         roots.sort_by_key(|root| {
             if root.contains("spec-artifacts-") {
@@ -153,10 +166,6 @@ impl Workspace {
                     .arg(format!("path:{root}")),
             );
         }
-        files(&workspace.repository);
-        workspace.git(&["init", "--quiet"]);
-        workspace.git(&["remote", "add", "origin", ORIGIN]);
-        workspace.commit("Add the records");
         workspace
     }
 

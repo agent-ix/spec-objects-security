@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "cip-recovery-timing-v1",
+  "clauseSet": {"authority": "nerc", "id": "cip-009-recovery", "version": "6"},
+  "timing": [
+    {"clauseId": "CIP-009-6-R2.1", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_plan_test"},
+    {"clauseId": "CIP-009-6-R2.2", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_information_test"},
+    {"clauseId": "CIP-009-6-R2.3", "kind": "maximum_interval", "value": 36, "unit": "calendar_months", "trigger": "operational_recovery_exercise"},
+    {"clauseId": "CIP-009-6-R3.1.1", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.1.2", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.1.3", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.2.1", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"},
+    {"clauseId": "CIP-009-6-R3.2.2", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"}
+  ],
+  "evidenceRetention": {
+    "minimum": 3,
+    "unit": "calendar_years",
+    "appliesTo": "each_requirement",
+    "exceptions": [
+      {"when": "noncompliance", "retainUntil": "mitigation_complete_and_approved_or_three_years_whichever_is_longer"},
+      {"when": "compliance_enforcement_authority_investigation", "retainUntil": "directed_period"}
+    ]
+  }
+}
