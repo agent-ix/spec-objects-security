@@ -225,7 +225,7 @@ struct LegalProfile {
     sets: &'static [LegalSet],
 }
 
-const LEGAL_PROFILES: [LegalProfile; 4] = [
+const LEGAL_PROFILES: [LegalProfile; 5] = [
     LegalProfile {
         name: "dod-cmmc-level-2",
         sets: &[("dod-cmmc-level-2", ["dod", "cmmc-level-2", "2024-12-16"])],
@@ -250,6 +250,10 @@ const LEGAL_PROFILES: [LegalProfile; 4] = [
                 ["nerc", "cip-access-logging", "2026-12-23"],
             ),
         ],
+    },
+    LegalProfile {
+        name: "nerc-cip-recovery-6",
+        sets: &[("nerc-cip-recovery-6", ["nerc", "cip-009-recovery", "6"])],
     },
 ];
 

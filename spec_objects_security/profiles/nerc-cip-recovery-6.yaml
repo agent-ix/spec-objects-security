@@ -1,0 +1,15 @@
+# CIP-009-6 applies to utility BES Cyber Systems, not their suppliers.
+schemaVersion: source-profile-v1
+name: nerc-cip-recovery-6
+title: NERC CIP-009-6 recovery plans, tests and lessons
+description: >-
+  The Responsible Entity states the CIP-002 impact rating and whether a medium
+  impact system is at a Control Center. Low impact systems are not applicable
+  to CIP-009-6; their recovery duties are in CIP-003-9. Requirements 1.4, 2.1,
+  2.2 and 3.1 to 3.2 apply to medium impact systems only at Control Centers;
+  Part 2.3 applies only to high impact systems. The profile does not make
+  compliance decisions.
+clauseSets:
+  - authority: nerc
+    id: cip-009-recovery
+    version: "6"

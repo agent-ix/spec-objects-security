@@ -1,0 +1,23 @@
+# Ids of CIP-009-6 requirements and numbered requirement parts. Ids only, no standard text.
+# Origin: https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-009-6.pdf
+# Read: 2026-12-26
+# Unit: each requirement, Table R1 and R2 part, Table R3 part, and numbered item of a part.
+# Measures and compliance sections are not requirement ids.
+CIP-009-6-R1
+CIP-009-6-R1.1
+CIP-009-6-R1.2
+CIP-009-6-R1.3
+CIP-009-6-R1.4
+CIP-009-6-R1.5
+CIP-009-6-R2
+CIP-009-6-R2.1
+CIP-009-6-R2.2
+CIP-009-6-R2.3
+CIP-009-6-R3
+CIP-009-6-R3.1
+CIP-009-6-R3.1.1
+CIP-009-6-R3.1.2
+CIP-009-6-R3.1.3
+CIP-009-6-R3.2
+CIP-009-6-R3.2.1
+CIP-009-6-R3.2.2

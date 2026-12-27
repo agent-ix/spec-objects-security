@@ -125,6 +125,12 @@ fn nerc_access_pack_accounts_for_every_id_of_its_source() {
     assert_accounted("clauses/nerc-cip-access-logging-2026.json");
 }
 
+#[trace("FR-065-AC-1", "FR-065-AC-2")]
+#[test]
+fn nerc_recovery_pack_accounts_for_every_id_of_its_source() {
+    assert_accounted("clauses/nerc-cip-recovery-6.json");
+}
+
 #[trace("FR-065-AC-2", "FR-040-AC-2")]
 #[test]
 fn cra_pack_accounts_for_every_id_of_its_source() {

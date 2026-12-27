@@ -1,0 +1,355 @@
+//! CIP-009-6 recovery clauses, applicability, timing and evidence contract.
+
+mod support;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+use ix_trace_rs::trace;
+use saphyr::{LoadableYamlNode, Yaml};
+use serde_json::Value;
+use support::consumer::{Workspace, client_gaps, document};
+use support::{quire, root, scratch};
+
+const MODULE: &str = "spec_objects_security";
+const FILE: &str = "nerc-cip-recovery-6.json";
+const PROFILE: &str = "nerc-cip-recovery-6";
+const SET: [&str; 3] = ["nerc", "cip-009-recovery", "6"];
+
+const CLAUSES: [&str; 13] = [
+    "CIP-009-6-R1.1",
+    "CIP-009-6-R1.2",
+    "CIP-009-6-R1.3",
+    "CIP-009-6-R1.4",
+    "CIP-009-6-R1.5",
+    "CIP-009-6-R2.1",
+    "CIP-009-6-R2.2",
+    "CIP-009-6-R2.3",
+    "CIP-009-6-R3.1.1",
+    "CIP-009-6-R3.1.2",
+    "CIP-009-6-R3.1.3",
+    "CIP-009-6-R3.2.1",
+    "CIP-009-6-R3.2.2",
+];
+
+fn set() -> Value {
+    serde_json::from_str(include_str!(
+        "../spec_objects_security/clauses/nerc-cip-recovery-6.json"
+    ))
+    .expect("CIP-009-6 clause set JSON")
+}
+
+fn module(name: &str, include_scope: bool) -> std::path::PathBuf {
+    let directory = scratch(name);
+    fs::create_dir_all(directory.join("clauses")).expect("clauses directory");
+    let mut set = set();
+    if !include_scope {
+        set.as_object_mut()
+            .expect("clause set object")
+            .remove("scope");
+    }
+    fs::write(
+        directory.join("clauses").join(FILE),
+        serde_json::to_vec_pretty(&set).expect("serialize clause set"),
+    )
+    .expect("write clause set");
+    fs::write(
+        directory.join("manifest.yaml"),
+        format!(
+            "manifest_version: 1.0.0\nname: staged-clause-sets\nversion: 0.0.1\nclause_sets:\n- clauses/{FILE}\n"
+        ),
+    )
+    .expect("manifest");
+    directory
+}
+
+fn evaluate(module: &Path, context: &[(&str, &str)]) -> Value {
+    let mut command = Command::new(quire());
+    command
+        .args(["clauses", "evaluate", "--json", "--module"])
+        .arg(module)
+        .args(["--authority", SET[0], "--set", SET[1], "--version", SET[2]]);
+    for (dimension, value) in context {
+        command.arg("--context").arg(format!("{dimension}={value}"));
+    }
+    let output = command.output().expect("run Quire; run `make modules`");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("clause evaluation JSON")
+}
+
+fn outcomes(report: &Value) -> BTreeMap<String, (String, Vec<String>)> {
+    report["clauses"]
+        .as_array()
+        .expect("clauses")
+        .iter()
+        .map(|clause| {
+            (
+                clause["clauseId"].as_str().expect("clause id").to_owned(),
+                (
+                    clause["outcome"].as_str().expect("outcome").to_owned(),
+                    clause["expectedOutputs"]
+                        .as_array()
+                        .expect("expected outputs")
+                        .iter()
+                        .map(|value| value.as_str().expect("output id").to_owned())
+                        .collect(),
+                ),
+            )
+        })
+        .collect()
+}
+
+#[trace("FR-065-AC-5")]
+#[test]
+fn impact_applicability_is_exact_and_scope_does_not_change_it() {
+    let with_scope = module("nerc-cip-recovery-scoped", true);
+    let without_scope = module("nerc-cip-recovery-unscoped", false);
+    for context in [
+        vec![
+            ("responsible-entity", "utility"),
+            ("impact-rating", "high"),
+            ("control-center", "no"),
+        ],
+        vec![
+            ("responsible-entity", "utility"),
+            ("impact-rating", "medium"),
+            ("control-center", "yes"),
+        ],
+        vec![
+            ("responsible-entity", "utility"),
+            ("impact-rating", "medium"),
+            ("control-center", "no"),
+        ],
+        vec![
+            ("responsible-entity", "utility"),
+            ("impact-rating", "low"),
+            ("control-center", "no"),
+        ],
+    ] {
+        let scoped = evaluate(&with_scope, &context);
+        let unscoped = evaluate(&without_scope, &context);
+        assert_eq!(scoped["clauses"], unscoped["clauses"], "{context:?}");
+        let actual = outcomes(&scoped);
+        assert_eq!(actual.len(), CLAUSES.len(), "{context:?}");
+        let rating = context
+            .iter()
+            .find(|(dimension, _)| *dimension == "impact-rating")
+            .map(|(_, value)| *value)
+            .expect("impact rating");
+        let control_center = context
+            .iter()
+            .find(|(dimension, _)| *dimension == "control-center")
+            .map(|(_, value)| *value)
+            .expect("control-center value");
+        let binding: BTreeSet<_> = actual
+            .iter()
+            .filter(|(_, (outcome, _))| outcome == "binding")
+            .map(|(id, _)| id.as_str())
+            .collect();
+        let expected: BTreeSet<_> = if rating == "high" {
+            CLAUSES.iter().copied().collect()
+        } else if rating == "medium" && control_center == "yes" {
+            CLAUSES
+                .iter()
+                .copied()
+                .filter(|id| *id != "CIP-009-6-R2.3")
+                .collect()
+        } else if rating == "medium" {
+            [
+                "CIP-009-6-R1.1",
+                "CIP-009-6-R1.2",
+                "CIP-009-6-R1.3",
+                "CIP-009-6-R1.5",
+            ]
+            .into_iter()
+            .collect()
+        } else {
+            BTreeSet::new()
+        };
+        assert_eq!(binding, expected, "{context:?}");
+        for id in &CLAUSES {
+            assert_eq!(actual[*id].1.len(), 1, "{id} expected evidence output");
+        }
+    }
+}
+
+#[test]
+fn test_intervals_and_evidence_retention_are_machine_readable() {
+    let set = set();
+    let intervals: BTreeMap<_, _> = set["timing"]
+        .as_array()
+        .expect("timing records")
+        .iter()
+        .map(|entry| {
+            (
+                entry["clauseId"].as_str().expect("timed clause"),
+                (
+                    entry["kind"].as_str().expect("timing kind"),
+                    entry["value"].as_u64().expect("numeric time value"),
+                    entry["unit"].as_str().expect("time unit"),
+                    entry["trigger"].as_str().expect("timing trigger"),
+                ),
+            )
+        })
+        .collect();
+    assert_eq!(
+        intervals,
+        BTreeMap::from([
+            (
+                "CIP-009-6-R2.1",
+                (
+                    "maximum_interval",
+                    15,
+                    "calendar_months",
+                    "recovery_plan_test"
+                )
+            ),
+            (
+                "CIP-009-6-R2.2",
+                (
+                    "maximum_interval",
+                    15,
+                    "calendar_months",
+                    "recovery_information_test"
+                )
+            ),
+            (
+                "CIP-009-6-R2.3",
+                (
+                    "maximum_interval",
+                    36,
+                    "calendar_months",
+                    "operational_recovery_exercise"
+                )
+            ),
+            (
+                "CIP-009-6-R3.1.1",
+                (
+                    "deadline_after",
+                    90,
+                    "calendar_days",
+                    "recovery_plan_test_or_actual_recovery"
+                )
+            ),
+            (
+                "CIP-009-6-R3.1.2",
+                (
+                    "deadline_after",
+                    90,
+                    "calendar_days",
+                    "recovery_plan_test_or_actual_recovery"
+                )
+            ),
+            (
+                "CIP-009-6-R3.1.3",
+                (
+                    "deadline_after",
+                    90,
+                    "calendar_days",
+                    "recovery_plan_test_or_actual_recovery"
+                )
+            ),
+            (
+                "CIP-009-6-R3.2.1",
+                (
+                    "deadline_after",
+                    60,
+                    "calendar_days",
+                    "material_recovery_plan_change"
+                )
+            ),
+            (
+                "CIP-009-6-R3.2.2",
+                (
+                    "deadline_after",
+                    60,
+                    "calendar_days",
+                    "material_recovery_plan_change"
+                )
+            ),
+        ])
+    );
+    assert_eq!(
+        set["evidenceRetention"],
+        serde_json::json!({"value": 3, "unit": "calendar_years", "appliesTo": "each_requirement"})
+    );
+}
+
+#[test]
+fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
+    let set = set();
+    let output_ids: BTreeSet<_> = set["outputCatalog"]
+        .as_object()
+        .expect("output catalog")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let profile_path = root()
+        .join(MODULE)
+        .join("submissions")
+        .join(format!("{PROFILE}.yaml"));
+    let text = fs::read_to_string(&profile_path)
+        .unwrap_or_else(|error| panic!("{}: {error}", profile_path.display()));
+    let mut documents = Yaml::load_from_str(&text).expect("submission profile YAML");
+    assert_eq!(documents.len(), 1);
+    let profile = documents.remove(0);
+    assert_eq!(profile["name"].as_str(), Some(PROFILE));
+    let supplied: BTreeSet<_> = profile["sections"]
+        .as_sequence()
+        .expect("sections")
+        .iter()
+        .flat_map(|section| {
+            section["clientProvided"]
+                .as_sequence()
+                .expect("client evidence")
+        })
+        .map(|item| item["id"].as_str().expect("client evidence id"))
+        .collect();
+    assert_eq!(supplied, output_ids);
+}
+
+#[test]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn high_impact_report_lists_each_recovery_part_and_missing_evidence_gap() {
+    let work = scratch("nerc-cip-recovery-consumer");
+    let workspace = Workspace::new(&work, |repository| {
+        fs::create_dir(repository.join("spec")).expect("scope");
+        fs::write(repository.join("spec/README.md"), "# Fictional utility\n").expect("write scope");
+    });
+    let (_, applicability) = workspace.evaluate(&format!(
+        "profile: {PROFILE}\ncontext:\n  responsible-entity: utility\n  impact-rating: high\n  control-center: no\n"
+    ));
+    let (report, index) = workspace.generate(PROFILE, &applicability);
+    for clause in CLAUSES {
+        assert!(
+            index.contains(clause),
+            "no report row for {clause}: {index}"
+        );
+    }
+    let missing: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
+        .into_iter()
+        .map(|(_, item)| item)
+        .collect();
+    assert_eq!(
+        missing,
+        BTreeSet::from([
+            "recovery-plan-activation",
+            "recovery-responder-roles",
+            "recovery-backup-storage",
+            "recovery-backup-verification",
+            "recovery-incident-data-preservation",
+            "recovery-plan-test",
+            "recovery-information-test",
+            "recovery-operational-exercise",
+            "recovery-lessons",
+            "recovery-plan-update",
+            "recovery-update-notice",
+        ])
+    );
+}

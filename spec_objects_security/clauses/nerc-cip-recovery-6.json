@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "clause-set-v1",
+  "authority": "nerc",
+  "id": "cip-009-recovery",
+  "title": "NERC CIP-009-6 recovery plans, tests and lessons",
+  "version": "6",
+  "rights": {
+    "structure": "citation_only",
+    "text": "none"
+  },
+  "source": {
+    "title": "CIP-009-6 — Cyber Security — Recovery Plans for BES Cyber Systems",
+    "identifier": "CIP-009-6",
+    "officialUrl": "https://www.nerc.com/globalassets/standards/reliability-standards/cip/cip-009-6.pdf"
+  },
+  "classificationDimensions": {
+    "responsible-entity": {"values": ["utility"]},
+    "impact-rating": {"values": ["high", "medium", "low"]},
+    "control-center": {"values": ["yes", "no"]}
+  },
+  "outputCatalog": {
+    "recovery-plan-activation": {"kind": "document", "description": "Conditions that activate recovery plans"},
+    "recovery-responder-roles": {"kind": "document", "description": "Recovery responder roles and responsibilities"},
+    "recovery-backup-storage": {"kind": "document", "description": "Backup and storage process for recovery information"},
+    "recovery-backup-verification": {"kind": "record", "description": "Backup completion checks and failure handling"},
+    "recovery-incident-data-preservation": {"kind": "document", "description": "Process for preserving incident data without impeding recovery"},
+    "recovery-plan-test": {"kind": "record", "description": "Recovery plan test evidence"},
+    "recovery-information-test": {"kind": "record", "description": "Usability and compatibility test for recovery information"},
+    "recovery-operational-exercise": {"kind": "record", "description": "Operational recovery exercise or qualifying actual recovery"},
+    "recovery-lessons": {"kind": "record", "description": "Documented lessons or documented absence of lessons"},
+    "recovery-plan-update": {"kind": "document", "description": "Recovery plan update based on lessons or a qualifying change"},
+    "recovery-update-notice": {"kind": "record", "description": "Notice to people with defined recovery plan roles"}
+  },
+  "clauses": [
+    {
+      "id": "CIP-009-6-R1.1",
+      "force": "mandatory",
+      "title": "Document conditions for activating the recovery plan",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "in", "dimension": "impact-rating", "values": ["high", "medium"]}]},
+      "expectedOutputs": ["recovery-plan-activation"]
+    },
+    {
+      "id": "CIP-009-6-R1.2",
+      "force": "mandatory",
+      "title": "Document recovery responder roles and responsibilities",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "in", "dimension": "impact-rating", "values": ["high", "medium"]}]},
+      "expectedOutputs": ["recovery-responder-roles"]
+    },
+    {
+      "id": "CIP-009-6-R1.3",
+      "force": "mandatory",
+      "title": "Document backup and storage processes for information needed to recover BES Cyber System functionality",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "in", "dimension": "impact-rating", "values": ["high", "medium"]}]},
+      "expectedOutputs": ["recovery-backup-storage"]
+    },
+    {
+      "id": "CIP-009-6-R1.4",
+      "force": "mandatory",
+      "title": "Verify backup completion and address failures for high impact systems and medium impact systems at Control Centers",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-backup-verification"]
+    },
+    {
+      "id": "CIP-009-6-R1.5",
+      "force": "mandatory",
+      "title": "Preserve available data for determining the cause of an incident that activates recovery without impeding or restricting recovery",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "in", "dimension": "impact-rating", "values": ["high", "medium"]}]},
+      "expectedOutputs": ["recovery-incident-data-preservation"]
+    },
+    {
+      "id": "CIP-009-6-R2.1",
+      "force": "mandatory",
+      "title": "Test each recovery plan at least once every 15 calendar months for high impact systems and medium impact systems at Control Centers",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-plan-test"]
+    },
+    {
+      "id": "CIP-009-6-R2.2",
+      "force": "mandatory",
+      "title": "Test a representative sample of recovery information at least once every 15 calendar months for usability and compatibility, unless an actual recovery substitutes",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-information-test"]
+    },
+    {
+      "id": "CIP-009-6-R2.3",
+      "force": "mandatory",
+      "title": "Exercise each high impact recovery plan in a production-representative environment at least once every 36 calendar months, with actual recovery permitted to substitute",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "eq", "dimension": "impact-rating", "value": "high"}]},
+      "expectedOutputs": ["recovery-operational-exercise"]
+    },
+    {
+      "id": "CIP-009-6-R3.1.1",
+      "force": "mandatory",
+      "title": "Within 90 calendar days after a plan test or actual recovery, document lessons learned or document that there were none",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-lessons"]
+    },
+    {
+      "id": "CIP-009-6-R3.1.2",
+      "force": "mandatory",
+      "title": "Within 90 calendar days after a plan test or actual recovery, update the recovery plan for documented lessons learned",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-plan-update"]
+    },
+    {
+      "id": "CIP-009-6-R3.1.3",
+      "force": "mandatory",
+      "title": "Within 90 calendar days after a plan test or actual recovery, notify each defined recovery plan role of lesson-based updates",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-update-notice"]
+    },
+    {
+      "id": "CIP-009-6-R3.2.1",
+      "force": "mandatory",
+      "title": "Within 60 calendar days of a material change to roles, responders or technology, update the recovery plan",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-plan-update"]
+    },
+    {
+      "id": "CIP-009-6-R3.2.2",
+      "force": "mandatory",
+      "title": "Within 60 calendar days of a material change to roles, responders or technology, notify each defined recovery plan role of updates",
+      "subjects": ["utility"],
+      "applicability": {"op": "all", "terms": [{"op": "eq", "dimension": "responsible-entity", "value": "utility"}, {"op": "any", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "high"}, {"op": "all", "terms": [{"op": "eq", "dimension": "impact-rating", "value": "medium"}, {"op": "eq", "dimension": "control-center", "value": "yes"}]}]}]},
+      "expectedOutputs": ["recovery-update-notice"]
+    }
+  ],
+  "timing": [
+    {"clauseId": "CIP-009-6-R2.1", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_plan_test"},
+    {"clauseId": "CIP-009-6-R2.2", "kind": "maximum_interval", "value": 15, "unit": "calendar_months", "trigger": "recovery_information_test"},
+    {"clauseId": "CIP-009-6-R2.3", "kind": "maximum_interval", "value": 36, "unit": "calendar_months", "trigger": "operational_recovery_exercise"},
+    {"clauseId": "CIP-009-6-R3.1.1", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.1.2", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.1.3", "kind": "deadline_after", "value": 90, "unit": "calendar_days", "trigger": "recovery_plan_test_or_actual_recovery"},
+    {"clauseId": "CIP-009-6-R3.2.1", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"},
+    {"clauseId": "CIP-009-6-R3.2.2", "kind": "deadline_after", "value": 60, "unit": "calendar_days", "trigger": "material_recovery_plan_change"}
+  ],
+  "evidenceRetention": {"value": 3, "unit": "calendar_years", "appliesTo": "each_requirement"},
+  "scope": {
+    "schema": "clause-pack-scope/v1",
+    "selection": "CIP-009-6 requirements R1 to R3 and their numbered requirement parts for recovery plan contents, testing, lessons, updates and notifications. The clause set version is 6; this source edition is CIP-009-6. Low impact systems are not applicable to this set; the low impact duties are in CIP-003-9. NERC states that each requirement's evidence is retained for three calendar years in the CIP-009-6 compliance section, represented separately in evidenceRetention.",
+    "omissions": [
+      {"what": "CIP-009-6 R1, the requirement sentence", "ids": ["CIP-009-6-R1"], "reason": "The requirement sentence is fulfilled through its applicable Table R1 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R1.1", "CIP-009-6-R1.2", "CIP-009-6-R1.3", "CIP-009-6-R1.4", "CIP-009-6-R1.5"]},
+      {"what": "CIP-009-6 R2, the requirement sentence", "ids": ["CIP-009-6-R2"], "reason": "The requirement sentence is fulfilled through its applicable Table R2 parts, all of which are held by this set.", "heldBy": ["CIP-009-6-R2.1", "CIP-009-6-R2.2", "CIP-009-6-R2.3"]},
+      {"what": "CIP-009-6 R3, the requirement sentence, and Table R3 part headings 3.1 and 3.2", "ids": ["CIP-009-6-R3", "CIP-009-6-R3.1", "CIP-009-6-R3.2"], "reason": "The requirement and part headings are fulfilled through the individually held numbered items of Table R3 Parts 3.1 and 3.2.", "heldBy": ["CIP-009-6-R3.1.1", "CIP-009-6-R3.1.2", "CIP-009-6-R3.1.3", "CIP-009-6-R3.2.1", "CIP-009-6-R3.2.2"]}
+    ],
+    "comparison": {
+      "status": "compared_by_maintainer",
+      "edition": "CIP-009-6, official NERC PDF read on 2026-12-26",
+      "method": "Compared source ids with the requirement numbers and Table R1, R2 and R3 parts; checked each clause summary, impact applicability, timing limit and the three-year evidence retention statement against the official PDF. The set does not reproduce source text.",
+      "date": "2026-12-26",
+      "comparedBy": "AI agent of the maintainer of this module; no person and no third party",
+      "sourceIds": 18
+    }
+  }
+}
