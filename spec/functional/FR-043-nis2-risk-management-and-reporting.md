@@ -36,13 +36,17 @@ Broad sectors such as energy and health, and the residual `-other` sector
 values, do not select the implementing regulation.
 
 The set is a selection. It holds Article 20, Article 21(1)–(4), Article 23(1)–(4),
-Articles 3–14 of the Implementing Regulation and the 13 numbered headings of its
-Annex. Its `scope` ([FR-065](./FR-065-clause-pack-scope.md)) SHALL name the rest:
+Articles 3–14 of the Implementing Regulation, the 13 Annex headings, and the 10
+leaf points under Annex points 4.1 and 4.2 as separate clauses. The existing
+`2690.Annex.4` clause remains for compatibility. The report profile puts the
+continuity plan and backup recovery test in separate sections so supplied plan
+evidence can be met while missing restore-test evidence remains a gap. Its
+`scope` ([FR-065](./FR-065-clause-pack-scope.md)) SHALL name the rest:
 Article 21(5) and Article 23(5)–(11), which address the Commission, CSIRTs and
 authorities, with the statement that under Article 23(7) an authority may require
 the entity to inform the public; the other articles and the annexes of the Directive; Articles 1, 2, 15
-and 16 of the Implementing Regulation; and every numbered point under the 13
-headings, which the set holds only through its heading. Article 20(2) requires
+and 16 of the Implementing Regulation; and every numbered point under the other
+12 headings, which the set holds only through its heading. Article 20(2) requires
 training for the members of management bodies and encourages it for employees; the
 clause SHALL say which is which.
 
@@ -72,10 +76,10 @@ scope and reporting decisions.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-043-AC-1 | The clause set includes cited Article 20 management approval, oversight and training, Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. | Test and inspection |
+| FR-043-AC-1 | The clause set includes cited Article 20 management approval, oversight and training, Article 21 risk measures, all-hazards and supply-chain assessment, Article 23 reporting duties and statutory windows, and Implementing Regulation 2024/2690 Annex and incident criteria with original summaries. Each leaf point 4.1.1–4.1.4 and 4.2.1–4.2.6 is a separate clause; group headings 4.1 and 4.2 are not clauses; the existing point 4 clause remains available to existing reports. | Test and inspection |
 | FR-043-AC-2 | The declared profile selects general NIS2 clauses for essential and important entities and selects only the applicable implementing regulation provisions for their services. When entity type is missing or unrecognized, no clause binds and the applicable-service routes are unresolved. A repository without a selection evaluates no set. | Test |
 | FR-043-AC-3 | The profile maps Article 20 to management approval and training records that the client supplies, covers threat model and security-controls documents, maps Article 21(2)(e) to SBOM, vulnerability findings and change records, and names all-hazards and supplier-programme evidence supplied by the client. | Test |
-| FR-043-AC-4 | A declared NIS2 repository exports the package with applicable and excluded sections and concrete missing-evidence gaps visible. | Test |
+| FR-043-AC-4 | A declared NIS2 repository exports the package with applicable and excluded sections and concrete missing-evidence gaps visible. With a confirmed continuity plan and no confirmed restore test, the continuity-plan clause is met and the restore-test clause is a gap in the generated report. | Test |
 | FR-043-AC-5 | The submission profile names `exposure-report` in its `incident-management` section and in no other section. | Test |
 
 ## Dependencies

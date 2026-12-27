@@ -131,6 +131,16 @@ fn nis2_clause_set_has_cited_original_summaries() {
         "23.4(d)",
         "23.4(e)",
         "2690.Annex.5",
+        "2690.Annex.4.1.1",
+        "2690.Annex.4.1.2",
+        "2690.Annex.4.1.3",
+        "2690.Annex.4.1.4",
+        "2690.Annex.4.2.1",
+        "2690.Annex.4.2.2",
+        "2690.Annex.4.2.3",
+        "2690.Annex.4.2.4",
+        "2690.Annex.4.2.5",
+        "2690.Annex.4.2.6",
         "2690.Art14",
     ] {
         assert!(
@@ -350,6 +360,14 @@ fn nis2_profile_covers_every_clause_and_names_the_evidence() {
         if section_clauses.contains("21.3") {
             assert!(section_items.contains("supplier-risk-programme"));
         }
+        if section_clauses.contains("2690.Annex.4.1.1") {
+            assert_eq!(section_clauses, BTreeSet::from(["2690.Annex.4.1.1"]));
+            assert!(section_items.contains("continuity-plan-evidence"));
+        }
+        if section_clauses.contains("2690.Annex.4.2.6") {
+            assert_eq!(section_clauses, BTreeSet::from(["2690.Annex.4.2.6"]));
+            assert!(section_items.contains("restore-test-evidence"));
+        }
         documents.extend(section_documents);
         items.extend(section_items);
     }
@@ -484,6 +502,16 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         assert_eq!(binding["2690.Art5"], "not_binding");
         let service = if covered { "binding" } else { "not_binding" };
         assert_eq!(binding["2690.Annex.6"], service);
+        assert_eq!(binding["2690.Annex.4.1.1"], service);
+        assert_eq!(binding["2690.Annex.4.1.2"], service);
+        assert_eq!(binding["2690.Annex.4.1.3"], service);
+        assert_eq!(binding["2690.Annex.4.1.4"], service);
+        assert_eq!(binding["2690.Annex.4.2.1"], service);
+        assert_eq!(binding["2690.Annex.4.2.2"], service);
+        assert_eq!(binding["2690.Annex.4.2.3"], service);
+        assert_eq!(binding["2690.Annex.4.2.4"], service);
+        assert_eq!(binding["2690.Annex.4.2.5"], service);
+        assert_eq!(binding["2690.Annex.4.2.6"], service);
 
         let (report, index) = workspace.generate(NAME, &applicability);
         assert_gaps(&report);
@@ -494,6 +522,9 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         let sections = [
             ("governance-and-scope", true),
             ("implementing-technical-measures", covered),
+            ("implementing-continuity-plan", covered),
+            ("implementing-backup-plan", covered),
+            ("implementing-restore-test", covered),
             ("implementing-incident-significance", covered),
             ("cloud-significance", covered),
             ("dns-significance", false),
@@ -527,4 +558,91 @@ fn declared_nis2_repository_exports_applicability_and_gaps() {
         }
     }
     fs::remove_dir_all(work).expect("remove consumer scratch");
+}
+
+#[trace("FR-043-AC-4")]
+#[test]
+#[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
+fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
+    let work = scratch("nis2-recovery-report");
+    let workspace = Workspace::new_with_module_setup(
+        &work,
+        |repository| {
+            fs::create_dir_all(repository.join("spec")).expect("scope directory");
+            fs::write(repository.join("spec/README.md"), "# NIS2 recovery fixture\n")
+                .expect("scope");
+            fs::create_dir_all(repository.join("evidence")).expect("evidence directory");
+            fs::write(
+                repository.join("evidence/continuity-plan.md"),
+                "Confirmed continuity and recovery plan.\n",
+            )
+            .expect("continuity plan");
+        },
+        |repository| {
+            let revision = Command::new("git")
+                .current_dir(repository)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .expect("read fixture revision");
+            assert!(revision.status.success(), "read fixture revision");
+            let revision = String::from_utf8(revision.stdout)
+                .expect("revision utf-8")
+                .trim()
+                .to_owned();
+
+            let overlay = work.join("module-overlay");
+            for directory in ["clauses", "profiles", "submissions"] {
+                fs::create_dir_all(overlay.join(directory)).expect("overlay directory");
+            }
+            let source = root().join(MODULE);
+            fs::copy(
+                source.join("clauses/nis2-2024-2690.json"),
+                overlay.join("clauses/nis2-2024-2690.json"),
+            )
+            .expect("copy clause set");
+            fs::copy(
+                source.join("profiles/nis2-2024-2690.yaml"),
+                overlay.join("profiles/nis2-2024-2690.yaml"),
+            )
+            .expect("copy source profile");
+            let profile_path = overlay.join("submissions/nis2-2024-2690.yaml");
+            let mut profile = fs::read_to_string(source.join("submissions/nis2-2024-2690.yaml"))
+                .expect("read shipped submission profile");
+            let marker = "      - id: continuity-plan-evidence\n        description:";
+            let confirmed = format!(
+                "      - id: continuity-plan-evidence\n        confirmation: {{path: evidence/continuity-plan.md, revision: {revision}}}\n        description:"
+            );
+            assert!(profile.contains(marker), "plan evidence item is unique");
+            profile = profile.replacen(marker, &confirmed, 1);
+            fs::write(&profile_path, profile).expect("write fixture submission profile");
+            fs::write(
+                overlay.join("manifest.yaml"),
+                "manifest_version: 1.0.0\nname: spec-objects-security\nversion: 0.3.0\nclause_sets:\n- clauses/nis2-2024-2690.json\ntraceability:\n  trace_targets:\n  - name: requirement\n    archetype: FR\n    section: Acceptance Criteria\n    id_column: ID\n    required: false\n",
+            )
+            .expect("write overlay manifest");
+            vec!["--module".to_owned(), overlay.display().to_string()]
+        },
+    );
+
+    let (evaluation, applicability) = workspace.evaluate(
+        "profile: nis2-2024-2690\ncontext:\n  entity-type: essential\n  sector: cloud-computing\n",
+    );
+    let binding = binding_outcomes(&evaluation["sets"][0]["report"]);
+    assert_eq!(binding["2690.Annex.4.1.1"], "binding");
+    assert_eq!(binding["2690.Annex.4.2.6"], "binding");
+    let (report, index) = workspace.generate(NAME, &applicability);
+    let package = document(&report, "DOS-PKG");
+    let missing: BTreeSet<_> = client_gaps(package)
+        .into_iter()
+        .map(|(section, item)| (section.to_owned(), item.to_owned()))
+        .collect();
+    assert!(!missing.contains(&("implementing-continuity-plan".into(), "continuity-plan-evidence".into())));
+    assert!(missing.contains(&("implementing-restore-test".into(), "restore-test-evidence".into())));
+    let plan_row = index_row(&index, "implementing-continuity-plan");
+    let restore_row = index_row(&index, "implementing-restore-test");
+    assert!(plan_row[3].contains("2690.Annex.4.1.1"), "{index}");
+    assert!(plan_row[5].contains("continuity-plan-evidence:") && plan_row[5].contains("supplied at"), "{index}");
+    assert!(restore_row[3].contains("2690.Annex.4.2.6"), "{index}");
+    assert!(restore_row[5].contains("restore-test-evidence:") && restore_row[5].contains("unconfirmed"), "{index}");
+    fs::remove_dir_all(work).expect("remove fixture");
 }
