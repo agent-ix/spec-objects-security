@@ -1090,26 +1090,28 @@ model PermissionFrontmatter {
   ...Record<unknown>;
 }
 
-/** Explicit trace ids for one exact authorization-analysis environment. */
-@extension("oneOf", #[
-  #{
-    required: #["role_id", "asset_id", "verb"],
-    not: #{ anyOf: #[#{ required: #["principal_type"] }, #{ required: #["action"] }, #{ required: #["resource_type"] }] },
-  },
-  #{
-    required: #["principal_type", "action", "resource_type"],
-    not: #{ anyOf: #[#{ required: #["role_id"] }, #{ required: #["asset_id"] }, #{ required: #["verb"] }] },
-  },
-])
-model AuthorizationPolicyTraceBinding {
-  role_id?: NonWhitespaceText;
-  asset_id?: NonWhitespaceText;
-  verb?: NonWhitespaceText;
-  principal_type?: CedarEntityTypeName;
-  action?: CedarEntityUid;
-  resource_type?: CedarEntityTypeName;
+/** A trace binding keyed by the role, asset and verb tuple. */
+model AuthorizationPolicyTraceBindingByRole {
+  role_id: NonWhitespaceText;
+  asset_id: NonWhitespaceText;
+  verb: NonWhitespaceText;
   @minItems(1) @uniqueItems trace_ids: NonWhitespaceText[];
   ...Record<never>;
+}
+
+/** A trace binding keyed by Cedar principal, action and resource types. */
+model AuthorizationPolicyTraceBindingByCedar {
+  principal_type: CedarEntityTypeName;
+  action: CedarEntityUid;
+  resource_type: CedarEntityTypeName;
+  @minItems(1) @uniqueItems trace_ids: NonWhitespaceText[];
+  ...Record<never>;
+}
+
+/** Explicit trace ids for one exact authorization-analysis environment. */
+union AuthorizationPolicyTraceBinding {
+  AuthorizationPolicyTraceBindingByRole,
+  AuthorizationPolicyTraceBindingByCedar,
 }
 
 /** Optional authored mappings from Security ids and verbs to Cedar names. */
