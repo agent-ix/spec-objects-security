@@ -10,8 +10,8 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use saphyr::{LoadableYamlNode, Yaml};
 use serde_json::Value;
-use support::consumer::{Workspace, client_gaps, document};
-use support::{quire, root, scratch};
+use support::consumer::{Workspace, client_gaps, document, index_row};
+use support::{copy_tree, quire, root, scratch};
 
 const MODULE: &str = "spec_objects_security";
 const FILE: &str = "nerc-cip-recovery-6.json";
@@ -105,7 +105,7 @@ fn outcomes(report: &Value) -> BTreeMap<String, (String, Vec<String>)> {
         .collect()
 }
 
-#[trace("FR-065-AC-5")]
+#[trace("FR-052-AC-1")]
 #[test]
 fn impact_applicability_is_exact_and_scope_does_not_change_it() {
     let with_scope = module("nerc-cip-recovery-scoped", true);
@@ -379,44 +379,80 @@ fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
     assert_eq!(supplied, output_ids);
 }
 
+#[trace("FR-052-AC-5")]
 #[test]
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
-fn high_impact_report_lists_each_recovery_part_and_missing_evidence_gap() {
+fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
     let work = scratch("nerc-cip-recovery-consumer");
     let workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");
         fs::write(repository.join("spec/README.md"), "# Fictional utility\n").expect("write scope");
+        fs::create_dir(repository.join("evidence")).expect("evidence directory");
+        fs::write(repository.join("evidence/lesson-update.md"), "Confirmed recovery lessons update.\n")
+            .expect("write confirmed evidence");
     });
-    let (_, applicability) = workspace.evaluate(&format!(
-        "profile: {PROFILE}\ncontext:\n  responsible-entity: utility\n  impact-rating: high\n  control-center: no\n"
-    ));
-    let (report, index) = workspace.generate(PROFILE, &applicability);
-    for clause in CLAUSES {
-        assert!(
-            index.contains(clause),
-            "no report row for {clause}: {index}"
-        );
-    }
-    let missing: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
-        .into_iter()
-        .map(|(_, item)| item)
-        .collect();
-    assert_eq!(
-        missing,
-        BTreeSet::from([
-            "recovery-plan-activation",
-            "recovery-responder-roles",
-            "recovery-backup-storage",
-            "recovery-backup-verification",
-            "recovery-incident-data-preservation",
-            "recovery-plan-test",
-            "recovery-information-test",
-            "recovery-operational-exercise",
-            "recovery-lessons",
-            "recovery-lessons-plan-update",
-            "recovery-lessons-notice",
-            "recovery-change-plan-update",
-            "recovery-change-notice",
-        ])
+    let mut revision_command = Command::new("git");
+    revision_command.current_dir(&workspace.repository).args(["rev-parse", "HEAD"]);
+    let revision = revision_command.output().expect("read fixture revision");
+    assert!(revision.status.success(), "read fixture commit: {}", String::from_utf8_lossy(&revision.stderr));
+    let revision = String::from_utf8(revision.stdout).expect("revision utf-8").trim().to_owned();
+    assert_eq!(revision.len(), 40, "full fixture revision");
+    workspace.commit("Add confirmed recovery lesson evidence");
+
+    let overlay = work.join("module-overlay");
+    copy_tree(&root(), &overlay);
+    let profile_path = overlay.join(MODULE).join("submissions").join(format!("{PROFILE}.yaml"));
+    let profile_text = fs::read_to_string(&profile_path).expect("read copied submission profile");
+    let marker = "      - id: recovery-lessons\n        description:";
+    let confirmed = format!(
+        "      - id: recovery-lessons\n        confirmation: {{path: evidence/lesson-update.md, revision: {revision}}}\n        description:"
     );
+    assert!(profile_text.contains(marker), "lesson evidence item is unique");
+    fs::write(&profile_path, profile_text.replacen(marker, &confirmed, 1)).expect("confirm evidence");
+    *workspace.modules.last_mut().expect("module arguments include this module") =
+        overlay.join(MODULE).display().to_string();
+
+    for (rating, control_center, expected_clauses, expected_items) in [
+        ("high", "no", CLAUSES.to_vec(), vec![
+            "recovery-plan-activation", "recovery-responder-roles", "recovery-backup-storage",
+            "recovery-backup-verification", "recovery-incident-data-preservation", "recovery-plan-test",
+            "recovery-information-test", "recovery-operational-exercise", "recovery-lessons-plan-update",
+            "recovery-lessons-notice", "recovery-change-plan-update", "recovery-change-notice",
+        ]),
+        ("medium", "yes", CLAUSES.iter().copied().filter(|id| *id != "CIP-009-6-R2.3").collect(), vec![
+            "recovery-plan-activation", "recovery-responder-roles", "recovery-backup-storage",
+            "recovery-backup-verification", "recovery-incident-data-preservation", "recovery-plan-test",
+            "recovery-information-test", "recovery-lessons-plan-update", "recovery-lessons-notice",
+            "recovery-change-plan-update", "recovery-change-notice",
+        ]),
+        ("medium", "no", vec!["CIP-009-6-R1.1", "CIP-009-6-R1.2", "CIP-009-6-R1.3", "CIP-009-6-R1.5"], vec![
+            "recovery-plan-activation", "recovery-responder-roles", "recovery-backup-storage",
+            "recovery-incident-data-preservation",
+        ]),
+    ] {
+        let (_, applicability) = workspace.evaluate(&format!(
+            "profile: {PROFILE}\ncontext:\n  responsible-entity: utility\n  impact-rating: {rating}\n  control-center: {control_center}\n"
+        ));
+        let (report, index) = workspace.generate(PROFILE, &applicability);
+        for clause in expected_clauses {
+            assert!(index.contains(clause), "no report row for {clause}: {index}");
+        }
+        let gaps: BTreeSet<_> = client_gaps(document(&report, "DOS-PKG"))
+            .into_iter().map(|(section, item)| (section.to_owned(), item.to_owned())).collect();
+        let expected: BTreeSet<_> = expected_items.into_iter().map(|item| {
+            let section = match item {
+                "recovery-backup-verification" => "recovery-backup-verification",
+                "recovery-operational-exercise" => "recovery-operational-exercise",
+                "recovery-plan-test" | "recovery-information-test" => "recovery-tests",
+                "recovery-lessons-plan-update" | "recovery-lessons-notice"
+                | "recovery-change-plan-update" | "recovery-change-notice" => {
+                    "recovery-lessons-and-updates"
+                }
+                _ => "recovery-plan-content",
+            };
+            (section.to_owned(), item.to_owned())
+        }).collect();
+        assert_eq!(gaps, expected, "{rating} at control-center={control_center}: {report}");
+        assert!(index_row(&index, "recovery-plan-content")[2].contains("applies"));
+    }
 }
