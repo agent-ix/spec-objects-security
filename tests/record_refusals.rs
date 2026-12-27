@@ -29,6 +29,10 @@ fn patched(base: &Value, patch: Value) -> Value {
 /// by each of `refused`.
 fn check(model: &str, base: &Value, accepted: &[Value], refused: &[Value]) {
     let schema = validator(model);
+    assert!(
+        !schema.is_valid(&json!("not an object")),
+        "{model} accepts a non-object record"
+    );
     for patch in accepted {
         let record = patched(base, patch.clone());
         let errors: Vec<String> = schema

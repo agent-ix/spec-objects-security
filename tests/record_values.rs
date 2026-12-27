@@ -104,6 +104,7 @@ impl Case {
             base: base(model),
         };
         case.accepts(&case.base);
+        case.refuses(&json!("not an object"), "");
         case
     }
 
@@ -652,7 +653,11 @@ fn a_component_anomaly_has_only_the_authored_origin_and_optional_source_referenc
         "/known_anomalies/0/source_ref",
     );
     soup.refuses(
-        &with(&soup.base, "known_anomalies", json!(["Rejects large inputs."])),
+        &with(
+            &soup.base,
+            "known_anomalies",
+            json!(["Rejects large inputs."]),
+        ),
         "/known_anomalies/0",
     );
     for key in ["severity", "acceptability", "default"] {
