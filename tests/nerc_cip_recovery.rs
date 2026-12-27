@@ -105,7 +105,7 @@ fn outcomes(report: &Value) -> BTreeMap<String, (String, Vec<String>)> {
         .collect()
 }
 
-#[trace("FR-052-AC-1")]
+#[trace("FR-065-AC-5")]
 #[test]
 fn impact_applicability_is_exact_and_scope_does_not_change_it() {
     let with_scope = module("nerc-cip-recovery-scoped", true);
@@ -308,7 +308,7 @@ fn test_intervals_and_evidence_retention_are_machine_readable() {
     }
 }
 
-#[trace("FR-065-AC-5")]
+#[trace("FR-052-AC-1")]
 #[test]
 fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
     let set = set();
@@ -384,7 +384,7 @@ fn submission_profile_maps_every_high_impact_clause_to_its_evidence_output() {
 #[ignore = "needs PACKAGE_CONSUMER; run `make consumer-acceptance`"]
 fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
     let work = scratch("nerc-cip-recovery-consumer");
-    let workspace = Workspace::new(&work, |repository| {
+    let mut workspace = Workspace::new(&work, |repository| {
         fs::create_dir(repository.join("spec")).expect("scope");
         fs::write(repository.join("spec/README.md"), "# Fictional utility\n").expect("write scope");
         fs::create_dir(repository.join("evidence")).expect("evidence directory");
@@ -397,10 +397,9 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
     assert!(revision.status.success(), "read fixture commit: {}", String::from_utf8_lossy(&revision.stderr));
     let revision = String::from_utf8(revision.stdout).expect("revision utf-8").trim().to_owned();
     assert_eq!(revision.len(), 40, "full fixture revision");
-    workspace.commit("Add confirmed recovery lesson evidence");
-
     let overlay = work.join("module-overlay");
-    copy_tree(&root(), &overlay);
+    fs::create_dir_all(&overlay).expect("module overlay directory");
+    copy_tree(&root().join(MODULE), &overlay.join(MODULE));
     let profile_path = overlay.join(MODULE).join("submissions").join(format!("{PROFILE}.yaml"));
     let profile_text = fs::read_to_string(&profile_path).expect("read copied submission profile");
     let marker = "      - id: recovery-lessons\n        description:";
@@ -453,6 +452,8 @@ fn recovery_reports_link_applicable_parts_to_supplied_and_missing_evidence() {
             (section.to_owned(), item.to_owned())
         }).collect();
         assert_eq!(gaps, expected, "{rating} at control-center={control_center}: {report}");
+        assert!(!gaps.contains(&("recovery-lessons-and-updates".to_owned(), "recovery-lessons".to_owned())),
+            "confirmed recovery lesson was still reported as missing: {report}");
         assert!(index_row(&index, "recovery-plan-content")[2].contains("applies"));
     }
 }
