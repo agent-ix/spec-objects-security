@@ -762,6 +762,43 @@ fn a_nonconforming_finding_needs_nonblank_missing_statements() {
 }
 
 #[test]
+#[trace("FR-054-AC-4")]
+fn an_authorization_policy_schema_requires_cedar_and_relative_source_paths() {
+    let schema = validator("AuthorizationPolicy");
+    let valid = json!({
+        "policy_language": "cedar",
+        "policy_file": "policies/example.cedar",
+        "schema_file": "schemas/example.cedarschema",
+    });
+    assert!(
+        schema.is_valid(&valid),
+        "valid authorization policy rejected"
+    );
+    for key in ["policy_language", "policy_file", "schema_file"] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(key);
+        assert!(!schema.is_valid(&missing), "missing {key} accepted");
+    }
+    for (key, value) in [
+        ("policy_language", json!("other")),
+        ("policy_file", json!([])),
+        ("policy_file", json!("")),
+        ("policy_file", json!("policies/example.txt")),
+        ("schema_file", json!([])),
+        ("schema_file", json!("")),
+        ("schema_file", json!("schemas/example.json")),
+    ] {
+        let mut invalid = valid.clone();
+        invalid[key] = value;
+        assert!(
+            !schema.is_valid(&invalid),
+            "invalid {key} accepted: {invalid}"
+        );
+    }
+    assert!(!schema.is_valid(&json!("not an authorization policy")));
+}
+
+#[test]
 #[trace("FR-009-CON-1", "FR-022-AC-9")]
 fn a_soup_record_is_closed_and_its_vex_statements_are_optional() {
     let soup = Case::new("SoupRecord");
