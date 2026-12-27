@@ -5,4 +5,4 @@ description: Declared essential or important entity with sector or service conte
 clauseSets:
   - authority: eu
     id: nis2-2024-2690
-    version: "2024-10-17"
+    version: "2024-10-17-data2"

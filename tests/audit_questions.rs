@@ -141,20 +141,20 @@ fn nis2_access_data_revision_adds_terms_without_changing_other_questions() {
         (
             "NIS2-ACC-1",
             [
-                "eu/nis2-2024-2690@2024-10-17#2690.Annex.11",
-                "eu/nis2-2024-2690@2024-10-17#21.2.i",
+                "eu/nis2-2024-2690@2024-10-17-data2#2690.Annex.11",
+                "eu/nis2-2024-2690@2024-10-17-data2#21.2.i",
             ]
             .as_slice(),
         ),
         (
             "NIS2-ACC-2",
-            ["eu/nis2-2024-2690@2024-10-17#2690.Annex.11"].as_slice(),
+            ["eu/nis2-2024-2690@2024-10-17-data2#2690.Annex.11"].as_slice(),
         ),
         (
             "NIS2-ACC-3",
             [
-                "eu/nis2-2024-2690@2024-10-17#21.2.j",
-                "eu/nis2-2024-2690@2024-10-17#2690.Annex.11",
+                "eu/nis2-2024-2690@2024-10-17-data2#21.2.j",
+                "eu/nis2-2024-2690@2024-10-17-data2#2690.Annex.11",
             ]
             .as_slice(),
         ),

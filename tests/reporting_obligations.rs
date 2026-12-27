@@ -105,20 +105,20 @@ fn every_current_reporting_item_has_required_versioned_fields_and_unique_rule_ke
     assert_eq!(
         source_clauses,
         [
-            "eu/cra-2024-2847/2024-11-20#Art14(2)(a)",
-            "eu/cra-2024-2847/2024-11-20#Art14(2)(b)",
-            "eu/cra-2024-2847/2024-11-20#Art14(2)(c)",
-            "eu/cra-2024-2847/2024-11-20#Art14(4)(a)",
-            "eu/cra-2024-2847/2024-11-20#Art14(4)(b)",
-            "eu/cra-2024-2847/2024-11-20#Art14(4)(c)",
-            "eu/cra-2024-2847/2024-11-20#Art14(6)",
-            "eu/cra-2024-2847/2024-11-20#Art14(8)",
-            "eu/nis2-2024-2690/2024-10-17#23.1",
-            "eu/nis2-2024-2690/2024-10-17#23.4(a)",
-            "eu/nis2-2024-2690/2024-10-17#23.4(b)",
-            "eu/nis2-2024-2690/2024-10-17#23.4(c)",
-            "eu/nis2-2024-2690/2024-10-17#23.4(d)",
-            "eu/nis2-2024-2690/2024-10-17#23.4(e)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(2)(a)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(2)(b)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(2)(c)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(4)(a)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(4)(b)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(4)(c)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(6)",
+            "eu/cra-2024-2847/2024-11-20-data2#Art14(8)",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.1",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.4(a)",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.4(b)",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.4(c)",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.4(d)",
+            "eu/nis2-2024-2690/2024-10-17-data2#23.4(e)",
             "nerc/cip-software/2026-12-23-data2#CIP-008-6-R4",
         ]
         .into_iter()
@@ -133,7 +133,7 @@ fn cra_reporting_stages_are_attached_to_their_article_14_clauses() {
     let [set, _, _] = all_reporting_sets();
     assert_eq!(set["authority"], "eu");
     assert_eq!(set["id"], "cra-2024-2847");
-    assert_eq!(set["version"], "2024-11-20");
+    assert_eq!(set["version"], "2024-11-20-data2");
 
     let exploited = "cra-exploited-vulnerability";
     let severe = "cra-severe-incident";
@@ -207,7 +207,7 @@ fn nis2_final_report_branches_are_mutually_exclusive_at_the_regular_due_time() {
     let [_, set, _] = all_reporting_sets();
     assert_eq!(set["authority"], "eu");
     assert_eq!(set["id"], "nis2-2024-2690");
-    assert_eq!(set["version"], "2024-10-17");
+    assert_eq!(set["version"], "2024-10-17-data2");
     let regime = "nis2-significant-incident";
 
     assert_eq!(

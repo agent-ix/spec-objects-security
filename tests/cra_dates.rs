@@ -134,7 +134,7 @@ fn outcomes(module: &Path) -> Value {
         .args(["clauses", "evaluate", "--module"])
         .arg(module)
         .args(["--authority", "eu", "--set", "cra-2024-2847"])
-        .args(["--version", "2024-11-20"])
+        .args(["--version", "2024-11-20-data2"])
         .args(["--context", "cra-product-class=ordinary", "--json"])
         .output()
         .expect("evaluate CRA clauses");

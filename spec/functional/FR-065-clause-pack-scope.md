@@ -84,10 +84,16 @@ and evaluates the clauses as before. A consumer reads it from the installed file
 ### Version of a pack
 
 The `version` of a clause set names the edition or the dated snapshot of its source.
-A pack that gains clauses of the same edition keeps its version, so that a fact
+A pack that gains clauses of the same edition normally keeps its version, so that a fact
 recorded under its key stays valid; the new clauses have no fact and are open. A pack
 whose version is the date of a snapshot of this module gets a new date when its
 clauses change.
+
+When a release explicitly assigns a data revision to distinguish two shipped clause
+populations from the same source edition, the version SHALL append that revision to
+the source date. The release text SHALL name both set keys and explain that facts
+for the previous key must be recorded against the new key to count. The CRA and NIS2
+sets in v0.31.0 use `data2` for this purpose.
 
 A clause stands for one provision of the edition, and its title is only a summary of
 it. A corrected title does not change the provision, so the version of a pack that

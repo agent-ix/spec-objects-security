@@ -10,7 +10,7 @@ sections:
   - id: governance-and-scope
     title: Entity scope and organisation-wide governance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: ["20.1", "20.2", "21.1", 21.2.a]
     documents: [threat-model]
     clientProvided:
@@ -24,7 +24,7 @@ sections:
   - id: product-and-system-risk
     title: Risk assessment, systems and security controls
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: ["21.2", 21.2.f, "21.4"]
     documents: [threat-model, security-controls, architecture, verification-report]
     clientProvided:
@@ -40,7 +40,7 @@ sections:
   - id: software-inventory
     title: Software components and vulnerability management
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [21.2.e]
     documents: [soup, anomalies, release-record, vulnerability-management-plan]
     clientProvided:
@@ -60,7 +60,7 @@ sections:
   - id: supply-chain-security
     title: Supplier and critical supply-chain assessment
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [21.2.d, "21.3"]
     documents: [soup]
     clientProvided:
@@ -74,7 +74,7 @@ sections:
   - id: incident-management
     title: Incident handling and reporting
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [21.2.b, "23.1", "23.2", "23.3", 23.4(a), 23.4(b), 23.4(c), 23.4(d), 23.4(e)]
     documents: [incidents, exposure-report, anomalies, release-record]
     clientProvided:
@@ -99,7 +99,7 @@ sections:
   - id: continuity-and-recovery
     title: Continuity, crisis management and recovery
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [21.2.c]
     documents: [release-record]
     clientProvided:
@@ -110,7 +110,7 @@ sections:
   - id: access-and-protection
     title: Access, cryptography, personnel and asset measures
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [21.2.g, 21.2.h, 21.2.i, 21.2.j]
     documents: [threat-model]
     clientProvided:
@@ -121,7 +121,7 @@ sections:
   - id: implementing-technical-measures
     title: Implementing Regulation technical and methodological measures
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Annex.1, 2690.Annex.2, 2690.Annex.3, 2690.Annex.4, 2690.Annex.5, 2690.Annex.6, 2690.Annex.7, 2690.Annex.8, 2690.Annex.9, 2690.Annex.10, 2690.Annex.11, 2690.Annex.12, 2690.Annex.13]
     documents: [threat-model, soup, anomalies, incidents, release-record, verification-report, vulnerability-management-plan]
     clientProvided:
@@ -133,7 +133,7 @@ sections:
   - id: implementing-incident-significance
     title: Implementing Regulation common significance criteria
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art3, 2690.Art4]
     documents: [incidents]
     clientProvided:
@@ -145,7 +145,7 @@ sections:
   - id: dns-significance
     title: DNS service significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art5]
     clientProvided:
       - id: dns-significance-evidence
@@ -153,7 +153,7 @@ sections:
   - id: tld-significance
     title: TLD registry significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art6]
     clientProvided:
       - id: tld-significance-evidence
@@ -161,7 +161,7 @@ sections:
   - id: cloud-significance
     title: Cloud service significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art7]
     clientProvided:
       - id: cloud-significance-evidence
@@ -169,7 +169,7 @@ sections:
   - id: data-centre-significance
     title: Data centre significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art8]
     clientProvided:
       - id: data-centre-significance-evidence
@@ -177,7 +177,7 @@ sections:
   - id: content-delivery-significance
     title: Content delivery network significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art9]
     clientProvided:
       - id: content-delivery-significance-evidence
@@ -185,7 +185,7 @@ sections:
   - id: managed-services-significance
     title: Managed service and managed security service significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art10]
     clientProvided:
       - id: managed-services-significance-evidence
@@ -193,7 +193,7 @@ sections:
   - id: marketplace-significance
     title: Online marketplace significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art11]
     clientProvided:
       - id: marketplace-significance-evidence
@@ -201,7 +201,7 @@ sections:
   - id: search-significance
     title: Online search engine significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art12]
     clientProvided:
       - id: search-significance-evidence
@@ -209,7 +209,7 @@ sections:
   - id: social-network-significance
     title: Social networking platform significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art13]
     clientProvided:
       - id: social-network-significance-evidence
@@ -217,7 +217,7 @@ sections:
   - id: trust-service-significance
     title: Trust service significance
     clauses:
-      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17"}
+      - set: {authority: eu, id: nis2-2024-2690, version: "2024-10-17-data2"}
         ids: [2690.Art14]
     clientProvided:
       - id: trust-service-significance-evidence

@@ -382,12 +382,12 @@ fn reporting_extensions_leave_quire_clause_outcomes_unchanged_and_marker_is_opti
 
     for (set, clause_id, expected_outcome) in [
         (
-            ("eu", "cra-2024-2847", "2024-11-20"),
+            ("eu", "cra-2024-2847", "2024-11-20-data2"),
             "Art14(2)(a)",
             "binding",
         ),
         (
-            ("eu", "nis2-2024-2690", "2024-10-17"),
+            ("eu", "nis2-2024-2690", "2024-10-17-data2"),
             "23.4(a)",
             "unresolved",
         ),
@@ -766,7 +766,7 @@ fn a_patch_clause_lists_only_the_record_type_that_can_show_it() {
 fn discharge_accepts_declared_kind_and_refuses_wrong_kind() {
     let consumer = package_consumer();
     let module = clause_only_module("clauses-producer-discharge");
-    let binding = evaluate(&module, ("eu", "cra-2024-2847", "2024-11-20"), None);
+    let binding = evaluate(&module, ("eu", "cra-2024-2847", "2024-11-20-data2"), None);
     let work = scratch("producer-discharge");
     let home = work.join("ix-home");
     let repo = work.join("repo");
@@ -912,11 +912,17 @@ fn discharge_accepts_declared_kind_and_refuses_wrong_kind() {
     }
 
     for (authority, set, version, clause_id, context) in [
-        ("eu", "cra-2024-2847", "2024-11-20", "Annex-I.II.5", None),
+        (
+            "eu",
+            "cra-2024-2847",
+            "2024-11-20-data2",
+            "Annex-I.II.5",
+            None,
+        ),
         (
             "eu",
             "nis2-2024-2690",
-            "2024-10-17",
+            "2024-10-17-data2",
             "21.2.a",
             Some("entity-type=essential"),
         ),

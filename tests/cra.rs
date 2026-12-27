@@ -18,7 +18,7 @@ const SOURCE_PROFILE: &str = "profiles/eu-cra-2024-2847.yaml";
 const SUBMISSION: &str = "submissions/eu-cra-2024-2847.yaml";
 const DECLARATION: &str = "submissions/eu-cra-2024-2847-declaration-of-conformity.md";
 const NAME: &str = "eu-cra-2024-2847";
-const KEY: [&str; 3] = ["eu", "cra-2024-2847", "2024-11-20"];
+const KEY: [&str; 3] = ["eu", "cra-2024-2847", "2024-11-20-data2"];
 const CLASSES: [&str; 4] = [
     "ordinary",
     "important-class-i",

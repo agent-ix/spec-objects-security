@@ -24,6 +24,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "agent-ix-module-assets"
+version = "0.1.0"
+
+[[package]]
 name = "agent-ix-monitoring-contracts"
 version = "0.1.0"
 source = "git+https://github.com/agent-ix/spec-objects-security?tag=v0.30.0#b0c74eb53c4628d15cfa17185f3ba95544f576c3"

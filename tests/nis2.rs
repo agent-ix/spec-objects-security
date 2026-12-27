@@ -17,7 +17,7 @@ use support::{docx, quire, root, scratch};
 const MODULE: &str = "spec_objects_security";
 const CLAUSE_PATH: &str = "clauses/nis2-2024-2690.json";
 const NAME: &str = "nis2-2024-2690";
-const KEY: [&str; 3] = ["eu", NAME, "2024-10-17"];
+const KEY: [&str; 3] = ["eu", NAME, "2024-10-17-data2"];
 const PROFILE: &str = include_str!("../spec_objects_security/submissions/nis2-2024-2690.yaml");
 const SOURCE_PROFILE: &str = include_str!("../spec_objects_security/profiles/nis2-2024-2690.yaml");
 
@@ -392,9 +392,9 @@ fn assert_gaps(report: &Value) {
     assert_eq!(
         subjects("clause_without_control"),
         BTreeSet::from([
-            "eu/nis2-2024-2690@2024-10-17 21.2",
-            "eu/nis2-2024-2690@2024-10-17 21.2.f",
-            "eu/nis2-2024-2690@2024-10-17 21.4",
+            "eu/nis2-2024-2690@2024-10-17-data2 21.2",
+            "eu/nis2-2024-2690@2024-10-17-data2 21.2.f",
+            "eu/nis2-2024-2690@2024-10-17-data2 21.4",
         ])
     );
 
