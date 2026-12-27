@@ -12,7 +12,12 @@ fn main() {
         .expect("security module assets directory");
     let mut files = Vec::new();
     collect_files(&module_root, &mut files);
-    files.sort();
+    files.sort_by_key(|file| {
+        file.strip_prefix(&module_root)
+            .expect("asset is under module root")
+            .to_string_lossy()
+            .replace('\\', "/")
+    });
 
     let mut generated = String::from("static ASSETS: &[Asset] = &[\n");
     for file in files {
