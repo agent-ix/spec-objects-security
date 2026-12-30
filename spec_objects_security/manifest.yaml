@@ -236,14 +236,20 @@ object_types:
           from: frontmatter_field
           path: [policy_language]
           required: true
+        policy_state:
+          from: frontmatter_field
+          path: [policy_state]
+          required: false
+        # The frontmatter schema requires both files unless the policy is
+        # planned (FR-054).
         policy_file:
           from: frontmatter_field
           path: [policy_file]
-          required: true
+          required: false
         schema_file:
           from: frontmatter_field
           path: [schema_file]
-          required: true
+          required: false
         cedar_entities:
           from: frontmatter_field
           path: [cedar_entities]

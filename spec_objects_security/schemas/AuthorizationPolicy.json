@@ -3,6 +3,10 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-security/AuthorizationPolicy.json",
   "type": "object",
   "properties": {
+    "policy_state": {
+      "type": "string",
+      "const": "planned"
+    },
     "policy_language": {
       "type": "string",
       "const": "cedar"
@@ -31,12 +35,40 @@
     }
   },
   "required": [
-    "policy_language",
-    "policy_file",
-    "schema_file"
+    "policy_language"
   ],
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One referenced Cedar policy, with explicitly authored question trace bindings."
+  "description": "One Cedar policy, with explicitly authored question trace bindings. It names\nits policy and schema files, unless `policy_state` says it is planned: then\nthe policy file does not exist yet, and the record names none and binds no\nquestion to it.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "policy_state": {
+            "const": "planned"
+          }
+        },
+        "required": [
+          "policy_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "policy_file": {
+            "not": {}
+          },
+          "question_trace_bindings": {
+            "not": {}
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "policy_file",
+          "schema_file"
+        ]
+      }
+    }
+  ]
 }

@@ -1139,25 +1139,52 @@ model AuthorizationPolicyRelationship {
   ...Record<never>;
 }
 
-/** One referenced Cedar policy, with explicitly authored question trace bindings. */
+/**
+ * One Cedar policy, with explicitly authored question trace bindings. It names
+ * its policy and schema files, unless `policy_state` says it is planned: then
+ * the policy file does not exist yet, and the record names none and binds no
+ * question to it.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ policy_state: #{ `const`: "planned" } }, required: #["policy_state"] },
+      `then`: #{ properties: #{ policy_file: #{ not: #{} }, question_trace_bindings: #{ not: #{} } } },
+      `else`: #{ required: #["policy_file", "schema_file"] }
+    }
+  ]
+)
 model AuthorizationPolicy {
+  policy_state?: "planned";
   policy_language: "cedar";
-  policy_file: RelativePolicySourcePath;
-  schema_file: RelativeSchemaSourcePath;
+  policy_file?: RelativePolicySourcePath;
+  schema_file?: RelativeSchemaSourcePath;
   cedar_entities?: CedarEntityMapping;
   @minItems(1) question_trace_bindings?: AuthorizationPolicyTraceBinding[];
   relationships?: AuthorizationPolicyRelationship[];
   ...Record<never>;
 }
 
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ policy_state: #{ `const`: "planned" } }, required: #["policy_state"] },
+      `then`: #{ properties: #{ policy_file: #{ not: #{} }, question_trace_bindings: #{ not: #{} } } },
+      `else`: #{ required: #["policy_file", "schema_file"] }
+    }
+  ]
+)
 model AuthorizationPolicyFrontmatter {
   id: NonBlankText;
   title: NonBlankText;
   type: "authorization_policy";
   object: "authorization_policy";
+  policy_state?: "planned";
   policy_language: "cedar";
-  policy_file: RelativePolicySourcePath;
-  schema_file: RelativeSchemaSourcePath;
+  policy_file?: RelativePolicySourcePath;
+  schema_file?: RelativeSchemaSourcePath;
   cedar_entities?: CedarEntityMapping;
   @minItems(1) question_trace_bindings?: AuthorizationPolicyTraceBinding[];
   relationships?: AuthorizationPolicyRelationship[];
