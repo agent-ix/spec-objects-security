@@ -1,25 +1,41 @@
 name: Release npm
 
-# Publish the Filament module to public npm as @agent-ix/<repo> on a vX.Y.Z tag.
-# Dispatched manually.
+# Publish the Filament module as @agent-ix/<repo>. Dispatched manually.
 #
-# The publish itself lives in nodejs-actions so all module repos share one
-# tokenless OIDC implementation. This file must keep the name release-npm.yml:
-# that filename is what the package's Trusted Publisher on npmjs.com matches.
+# A release goes to the internal npm unless npmjs is picked for that run, because
+# a version on public npm stays public. The publish itself lives in nodejs-actions
+# so all module repos share one implementation. This file must keep the name
+# release-npm.yml: that filename is what the package's Trusted Publisher on
+# npmjs.com matches.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish (e.g. X.Y.Z); defaults to the triggering vX.Y.Z tag"
+        description: "Version to publish (e.g. 0.6.0); defaults to the triggering vX.Y.Z tag"
         required: false
+      registry:
+        description: "Where to publish. npmjs is public and can't be undone"
+        type: choice
+        options:
+          - internal
+          - npmjs
+        default: internal
+      dry_run:
+        description: "Internal only: check access and pack, but publish nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  id-token: write # OIDC token for npm Trusted Publishing
+  id-token: write # OIDC token for npm Trusted Publishing; the internal job doesn't get it
 
 jobs:
   publish:
     uses: agent-ix/nodejs-actions/.github/workflows/release-npm-module.yml@main
     with:
       version: ${{ inputs.version }}
+      registry: ${{ inputs.registry }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      GCP_KEY: ${{ inputs.registry == 'internal' && secrets.GCP_PYPI_KEY || '' }}
