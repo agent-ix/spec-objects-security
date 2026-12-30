@@ -1,0 +1,15 @@
+manifest_version: 1.0.0
+name: spec-objects-security-test-role-targets
+version: 0.1.0
+description: 'Test-only stand-in for types of other modules that a control, a risk and an audit finding name by role. Never packed.'
+roles:
+  assessable: {description: "A record that a control, policy, risk, incident or exception can be about."}
+  implementable-policy: {description: A policy of another module that a control can carry out.}
+  auditable-control: {description: A control of another module that an audit finding can be about.}
+object_types:
+- name: test_system
+  roles: [assessable]
+- name: test_policy
+  roles: [implementable-policy]
+- name: test_control
+  roles: [auditable-control]

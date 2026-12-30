@@ -171,10 +171,20 @@ pub fn validate(corpus: &Path) -> Outcome {
 
 /// Validate the `(org/repo, subdir)` members of `corpus` as one bundle.
 pub fn validate_members(corpus: &Path, members: &[(String, String)]) -> Outcome {
+    validate_members_with(corpus, members, &[])
+}
+
+/// `validate` with further arguments, such as another `--module`.
+pub fn validate_with(corpus: &Path, more: &[&str]) -> Outcome {
+    validate_members_with(corpus, &members(), more)
+}
+
+fn validate_members_with(corpus: &Path, members: &[(String, String)], more: &[&str]) -> Outcome {
     let mut command = Command::new(quire());
     command
         .args(["validate", "--okf", "--strict"])
-        .args(module_args());
+        .args(module_args())
+        .args(more);
     for (repo, dir) in members {
         command
             .arg("--repo")
