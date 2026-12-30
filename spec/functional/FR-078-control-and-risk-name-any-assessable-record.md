@@ -31,7 +31,7 @@ it.
 - The manifest SHALL declare the role `assessable` and no type of this module SHALL carry it.
 - The manifest SHALL list `assessable` in `control.allowed_links.protects`, in addition to the targets of [FR-025](./FR-025-control-safeguards-and-starter-flow-rules.md).
 - The manifest SHALL list `assessable` in `risk.allowed_links.references`, in addition to `asset`.
-- A link to a record with the role SHALL settle no flow rule. The flow rules read `connection` and `data_sink` records.
+- A link to a record with the role SHALL settle no flow rule of this module. Those rules read `connection` and `data_sink` records. A module that builds on this one can ask the same of its own types ([FR-084](./FR-084-threats-name-links-between-systems.md)).
 - Quire SHALL report a protected or referenced record whose type is neither listed nor carries the role as `disallowed-edge-target`.
 
 ## Acceptance Criteria

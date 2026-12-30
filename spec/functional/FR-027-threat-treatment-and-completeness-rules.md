@@ -54,7 +54,7 @@ an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-th
 
 ## Outputs
 
-- `allowed_links.threatens: [asset, attack_surface, connection, data_sink, trust_boundary]` on the `threat` manifest entry.
+- `allowed_links.threatens: [asset, attack_surface, connection, data_sink, trust_boundary]` on the `threat` manifest entry, to which [FR-084](./FR-084-threats-name-links-between-systems.md) adds a role.
 - `Risk` frontmatter keys `decision` and `decided_by`; the closed enum `RiskDecision` (`undecided`, `accepted`,
   `not_accepted`), emitted as `RiskDecision.json`; an open frontmatter schema `RiskFrontmatter.json` referenced by the `risk`
   manifest entry through `frontmatter_schema_ref`.
@@ -67,7 +67,7 @@ an acceptance; those are person-authored ([NFR-005](../non-functional/NFR-005-th
 
 - The `threat` manifest entry SHALL list `connection`, `data_sink` and `trust_boundary` in `allowed_links.threatens`, in
   addition to `asset` and `attack_surface`. `exploits: [vulnerability]` is unchanged.
-- A `threatens` edge to any other archetype SHALL be refused with a link diagnostic.
+- A `threatens` edge to any other archetype that does not carry that role SHALL be refused with a link diagnostic.
 
 ### Risk decision
 
@@ -158,7 +158,7 @@ module-only checks.
 | FR-027-AC-4 | A `risk` with `decision: accepted`, `decided_by: "A. Person"` and `arises_from: THREAT-1` clears the AC-3 finding. A `risk` with `decision: undecided`, and one with `decision: not_accepted`, do not. | Test |
 | FR-027-AC-5 | The same corpus with its `threat_model` removed yields no finding under any of the three checks, and a corpus with no connection, sink or threat yields none. | Test |
 | FR-027-AC-6 | A `risk` with `decision: accepted` and no `decided_by`, and one with `decision: accepted` and an empty `decided_by`, fail `quire validate` naming `decided_by`. A `risk` with no `decision` fails. A `risk` with `decision: undecided` and no `decided_by` validates; one with `decision: undecided` and a `decided_by` fails. `decision: maybe` fails. The updated `risk` template validates with zero errors. | Test |
-| FR-027-AC-7 | The `threat` manifest entry lists `asset`, `attack_surface`, `connection`, `data_sink` and `trust_boundary` in `allowed_links.threatens`; a `threat` that `threatens` each validates without a link diagnostic, and one that `threatens` a `risk` yields a link diagnostic. | Test |
+| FR-027-AC-7 | The `threat` manifest entry lists `asset`, `attack_surface`, `connection`, `data_sink` and `trust_boundary` in `allowed_links.threatens`, with the role of [FR-084](./FR-084-threats-name-links-between-systems.md) after them; a `threat` that `threatens` each validates without a link diagnostic, and one that `threatens` a `risk` yields a link diagnostic. | Test |
 | FR-027-AC-8 | The three rule `check` values equal their names, each rule has a non-empty `rationale`, no rule names a remediation, and the FR-025 registry still holds exactly nine entries. `RiskDecision.json` has exactly three members; `Risk.json` carries no `default` for `decision` or `decided_by`. Every `any_of` value is a member of its field's enum. The manifest declares `grammar_severity` `error` for the three checks, and every `present` condition sets `field: id`. | Test |
 | FR-027-AC-9 | The module declares no engine kind, archetype, verb or field outside `traceability.flow_rules` data for these rules, and no rule, rationale or README text names or quotes a paywalled standard; only STRIDE, OWASP free guidance and NIST SP 800-154 are named. | Inspection |
 | FR-027-AC-10 | A corpus with a `threat_model` considering `THREAT-1`, an `arises_from` risk with `decision: accepted` and no control raises no `trace:uncontrolled-threat` and no `trace:untreated-risk`; the same risk with `decision: undecided`, and one with `decision: not_accepted`, each raise `trace:untreated-risk` (with no `mitigates` edge). The manifest has no `threat-has-control` rule. | Test |

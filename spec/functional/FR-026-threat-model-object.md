@@ -69,12 +69,12 @@ module. This requirement names no requirement id for the architecture objects un
   ISO's `covers` edge, whose target is a requirement and whose source is a test or matrix. Removing either security edge
   declaration SHALL make loading a rule that uses it fail naming the verb; ISO's `covers` declaration SHALL NOT satisfy it.
 - The `threat_model` manifest entry SHALL list `allowed_links.scopes: [part, connection, data_sink, trust_boundary]` and
-  `allowed_links.considers: [threat]`.
+  `allowed_links.considers: [threat]`. [FR-084](./FR-084-threats-name-links-between-systems.md) adds a role to `scopes`.
 - A `threat_model` SHALL declare at least one `scopes` edge. A `threat_model` with no `scopes` edge SHALL fail validation,
   because a model that scopes nothing has no analyzed elements.
 - A `considers` edge MAY be absent. A model that scopes an element and considers no threat is the case the completeness rules
   of [FR-027](./FR-027-threat-treatment-and-completeness-rules.md) report.
-- A `scopes` edge to a document that is not a `part`, `connection`, `data_sink` or `trust_boundary`, and a `considers` edge
+- A `scopes` edge to a document that is not a `part`, `connection`, `data_sink`, `trust_boundary` or a record with that role, and a `considers` edge
   to a document that is not a `threat`, SHALL be refused with a link diagnostic.
 
 ### Body

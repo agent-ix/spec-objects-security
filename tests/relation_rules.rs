@@ -734,6 +734,7 @@ fn a_threat_and_a_threat_model_link_to_their_own_kinds_only() {
         "connection",
         "data_sink",
         "trust_boundary",
+        "assessable",
     ];
     let manifest = manifest();
     let threatens = &object_type(&manifest, "threat")["allowed_links"]["threatens"];

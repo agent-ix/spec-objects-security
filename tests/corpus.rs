@@ -320,7 +320,8 @@ fn assert_scope_exclusion_finding(corpus: &Path, expected: &[&str]) {
     "FR-077-AC-1",
     "FR-077-AC-2",
     "FR-078-AC-1",
-    "FR-079-AC-1"
+    "FR-079-AC-1",
+    "FR-084-AC-2"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
@@ -381,12 +382,15 @@ fn each_invalid_case_raises_its_diagnostic() {
 /// without a module whose types carry `assessable` or the roles of a policy or
 /// control of another module.
 #[test]
-#[trace("FR-077-AC-3", "FR-078-AC-2", "FR-079-AC-2")]
+#[trace("FR-077-AC-3", "FR-078-AC-2", "FR-079-AC-2", "FR-084-AC-4")]
 fn the_module_names_no_unknown_role_or_verb() {
     let unknown: Vec<String> = validate(&fixtures().join("valid"))
         .lines
         .into_iter()
-        .filter(|line| line.starts_with("Unknown") && line.contains("'spec-objects-security'"))
+        .filter(|line| {
+            line.starts_with("Unknown") && line.contains("'spec-objects-security'")
+                || line.contains("declared-model-dropped")
+        })
         .collect();
     assert_eq!(unknown, [""; 0]);
 }

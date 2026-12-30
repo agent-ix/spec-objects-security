@@ -16,6 +16,7 @@ fn findings(case: &str, links: &[(&str, &str, &str)]) -> Vec<String> {
     copy_tree(&fixtures().join("valid"), &dir);
     for (id, object) in [
         ("SYS-901", "test_system"),
+        ("LINK-901", "test_link"),
         ("GP-901", "test_policy"),
         ("GC-901", "test_control"),
     ] {
@@ -73,4 +74,33 @@ fn a_control_protects_no_policy_or_control_of_another_module() {
             "{target}: {found:?}"
         );
     }
+}
+
+#[trace("FR-084-AC-1")]
+#[test]
+fn a_threat_and_a_threat_model_name_records_of_other_modules() {
+    let links = [
+        ("threat", "threatens", "LINK-901"),
+        ("threat_model", "scopes", "LINK-901"),
+    ];
+    assert_eq!(findings("threat-targets", &links), [""; 0]);
+}
+
+/// The rule is the one of the stand-in module, under a check of this one.
+#[trace("FR-084-AC-3")]
+#[test]
+fn a_module_asks_the_same_of_its_own_links() {
+    let crossing = [
+        ("LINK-901", "carries", "RC-PERSONAL"),
+        ("LINK-901", "crosses", "BOUND-001"),
+    ];
+    let open = findings("crossing-open", &crossing);
+    assert_eq!(open.len(), 1, "{open:?}");
+    assert!(
+        open[0].contains("LINK-901") && open[0].contains("[personal-across-untrusted-boundary]"),
+        "{open:?}"
+    );
+    let mut safe = crossing.to_vec();
+    safe.push(("control", "protects", "LINK-901"));
+    assert_eq!(findings("crossing-safe", &safe), [""; 0]);
 }

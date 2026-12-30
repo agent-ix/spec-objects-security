@@ -6,9 +6,32 @@ roles:
   assessable: {description: "A record that a control, policy, risk, incident or exception can be about."}
   implementable-policy: {description: A policy of another module that a control can carry out.}
   auditable-control: {description: A control of another module that an audit finding can be about.}
+traceability:
+  flow_rules:
+  - name: test-link-personal-across-untrusted-boundary
+    subject: [test_link]
+    match:
+    - path: [{edge: carries, direction: outgoing, to: [data_classification]}]
+      field: regulated_categories
+      any_of: [personal]
+    - path: [{edge: crosses, direction: outgoing, to: [trust_boundary]}]
+      field: trust_level
+      any_of: [untrusted, unknown]
+    unless_any:
+    - path: [{edge: protects, direction: incoming, to: [control]}]
+      field: safeguards
+      any_of: [encrypt-in-transit]
+    check: personal-across-untrusted-boundary
+    rationale: Personal data crossing an untrusted boundary needs an encrypt-in-transit safeguard.
+    remediations: [encrypt-in-transit]
 object_types:
 - name: test_system
   roles: [assessable]
+- name: test_link
+  roles: [assessable]
+  allowed_links:
+    carries: [data_classification]
+    crosses: [trust_boundary]
 - name: test_policy
   roles: [implementable-policy]
 - name: test_control
