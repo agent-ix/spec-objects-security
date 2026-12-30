@@ -679,7 +679,7 @@ object_types:
           required: false
 - name: threat
   allowed_links:
-    threatens: [asset, attack_surface, connection, data_sink, trust_boundary]
+    threatens: [asset, attack_surface, connection, data_sink, trust_boundary, assessable]
     exploits: [vulnerability]
   data_schema:
     schema: schemas/Threat.json
@@ -1036,7 +1036,7 @@ object_types:
           required: false
 - name: threat_model
   allowed_links:
-    scopes: [part, connection, data_sink, trust_boundary]
+    scopes: [part, connection, data_sink, trust_boundary, assessable]
     considers: [threat]
   data_schema:
     schema: schemas/ThreatModel.json

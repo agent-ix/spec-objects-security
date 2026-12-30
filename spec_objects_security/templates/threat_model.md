@@ -13,8 +13,8 @@ reviewed_by: "A. Person"
        stride_per_interaction) and reviewed_by (the person who led the analysis).
      - "## Properties" (H2): the typed declaration; ThreatModel.json requires
        an identity row.
-     - Author at least one `scopes` edge (part, connection, data_sink or
-       trust_boundary) in `relationships`; `considers` edges (threat) are
+     - Author at least one `scopes` edge (part, connection, data_sink,
+       trust_boundary or an assessable record of another module) in `relationships`; `considers` edges (threat) are
        optional.
      - "## Scope", "## Assumptions" and "## Out of scope" (H2) are required and
        non-empty free text. -->
