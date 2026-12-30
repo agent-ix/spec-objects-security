@@ -569,8 +569,11 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
         &work,
         |repository| {
             fs::create_dir_all(repository.join("spec")).expect("scope directory");
-            fs::write(repository.join("spec/README.md"), "# NIS2 recovery fixture\n")
-                .expect("scope");
+            fs::write(
+                repository.join("spec/README.md"),
+                "# NIS2 recovery fixture\n",
+            )
+            .expect("scope");
             fs::create_dir_all(repository.join("evidence")).expect("evidence directory");
             fs::write(
                 repository.join("evidence/continuity-plan.md"),
@@ -636,13 +639,25 @@ fn nis2_report_separates_a_supplied_plan_from_a_missing_restore_test() {
         .into_iter()
         .map(|(section, item)| (section.to_owned(), item.to_owned()))
         .collect();
-    assert!(!missing.contains(&("implementing-continuity-plan".into(), "continuity-plan-evidence".into())));
-    assert!(missing.contains(&("implementing-restore-test".into(), "restore-test-evidence".into())));
+    assert!(!missing.contains(&(
+        "implementing-continuity-plan".into(),
+        "continuity-plan-evidence".into()
+    )));
+    assert!(missing.contains(&(
+        "implementing-restore-test".into(),
+        "restore-test-evidence".into()
+    )));
     let plan_row = index_row(&index, "implementing-continuity-plan");
     let restore_row = index_row(&index, "implementing-restore-test");
     assert!(plan_row[3].contains("2690.Annex.4.1.1"), "{index}");
-    assert!(plan_row[5].contains("continuity-plan-evidence:") && plan_row[5].contains("supplied at"), "{index}");
+    assert!(
+        plan_row[5].contains("continuity-plan-evidence:") && plan_row[5].contains("supplied at"),
+        "{index}"
+    );
     assert!(restore_row[3].contains("2690.Annex.4.2.6"), "{index}");
-    assert!(restore_row[5].contains("restore-test-evidence:") && restore_row[5].contains("unconfirmed"), "{index}");
+    assert!(
+        restore_row[5].contains("restore-test-evidence:") && restore_row[5].contains("unconfirmed"),
+        "{index}"
+    );
     fs::remove_dir_all(work).expect("remove fixture");
 }

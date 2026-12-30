@@ -26,7 +26,8 @@ source.
 ## Inputs
 
 - An authored Markdown record with frontmatter keys `id`, `title`, `type`,
-  `object`, `policy_language`, `policy_file`, and `schema_file`.
+  `object`, `policy_language`, `policy_file`, and `schema_file`, or with
+  `policy_state: planned` in place of the policy file.
 - Authored `governs` links to role, permission, and `data_classification`
   objects, and authored `references` links to `authorization_policy` or
   `policy` objects. Each link is a Quire `{type, target}` relationship record.
@@ -48,7 +49,14 @@ source.
 
 - The declaration frontmatter SHALL contain `id`, `title`,
   `type: authorization_policy`, `object: authorization_policy`,
-  `policy_language: cedar`, `policy_file`, and `schema_file`.
+  `policy_language: cedar`, and, unless the policy is planned, `policy_file`
+  and `schema_file`.
+- A declaration MAY state `policy_state: planned`, its only value, when the
+  access rule is decided and its Cedar policy file is not written. A planned
+  declaration SHALL NOT hold `policy_file` or `question_trace_bindings`, so a
+  reader of the policy file or of its bindings finds no proof that the rule is
+  enforced. It MAY hold `schema_file` and `cedar_entities`. When the policy file
+  exists, the author removes `policy_state` and names both files.
 - `type` SHALL select the object type whose frontmatter schema, required
   sections, and extraction record apply. This module adds no rule for `object`
   on a record whose `type` is another known type; which semantic record Quire
@@ -111,8 +119,8 @@ source.
 - The object type SHALL reject a `references` target outside its target set.
 - The module SHALL export `authorization_policy` with
   `data_schema: { schema: schemas/AuthorizationPolicy.json }`.
-- The `authorization_policy` template SHALL carry all seven required
-  frontmatter keys and a `## Purpose` section.
+- The `authorization_policy` template SHALL carry the seven frontmatter keys of
+  a policy that is not planned and a `## Purpose` section.
 - The `authorization_policy` template SHALL NOT contain Cedar policy or schema
   source text.
 - An extractor SHALL read the authored policy metadata from the declaration's
@@ -125,7 +133,7 @@ source.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-054-AC-1 | The shipped `authorization_policy` template itself passes `quire validate` and `quire extract --semantic`; its extracted record contains `policy_language: cedar`, its `.cedar` `policy_file`, and its `.cedarschema` `schema_file`. | Test |
-| FR-054-AC-2 | A record with all seven required frontmatter keys, valid scalar paths, and non-blank `## Purpose` text validates and extracts; omitting each of `id`, `title`, `type`, `object`, `policy_language`, `policy_file`, `schema_file`, or `## Purpose`, or using a blank or whitespace-only Purpose body, is refused with a diagnostic naming the missing or invalid field or section. | Test |
+| FR-054-AC-2 | A record that is not planned, with all seven required frontmatter keys, valid scalar paths, and non-blank `## Purpose` text validates and extracts; omitting each of `id`, `title`, `type`, `object`, `policy_language`, `policy_file`, `schema_file`, or `## Purpose`, or using a blank or whitespace-only Purpose body, is refused with a diagnostic naming the missing or invalid field or section. | Test |
 | FR-054-AC-3 | With `type: authorization_policy`, an `object` other than `authorization_policy` or a `policy_language` other than `cedar` is refused with a diagnostic naming that field. A record with an unknown `type` is refused with a diagnostic naming the type. A record with another known `type`, such as `type: role` with `object: authorization_policy`, is checked as that type, and its extraction record has that type and no authorization-policy field. | Test |
 | FR-054-AC-4 | A scalar `policy_file` ending in `.cedar` and scalar `schema_file` ending in `.cedarschema` or `.cedarschema.json` validate; a list-valued `policy_file` or `schema_file`, an empty value, or a wrong suffix is refused. | Test |
 | FR-054-AC-5 | Both path fields refuse POSIX absolute paths, Windows drive paths, UNC paths, backslashes, empty segments, `.` segments, and `..` segments; relative paths using `/` and no forbidden segment validate. | Test |
@@ -138,6 +146,8 @@ source.
 | FR-054-AC-12 | One declaration can contain distinct `AuthorizationPolicyTraceBinding` rows for role/asset/verb and principal-type/action-EntityUID/resource-type keys, and extraction retains each row with only the fields of its own key form. A row that mixes the two forms is refused. | Test |
 | FR-054-AC-13 | Binding records with neither key form, either incomplete form (including missing action or resource type in the environment form), mixed forms, an empty `question_trace_bindings` array, empty `trace_ids`, duplicate trace ids, whitespace-only role/asset/verb or trace ids, malformed principal/resource type, or malformed action EntityUID are refused with a located diagnostic identifying the binding field. | Test |
 | FR-054-AC-14 | An authorization-policy relationship record with a `type` other than `governs` or `references` fails its schema. | Test |
+| FR-054-AC-15 | A declaration with `policy_state: planned` and neither file validates and extracts, with `schema_file` and `cedar_entities` or without them; without `policy_state` it is refused, naming both files. | Test |
+| FR-054-AC-16 | A planned declaration that holds `policy_file` or `question_trace_bindings`, or a `policy_state` other than `planned`, is refused naming the field. | Test |
 
 ## Dependencies
 

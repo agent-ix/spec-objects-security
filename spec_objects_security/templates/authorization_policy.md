@@ -37,7 +37,10 @@ relationships:
      block maps role ids, asset ids and permission verbs to authored Cedar
      names. Each question_trace_bindings row selects exactly one key form:
      role_id/asset_id/verb for ordinary-question projection, or
-     principal_type/action/resource_type for change-impact projection. -->
+     principal_type/action/resource_type for change-impact projection.
+     While the Cedar policy file is not written yet, state
+     policy_state: planned and leave policy_file and question_trace_bindings
+     out; schema_file is then optional. -->
 # [AUTH-POLICY-001] Authorization policy example
 
 ## Purpose

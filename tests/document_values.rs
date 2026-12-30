@@ -323,6 +323,73 @@ fn an_authorization_policy_states_seven_keys_two_paths_and_a_purpose() {
 }
 
 #[test]
+#[trace("FR-054-AC-15", "FR-054-AC-16")]
+fn a_planned_authorization_policy_names_no_policy_file() {
+    let good = valid("authorization_policy.md");
+    let policy = "policy_file: policies/example.cedar\n";
+    let bindings = {
+        let start = good.find("question_trace_bindings:").expect("bindings");
+        let end = good.find("relationships:").expect("relationships");
+        good[start..end].to_string()
+    };
+    let planned = replace(
+        &replace(&good, policy, "policy_state: planned\n"),
+        &bindings,
+        "",
+    );
+    let entities = {
+        let start = good.find("cedar_entities:").expect("entities");
+        let end = good.find("question_trace_bindings:").expect("bindings");
+        good[start..end].to_string()
+    };
+    let bare = replace(&drop_key(&planned, "schema_file"), &entities, "");
+    let corpus = Corpus::check(
+        "authorization_policy.md",
+        &[
+            ("planned with a schema", planned.clone(), &[]),
+            ("planned", bare.clone(), &[]),
+            (
+                "neither planned nor written",
+                drop_key(&bare, "policy_state"),
+                &[
+                    "\"policy_file\" is a required",
+                    "\"schema_file\" is a required",
+                ],
+            ),
+            (
+                "planned with a policy file",
+                replace(
+                    &planned,
+                    "policy_state: planned\n",
+                    &format!("policy_state: planned\n{policy}"),
+                ),
+                &["(at policy_file)"],
+            ),
+            (
+                "planned with bindings",
+                replace(
+                    &planned,
+                    "relationships:",
+                    &format!("{bindings}relationships:"),
+                ),
+                &["(at question_trace_bindings)"],
+            ),
+            (
+                "another state",
+                replace(&good, policy, &format!("policy_state: draft\n{policy}")),
+                &["(at policy_state)"],
+            ),
+        ],
+    );
+    let with_schema = corpus.record("planned with a schema");
+    assert_eq!(with_schema["schema_file"], "schemas/example.cedarschema");
+    assert!(with_schema["cedar_entities"].is_object(), "{with_schema}");
+    let record = corpus.record("planned");
+    assert_eq!(record["policy_state"], "planned");
+    assert!(record.get("policy_file").is_none(), "{record}");
+}
+
+#[test]
 #[trace("FR-027-AC-6")]
 fn a_risk_is_decided_by_a_person_or_not_decided() {
     let good = valid("risks/RISK-ACCEPTED.md");

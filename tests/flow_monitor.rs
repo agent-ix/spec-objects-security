@@ -1106,10 +1106,9 @@ fn a_control_gives_a_safeguard_only_on_a_day_on_which_it_is_in_force() {
 /// Provenance: PLAT-2701.
 #[trace("FR-064-AC-19")]
 fn a_control_that_does_not_protect_the_sink_gives_no_safeguard() {
-    let mut report: Value = serde_json::from_str(&report_with_prompt_control(
-        "safeguards: [pseudonymize]\n",
-    ))
-    .expect("a JSON report");
+    let mut report: Value =
+        serde_json::from_str(&report_with_prompt_control("safeguards: [pseudonymize]\n"))
+            .expect("a JSON report");
     let edges = facts(&mut report, "data_sink", "SINK-PSEUDO")["edges"]
         .as_array_mut()
         .expect("sink edges");

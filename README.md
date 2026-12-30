@@ -74,8 +74,8 @@ This module adds the following object kinds (frontmatter `type:` value in parent
 | MFA method | `mfa_method` | A multi-factor authentication method, with frontmatter `kind` (method kind) and optional `factor` (auth factor class). |
 | JWT claim | `jwt_claim` | A JWT/token claim, with a `Schema` section carrying a JSON code block of the claim's JSON Schema. |
 | Threat | `threat` | A threat, with frontmatter `stride_category` (STRIDE class) and `vector` (the attack vector); it can target connections, sinks and trust boundaries. |
-| Control | `control` | A security control, with a `Mappings` section mapping it to the threats, risks and standards it addresses. It names at most one owning team or organizational unit (`owned_by_unit`). |
-| Risk | `risk` | A risk-register entry, with qualitative `likelihood` and `impact` ratings and an authored `decision`; accepted or rejected decisions name `decided_by`. |
+| Control | `control` | A security control, with a `Mappings` section mapping it to the threats, risks and standards it addresses. It names at most one owning team or organizational unit (`owned_by_unit`), and can protect any record whose type carries the role `assessable`, such as a system of another module. |
+| Risk | `risk` | A risk-register entry, with qualitative `likelihood` and `impact` ratings and an authored `decision`; accepted or rejected decisions name `decided_by`. It references the asset, or any record whose type carries the role `assessable`, that it threatens. |
 | Vulnerability | `vulnerability` | A vulnerability, with frontmatter `severity` and optional `cve_id` linking the public advisory. |
 | Anomaly | `anomaly` | An addressable observation with an authored `statement`, optionally linked from a vulnerability. |
 | Asset | `asset` | A protected asset, with a `Description` section describing the asset and why it matters. It names the firmware or software versions it runs (`runs` a `soup_record`). |

@@ -19,6 +19,10 @@
       "type": "string",
       "const": "authorization_policy"
     },
+    "policy_state": {
+      "type": "string",
+      "const": "planned"
+    },
     "policy_language": {
       "type": "string",
       "const": "cedar"
@@ -55,9 +59,37 @@
     "title",
     "type",
     "object",
-    "policy_language",
-    "policy_file",
-    "schema_file"
+    "policy_language"
   ],
-  "unevaluatedProperties": {}
+  "unevaluatedProperties": {},
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "policy_state": {
+            "const": "planned"
+          }
+        },
+        "required": [
+          "policy_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "policy_file": {
+            "not": {}
+          },
+          "question_trace_bindings": {
+            "not": {}
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "policy_file",
+          "schema_file"
+        ]
+      }
+    }
+  ]
 }

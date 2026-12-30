@@ -79,6 +79,9 @@ clause_sets:
 roles:
   trust_boundary: {description: A boundary between zones with different trust levels.}
   owning-unit: {description: An organizational unit or team that can own a declaration.}
+  assessable: {description: "A record that a control, policy, risk, incident or exception can be about."}
+  implementable-policy: {description: A policy of another module that a control can carry out.}
+  auditable-control: {description: A control of another module that an audit finding can be about.}
 nav:
   category:
     slug: security
@@ -233,14 +236,20 @@ object_types:
           from: frontmatter_field
           path: [policy_language]
           required: true
+        policy_state:
+          from: frontmatter_field
+          path: [policy_state]
+          required: false
+        # The frontmatter schema requires both files unless the policy is
+        # planned (FR-054).
         policy_file:
           from: frontmatter_field
           path: [policy_file]
-          required: true
+          required: false
         schema_file:
           from: frontmatter_field
           path: [schema_file]
-          required: true
+          required: false
         cedar_entities:
           from: frontmatter_field
           path: [cedar_entities]
@@ -712,8 +721,8 @@ object_types:
   frontmatter_schema_ref: schemas/ControlFrontmatter.json
   allowed_links:
     mitigates: [threat, risk, vulnerability, hazard, failure_mode]
-    implements: [policy]
-    protects: [externally-exposed, asset, connection, data_sink]
+    implements: [policy, implementable-policy]
+    protects: [externally-exposed, asset, connection, data_sink, assessable]
     owned_by_unit: [owning-unit]
   data_schema:
     schema: schemas/Control.json
@@ -766,7 +775,7 @@ object_types:
   frontmatter_schema_ref: schemas/RiskFrontmatter.json
   allowed_links:
     arises_from: [threat, vulnerability]
-    references: [asset]
+    references: [asset, assessable]
   data_schema:
     schema: schemas/Risk.json
   body_extraction:
@@ -915,7 +924,7 @@ object_types:
 - name: audit_finding
   allowed_links:
     traces_to: [risk]
-    references: [control, vulnerability, asset]
+    references: [control, vulnerability, asset, assessable, auditable-control]
   data_schema:
     schema: schemas/AuditFinding.json
   body_extraction:
