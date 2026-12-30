@@ -24,6 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use agent_ix_clause_pack_test_support::Pack;
+#[allow(unused_imports)]
 pub use agent_ix_clause_pack_test_support::{copy_tree, files};
 
 pub const ALLOWED: [&str; 2] = [

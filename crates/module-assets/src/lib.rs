@@ -27,7 +27,7 @@ mod tests {
     fn embeds_module_files_at_stable_relative_paths_with_exact_bytes() {
         let assets = assets();
 
-        assert_eq!(assets.len(), 288);
+        assert_eq!(assets.len(), 292);
         assert!(assets.windows(2).all(|pair| pair[0].path < pair[1].path));
 
         let manifest = assets

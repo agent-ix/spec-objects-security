@@ -337,7 +337,12 @@ fn a_planned_authorization_policy_names_no_policy_file() {
         &bindings,
         "",
     );
-    let bare = drop_key(&planned, "schema_file");
+    let entities = {
+        let start = good.find("cedar_entities:").expect("entities");
+        let end = good.find("question_trace_bindings:").expect("bindings");
+        good[start..end].to_string()
+    };
+    let bare = replace(&drop_key(&planned, "schema_file"), &entities, "");
     let corpus = Corpus::check(
         "authorization_policy.md",
         &[
@@ -376,6 +381,9 @@ fn a_planned_authorization_policy_names_no_policy_file() {
             ),
         ],
     );
+    let with_schema = corpus.record("planned with a schema");
+    assert_eq!(with_schema["schema_file"], "schemas/example.cedarschema");
+    assert!(with_schema["cedar_entities"].is_object(), "{with_schema}");
     let record = corpus.record("planned");
     assert_eq!(record["policy_state"], "planned");
     assert!(record.get("policy_file").is_none(), "{record}");

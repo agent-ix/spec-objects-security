@@ -1258,7 +1258,9 @@ fn the_design_matrix_appends_soup_relations_after_architecture() {
     let corpus = Corpus::with("design-matrix", &["soup-requirements-fr-uncovered"]);
     let available = module_args();
     let registry_modules: Vec<&Path> = available
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| Path::new(&pair[1]))
         .collect();
     let registry = Registry::load_module_set(&registry_modules).expect("load the modules");
@@ -1279,7 +1281,7 @@ fn the_design_matrix_appends_soup_relations_after_architecture() {
     );
 
     let mut modules = Vec::new();
-    for pair in available.chunks_exact(2) {
+    for pair in available.as_chunks::<2>().0 {
         if pair[1].ends_with("spec-objects-architecture") {
             modules.extend(pair.iter().cloned());
         }

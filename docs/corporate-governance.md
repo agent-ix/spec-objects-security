@@ -36,14 +36,15 @@ The field contracts also limit reuse:
   sample policy concern access and behavior, and `governs` targets only
   security controls, roles, permissions, and data classifications.
 - `control` is explicitly a mechanism that reduces exposure. Its
-  `safeguards` vocabulary, `mitigates` targets, and `protects` targets are
-  security or safety specific. `implements: policy` is the reusable relation.
+  `safeguards` vocabulary and `mitigates` targets are security or safety
+  specific. `protects` reaches any `assessable` record, and `implements` a
+  policy of this module or one of another module by role.
 - `risk` requires security-style likelihood and impact assessments. Its
   causal links name threats and vulnerabilities; its `decision` and
   `decided_by` fields record treatment, not a general enterprise risk process.
 - `audit_finding` requires a recommendation, a status and the evidence read. Its `traces_to` link
   names a risk, and `references` is limited to controls, vulnerabilities,
-  assets, and records of the two roles above.
+  assets, and records whose type carries `auditable-control` or `assessable`.
 
 Do not use these types for a non-security corporate policy, control, risk, or
 finding by treating their security fields as generic. The smallest extension
